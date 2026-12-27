@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>CommunityOne Navigator — Feed + Reels</title>
-  <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town broadsheet, and Maps explorer with official Brand Kit styling." />
+  <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Merriweather:wght@700;800&family=Inter:wght@700&display=swap">
@@ -1589,12 +1589,12 @@
           <p class="text-[#57534e] mt-1">Removed the forced category dropdown before typing. Users search everything immediately and refine with live result-count scope pills (All, Meetings, Decisions, Officials, Towns, Topics, Nonprofits).</p>
         </div>
         <div class="p-3.5 rounded-xl bg-[#faf9f6] border border-[#e5e1d8]">
-          <div class="font-bold text-[#1c1917]">7. Multi-Town Broadsheet With Real Council Docket</div>
+          <div class="font-bold text-[#1c1917]">7. Multi-Town Pages With Real Council Docket</div>
           <p class="text-[#57534e] mt-1">Replaced grey placeholder bars in "Your Town" with clickable council actions, upcoming meeting reminders, and a live town switcher synced with Maps and Feed.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-[#fafaf9] border border-[#e7e5e4]">
           <div class="font-bold text-[#1c1917]">8. Data-Driven Choropleth Maps Explorer</div>
-          <p class="text-[#57534e] mt-1">Upgraded the flat grey 51-state tile grid into an active layer choropleth (Meetings, Data centers, Flock cameras) with activity legend and direct drill-through to town broadsheets and filtered feeds.</p>
+          <p class="text-[#57534e] mt-1">Upgraded the flat grey 51-state tile grid into an active layer choropleth (Meetings, Data centers, Flock cameras) with activity legend and direct drill-through to town pages and filtered feeds.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-[#f0fdfa] border border-[#ccfbf1]">
           <div class="font-bold text-[#0f766e]">9. Official Brand Kit + Login/Register &amp; Profile Badge</div>
@@ -5645,7 +5645,7 @@
         <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Places &amp; Towns (${res.towns.length})</h3>
-            <span class="text-[11px] text-[#78716c]">Broadsheets &amp; meeting archives</span>
+            <span class="text-[11px] text-[#78716c]">Town pages &amp; meeting archives</span>
           </div>
           <div class="space-y-2">
             ${res.towns.map(t => {
@@ -6069,7 +6069,7 @@
                 <div class="font-editorial font-bold text-lg text-[#1c1917] leading-tight">${town.name}, ${town.state}</div>
                 <div class="text-xs text-[#57534e] mt-0.5">${town.body}</div>
                 <div class="mt-2 flex items-center justify-between gap-2">
-                  <button type="button" onclick="setView('town')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Town broadsheet →</button>
+                  <button type="button" onclick="setView('town')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Open town page →</button>
                   ${isWeeklySub ? '<span class="text-[10px] font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2 py-0.5 rounded-full">Weekly ✓</span>' : ''}
                 </div>
               </div>
@@ -10046,7 +10046,7 @@
               ${featuredTown ? `
                 <button type="button" onclick="setView('town',{townId:'${featuredTown.id}'})" class="c1-btn-outline w-full !min-h-[42px] !text-xs">
                   ${activeCounty && activeCounty.townId === featuredTown.id
-                    ? `Open ${featuredTown.name}, ${featuredTown.state} broadsheet →`
+                    ? `Open ${featuredTown.name}, ${featuredTown.state} page →`
                     : `Browse ${featuredTown.name}, ${featuredTown.state} town archive →`}
                 </button>` : ''}
             </div>
@@ -11056,7 +11056,7 @@
                 <div class="text-xs text-[#57534e] mt-0.5">${town.body} · Next: ${town.nextMeeting}</div>
               </div>
               <button type="button" onclick="setView('town',{townId:'${town.id}'})" class="c1-btn-outline w-full !min-h-[42px] !text-xs">
-                Open ${town.name} broadsheet →
+                Open ${town.name} page →
               </button>
             </section>
 
@@ -11579,7 +11579,7 @@
         { key: 'splitVotes', label: 'Split votes in my town', desc: 'Alert when local council or commission votes are divided (e.g. 3–2, 4–3).' },
         { key: 'raisedEyebrows', label: 'Public discussion notes', desc: 'Alert when agenda items pass without discussion or draw extended public comment.' },
         { key: 'followedTopics', label: 'Followed topic updates', desc: 'New meetings matching Data centers, Flock cameras, Housing, or Water.' },
-        { key: 'weeklyDigest', label: 'Sunday civic broadsheet', desc: 'One-page weekly summary of your town’s decisions.' }
+        { key: 'weeklyDigest', label: 'Our Town Weekly (Sundays)', desc: 'One-page weekly summary of your town’s decisions.' }
       ];
       // Show reminders only for active town + followed/reminded towns (scales to 5,400+ towns)
       const myTownIds = Array.from(new Set([
