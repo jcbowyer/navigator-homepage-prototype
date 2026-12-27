@@ -462,13 +462,13 @@
       background: #e7e5e4;
     }
     .app-viewport {
-      min-height: calc(100vh - 40px);
+      min-height: 100vh;
       background: var(--page);
       transition: max-width 0.25s ease, box-shadow 0.25s ease, border-radius 0.25s ease;
     }
     body.phone-preview .app-viewport {
       max-width: 390px;
-      height: calc(100vh - 76px);
+      height: calc(100vh - 36px);
       min-height: 680px;
       max-height: 844px;
       margin: 18px auto;
@@ -479,6 +479,18 @@
       display: flex;
       flex-direction: column;
       position: relative;
+    }
+    /* Floating desktop-only preview switcher (never takes top bar space or shows on mobile) */
+    #preview-dock {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 60;
+    }
+    @media (max-width: 767px) {
+      #preview-dock {
+        display: none !important;
+      }
     }
     body.phone-preview #app-header {
       position: relative;
@@ -593,10 +605,25 @@
       .feed-header-row {
         flex-direction: column;
         align-items: stretch;
-        gap: 8px;
+        gap: 10px;
       }
       .feed-header-cta {
         width: 100%;
+      }
+      .phone-stack {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+      }
+      .phone-stack > input[type="email"] {
+        width: 100% !important;
+        flex: none !important;
+        height: 44px !important;
+        min-height: 44px !important;
+      }
+      .phone-stack > button[type="submit"] {
+        width: 100% !important;
+        min-height: 44px !important;
       }
     }
     body.phone-preview .feed-header-row,
@@ -605,9 +632,16 @@
       align-items: stretch !important;
       gap: 8px !important;
     }
+    body.phone-preview .phone-stack > input[type="email"] {
+      width: 100% !important;
+      flex: none !important;
+      height: 44px !important;
+      min-height: 44px !important;
+    }
     body.phone-preview .feed-header-cta,
     body.phone-preview .phone-stack > button[type="submit"] {
       width: 100% !important;
+      min-height: 44px !important;
     }
     body.phone-preview .feed-grid,
     body.phone-preview .reels-layout,
@@ -839,37 +873,24 @@
 </head>
 <body>
 
-  <!-- Slim Prototype Reviewer Bar (Viewport + Auth State switcher + UX Changelog) -->
-  <div id="reviewer-bar" class="sticky top-0 z-50 bg-[#1c1917] text-[#fafaf9] border-b border-[#292524] px-3 sm:px-5 h-10 flex items-center justify-between gap-2 text-xs">
-    <div class="flex items-center gap-2 min-w-0">
-      <span class="inline-grid place-items-center w-5 h-5 rounded-full bg-white border-[1.5px] border-[#0d9488] text-[#0f766e] font-mono-civic font-extrabold text-[9px] shrink-0">C1</span>
-      <span class="font-semibold truncate">CommunityOne Navigator</span>
-      <span class="hidden lg:inline text-[#a8a29e]">· Official Brand Kit + Feed &amp; Reels</span>
+  <!-- Unobtrusive Floating Desktop-Only Preview Controls (Never eats top space or renders on real mobile) -->
+  <div id="preview-dock" class="hidden md:flex items-center gap-1.5 bg-[#1c1917]/95 backdrop-blur text-[#fafaf9] border border-[#3f3a36] rounded-full px-2.5 py-1.5 shadow-xl text-xs">
+    <div class="flex items-center bg-[#292524] p-0.5 rounded-full border border-[#3f3a36]" role="group" aria-label="Viewport preview">
+      <button id="btn-vp-desktop" type="button" onclick="setViewport('desktop')" class="px-2.5 py-1 rounded-full font-semibold transition bg-[#0f766e] text-white cursor-pointer border-0">Desktop</button>
+      <button id="btn-vp-phone" type="button" onclick="setViewport('phone')" class="px-2.5 py-1 rounded-full font-semibold transition text-[#d6d3d1] hover:text-white cursor-pointer border-0 bg-transparent">Phone (390px)</button>
     </div>
-
-    <div class="flex items-center gap-2">
-      <div class="hidden md:flex items-center bg-[#292524] p-0.5 rounded-full border border-[#3f3a36]" role="group" aria-label="Viewport preview">
-        <button id="btn-vp-desktop" type="button" onclick="setViewport('desktop')" class="px-3 py-1 rounded-full font-semibold transition bg-[#0f766e] text-white">Desktop</button>
-        <button id="btn-vp-phone" type="button" onclick="setViewport('phone')" class="px-3 py-1 rounded-full font-semibold transition text-[#d6d3d1] hover:text-white">Phone (390px)</button>
-      </div>
-
-      <div class="hidden sm:flex items-center bg-[#292524] p-0.5 rounded-full border border-[#3f3a36]" role="group" aria-label="Preview account state">
-        <button id="btn-auth-guest" type="button" onclick="setPreviewAuthState(false)" class="px-2.5 py-1 rounded-full font-semibold transition text-[#d6d3d1] hover:text-white">Signed out</button>
-        <button id="btn-auth-signedin" type="button" onclick="setPreviewAuthState(true)" class="px-2.5 py-1 rounded-full font-semibold transition bg-[#0f766e] text-white">Profile Badge</button>
-      </div>
+    <div class="flex items-center bg-[#292524] p-0.5 rounded-full border border-[#3f3a36]" role="group" aria-label="Preview account state">
+      <button id="btn-auth-guest" type="button" onclick="setPreviewAuthState(false)" class="px-2 py-1 rounded-full font-semibold transition text-[#d6d3d1] hover:text-white cursor-pointer border-0 bg-transparent">Signed out</button>
+      <button id="btn-auth-signedin" type="button" onclick="setPreviewAuthState(true)" class="px-2 py-1 rounded-full font-semibold transition bg-[#0f766e] text-white cursor-pointer border-0">Profile</button>
     </div>
-
-    <button type="button" onclick="openUxModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#292524] hover:bg-[#3f3a36] text-[#5eead4] font-semibold border border-[#3f3a36] transition shrink-0">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-      <span>UX Notes</span>
-    </button>
+    <button type="button" onclick="openUxModal()" aria-label="View UX notes" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#292524] hover:bg-[#3f3a36] text-[#5eead4] font-semibold border border-[#3f3a36] transition cursor-pointer">Notes</button>
   </div>
 
   <!-- Main Interactive App Viewport -->
   <div id="app-viewport" class="app-viewport">
 
-    <!-- Unified Sticky Top Header (Official Brand Kit: white, 1px solid #e7e5e4, 1280px max-width, 5px 20px padding) -->
-    <header id="app-header" class="sticky top-10 z-40 bg-white border-b border-[#e7e5e4]">
+    <!-- Unified Sticky Top Header (Official Brand Kit: white, 1px solid #e7e5e4, 1280px max-width, top-0) -->
+    <header id="app-header" class="sticky top-0 z-40 bg-white border-b border-[#e7e5e4]">
       <!-- Desktop Header Row -->
       <div class="desktop-only max-w-[1280px] mx-auto px-5 py-[5px] min-h-[62px] items-center justify-between gap-4">
         <div class="flex items-center gap-5 min-w-0">
@@ -933,44 +954,44 @@
           </div>
         </div>
 
-        <!-- Right Utility Cluster: Town + Saved/Alerts Hub + Login/Register or Profile Badge -->
+        <!-- Right Utility Cluster: Town + Saved/Alerts Hub + Single Sign In or Profile Badge -->
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="openTownPicker()" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-[#fafaf9] text-xs font-bold text-[#1c1917] whitespace-nowrap transition cursor-pointer" title="Change your town">
+          <button type="button" onclick="openTownPicker()" class="inline-flex items-center gap-1.5 h-10 px-3 rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-[#fafaf9] text-xs font-bold text-[#1c1917] whitespace-nowrap transition cursor-pointer" title="Change your town">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
             <span id="header-town-label">Phenix City, AL</span>
             <span class="text-[#57534e]">▾</span>
           </button>
 
           <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved decisions and alerts" title="Saved & Alerts Hub"
-            class="relative w-9 h-9 rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-[#fafaf9] flex items-center justify-center text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
+            class="relative w-10 h-10 rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-[#fafaf9] flex items-center justify-center text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
             <span id="desktop-hub-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#b91c1c] text-white text-[10px] font-mono-civic font-bold flex items-center justify-center">0</span>
           </button>
 
-          <!-- Dynamic Login/Register OR Brand-Ringed Profile Badge -->
+          <!-- Dynamic Single Sign In OR Brand-Ringed Profile Badge -->
           <div id="desktop-auth-slot" class="relative flex items-center gap-2"></div>
         </div>
       </div>
 
-      <!-- Mobile Header Row (Brand Kit: C1 ring alone on phone top bar) -->
+      <!-- Mobile Header Row (Brand Kit: C1 ring alone + comfortable 40-44px tap targets) -->
       <div class="mobile-only px-3 py-2 flex-col gap-2">
         <div class="flex items-center justify-between gap-1.5 w-full">
-          <button type="button" onclick="setView('feed')" aria-label="CommunityOne Navigator Home" style="display:flex;align-items:center;gap:8px;background:transparent;border:0;padding:0;cursor:pointer;flex-shrink:0">
-            <div aria-hidden="true" style="width:34px;height:34px;border-radius:50%;border:2px solid #0d9488;background:#ffffff;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:13px;color:#0f766e;flex-shrink:0">C1</div>
+          <button type="button" onclick="setView('feed')" aria-label="CommunityOne Navigator Home" class="w-10 h-10 flex items-center justify-center bg-transparent border-0 p-0 cursor-pointer shrink-0">
+            <div aria-hidden="true" style="width:36px;height:36px;border-radius:50%;border:2px solid #0d9488;background:#ffffff;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:13px;color:#0f766e;flex-shrink:0">C1</div>
           </button>
 
-          <button type="button" onclick="openTownPicker()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[12px] font-bold text-[#0f766e] max-w-[132px] min-w-0">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="shrink-0"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <button type="button" onclick="openTownPicker()" class="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[13px] font-bold text-[#0f766e] max-w-[152px] min-w-0 cursor-pointer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="shrink-0"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
             <span id="mobile-town-label" class="truncate">Phenix City</span>
           </button>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="toggleMobileSearch()" aria-label="Toggle search" class="w-8 h-8 rounded-full bg-[#f5f5f4] border border-[#e7e5e4] flex items-center justify-center text-[#44403c]">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <button type="button" onclick="toggleMobileSearch()" aria-label="Toggle search" class="w-10 h-10 rounded-full bg-[#f5f5f4] border border-[#e7e5e4] flex items-center justify-center text-[#44403c] cursor-pointer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
             </button>
-            <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved and alerts" class="relative w-8 h-8 rounded-full bg-[#f5f5f4] border border-[#e7e5e4] flex items-center justify-center text-[#44403c]">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
-              <span id="mobile-hub-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#b91c1c] text-white text-[9px] font-mono-civic font-bold flex items-center justify-center">0</span>
+            <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved and alerts" class="relative w-10 h-10 rounded-full bg-[#f5f5f4] border border-[#e7e5e4] flex items-center justify-center text-[#44403c] cursor-pointer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+              <span id="mobile-hub-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#b91c1c] text-white text-[10px] font-mono-civic font-bold flex items-center justify-center">0</span>
             </button>
             <!-- Mobile Sign-in OR #0d9488-Ringed Profile Badge -->
             <div id="mobile-auth-slot" class="relative flex items-center"></div>
@@ -979,7 +1000,7 @@
 
         <!-- Collapsible Mobile Search Input with Type Selector + Quick Chips -->
         <div id="mobile-search-bar" class="hidden w-full space-y-2">
-          <form onsubmit="handleSearchSubmit(event)" class="c1-search-pill !h-10">
+          <form onsubmit="handleSearchSubmit(event)" class="c1-search-pill !h-11">
             <div class="c1-search-select-wrap">
               <label for="mobile-search-type" class="sr-only">Search type</label>
               <select id="mobile-search-type" onchange="handleSearchScopeChange(this.value)" class="c1-search-select !text-xs !pl-3 !pr-6">
@@ -995,8 +1016,8 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1c1917" stroke-width="2.4" class="pointer-events-none absolute right-1.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </div>
             <input id="mobile-search" type="text" oninput="handleSearchInput(this.value)" placeholder="Search meetings, officials, events..." class="w-full min-w-0 bg-transparent border-0 outline-none text-sm text-[#0f172a] pl-2.5 pr-1" />
-            <button id="mobile-search-clear" type="button" onclick="clearSearch()" class="hidden text-xs font-bold text-[#78716c] px-1.5">✕</button>
-            <button type="submit" aria-label="Search" class="px-2.5 text-[#44403c]"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+            <button id="mobile-search-clear" type="button" onclick="clearSearch()" class="hidden text-xs font-bold text-[#78716c] px-2 min-h-[40px]">✕</button>
+            <button type="submit" aria-label="Search" class="px-3 min-h-[40px] text-[#44403c]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
           </form>
           <div id="mobile-search-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
         </div>
@@ -1967,6 +1988,7 @@
     reelProgress: 18,        // 0..100
     onboardingDismissed: true,
     tuneOpen: false,
+    feedLimit: 4,
     weeklyEmail: '',
     weeklySubscribedTowns: {},
     contextPrompt: null,     // { kind, title, body, cta, townId } shown contextually to guests after save/follow/remind
@@ -2348,15 +2370,15 @@
               <span class="w-4 h-4 rounded-full bg-[#0f766e] text-white inline-flex items-center justify-center text-[10px]">✓</span>
               <span>Our Town Weekly · Active</span>
             </span>
-            <button type="button" onclick="openTownPicker()" class="text-[11px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Switch town</button>
+            <button type="button" onclick="openTownPicker()" class="min-h-[40px] px-2 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Switch town</button>
           </div>
           <div class="font-editorial font-bold text-lg text-[#1c1917] leading-snug">Following ${town.name}, ${town.stateName}</div>
           <p class="text-xs text-[#44403c] leading-relaxed">
             Your Sunday summary of ${town.body} votes, upcoming meetings, and followed topics will be sent to <strong class="text-[#1c1917]">${state.weeklyEmail}</strong>.
           </p>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <button type="button" onclick="openAlertsModal('alerts')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Manage alert preferences →</button>
-            <button type="button" onclick="unsubscribeWeeklyTown('${town.id}')" class="text-[11px] font-semibold text-[#57534e] hover:text-[#b91c1c] underline bg-transparent border-0 p-0 cursor-pointer">Unsubscribe</button>
+            <button type="button" onclick="openAlertsModal('alerts')" class="min-h-[40px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Manage alert preferences →</button>
+            <button type="button" onclick="unsubscribeWeeklyTown('${town.id}')" class="min-h-[40px] px-2 text-xs font-semibold text-[#57534e] hover:text-[#b91c1c] underline bg-transparent border-0 cursor-pointer">Unsubscribe</button>
           </div>
         </section>`;
     }
@@ -2364,8 +2386,8 @@
     return `
       <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Follow ${town.name} with Our Town Weekly">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-[#0f766e] bg-white px-2 py-0.5 rounded-full border border-[#99f6e4]">Our Town Weekly · Free</span>
-          <button type="button" onclick="openTownPicker()" class="text-[11px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Change town</button>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#0f766e] bg-white px-2.5 py-1 rounded-full border border-[#99f6e4]">Our Town Weekly · Free</span>
+          <button type="button" onclick="openTownPicker()" class="min-h-[40px] px-2 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Change town</button>
         </div>
         <div>
           <h2 class="font-editorial font-bold ${isInline ? 'text-xl' : 'text-[19px]'} text-[#1c1917] leading-tight">Stay informed about your town</h2>
@@ -2374,11 +2396,12 @@
         <p class="text-xs text-[#44403c] leading-relaxed">
           Get a free weekly summary of local decisions, upcoming meetings and issues that affect your community.
         </p>
-        <form onsubmit="subscribeWeeklyTown(event,'${town.id}','${inputId}')" class="${isInline ? 'flex flex-col sm:flex-row gap-2 phone-stack' : 'space-y-2'}">
+        <form onsubmit="subscribeWeeklyTown(event,'${town.id}','${inputId}')" class="${isInline ? 'flex flex-col sm:flex-row gap-2.5 phone-stack' : 'space-y-2.5'}">
           <label for="${inputId}" class="sr-only">Your email address</label>
           <input id="${inputId}" type="email" required value="${state.weeklyEmail || ''}" placeholder="Your email address"
-            class="${isInline ? 'flex-1 min-w-0' : 'w-full'} h-10 px-3 rounded-[10px] bg-white border border-[#99f6e4] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
-          <button type="submit" class="c1-btn-primary ${isInline ? 'sm:w-auto w-full shrink-0' : 'w-full'} !min-h-[40px] !text-xs">
+            style="height:44px;min-height:44px"
+            class="${isInline ? 'w-full sm:flex-1 sm:min-w-0' : 'w-full'} h-11 min-h-[44px] px-3.5 rounded-[10px] bg-white border border-[#99f6e4] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-[15px] text-[#0f172a]" />
+          <button type="submit" style="min-height:44px" class="c1-btn-primary ${isInline ? 'sm:w-auto w-full shrink-0' : 'w-full'} !min-h-[44px] !text-sm">
             Follow my town — free
           </button>
         </form>
@@ -2730,13 +2753,13 @@
       if (state.user) {
         mSlot.innerHTML = `
           <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-label="Account profile for ${state.user.name}"
-            style="width:34px;height:34px;border-radius:50%;border:2px solid #0d9488;background:#f0fdfa;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:11px;color:#0f766e;cursor:pointer;flex-shrink:0">
+            style="width:40px;height:40px;border-radius:50%;border:2px solid #0d9488;background:#f0fdfa;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:#0f766e;cursor:pointer;flex-shrink:0">
             ${state.user.initials}
           </button>
           ${renderProfileMenuHtml()}`;
       } else {
         mSlot.innerHTML = `
-          <button type="button" onclick="state.authContextMsg='';openAuthModal('login')" class="inline-flex items-center gap-1 h-8 px-2.5 rounded-[10px] bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer whitespace-nowrap">
+          <button type="button" onclick="state.authContextMsg='';openAuthModal('login')" class="inline-flex items-center justify-center gap-1 h-10 px-3.5 rounded-[10px] bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer whitespace-nowrap">
             Sign in
           </button>`;
       }
@@ -2875,7 +2898,6 @@
       : '';
     const pct = getPostPct(p.id);
     const activeCaption = getCaptionForProgress(p.transcript, pct);
-    const photoUrl = getTopicPhoto(p.topic);
 
     return `
       <div class="feed-swipe-wrap" data-swipe-post="${p.id}">
@@ -2890,7 +2912,7 @@
         ${reasonText ? `<div class="px-4 sm:px-5 pt-2.5 pb-0 text-xs text-[#57534e] flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span><span>${reasonText}</span></div>` : ''}
 
         <!-- Brand Kit Kicker Row ("Public meeting" tag + prominent meeting date) & Header -->
-        <div class="px-4 sm:px-5 pt-3 pb-2.5 flex items-start justify-between gap-3">
+        <div class="px-4 sm:px-5 pt-3 pb-2 flex items-start justify-between gap-3">
           <div class="min-w-0 flex-1 space-y-1.5">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span class="story-card__tag story-card__tag--meeting">
@@ -2900,13 +2922,13 @@
               <span class="font-mono-civic text-[11px] font-bold text-[#1c1917] bg-[#f5f5f4] px-2 py-0.5 rounded">${p.when}</span>
               <span class="font-card-tag text-[11px] uppercase tracking-[0.08em] text-[#57534e]">${p.topic}</span>
             </div>
-            <div class="flex items-center gap-2.5">
-              <button type="button" onclick="setView('town',{townId:'${p.townId}'})" class="w-8 h-8 rounded-full bg-[#f0fdfa] border border-[#0d9488]/40 text-[#0f766e] font-mono-civic font-bold text-xs flex items-center justify-center shrink-0 hover:bg-[#ccfbf1] transition cursor-pointer" title="Open ${p.place} broadsheet">${p.initials}</button>
-              <div class="min-w-0">
-                <button type="button" onclick="setView('town',{townId:'${p.townId}'})" class="font-bold text-[14.5px] text-[#1c1917] hover:text-[#0f766e] text-left truncate block max-w-full bg-transparent border-0 p-0 cursor-pointer">${p.body}</button>
-                <div class="text-xs text-[#57534e] truncate">${p.place} · <span class="font-mono-civic font-semibold text-[#1c1917]">${p.watchTime}</span></div>
-              </div>
-            </div>
+            <button type="button" onclick="setView('town',{townId:'${p.townId}'})" class="w-full min-h-[44px] flex items-center gap-2.5 text-left bg-transparent border-0 p-0 cursor-pointer group">
+              <span class="w-9 h-9 rounded-full bg-[#f0fdfa] border border-[#0d9488]/40 text-[#0f766e] font-mono-civic font-bold text-xs flex items-center justify-center shrink-0 group-hover:bg-[#ccfbf1] transition">${p.initials}</span>
+              <span class="min-w-0">
+                <span class="font-bold text-[15px] text-[#1c1917] group-hover:text-[#0f766e] truncate block">${p.body}</span>
+                <span class="text-xs text-[#57534e] truncate block">${p.place} · <span class="font-mono-civic font-semibold text-[#1c1917]">${p.watchTime}</span></span>
+              </span>
+            </button>
           </div>
           ${renderVoteBar(p)}
         </div>
@@ -2922,103 +2944,89 @@
               <span>${p.eyebrow}</span>
             </div>` : ''}
 
-          <!-- Prominent Verified Official Source & Date Provenance Bar -->
-          <button type="button" onclick="openRecordModal('${p.id}','transcript')" class="mt-3 w-full text-left px-3 py-2 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#99f6e4] flex flex-wrap items-center justify-between gap-2 transition cursor-pointer">
+          <!-- Prominent Verified Official Source & Date Provenance Bar (44px comfortable tap target) -->
+          <button type="button" onclick="openRecordModal('${p.id}','transcript')" class="mt-3 w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#99f6e4] flex flex-wrap items-center justify-between gap-2 transition cursor-pointer">
             <span class="text-xs text-[#44403c] flex items-center gap-1.5 min-w-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" class="shrink-0" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" class="shrink-0" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
               <span class="truncate"><strong class="text-[#1c1917]">Official source:</strong> ${p.source} · ${p.when}</span>
             </span>
-            <span class="text-[11px] font-bold text-[#0f766e] shrink-0">Verify record →</span>
+            <span class="text-xs font-bold text-[#0f766e] shrink-0">Verify record →</span>
           </button>
 
-          <!-- Contextual Follow Controls (Town + Topic) -->
+          <!-- Contextual Follow Controls (40px comfortable tap targets; avoid repeating active town Follow button) -->
           <div class="flex flex-wrap items-center gap-2 mt-2.5">
-            ${postTown ? `
-              <button type="button" onclick="toggleFollowTown('${p.townId}')" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border transition cursor-pointer ${isPostTownFollowed ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#0f766e] border-[#0f766e] hover:bg-[#f0fdfa]'}">
+            ${postTown && !isMyTown ? `
+              <button type="button" onclick="toggleFollowTown('${p.townId}')" class="inline-flex items-center gap-1 min-h-[40px] text-xs font-bold px-3.5 rounded-full border transition cursor-pointer ${isPostTownFollowed ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#0f766e] border-[#0f766e] hover:bg-[#f0fdfa]'}">
                 <span>${isPostTownFollowed ? '✓ Following ' + postTownName : '+ Follow ' + postTownName}</span>
               </button>` : ''}
-            <button type="button" onclick="toggleTopic('${p.topic}')" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border transition cursor-pointer ${isTopicFollowed ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-[#fafaf9] text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488] hover:text-[#0f766e]'}">
-              <span>${isTopicFollowed ? '✓ ' + p.topic : '+ Follow ' + p.topic}</span>
+            <button type="button" onclick="toggleTopic('${p.topic}')" class="inline-flex items-center gap-1 min-h-[40px] text-xs font-bold px-3.5 rounded-full border transition cursor-pointer ${isTopicFollowed ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-[#fafaf9] text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488] hover:text-[#0f766e]'}">
+              <span>${isTopicFollowed ? '✓ Following ' + p.topic : '+ Follow ' + p.topic}</span>
             </button>
           </div>
         </div>
 
-        <!-- Interactive Civic Meeting Video Stage with Official Brand Kit Topic Illustration & CC0 Credit -->
-        <div class="story-stage relative aspect-video bg-[#0a141e] overflow-hidden select-none">
-          <img class="story-stage__picture" src="${photoUrl}" alt="" loading="lazy" />
+        <!-- Official Municipal Archive Meeting Clip Stage (Authentic archival broadcast frame — no AI illustration labels) -->
+        <div class="story-stage relative aspect-video civic-video-bg overflow-hidden select-none border-y border-[#1f2937]/20">
+          <!-- Subtle Archival Broadcast Watermark & Chamber Seal -->
+          <div class="absolute inset-0 pointer-events-none opacity-[0.07] flex items-center justify-center" aria-hidden="true">
+            <svg width="210" height="210" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="0.9"><path d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18"/></svg>
+          </div>
           <div class="story-stage__scrim" aria-hidden="true"></div>
 
-          <!-- Mandatory Brand Kit AI Illustration Credit -->
-          <p class="story-stage__credit">AI illustration, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">CC0</a>, via Google Gemini</p>
-
-          <!-- Top Broadcast Overlay + Mute & Speed Controls -->
+          <!-- Top Official Archive Bar -->
           <div class="absolute top-2.5 left-3 right-3 flex items-center justify-between gap-2 z-20">
-            <span class="inline-flex items-center gap-1.5 bg-black/70 backdrop-blur-sm text-white text-[11px] font-mono-civic px-2.5 py-1 rounded-md border border-white/15 pointer-events-none">
-              <span class="w-2 h-2 rounded-full ${isPlaying ? 'bg-[#22c55e]' : 'bg-[#a8a29e]'}"></span>
+            <span class="inline-flex items-center gap-1.5 bg-black/65 backdrop-blur-sm text-white text-[11px] font-mono-civic px-2.5 py-1 rounded-md border border-white/15 pointer-events-none">
+              <span class="w-2 h-2 rounded-full ${isPlaying ? 'bg-[#22c55e]' : 'bg-[#5eead4]'}"></span>
               <span>${p.badge}</span>
             </span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="event.stopPropagation();cyclePlaybackSpeed()" title="Change playback speed" class="px-2 py-0.5 rounded bg-black/70 hover:bg-black/90 border border-white/15 text-[11px] font-mono-civic font-bold text-[#5eead4] transition cursor-pointer">${state.playbackSpeed}×</button>
-              <button type="button" onclick="event.stopPropagation();toggleGlobalMute()" aria-label="${state.muted ? 'Unmute' : 'Mute'}" title="${state.muted ? 'Unmute' : 'Mute'}" class="px-2 py-0.5 rounded bg-black/70 hover:bg-black/90 border border-white/15 text-[11px] font-bold text-white transition cursor-pointer">${state.muted ? '🔇' : '🔊'}</button>
-              <div class="hidden sm:flex items-end gap-0.5 h-5 px-2 py-1 rounded bg-black/60 ${isPlaying && !state.muted ? '' : 'wave-paused'}" aria-hidden="true">
-                <span class="wave-bar h-full" style="animation-delay:0s"></span>
-                <span class="wave-bar h-full" style="animation-delay:.18s"></span>
-                <span class="wave-bar h-full" style="animation-delay:.36s"></span>
-              </div>
-            </div>
+            ${isPlaying ? `
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="event.stopPropagation();cyclePlaybackSpeed()" aria-label="Playback speed ${state.playbackSpeed}x" class="min-h-[36px] px-2.5 rounded-lg bg-black/75 hover:bg-black/90 border border-white/20 text-xs font-mono-civic font-bold text-[#5eead4] transition cursor-pointer">${state.playbackSpeed}×</button>
+                <button type="button" onclick="event.stopPropagation();toggleGlobalMute()" aria-label="${state.muted ? 'Unmute' : 'Mute'}" class="min-h-[36px] px-2.5 rounded-lg bg-black/75 hover:bg-black/90 border border-white/20 text-xs font-bold text-white transition cursor-pointer">${state.muted ? '🔇' : '🔊'}</button>
+              </div>` : `
+              <span class="text-[10px] font-mono-civic uppercase tracking-wider text-white/80 bg-black/50 px-2 py-1 rounded border border-white/10 pointer-events-none">Public archive</span>`}
           </div>
 
-          <!-- Center Play / Chamber Stage -->
-          <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" aria-label="${isPlaying ? 'Pause' : 'Play'} meeting video for ${p.headline}"
-            class="absolute inset-0 z-10 w-full h-full flex flex-col items-center justify-center gap-1.5 pb-12 cursor-pointer group bg-transparent border-0">
-            <span class="w-13 h-13 p-3.5 rounded-full bg-black/55 group-hover:bg-[#0f766e]/95 border-2 border-white/90 flex items-center justify-center transition transform group-hover:scale-105 shadow-lg">
+          <!-- Center Play / Pause Stage -->
+          <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" aria-label="${isPlaying ? 'Pause' : 'Play'} meeting clip for ${p.headline}"
+            class="absolute inset-0 z-10 w-full h-full flex flex-col items-center justify-center gap-2 pb-12 cursor-pointer group bg-transparent border-0">
+            <span class="w-14 h-14 rounded-full bg-[#0f766e]/90 group-hover:bg-[#115e59] border-2 border-white/95 flex items-center justify-center transition transform group-hover:scale-105 shadow-xl">
               ${isPlaying
                 ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
                 : '<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>'}
             </span>
-            <span class="text-[11px] font-semibold text-white/95 bg-black/55 px-2.5 py-0.5 rounded-full">
-              ${isPlaying ? `Playing ${state.playbackSpeed}× · ${activeCaption.speaker}` : `Play clip (${p.watchTime})`}
+            <span class="text-xs font-semibold text-white bg-black/65 px-3 py-1 rounded-full border border-white/15">
+              ${isPlaying ? `Playing ${state.playbackSpeed}× · ${activeCaption.speaker}` : `Play official clip (${p.watchTime})`}
             </span>
           </button>
 
-          <!-- Live Rolling Caption + Scrubbable Timeline + Clickable Chapters -->
-          <div class="absolute left-3 right-3 bottom-2 z-20 space-y-1.5">
-            <div id="feed-caption-${p.id}" class="bg-black/80 backdrop-blur-sm text-[#f5f5f4] text-xs leading-snug px-2.5 py-1.5 rounded-lg border border-white/15 line-clamp-2 pointer-events-none">
+          <!-- Live Rolling Caption + Scrubbable Timeline -->
+          <div class="absolute left-3 right-3 bottom-2.5 z-20 space-y-1.5">
+            <div id="feed-caption-${p.id}" class="bg-black/80 backdrop-blur-sm text-[#f5f5f4] text-xs leading-snug px-3 py-1.5 rounded-lg border border-white/15 line-clamp-2 pointer-events-none">
               <span class="font-mono-civic text-[#5eead4] mr-1">${activeCaption.t}</span>
               <span class="font-bold text-white">${activeCaption.speaker}:</span> ${activeCaption.text}
             </div>
-            <!-- Interactive Scrub Bar -->
-            <div class="relative h-4 flex items-center">
-              <div class="w-full h-1.5 bg-white/30 rounded-full overflow-hidden pointer-events-none">
-                <div id="feed-bar-${p.id}" class="h-full bg-[#0d9488] rounded-full transition-all duration-150" style="width:${pct}%"></div>
-              </div>
-              <input type="range" min="0" max="100" value="${pct}" aria-label="Scrub meeting timeline"
-                oninput="scrubPostVideo('${p.id}',this.value)"
-                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
-            </div>
-            <!-- Clickable Chapter Jump Pills -->
-            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-              ${p.chapters.map(ch => `
-                <button type="button" onclick="jumpPostChapter('${p.id}',${ch.pct},'${ch.label.replace(/'/g, "\\'")}','${ch.time}')"
-                  class="shrink-0 text-[10px] font-mono-civic px-2 py-0.5 rounded bg-black/70 hover:bg-[#0f766e] text-white/95 border border-white/15 transition cursor-pointer">
-                  ${ch.time} ${ch.label}
-                </button>`).join('')}
-            </div>
+            ${isPlaying ? `
+              <div class="relative h-5 flex items-center">
+                <div class="w-full h-1.5 bg-white/30 rounded-full overflow-hidden pointer-events-none">
+                  <div id="feed-bar-${p.id}" class="h-full bg-[#0d9488] rounded-full transition-all duration-150" style="width:${pct}%"></div>
+                </div>
+                <input type="range" min="0" max="100" value="${pct}" aria-label="Scrub meeting timeline"
+                  oninput="scrubPostVideo('${p.id}',this.value)"
+                  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+              </div>` : ''}
           </div>
         </div>
 
-        <!-- Card Action Bar -->
-        <div class="px-2.5 py-2 border-t border-[#e7e5e4] flex items-center gap-1">
-          <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" class="flex-1 py-2 px-2 rounded-[10px] text-xs sm:text-[13px] font-bold border-0 cursor-pointer ${isPlaying ? 'text-[#0f766e] bg-[#f0fdfa]' : 'text-[#44403c] bg-transparent hover:bg-[#f5f5f4]'} transition flex items-center justify-center gap-1.5">
-            <span>${isPlaying ? 'Pause' : 'Watch ' + p.watchTime}</span>
+        <!-- Card Action Bar (3 Spacious 44px Tap Targets) -->
+        <div class="px-3 py-2 border-t border-[#e7e5e4] grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="openRecordModal('${p.id}','overview')" class="min-h-[44px] px-2 rounded-[10px] text-[13px] font-bold text-[#1c1917] bg-[#fafaf9] hover:bg-[#f0fdfa] hover:text-[#0f766e] border border-[#e7e5e4] transition flex items-center justify-center cursor-pointer">
+            Decision record
           </button>
-          <button type="button" onclick="openRecordModal('${p.id}','overview')" class="flex-1 py-2 px-2 rounded-[10px] text-xs sm:text-[13px] font-bold text-[#44403c] bg-transparent border-0 hover:bg-[#f5f5f4] transition flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>Decision record</span>
-          </button>
-          <button type="button" onclick="toggleSavePost('${p.id}')" aria-label="Save decision" class="py-2 px-2.5 rounded-[10px] text-xs sm:text-[13px] font-bold border-0 cursor-pointer ${isSaved ? 'text-[#0f766e] bg-[#f0fdfa]' : 'text-[#57534e] bg-transparent hover:bg-[#f5f5f4]'} transition">
+          <button type="button" onclick="toggleSavePost('${p.id}')" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Remove saved decision' : 'Save decision'}" class="min-h-[44px] px-2 rounded-[10px] text-[13px] font-bold border transition flex items-center justify-center cursor-pointer ${isSaved ? 'text-[#0f766e] bg-[#f0fdfa] border-[#0f766e]' : 'text-[#44403c] bg-transparent border-transparent hover:bg-[#f5f5f4]'}">
             ${isSaved ? 'Saved ★' : 'Save'}
           </button>
-          <button type="button" onclick="showToast('Shareable decision link copied')" aria-label="Share" class="py-2 px-2.5 rounded-[10px] text-xs sm:text-[13px] font-bold text-[#57534e] bg-transparent border-0 hover:bg-[#f5f5f4] transition cursor-pointer">
+          <button type="button" onclick="showToast('Shareable decision link copied')" aria-label="Share decision" class="min-h-[44px] px-2 rounded-[10px] text-[13px] font-bold text-[#44403c] bg-transparent border-0 hover:bg-[#f5f5f4] transition flex items-center justify-center cursor-pointer">
             Share
           </button>
         </div>
@@ -3089,7 +3097,7 @@
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">${kicker}</div>
             <div class="font-editorial font-bold text-lg text-[#1c1917] leading-tight">${heading}</div>
           </div>
-          <button type="button" onclick="setView('reels',{reelIndex:${startIdx}})" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer">See all (${ordered.length}) →</button>
+          <button type="button" onclick="setView('reels',{reelIndex:${startIdx}})" class="min-h-[40px] px-2 text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer inline-flex items-center">See all (${ordered.length}) →</button>
         </div>
         <div onscroll="updateMobileShelfDots(this)" class="reels-snap-rail flex gap-2.5 overflow-x-auto no-scrollbar pb-1.5 pr-4">
           ${slice.map((r, offset) => {
@@ -3118,7 +3126,7 @@
               <span class="w-1.5 h-1.5 rounded-full bg-[#d6d3d1] transition-all"></span>
               <span class="w-1.5 h-1.5 rounded-full bg-[#d6d3d1] transition-all"></span>
             </div>
-            <span class="text-[11px] text-[#57534e] font-semibold">← Swipe cards · Tap to play</span>
+            <span class="text-[11px] text-[#57534e] font-semibold">Tap any clip to play</span>
           </div>` : ''}
       </section>`;
   }
@@ -3126,17 +3134,17 @@
   function renderInlineMobilePromo() {
     const town = TOWNS[state.townId];
     return `
-      <section class="inline-mobile-modules hidden bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">More civic tools</div>
+      <section class="inline-mobile-modules hidden bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-1">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e] pb-1">More civic tools</div>
         <div class="divide-y divide-[#efedea]">
-          <button type="button" onclick="openTaxModal()" class="w-full py-2.5 flex items-center justify-between gap-3 text-left bg-transparent border-0 cursor-pointer group">
+          <button type="button" onclick="openTaxModal()" class="w-full min-h-[48px] py-2 flex items-center justify-between gap-3 text-left bg-transparent border-0 cursor-pointer group">
             <div>
               <div class="font-bold text-sm text-[#1c1917] group-hover:text-[#0f766e]">Where your ${town.name} taxes go</div>
               <div class="text-xs text-[#57534e]">Quick local tax breakdown estimate</div>
             </div>
             <span class="text-[#0f766e] font-bold text-sm">→</span>
           </button>
-          <button type="button" onclick="setView('maps')" class="w-full pt-2.5 flex items-center justify-between gap-3 text-left bg-transparent border-0 cursor-pointer group">
+          <button type="button" onclick="setView('maps')" class="w-full min-h-[48px] py-2 flex items-center justify-between gap-3 text-left bg-transparent border-0 cursor-pointer group">
             <div>
               <div class="font-bold text-sm text-[#1c1917] group-hover:text-[#0f766e]">Explore national Maps</div>
               <div class="text-xs text-[#57534e]">Meetings, data centers &amp; Flock cameras by state</div>
@@ -3401,17 +3409,18 @@
               <div class="text-xs font-bold text-[#0f766e]">✓ ${cp.title}</div>
               <p class="text-xs text-[#44403c] mt-0.5 leading-snug">${cp.body}</p>
             </div>
-            <button type="button" onclick="dismissContextPrompt()" aria-label="Dismiss message" class="w-7 h-7 rounded-full hover:bg-[#ccfbf1] text-[#57534e] font-bold text-xs flex items-center justify-center bg-transparent border-0 cursor-pointer shrink-0">✕</button>
+            <button type="button" onclick="dismissContextPrompt()" aria-label="Dismiss message" class="w-9 h-9 rounded-full hover:bg-[#ccfbf1] text-[#57534e] font-bold text-xs flex items-center justify-center bg-transparent border-0 cursor-pointer shrink-0">✕</button>
           </div>
-          <form onsubmit="subscribeWeeklyTown(event,'${targetTownId}','${inputId}')" class="flex flex-col sm:flex-row gap-2 phone-stack">
+          <form onsubmit="subscribeWeeklyTown(event,'${targetTownId}','${inputId}')" class="flex flex-col sm:flex-row gap-2.5 phone-stack">
             <label for="${inputId}" class="sr-only">Your email address</label>
             <input id="${inputId}" type="email" required value="${state.weeklyEmail || ''}" placeholder="Your email address"
-              class="flex-1 min-w-0 h-9 px-3 rounded-[10px] bg-white border border-[#99f6e4] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-xs text-[#0f172a]" />
-            <button type="submit" class="c1-btn-primary !min-h-[36px] !px-3.5 !text-xs whitespace-nowrap shrink-0">Get Our Town Weekly — free</button>
+              style="height:44px;min-height:44px"
+              class="w-full sm:flex-1 sm:min-w-0 h-11 min-h-[44px] px-3.5 rounded-[10px] bg-white border border-[#99f6e4] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-[15px] text-[#0f172a]" />
+            <button type="submit" style="min-height:44px" class="c1-btn-primary !min-h-[44px] !px-4 !text-sm whitespace-nowrap shrink-0">Get Our Town Weekly — free</button>
           </form>
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57534e]">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534e]">
             <span>No spam. Nonpartisan. Unsubscribe anytime.</span>
-            <button type="button" onclick="openContextualRegister()" class="font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Or create free account →</button>
+            <button type="button" onclick="openContextualRegister()" class="min-h-[36px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Or create free account →</button>
           </div>
         </section>`;
     }
@@ -3423,8 +3432,8 @@
           <p class="text-xs text-[#44403c] mt-0.5 leading-snug">${cp.body}</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="openContextualRegister()" class="c1-btn-primary !min-h-[34px] !px-3.5 !text-xs whitespace-nowrap">${cp.cta}</button>
-          <button type="button" onclick="dismissContextPrompt()" aria-label="Dismiss message" class="w-7 h-7 rounded-full hover:bg-[#ccfbf1] text-[#57534e] font-bold text-xs flex items-center justify-center bg-transparent border-0 cursor-pointer">✕</button>
+          <button type="button" onclick="openContextualRegister()" class="c1-btn-primary !min-h-[40px] !px-4 !text-xs whitespace-nowrap">${cp.cta}</button>
+          <button type="button" onclick="dismissContextPrompt()" aria-label="Dismiss message" class="w-9 h-9 rounded-full hover:bg-[#ccfbf1] text-[#57534e] font-bold text-xs flex items-center justify-center bg-transparent border-0 cursor-pointer">✕</button>
         </div>
       </section>`;
   }
@@ -3441,6 +3450,8 @@
       ? (state.searchScope === 'Decisions' ? searchRes.decisions : searchRes.meetings)
       : getFilteredFeed();
     const prioritizedReels = getPrioritizedReels();
+    const visiblePosts = isSearchMode ? posts : posts.slice(0, state.feedLimit);
+    const remainingCount = Math.max(0, posts.length - visiblePosts.length);
 
     const scopes = ['All', 'Officials', 'Meetings', 'Events', 'Decisions', 'Towns', 'Topics', 'Nonprofits'];
     const filterTabs = [
@@ -3461,22 +3472,32 @@
           feedCardsHtml += `
             <div class="flex items-center justify-between px-1 pt-1">
               <h3 class="text-xs font-bold uppercase tracking-wider text-[#57534e]">${state.searchScope === 'Decisions' ? 'Official Decisions' : 'Recorded Meetings & Votes'} (${posts.length})</h3>
-              <span class="text-[11px] text-[#78716c]">Playable video &amp; roll-call records</span>
+              <span class="text-[11px] text-[#78716c]">Playable clips &amp; roll-call records</span>
             </div>`;
           posts.forEach(p => { feedCardsHtml += renderPostCard(p); });
         }
       }
     } else {
-      posts.forEach((p, idx) => {
+      const weeklySlotIdx = Math.min(1, visiblePosts.length - 1);
+      visiblePosts.forEach((p, idx) => {
         feedCardsHtml += renderPostCard(p);
-        if (idx === 0) {
+        // Show >1 local decision (Decisions #1 & #2) before presenting the 44px Our Town Weekly signup card on mobile
+        if (idx === weeklySlotIdx) {
           feedCardsHtml += `<div class="inline-mobile-modules hidden">${renderWeeklySignupCard(town, 'inline')}</div>`;
         }
-        if (idx === 1) {
-          feedCardsHtml += renderInlineMobileReelsShelf(0, 6, `Reels · ${town.name} & top votes`, 'Watch short meeting clips');
+        if (idx === 2) {
+          feedCardsHtml += renderInlineMobileReelsShelf(0, 5, `Reels · ${town.name} & top votes`, 'Watch short meeting clips');
         }
-        if (idx === 2) feedCardsHtml += renderInlineMobilePromo();
       });
+      if (remainingCount > 0) {
+        feedCardsHtml += `
+          <div class="pt-1">
+            <button type="button" onclick="state.feedLimit+=6;renderAll()" class="w-full min-h-[44px] px-4 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-sm font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
+              Show ${remainingCount} more decision${remainingCount === 1 ? '' : 's'}
+            </button>
+          </div>`;
+      }
+      feedCardsHtml += renderInlineMobilePromo();
     }
 
     if (!feedCardsHtml) {
@@ -3485,8 +3506,8 @@
           <div class="font-editorial font-bold text-xl text-[#1c1917]">No matching ${state.searchScope === 'All' ? 'items' : state.searchScope.toLowerCase()} for “${q}”</div>
           <p class="text-sm text-[#57534e]">Try switching the search type to <strong>All</strong>, or search for "Data centers", "Flock", "Hearing", "Lowe", or "Water".</p>
           <div class="flex flex-wrap justify-center gap-2 pt-1">
-            ${state.searchScope !== 'All' ? `<button type="button" onclick="handleSearchScopeChange('All')" class="px-4 py-2 rounded-full bg-[#1c1917] text-white text-xs font-bold">Search across All types</button>` : ''}
-            <button type="button" onclick="clearSearch()" class="px-4 py-2 rounded-full bg-[#0f766e] text-white text-xs font-bold">Reset search</button>
+            ${state.searchScope !== 'All' ? `<button type="button" onclick="handleSearchScopeChange('All')" class="min-h-[44px] px-5 rounded-full bg-[#1c1917] text-white text-xs font-bold cursor-pointer">Search across All types</button>` : ''}
+            <button type="button" onclick="clearSearch()" class="min-h-[44px] px-5 rounded-full bg-[#0f766e] text-white text-xs font-bold cursor-pointer">Reset search</button>
           </div>
         </section>`;
     }
@@ -3502,7 +3523,7 @@
         <div class="feed-grid">
 
           <!-- LEFT RAIL (Desktop): Town Context + Topic Follows + Saved -->
-          <aside class="feed-rail-left sticky top-[116px] space-y-4">
+          <aside class="feed-rail-left sticky top-[78px] space-y-4">
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Your town</span>
@@ -3526,7 +3547,7 @@
                   return `
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-xs font-semibold text-[#1c1917] truncate">${t}</span>
-                      <button type="button" onclick="toggleTopic('${t}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition shrink-0 cursor-pointer ${on ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#f5f5f4] text-[#44403c] border-[#e7e5e4] hover:border-[#0d9488] hover:text-[#0f766e]'}">
+                      <button type="button" onclick="toggleTopic('${t}')" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition shrink-0 cursor-pointer ${on ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#f5f5f4] text-[#44403c] border-[#e7e5e4] hover:border-[#0d9488] hover:text-[#0f766e]'}">
                         ${on ? 'Following' : '+ Follow'}
                       </button>
                     </div>`;
@@ -3550,20 +3571,13 @@
           <main class="min-w-0 space-y-3.5">
             ${renderContextPromptBanner()}
 
-            <!-- Compact 5-Second Value Header + Single Primary CTA (Follow Town) + Neutral Filters -->
-            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+            <!-- Compact 5-Second Value Header + Calm In-Page "Find your town" Strip + Primary CTA -->
+            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
               <div class="feed-header-row">
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <h1 class="font-editorial font-bold text-[19px] sm:text-[24px] leading-snug text-[#1c1917]">
-                      ${isSearchMode ? (q ? `Search: “${q}”` : `Browse ${state.searchScope}`) : `See what ${town.name} is deciding`}
-                    </h1>
-                    ${!isSearchMode ? `
-                      <button type="button" onclick="openTownPicker()" aria-label="Change town from ${town.name}, ${town.state}" class="hidden sm:inline-flex phone-hide items-center gap-1 px-2 py-0.5 rounded-full bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-[11px] font-bold text-[#44403c] hover:text-[#0f766e] transition cursor-pointer shrink-0">
-                        <span>${town.state}</span>
-                        <span>▾</span>
-                      </button>` : ''}
-                  </div>
+                  <h1 class="font-editorial font-bold text-[20px] sm:text-[24px] leading-snug text-[#1c1917]">
+                    ${isSearchMode ? (q ? `Search: “${q}”` : `Browse ${state.searchScope}`) : `See what ${town.name} is deciding`}
+                  </h1>
                   <p class="text-xs text-[#57534e] mt-0.5 leading-snug">
                     ${isSearchMode
                       ? `Filtering by <strong>${state.searchScope}</strong> · switch types below or refine above.`
@@ -3571,8 +3585,8 @@
                   </p>
                 </div>
                 ${isSearchMode
-                  ? `<button type="button" onclick="clearSearch()" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer self-start sm:self-center">Back to Feed</button>`
-                  : `<button type="button" onclick="${isWeeklySub ? "openAlertsModal('alerts')" : isTownFollowed ? 'focusWeeklySignup()' : `toggleFollowTown('${town.id}')`}" class="feed-header-cta shrink-0 ${isTownFollowed ? 'inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-[10px] bg-[#f0fdfa] border border-[#0f766e] text-[#0f766e] text-xs font-bold cursor-pointer' : 'c1-btn-primary !min-h-[36px] !px-3.5 !text-xs'}">
+                  ? `<button type="button" onclick="clearSearch()" class="min-h-[40px] text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer self-start sm:self-center">Back to Feed</button>`
+                  : `<button type="button" onclick="${isWeeklySub ? "openAlertsModal('alerts')" : isTownFollowed ? 'focusWeeklySignup()' : `toggleFollowTown('${town.id}')`}" class="feed-header-cta shrink-0 ${isTownFollowed ? 'inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] rounded-[10px] bg-[#f0fdfa] border border-[#0f766e] text-[#0f766e] text-sm font-bold cursor-pointer' : 'c1-btn-primary !min-h-[44px] !px-4 !text-sm'}">
                       ${isWeeklySub ? `✓ Following · Weekly on` : isTownFollowed ? `✓ Following · Get Weekly` : `+ Follow ${town.name}`}
                     </button>`}
               </div>
@@ -3586,7 +3600,7 @@
                       const active = state.searchScope === sc;
                       return `
                         <button type="button" role="tab" aria-selected="${active}" onclick="handleSearchScopeChange('${sc}')"
-                          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
+                          class="shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
                           <span>${sc}</span>
                           <span class="text-[10px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-white text-[#0f766e]'}">${cnt}</span>
                         </button>`;
@@ -3594,55 +3608,53 @@
                   </div>
                 </div>
               ` : `
-                <!-- Neutral Feed Filter Tabs + Optional Compact Tune Drawer Toggle -->
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="Feed filter">
+                <!-- Calm In-Page "Find your town" Step (Low-pressure, zero blocking popup) -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5" aria-label="Find your town">
+                  <button type="button" onclick="useMyLocation()" class="shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] transition cursor-pointer">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+                    <span>Use my location</span>
+                  </button>
+                  ${Object.values(TOWNS).map(t => `
+                    <button type="button" onclick="selectTown('${t.id}')"
+                      class="shrink-0 min-h-[40px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${t.id === state.townId ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                      ${t.name}, ${t.state}
+                    </button>`).join('')}
+                </div>
+
+                <!-- Neutral Feed Filter Tabs + Optional Compact Tune Drawer Toggle (Comfortable 40px tap targets) -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-[#efedea]" role="tablist" aria-label="Feed filter">
                   ${filterTabs.map(tab => {
                     const active = state.feedFilter === tab.id;
                     return `
-                      <button type="button" role="tab" aria-selected="${active}" onclick="state.feedFilter='${tab.id.replace(/'/g, "\\'")}';renderAll()"
-                        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                      <button type="button" role="tab" aria-selected="${active}" onclick="state.feedFilter='${tab.id.replace(/'/g, "\\'")}';state.feedLimit=4;renderAll()"
+                        class="shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
                         <span>${tab.id}</span>
                         <span class="text-[10px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${tab.count}</span>
                       </button>`;
                   }).join('')}
                   <button type="button" onclick="state.tuneOpen=!state.tuneOpen;renderAll()" aria-expanded="${state.tuneOpen}"
-                    class="shrink-0 ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${state.tuneOpen ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0d9488]' : 'bg-[#fafaf9] text-[#57534e] border-[#e7e5e4] hover:border-[#0d9488]'}">
-                    <span>Tune (${followedTopicCount})</span>
+                    class="shrink-0 ml-auto inline-flex items-center gap-1 min-h-[40px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${state.tuneOpen ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0d9488]' : 'bg-[#fafaf9] text-[#57534e] border-[#e7e5e4] hover:border-[#0d9488]'}">
+                    <span>Topics (${followedTopicCount})</span>
                     <span>${state.tuneOpen ? '▴' : '▾'}</span>
                   </button>
                 </div>
 
                 ${state.tuneOpen ? `
-                  <!-- Optional Compact Personalization Tray (Collapsed by default so first decision shows immediately) -->
-                  <div class="pt-2.5 border-t border-[#e7e5e4] space-y-2.5">
-                    <div class="space-y-1">
-                      <div class="flex items-center justify-between text-[11px] font-bold text-[#57534e]">
-                        <span>Switch town</span>
-                        <button type="button" onclick="useMyLocation()" class="text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Use my location</button>
-                      </div>
-                      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                        ${Object.values(TOWNS).map(t => `
-                          <button type="button" onclick="selectTown('${t.id}')"
-                            class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${t.id === state.townId ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
-                            ${t.name}, ${t.state}
-                          </button>`).join('')}
-                      </div>
-                    </div>
-                    <div class="space-y-1">
-                      <div class="text-[11px] font-bold text-[#57534e]">Topics to prioritize</div>
-                      <div class="flex flex-wrap gap-1.5">
-                        ${topics.map(t => {
-                          const on = Boolean(state.followedTopics[t]);
-                          return `<button type="button" onclick="toggleTopic('${t}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">${on ? '✓ ' : '+ '}${t}</button>`;
-                        }).join('')}
-                      </div>
+                  <!-- Optional Compact Topic Tray -->
+                  <div class="pt-2.5 border-t border-[#e7e5e4] space-y-2">
+                    <div class="text-xs font-bold text-[#57534e]">Topics to prioritize in Feed &amp; Reels</div>
+                    <div class="flex flex-wrap gap-2">
+                      ${topics.map(t => {
+                        const on = Boolean(state.followedTopics[t]);
+                        return `<button type="button" onclick="toggleTopic('${t}')" class="min-h-[40px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">${on ? '✓ ' : '+ '}${t}</button>`;
+                      }).join('')}
                     </div>
                   </div>
                 ` : ''}
               `}
             </section>
 
-            <!-- Feed Cards (Immediately visible above the fold on both Desktop and 390px Phone) -->
+            <!-- Feed Cards (Immediately visible above the fold on both Desktop and Phone; 2 local decisions shown first) -->
             <div class="space-y-4">
               ${feedCardsHtml}
             </div>
@@ -3652,7 +3664,7 @@
           </main>
 
           <!-- RIGHT RAIL (Desktop): Primary Conversion (Our Town Weekly) + Local Reels + Quiet Civic Tools -->
-          <aside class="feed-rail-right sticky top-[116px] space-y-4">
+          <aside class="feed-rail-right sticky top-[78px] space-y-4">
             ${renderWeeklySignupCard(town, 'rail')}
 
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
