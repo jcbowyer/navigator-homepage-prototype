@@ -2174,6 +2174,9 @@
 
   function setView(v, opts = {}) {
     state.view = v;
+    if (v !== 'mission' && window.location.hash === '#mission') {
+      try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+    }
     if (opts.reelIndex !== undefined) {
       state.reelIndex = opts.reelIndex;
       state.reelTab = 'for_you';
@@ -2741,11 +2744,36 @@
     }
   }
 
+  function openMissionPage() {
+    if (state.view !== 'mission') {
+      state.missionReturnView = state.view;
+    }
+    state.profileMenuOpen = false;
+    closeAuthModal();
+    document.getElementById('mission-modal')?.classList.add('hidden');
+    state.view = 'mission';
+    if (window.location.hash !== '#mission') {
+      try { history.pushState(null, '', '#mission'); } catch (_) { window.location.hash = 'mission'; }
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    renderAll();
+  }
+
+  function exitMissionPage() {
+    state.view = state.missionReturnView || 'feed';
+    if (window.location.hash === '#mission') {
+      try { history.pushState(null, '', window.location.pathname + window.location.search); } catch (_) { window.location.hash = ''; }
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    renderAll();
+  }
+
   function openMissionModal() {
-    document.getElementById('mission-modal')?.classList.remove('hidden');
+    openMissionPage();
   }
   function closeMissionModal() {
     document.getElementById('mission-modal')?.classList.add('hidden');
+    if (state.view === 'mission') exitMissionPage();
   }
 
   /* =========================
@@ -3493,10 +3521,10 @@
 
     return `
       <div class="bg-[#f0fdfa] border-b border-[#ccfbf1]">
-        <div class="max-w-[1280px] mx-auto px-4 sm:px-5 py-1 flex items-center justify-between gap-2 text-xs">
+        <a href="#mission" onclick="event.preventDefault();openMissionPage()" class="max-w-[1280px] mx-auto px-4 sm:px-5 py-1 flex items-center justify-between gap-2 text-xs no-underline hover:bg-[#e6fffa] transition min-h-[40px]">
           <span class="font-bold text-[#0f766e] leading-snug">A nonprofit, nonpartisan navigator for your local government.</span>
-          <button type="button" onclick="openMissionModal()" class="inline-flex items-center min-h-[40px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0 whitespace-nowrap">Our mission →</button>
-        </div>
+          <span class="inline-flex items-center font-bold text-[#0f766e] underline underline-offset-2 shrink-0 whitespace-nowrap">Our mission →</span>
+        </a>
       </div>
       <div class="max-w-[1280px] mx-auto px-4 sm:px-5 py-4 sm:py-5 app-content-pad">
         <div class="feed-grid">
@@ -6051,6 +6079,95 @@
   });
 
   /* =========================
+     VIEW 6: OUR MISSION PAGE (#mission)
+  ========================= */
+  function renderMissionView() {
+    const town = TOWNS[state.townId];
+    const backLabel = state.missionReturnView === 'maps' ? 'Back to Maps'
+      : state.missionReturnView === 'reels' ? 'Back to Reels'
+      : state.missionReturnView === 'town' ? `Back to ${town.name}`
+      : state.missionReturnView === 'meeting' ? 'Back to Meeting' : 'Back to Feed';
+
+    return `
+      <div class="bg-[#fafaf9] min-h-[calc(100vh-110px)]">
+        <div class="max-w-[820px] mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 app-content-pad">
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" onclick="exitMissionPage()" class="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-xs font-bold text-[#1c1917] transition cursor-pointer">
+              ← ${backLabel}
+            </button>
+            <a href="https://www.communityone.com/about#impact" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 min-h-[40px] text-xs font-bold text-[#0f766e] hover:underline">
+              communityone.com/about ↗
+            </a>
+          </div>
+
+          <!-- Our Impact Hero (Exact Brand Kit Spec) -->
+          <section id="impact" class="text-center max-w-xl mx-auto space-y-3.5 pt-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">
+              501(c)(3) Nonprofit · Nonpartisan
+            </div>
+            <h1 class="font-editorial font-extrabold text-3xl sm:text-5xl text-[#1c1917] leading-tight">Our Impact</h1>
+            <p class="text-base sm:text-lg text-[#44403c] leading-relaxed">
+              One platform connecting residents, leaders, and funders to what's really happening on the ground.
+            </p>
+            <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <a href="https://www.communityone.com/pdf/c1_strategic_plan.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-[44px] px-6 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-bold transition no-underline shadow-sm">
+                View Our Strategic Plan (PDF) ↗
+              </a>
+              <button type="button" onclick="exitMissionPage()" class="c1-btn-signin !min-h-[44px] !px-5 !text-sm">
+                Start Exploring →
+              </button>
+            </div>
+          </section>
+
+          <!-- Our Mission Editorial Card -->
+          <section id="mission" class="bg-white border border-[#e7e5e4] rounded-[18px] p-6 sm:p-9 space-y-4 shadow-[0_1px_3px_rgba(28,25,23,0.04)]">
+            <div class="space-y-1">
+              <h2 class="font-editorial font-bold text-2xl sm:text-3xl text-[#1c1917]">Our Mission</h2>
+              <p class="text-sm font-bold text-[#0f766e]">CommunityOne: One Map for Every Community</p>
+            </div>
+            <p class="text-[15px] sm:text-base text-[#0f172a] leading-relaxed">
+              Every person deserves to find the help they need and have a voice in the decisions that shape their lives. But public resources are scattered, gaps go unseen, and communities are left navigating alone.
+            </p>
+            <p class="text-[15px] sm:text-base text-[#0f172a] leading-relaxed">
+              CommunityOne changes that. One platform connects residents, leaders, and funders to what's really happening on the ground — so every community can be seen.
+            </p>
+          </section>
+
+          <!-- How Navigator Works (Open Civic Archive Standards) -->
+          <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white border border-[#e7e5e4] rounded-2xl p-5 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Verified Primary Sources</div>
+              <h3 class="font-editorial font-bold text-lg text-[#1c1917]">Every claim links to the record</h3>
+              <p class="text-xs sm:text-sm text-[#57534e] leading-relaxed">Summaries tie directly to official meeting video timestamps, searchable transcripts, agendas, and roll-call votes.</p>
+            </div>
+            <div class="bg-white border border-[#e7e5e4] rounded-2xl p-5 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Strictly Nonpartisan</div>
+              <h3 class="font-editorial font-bold text-lg text-[#1c1917]">No positions or endorsements</h3>
+              <p class="text-xs sm:text-sm text-[#57534e] leading-relaxed">CommunityOne takes no position on legislation, ballot measures, candidates, parties, or religion.</p>
+            </div>
+            <div class="bg-white border border-[#e7e5e4] rounded-2xl p-5 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Public Accountability</div>
+              <h3 class="font-editorial font-bold text-lg text-[#1c1917]">Free &amp; open for residents</h3>
+              <p class="text-xs sm:text-sm text-[#57534e] leading-relaxed">
+                501(c)(3) nonprofit based in Tuscaloosa, Alabama · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0f766e] underline">EIN 42-2467803 ↗</a>.
+              </p>
+            </div>
+          </section>
+
+          <!-- Stay Informed Card -->
+          <div class="max-w-[720px] mx-auto">
+            ${renderWeeklySignupCard(town, 'inline')}
+          </div>
+
+          <p class="text-center text-xs text-[#57534e] max-w-xl mx-auto">
+            For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
+          </p>
+        </div>
+      </div>
+      ${renderBrandFooter()}`;
+  }
+
+  /* =========================
      MASTER RENDER
   ========================= */
   function renderAll() {
@@ -6061,8 +6178,21 @@
     else if (state.view === 'town') root.innerHTML = renderTownView();
     else if (state.view === 'maps') root.innerHTML = renderMapsView();
     else if (state.view === 'meeting') root.innerHTML = renderMeetingDetailView();
+    else if (state.view === 'mission') root.innerHTML = renderMissionView();
   }
 
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#mission' && state.view !== 'mission') {
+      openMissionPage();
+    } else if (window.location.hash !== '#mission' && state.view === 'mission') {
+      state.view = state.missionReturnView || 'feed';
+      renderAll();
+    }
+  });
+
+  if (window.location.hash === '#mission') {
+    state.view = 'mission';
+  }
   renderAll();
   startPlaybackTicker();
 </script>
