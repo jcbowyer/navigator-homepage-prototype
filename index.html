@@ -1121,6 +1121,105 @@
     .krono-dark-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
     .krono-dark-scroll::-webkit-scrollbar-track { background: #12171c; }
     .krono-dark-scroll::-webkit-scrollbar-thumb { background: #303b46; border-radius: 99px; }
+
+    /* === WHAT PEOPLE SAY AT MEETINGS (#said) === */
+    .said-page {
+      font-size: 15px;
+      line-height: 1.55;
+      color: #1c1917;
+      overflow-x: clip;
+    }
+    .said-page button:focus-visible,
+    .said-page select:focus-visible,
+    .said-page input:focus-visible,
+    .said-page a:focus-visible,
+    .said-page textarea:focus-visible {
+      outline: 3px solid #0d9488;
+      outline-offset: 2px;
+    }
+    .said-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .said-workspace.has-clip {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      }
+      .said-charts-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .said-workspace.has-clip .said-charts-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    body.phone-preview .said-workspace,
+    body.phone-preview .said-workspace.has-clip,
+    body.phone-preview .said-charts-grid {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    /* Non-color-only visual differentiation for bar charts */
+    .said-bar-company {
+      background: #0f766e;
+      border: 1.5px solid #0f766e;
+    }
+    .said-bar-company-active {
+      background: #115e59;
+      border: 2px solid #042f2e;
+      box-shadow: 0 0 0 2px #99f6e4;
+    }
+    .said-bar-person {
+      background: repeating-linear-gradient(
+        -45deg,
+        #92400e,
+        #92400e 6px,
+        #d97706 6px,
+        #d97706 12px
+      );
+      border: 1.5px solid #78350f;
+    }
+    .said-bar-person-active {
+      background: repeating-linear-gradient(
+        -45deg,
+        #78350f,
+        #78350f 6px,
+        #b45309 6px,
+        #b45309 12px
+      );
+      border: 2px solid #451a03;
+      box-shadow: 0 0 0 2px #fde68a;
+    }
+    .said-hl {
+      background: #fef08a;
+      color: #1c1917;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: #ca8a04;
+      text-underline-offset: 2px;
+    }
+    #said-video-panel { scroll-margin-top: 120px; }
+    .said-video-frame {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #0c0a09;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .said-video-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
   </style>
 </head>
 <body>
@@ -2483,6 +2582,20 @@
     meetingTranscriptQuery: '',
     meetingFilters: { state: 'All', topic: 'All', outcome: 'All', q: '' },
     meetingOverlays: { stances: true, summary: true, transcripts: true, documents: true },
+    // What people say at meetings (#said) state
+    saidTopic: 'all',          // 'all' | 'data-centers' | 'cameras' | 'water-utilities'
+    saidPlace: 'all',          // 'all' or place name string
+    saidSpeakerRole: 'all',    // 'all' | 'official' | 'staff' | 'public' | 'unknown'
+    saidSearch: '',            // find official, speaker, or word
+    saidSelectedEntity: '',    // entity id e.g. 'Google', 'OpenAI', 'Elon Musk'
+    saidActiveClipId: '',      // quote id open in side-by-side clip player
+    saidClipStartSec: null,    // integer seconds ONLY when API returns has_transcript:true
+    saidClipTranscriptState: 'idle', // 'idle' | 'checking' | 'timed' | 'no_transcript'
+    saidReportOpenId: '',      // quote id with open wrong-name report form
+    saidReports: {},           // quoteId -> { reason, note, ts }
+    saidLiveRefreshing: false,
+    saidLiveRefreshedAt: '',
+    saidShowAllCompanies: false,
     meetingSupercutOn: false,
     meetingSupercutIdx: 0,
     meetingZoom: 'full',       // 'full' | 'debate' | 'votes'
@@ -2900,6 +3013,7 @@
       if (typeof saved.weeklyEmail === 'string') state.weeklyEmail = saved.weeklyEmail;
       if (saved.weeklySubscribedTowns && typeof saved.weeklySubscribedTowns === 'object') state.weeklySubscribedTowns = saved.weeklySubscribedTowns;
       if (typeof saved.progressBannerDismissed === 'boolean') state.progressBannerDismissed = saved.progressBannerDismissed;
+      if (saved.saidReports && typeof saved.saidReports === 'object') state.saidReports = saved.saidReports;
       if (typeof saved.feedbackRating === 'number') state.feedbackRating = saved.feedbackRating;
       if (typeof saved.feedbackSubmitted === 'boolean') state.feedbackSubmitted = saved.feedbackSubmitted;
       if (typeof saved.donateDismissed === 'boolean') state.donateDismissed = saved.donateDismissed;
@@ -2917,6 +3031,7 @@
         weeklyEmail: state.weeklyEmail,
         weeklySubscribedTowns: state.weeklySubscribedTowns,
         progressBannerDismissed: state.progressBannerDismissed,
+        saidReports: state.saidReports,
         feedbackRating: state.feedbackRating,
         feedbackSubmitted: state.feedbackSubmitted,
         donateDismissed: state.donateDismissed,
@@ -4762,6 +4877,7 @@
         feedCardsHtml += renderPostCard(p);
         // Surface Our Town Weekly + Reels high on mobile right after Decision #1 (hide subscribe card once user searches/explores)
         if (idx === 0) {
+          feedCardsHtml += renderSaidHomeEntryCard();
           if (showSubscribePromo || isWeeklySub) {
             feedCardsHtml += `<div class="inline-mobile-modules hidden">${renderWeeklySignupCard(town, 'inline')}</div>`;
           }
@@ -4802,7 +4918,7 @@
 
     // Dismissible progress banner ONLY before the user starts searching or doing other actions (no email input on wizard)
     let progressBannerHtml = '';
-    if (showSubscribePromo && !state.progressBannerDismissed && isTownFollowed) {
+    if (false && showSubscribePromo && !state.progressBannerDismissed && isTownFollowed) {
       if (followedTopicsList.length < 2) {
         progressBannerHtml = `
           <section id="feed-progress-banner" class="rounded-2xl px-3.5 py-2.5 bg-[#f0fdfa] border border-[#0d9488]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
@@ -4942,7 +5058,7 @@
               <div class="flex items-start justify-between gap-2.5">
                 <div class="min-w-0 flex-1">
                   <h1 class="font-extrabold tracking-tight text-[20px] sm:text-[26px] leading-tight text-[#0f172a]">
-                    ${isSearchMode ? (q ? `Search: “${q}”` : `Browse ${state.searchScope}`) : `What your local government is deciding`}
+                    ${isSearchMode ? (q ? `Search: “${q}”` : `Browse ${state.searchScope}`) : `What is your local government deciding?`}
                   </h1>
                   <p class="text-xs sm:text-[13px] text-[#57534e] mt-1 leading-snug">
                     ${isSearchMode
@@ -5023,7 +5139,7 @@
                   <!-- Step 2: Inline Topic Tray (Immediate feed update + persisted) -->
                   <div class="c1-expand-in pt-2 border-t border-[#e7e5e4] space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-bold text-[#57534e]">Step 2 · Pick topics to rank higher in Home &amp; Reels</span>
+                      <span class="text-xs font-bold text-[#57534e]">Topics to rank higher in Home &amp; Reels</span>
                       <button type="button" onclick="state.tuneOpen=false;renderAll()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Done</button>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
@@ -5078,6 +5194,13 @@
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2">
               <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">More civic tools</div>
               <div class="divide-y divide-[#efedea]">
+                <button type="button" onclick="openSaidPage()" class="w-full pb-2 flex items-center justify-between gap-2 text-left bg-transparent border-0 cursor-pointer group">
+                  <div class="min-w-0">
+                    <div class="font-bold text-xs text-[#0f766e] group-hover:underline">What people say at meetings</div>
+                    <div class="text-[11px] text-[#57534e] truncate">Who’s speaking &amp; who they name</div>
+                  </div>
+                  <span class="text-[#0f766e] font-bold text-xs shrink-0">→</span>
+                </button>
                 <button type="button" onclick="openTaxModal()" class="w-full py-2 flex items-center justify-between gap-2 text-left bg-transparent border-0 cursor-pointer group">
                   <div class="min-w-0">
                     <div class="font-bold text-xs text-[#1c1917] group-hover:text-[#0f766e]">Where your taxes go</div>
@@ -10501,6 +10624,7 @@
           <div class="flex flex-wrap items-center justify-between gap-4">
             <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2">
               <button type="button" onclick="showToast('Chat & Contact · support@getcommunityone.org')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Chat &amp; Contact</button>
+              <button type="button" onclick="openSaidPage()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">What people say</button>
               <button type="button" onclick="openMissionModal()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Our mission</button>
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
@@ -10569,6 +10693,8 @@
       closeUxModal();
       closeAuthModal();
       closeMissionModal();
+      if (state.saidReportOpenId) { state.saidReportOpenId = ''; renderAll(); }
+      else if (state.saidActiveClipId && state.view === 'said') { closeSaidClip(); }
       closeReelMapOverlay();
       showSearchHints(false);
       if (state.profileMenuOpen) {
@@ -10688,6 +10814,810 @@
       ${renderBrandFooter()}`;
   }
 
+
+  /* =========================
+     VIEW 7: WHAT PEOPLE SAY AT MEETINGS (#said)
+     Real records from communityone.com/api/search (Snapshot Dec 27, 2026)
+  ========================= */
+  const SAID_VERIFIED_DATA = {"snapshotDate": "December 27, 2026", "sourceApi": "https://www.communityone.com/api/search", "companies": [{"id": "Google", "name": "Google", "kind": "company", "count": 52, "query": "Google data center", "aliases": [], "note": "Raw search for 'Google data center'"}, {"id": "Microsoft", "name": "Microsoft", "kind": "company", "count": 50, "query": "Microsoft data center", "aliases": ["Microsoft Azure"], "note": "Raw search for 'Microsoft data center'"}, {"id": "Amazon", "name": "Amazon", "kind": "company", "count": 40, "query": "Amazon data center", "aliases": ["AWS", "Amazon Web Services"], "note": "40 for 'Amazon data center' (+ 6 for 'AWS data center', some overlap)"}, {"id": "Meta", "name": "Meta", "kind": "company", "count": 17, "query": "Meta data center", "aliases": ["Facebook"], "note": "17 for 'Meta data center' (excludes social-media 'on Facebook' posts & 'metadata')"}, {"id": "Flock Safety", "name": "Flock Safety", "kind": "company", "count": 15, "query": "Flock cameras", "aliases": ["Flock cameras"], "note": "15 for 'Flock cameras' (9 for 'Flock Safety')"}, {"id": "Oracle", "name": "Oracle", "kind": "company", "count": 8, "query": "Oracle data center", "aliases": [], "note": "Raw search for 'Oracle data center'"}, {"id": "EPA", "name": "U.S. / State EPA", "kind": "agency", "count": 7, "query": "EPA data center", "aliases": ["Ohio EPA"], "note": "7 for 'EPA data center' (7 for 'EPA water')"}, {"id": "Duke Energy", "name": "Duke Energy", "kind": "company", "count": 6, "query": "Duke Energy data center", "aliases": ["Duke Power"], "note": "Raw search for 'Duke Energy data center'"}, {"id": "Nvidia", "name": "Nvidia", "kind": "company", "count": 5, "query": "Nvidia", "aliases": [], "note": "Raw search for 'Nvidia'"}, {"id": "Georgia Power", "name": "Georgia Power", "kind": "company", "count": 4, "query": "Georgia Power data center", "aliases": [], "note": "4 verified in-context meetings (12 raw hits included separate 'Georgia' + 'power')"}, {"id": "Dominion Energy", "name": "Dominion Energy", "kind": "company", "count": 3, "query": "Dominion data center", "aliases": ["Dominion"], "note": "Raw search for 'Dominion data center'"}, {"id": "xAI", "name": "xAI", "kind": "company", "count": 3, "query": "xAI data center", "aliases": ["EX-A.I."], "note": "3 for 'xAI data center' (+1 caption spelled 'EX-A.I.' in Seattle)"}, {"id": "Axon", "name": "Axon", "kind": "company", "count": 3, "query": "Axon", "aliases": [], "note": "Raw search for 'Axon'"}, {"id": "OpenAI", "name": "OpenAI", "kind": "company", "count": 2, "query": "OpenAI data center", "aliases": ["Open AI", "ChatGPT"], "note": "1 for 'OpenAI data center' + 1 verified 'Open AI' (2 false matches excluded; ChatGPT: 0)"}, {"id": "Palantir", "name": "Palantir", "kind": "company", "count": 0, "query": "Palantir", "aliases": [], "note": "0 matches on Dec 27, 2026"}], "people": [{"id": "Elon Musk", "name": "Elon Musk", "kind": "person", "count": 2, "rawCount": 3, "query": "Elon Musk", "aliases": ["Elon (in context)"], "note": "2 unique meetings (3 raw search hits; Ypsilanti, MI audio & video posted twice)"}, {"id": "Jeff Bezos", "name": "Jeff Bezos", "kind": "person", "count": 1, "rawCount": 1, "query": "Bezos", "aliases": ["Bezos"], "note": "1 meeting in Jasper County, Indiana"}, {"id": "Sam Altman", "name": "Sam Altman", "kind": "person", "count": 0, "rawCount": 0, "query": "Sam Altman", "aliases": [], "note": "0 matches on Dec 27, 2026"}, {"id": "Peter Thiel", "name": "Peter Thiel", "kind": "person", "count": 0, "rawCount": 0, "query": "Peter Thiel", "aliases": [], "note": "0 matches on Dec 27, 2026"}, {"id": "Mark Zuckerberg", "name": "Mark Zuckerberg", "kind": "person", "count": 0, "rawCount": 0, "query": "Zuckerberg", "aliases": [], "note": "0 matches on Dec 27, 2026"}, {"id": "Bill Gates", "name": "Bill Gates", "kind": "person", "count": 0, "rawCount": 0, "query": "Bill Gates", "aliases": [], "note": "0 matches on Dec 27, 2026"}], "quotes": [{"videoId": "4tLk3Mc5wv4", "meetingTitle": "Board of Commissioners Work Session (06/23/2026)", "place": "Paulding County, Georgia", "date": "2026-06-23", "meetingUrl": "https://www.youtube.com/watch?v=4tLk3Mc5wv4", "rawText": "talk about data centers and uh uh Flock cameras. And then we're going to do it like ... spend >> Yes. >> to talk about data centers or flock cameras. >> Um >> Those are the two topics that", "fragments": ["talk about data centers and uh uh Flock cameras. And then we're going to do it like", "spend >> Yes. >> to talk about data centers or flock cameras. >> Um >> Those are the two topics that"], "entities": ["Flock Safety"], "topics": ["cameras"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_01"}, {"videoId": "sg8azxBimTg", "meetingTitle": "City Council Livestream - June 15,2026", "place": "Garden City, Georgia", "date": "2026-06-15", "meetingUrl": "https://www.youtube.com/watch?v=sg8azxBimTg", "rawText": "government in Chattam County to pass a data center moratorum. Um, and it signals to your residents that ... Council member Lasser, >> approve. >> And Mayor Campbell, >> approve. Motion carry. Resolution data center moratorum. Can you read that", "fragments": ["government in Chattam County to pass a data center moratorum. Um, and it signals to your residents that", "Council member Lasser, >> approve. >> And Mayor Campbell, >> approve. Motion carry. Resolution data center moratorum. Can you read that"], "entities": [], "topics": ["data-centers"], "speakerLabel": "Mayor Campbell & Councilmember Lasser", "speakerRole": "official", "speakerEvidence": "Roll-call vote in recording", "id": "said_02"}, {"videoId": "nc3LI0mLanc", "meetingTitle": "6/15/2026 Special Meeting of the Jasper County Commissioners", "place": "Jasper County, Indiana", "date": "2026-06-15", "meetingUrl": "https://www.youtube.com/watch?v=nc3LI0mLanc", "rawText": "ridiculous that we are allowing this. Jeff Bezos and Nipkco make enough money … nobody that I have ever", "fragments": ["ridiculous that we are allowing this. Jeff Bezos and Nipkco make enough money", "nobody that I have ever"], "entities": ["Jeff Bezos"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_03"}, {"videoId": "Ddbvdv466HU", "meetingTitle": "Jasper County BZA & Plan Commission June 15, 2026", "place": "Jasper County, Indiana", "date": "2026-06-15", "meetingUrl": "https://www.youtube.com/watch?v=Ddbvdv466HU", "rawText": "mile and a half from the proposed data center degrading over time, what I mean like with ... surrounding areas. I also live by a Google AI data center in my backyard and my community", "fragments": ["mile and a half from the proposed data center degrading over time, what I mean like with", "surrounding areas. I also live by a Google AI data center in my backyard and my community"], "entities": ["Google"], "topics": ["data-centers"], "speakerLabel": "Public speaker", "speakerRole": "public", "speakerEvidence": "Name not said in excerpt", "id": "said_04"}, {"videoId": "EZSgjP9TW5Y", "meetingTitle": "City Council 6/9/2026", "place": "Seattle, Washington", "date": "2026-06-09", "meetingUrl": "https://www.youtube.com/watch?v=EZSgjP9TW5Y", "rawText": "AMAZON EMPLOYEES FOR JUSTICE. I DECIDED TO BE PUBLIC IN MY SUPPORT FOR DATA CENTERS. I HEAR ACCUSATIONS ... DONE. IT'S INTERESTING, BOTH AMAZON … MICROSOFT DO NOT HAVE DATA CENTERS IN SEATTLE OR GREATER SEATTLE. AMAZON", "fragments": ["AMAZON EMPLOYEES FOR JUSTICE. I DECIDED TO BE PUBLIC IN MY SUPPORT FOR DATA CENTERS. I HEAR ACCUSATIONS", "DONE. IT'S INTERESTING, BOTH AMAZON", "MICROSOFT DO NOT HAVE DATA CENTERS IN SEATTLE OR GREATER SEATTLE. AMAZON"], "entities": ["Microsoft", "Amazon"], "topics": ["data-centers"], "speakerLabel": "Public speaker", "speakerRole": "public", "speakerEvidence": "Name not said in excerpt", "id": "said_05"}, {"videoId": "lLy74QKHpAA", "meetingTitle": "Reno City Council & Redevelopment Agency Board | June 3, 2026", "place": "Reno, Nevada", "date": "2026-06-03", "meetingUrl": "https://www.youtube.com/watch?v=lLy74QKHpAA", "rawText": "like you just had for data centers. Thank you. >> Mr. Vice Mayor, that is the close ... been kind of um consumed with data centers, but I think we do need to revisit some", "fragments": ["like you just had for data centers. Thank you. >> Mr. Vice Mayor, that is the close", "been kind of um consumed with data centers, but I think we do need to revisit some"], "entities": [], "topics": ["data-centers"], "speakerLabel": "City clerk / staff", "speakerRole": "staff", "speakerEvidence": "Role evidenced in recording; name not said here", "id": "said_06"}, {"videoId": "Yh2HXUvGLiU", "meetingTitle": "Parks and City Light Committee 6/3/2026", "place": "Seattle, Washington", "date": "2026-06-03", "meetingUrl": "https://www.youtube.com/watch?v=Yh2HXUvGLiU", "rawText": "THANK YOU. >> OUR NEXT REMOTE … YEARS AGO ELON MUSK AND HIS EX-A.I. COMPANY BROUGHT THE CONSTRUCTION", "fragments": ["THANK YOU. >> OUR NEXT REMOTE", "YEARS AGO ELON MUSK AND HIS EX-A.I. COMPANY BROUGHT THE CONSTRUCTION"], "entities": ["Elon Musk", "xAI"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_07"}, {"videoId": "Yh2HXUvGLiU", "meetingTitle": "Parks and City Light Committee 6/3/2026", "place": "Seattle, Washington", "date": "2026-06-03", "meetingUrl": "https://www.youtube.com/watch?v=Yh2HXUvGLiU", "rawText": "COURSE, RELATED LEGISLATION. THERE'S THE DATA CENTER MORATORIUM THAT WAS JUST THIS MORNING, THE LAND USE COMMITTEE ... WORKS FOR MICROSOFT. SHE IN HER ROLE AND CAPACITY AT THE COMPANY WORKS WITH DATA CENTERS AND MORE", "fragments": ["COURSE, RELATED LEGISLATION. THERE'S THE DATA CENTER MORATORIUM THAT WAS JUST THIS MORNING, THE LAND USE COMMITTEE", "WORKS FOR MICROSOFT. SHE IN HER ROLE AND CAPACITY AT THE COMPANY WORKS WITH DATA CENTERS AND MORE"], "entities": ["Microsoft"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_08"}, {"videoId": "t6fcT8FKhfw", "meetingTitle": "City Council Meeting 06-02-2026", "place": "Columbus, Georgia", "date": "2026-06-02", "meetingUrl": "https://www.youtube.com/watch?v=t6fcT8FKhfw", "rawText": "things from Georgia Power um infrastructure. If they build a data center ... matter about the data center because they're going to they the data center now got to live", "fragments": ["things from Georgia Power um infrastructure. If they build a data center", "matter about the data center because they're going to they the data center now got to live"], "entities": ["Georgia Power"], "topics": ["data-centers", "water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_09"}, {"videoId": "t6fcT8FKhfw", "meetingTitle": "City Council Meeting 06-02-2026", "place": "Columbus, Georgia", "date": "2026-06-02", "meetingUrl": "https://www.youtube.com/watch?v=t6fcT8FKhfw", "rawText": "happens and we have to go after this data center or you guys … issue that that happened with ... million gallons of water uh with a Google data center, they didn't go after them for anything", "fragments": ["happens and we have to go after this data center or you guys", "issue that that happened with", "million gallons of water uh with a Google data center, they didn't go after them for anything"], "entities": ["Google"], "topics": ["data-centers", "water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_10"}, {"videoId": "egzC5xyE1wM", "meetingTitle": "Board of County Commissioners Douglas County Nebraska Meeting June 2, 2026", "place": "Douglas, Nebraska", "date": "2026-06-02", "meetingUrl": "https://www.youtube.com/watch?v=egzC5xyE1wM", "rawText": "growth, including large commercial properties like Google's new data center near 120th instate, has replaced farmland", "fragments": ["growth, including large commercial properties like Google's new data center near 120th instate, has replaced farmland"], "entities": ["Google"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_11"}, {"videoId": "MWnvgVRpQvg", "meetingTitle": "Dunkirk Common Council Meeting June 2 2026", "place": "Dunkirk, New York", "date": "2026-06-02", "meetingUrl": "https://www.youtube.com/watch?v=MWnvgVRpQvg", "rawText": "data center, you think of an Amazon, you think of a Microsoft, you think of a Google. They", "fragments": ["data center, you think of an Amazon, you think of a Microsoft, you think of a Google. They"], "entities": ["Google", "Microsoft", "Amazon"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_12"}, {"videoId": "_h91VYGx4-Y", "meetingTitle": "City of Waterloo City Council Meeting Regular Session - Monday, June 1, 2026", "place": "Waterloo, Iowa", "date": "2026-06-01", "meetingUrl": "https://www.youtube.com/watch?v=_h91VYGx4-Y", "rawText": "these data centers is to hook to the flock cameras for the sake of predictive policing.\" The Fourth", "fragments": ["these data centers is to hook to the flock cameras for the sake of predictive policing.\" The Fourth"], "entities": ["Flock Safety"], "topics": ["cameras"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_13"}, {"videoId": "4FixZoPnNro", "meetingTitle": "06/01/2026 Jasper County Commissioners", "place": "Jasper County, Indiana", "date": "2026-06-01", "meetingUrl": "https://www.youtube.com/watch?v=4FixZoPnNro", "rawText": "just wanted to encourage you that um the data centers are uh uh economic destruction. They ... Google, Meta, and Microsoft are funding what's called Indiana Connects and it's about data centers", "fragments": ["just wanted to encourage you that um the data centers are uh uh economic destruction. They", "Google, Meta, and Microsoft are funding what's called Indiana Connects and it's about data centers"], "entities": ["Google", "Microsoft", "Meta"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_14"}, {"videoId": "0EWw86_4lcM", "meetingTitle": "Reno City Council Special Meeting | June 1, 2026", "place": "Reno, Nevada", "date": "2026-06-01", "meetingUrl": "https://www.youtube.com/watch?v=0EWw86_4lcM", "rawText": "want to focus on just one problem with data centers that I don't think has been talked ... think necessitates … Google, Microsoft, Amazon, Nvidia, and Open AI. They want to build their data centers right here", "fragments": ["want to focus on just one problem with data centers that I don't think has been talked", "think necessitates", "Google, Microsoft, Amazon, Nvidia, and Open AI. They want to build their data centers right here"], "entities": ["Google", "Microsoft", "Amazon", "Nvidia", "OpenAI"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_15"}, {"videoId": "q17sEaAwXdA", "meetingTitle": "Cary Council Meeting — May 28, 2026", "place": "Cary, North Carolina", "date": "2026-05-28", "meetingUrl": "https://www.youtube.com/watch?v=q17sEaAwXdA", "rawText": "temporary moratorum on new data centers and I'll recognize mayor pro Bush with this one. >> Thank ... mayor … know it's late. Um um my goal is to temporarily pause um very large data centers", "fragments": ["temporary moratorum on new data centers and I'll recognize mayor pro Bush with this one. >> Thank", "mayor", "know it's late. Um um my goal is to temporarily pause um very large data centers"], "entities": [], "topics": ["data-centers"], "speakerLabel": "Mayor Pro Tem Bush, Town Council", "speakerRole": "official", "speakerEvidence": "Recognized by chair in recording", "id": "said_16"}, {"videoId": "7VghnjHd_1w", "meetingTitle": "City Council Business meeting May 26, 2026", "place": "Charlotte, North Carolina", "date": "2026-05-26", "meetingUrl": "https://www.youtube.com/watch?v=7VghnjHd_1w", "rawText": "DATA CENTERS OR THE I SHOULD SAY THE PETITION TO CLOSE THE STREETS IN BOTH INSTANCES. COUNCILMEMBER MAYFIELD ... WHETHER A.I. IS GOOD OR BAD OR WHETHER DATA CENTERS SHOULD BE WELCOMED OR BANNED. THE QUESTION", "fragments": ["DATA CENTERS OR THE I SHOULD SAY THE PETITION TO CLOSE THE STREETS IN BOTH INSTANCES. COUNCILMEMBER MAYFIELD", "WHETHER A.I. IS GOOD OR BAD OR WHETHER DATA CENTERS SHOULD BE WELCOMED OR BANNED. THE QUESTION"], "entities": [], "topics": ["data-centers"], "speakerLabel": "Councilmember Mayfield, City Council", "speakerRole": "official", "speakerEvidence": "Named in recording", "id": "said_17"}, {"videoId": "7VghnjHd_1w", "meetingTitle": "City Council Business meeting May 26, 2026", "place": "Charlotte, North Carolina", "date": "2026-05-26", "meetingUrl": "https://www.youtube.com/watch?v=7VghnjHd_1w", "rawText": "PART OF DUKE ENERGY AND THE DEVELOPER FOR EXAMPLE DATA CENTERS CREATE SOMETHING CALLED HEAT ISLANDS ... MORE HYPERSCALE DATA CENTERS. START WE START REQUIRING ALL DATA CENTERS TO USE CLOSED LOOP COOLING SYSTEMS", "fragments": ["PART OF DUKE ENERGY AND THE DEVELOPER FOR EXAMPLE DATA CENTERS CREATE SOMETHING CALLED HEAT ISLANDS", "MORE HYPERSCALE DATA CENTERS. START WE START REQUIRING ALL DATA CENTERS TO USE CLOSED LOOP COOLING SYSTEMS"], "entities": ["Duke Energy"], "topics": ["data-centers", "water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_18"}, {"videoId": "ygPej6vAx_0", "meetingTitle": "City of Chandler Council Meeting 5/21/2026", "place": "Chandler city, Arizona", "date": "2026-05-21", "meetingUrl": "https://www.youtube.com/watch?v=ygPej6vAx_0", "rawText": "council member of Chandler go to that data center that AWS cloud and audit them to make sure", "fragments": ["council member of Chandler go to that data center that AWS cloud and audit them to make sure"], "entities": ["Amazon"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_19"}, {"videoId": "OCczFuk5DXs", "meetingTitle": "May 21, 2026 Minneapolis City Council", "place": "Minneapolis, Minnesota", "date": "2026-05-21", "meetingUrl": "https://www.youtube.com/watch?v=OCczFuk5DXs", "rawText": "THANK YOU FOR THE CLARIFICATION. >> COUNCILMEMBER PALMISANO. >> MR. CHAIR, DATA CENTERS IN MINNEAPOLIS AREN'T POISONING OUR WATER ... STAFF DIRECTION RELATED TO DATA CENTERS. AS TS IS FEDERALS COUNCILMEMBER CHOWDHURY, I WILL ASK HER TO INTRODUCE", "fragments": ["THANK YOU FOR THE CLARIFICATION. >> COUNCILMEMBER PALMISANO. >> MR. CHAIR, DATA CENTERS IN MINNEAPOLIS AREN'T POISONING OUR WATER", "STAFF DIRECTION RELATED TO DATA CENTERS. AS TS IS FEDERALS COUNCILMEMBER CHOWDHURY, I WILL ASK HER TO INTRODUCE"], "entities": [], "topics": ["water-utilities"], "speakerLabel": "Councilmember Palmisano, City Council", "speakerRole": "official", "speakerEvidence": "Called by chair in recording", "id": "said_20"}, {"videoId": "OCczFuk5DXs", "meetingTitle": "May 21, 2026 Minneapolis City Council", "place": "Minneapolis, Minnesota", "date": "2026-05-21", "meetingUrl": "https://www.youtube.com/watch?v=OCczFuk5DXs", "rawText": "EXPANSION AND THEY ARE PROFITING FROM IT. EXPANDING DATA CENTER CAPACITY POWERS AI-DRIVEN SURVEILLANCE TOOLS USED ... YEAR DIRECTING THE EPA TO IDENTIFY SUPER FUND AND BROWNFIELD SITES FOR DATA CENTER DEVELOPMENT, WHILE WEAKENING REQUIREMENTS", "fragments": ["EXPANSION AND THEY ARE PROFITING FROM IT. EXPANDING DATA CENTER CAPACITY POWERS AI-DRIVEN SURVEILLANCE TOOLS USED", "YEAR DIRECTING THE EPA TO IDENTIFY SUPER FUND AND BROWNFIELD SITES FOR DATA CENTER DEVELOPMENT, WHILE WEAKENING REQUIREMENTS"], "entities": ["EPA"], "topics": ["data-centers", "cameras", "water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_21"}, {"videoId": "323J7ffu1jw", "meetingTitle": "May 21, 2026 El Paso County Commissioners Court Meeting", "place": "El Paso, Texas", "date": "2026-05-21", "meetingUrl": "https://www.youtube.com/watch?v=323J7ffu1jw", "rawText": "that … been made prior to when the Meta AI data center was accepted by the city, the county ... being built outside. So, for example, the meta data center, that shouldn … that's helpful. Um I just", "fragments": ["that", "been made prior to when the Meta AI data center was accepted by the city, the county", "being built outside. So, for example, the meta data center, that shouldn", "that's helpful. Um I just"], "entities": ["Meta"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_22"}, {"videoId": "8u0cmm8JXoU", "meetingTitle": "Bridgeton City Council Meeting May 20, 2026", "place": "Bridgeton, Missouri", "date": "2026-05-20", "meetingUrl": "https://www.youtube.com/watch?v=8u0cmm8JXoU", "rawText": "that … that the only districts where um data centers would be permitted with a special use permit ... Correct. Okay. Further discussion? I see none. Oh, Councilmember Wessing. Thanks", "fragments": ["that", "that the only districts where um data centers would be permitted with a special use permit", "Correct. Okay. Further discussion? I see none. Oh, Councilmember Wessing. Thanks"], "entities": [], "topics": ["data-centers"], "speakerLabel": "Councilmember Wessing, City Council", "speakerRole": "official", "speakerEvidence": "Called by chair in recording", "id": "said_23"}, {"videoId": "KMZo0ljalvs", "meetingTitle": "5/19/2026 Jasper County Council", "place": "Jasper County, Indiana", "date": "2026-05-19", "meetingUrl": "https://www.youtube.com/watch?v=KMZo0ljalvs", "rawText": "center in the US? Is it for the flock cameras? Is it for data? Is it for tracking", "fragments": ["center in the US? Is it for the flock cameras? Is it for data? Is it for tracking"], "entities": ["Flock Safety"], "topics": ["cameras"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_24"}, {"videoId": "IQxYp35Cd2Q", "meetingTitle": "Burbank City Council Meeting - May 19, 2026", "place": "Burbank, California", "date": "2026-05-19", "meetingUrl": "https://www.youtube.com/watch?v=IQxYp35Cd2Q", "rawText": "Flock cameras are cloud connected and rely on AI, so they'll increase the need for data centers", "fragments": ["Flock cameras are cloud connected and rely on AI, so they'll increase the need for data centers"], "entities": ["Flock Safety"], "topics": ["cameras"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_25"}, {"videoId": "r62fFEXsuqc", "meetingTitle": "City Council Meeting 05-12-2026", "place": "Columbus, Georgia", "date": "2026-05-12", "meetingUrl": "https://www.youtube.com/watch?v=r62fFEXsuqc", "rawText": "back rooms and I hear about data centers on Facebook before I hear about it from our elected ... right. Uh, Miss Alexa A. uh, regarding data center proposals. >> I'm Alexa A.", "fragments": ["back rooms and I hear about data centers on Facebook before I hear about it from our elected", "right. Uh, Miss Alexa A. uh, regarding data center proposals. >> I'm Alexa A."], "entities": [], "topics": ["data-centers"], "speakerLabel": "Alexa A.", "speakerRole": "public", "speakerEvidence": "Called to podium in recording (last name hidden)", "id": "said_26"}, {"videoId": "JDLSh7jlyuM", "meetingTitle": "City Council 5/12/26", "place": "El Paso, Texas", "date": "2026-05-12", "meetingUrl": "https://www.youtube.com/watch?v=JDLSh7jlyuM", "rawText": "Escto, Mr. M.'s topic is also meta data center. Good morning. >> Good morning. >> Good morning ... data center that's very similar to the one that Meta wants to create … meta data center will", "fragments": ["Escto, Mr. M.'s topic is also meta data center. Good morning. >> Good morning. >> Good morning", "data center that's very similar to the one that Meta wants to create", "meta data center will"], "entities": ["Meta"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_27"}, {"videoId": "7LWXR9prjuA", "meetingTitle": "Federal, State & Intergovernmental Relations Policy Committee – May 7, 2026", "place": "Aurora, Colorado", "date": "2026-05-07", "meetingUrl": "https://www.youtube.com/watch?v=7LWXR9prjuA", "rawText": "expect anything to happen on the data data center space this year, but I think that also will ... Okay, Councilmember Wiles. Hi, thank you for the updates. I appreciate the info on the data center bill", "fragments": ["expect anything to happen on the data data center space this year, but I think that also will", "Okay, Councilmember Wiles. Hi, thank you for the updates. I appreciate the info on the data center bill"], "entities": [], "topics": ["data-centers"], "speakerLabel": "Councilmember Wiles, City Council", "speakerRole": "official", "speakerEvidence": "Called by chair in recording", "id": "said_28"}, {"videoId": "maKfj7STeOU", "meetingTitle": "2026-05-05 Township Board Regular Meeting Audio", "place": "Ypsilanti, Michigan", "date": "2026-05-05", "meetingUrl": "https://www.youtube.com/watch?v=maKfj7STeOU", "rawText": "Memphis in regards to uh against Elon Musk data centers. So he's got two data centers ... this case are going to play out. Elon Musk uh generators right now uh actually … there", "fragments": ["Memphis in regards to uh against Elon Musk data centers. So he's got two data centers", "this case are going to play out. Elon Musk uh generators right now uh actually", "there"], "entities": ["Elon Musk"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_29"}, {"videoId": "_r3ggy6RVFs", "meetingTitle": "Durham City Council May 4, 2026", "place": "Durham, North Carolina", "date": "2026-05-04", "meetingUrl": "https://www.youtube.com/watch?v=_r3ggy6RVFs", "rawText": "types of data centers are allowed. For the data centers that are socially necessary, uh we need ... Duke Energy and the rapid proliferation of data centers. Duke Energy is justifying significant rate increases based", "fragments": ["types of data centers are allowed. For the data centers that are socially necessary, uh we need", "Duke Energy and the rapid proliferation of data centers. Duke Energy is justifying significant rate increases based"], "entities": ["Duke Energy"], "topics": ["water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_30"}, {"videoId": "NvaDoO2dTas", "meetingTitle": "Brevard City Council | May 4, 2026", "place": "Brevard, North Carolina", "date": "2026-05-04", "meetingUrl": "https://www.youtube.com/watch?v=NvaDoO2dTas", "rawText": "know when you're supporting data centers you're supporting businesses like Google Facebook … Facebook supporting businesses that ... face. They just kind of exist. Um data centers to me are the driving force. Um you know", "fragments": ["know when you're supporting data centers you're supporting businesses like Google Facebook", "Facebook supporting businesses that", "face. They just kind of exist. Um data centers to me are the driving force. Um you know"], "entities": ["Google", "Meta"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_31"}, {"videoId": "2Q1USh1Dugk", "meetingTitle": "City Council Meeting 04-28-2026", "place": "Columbus, Georgia", "date": "2026-04-28", "meetingUrl": "https://www.youtube.com/watch?v=2Q1USh1Dugk", "rawText": "person that will vote … Project Ruby Data Center. Members of that group and anyone affiliated with them have ... providing electricity to the data center. Then we found out that Georgia Power won't even be supplying", "fragments": ["person that will vote", "Project Ruby Data Center. Members of that group and anyone affiliated with them have", "providing electricity to the data center. Then we found out that Georgia Power won't even be supplying"], "entities": ["Georgia Power"], "topics": ["data-centers", "water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_32"}, {"videoId": "bMFqyVi0FC0", "meetingTitle": "April 23, 2026 Minneapolis City Council", "place": "Minneapolis, Minnesota", "date": "2026-04-23", "meetingUrl": "https://www.youtube.com/watch?v=bMFqyVi0FC0", "rawText": "COMPANIES OR HAVE A FINANCIALTAKE IN HAVING A DATA CENTER. >> COUNCILMEMBER RAINVILLE. >> THANK YOU. AND I AGREE ... MEDIA. A BLACKHE OF ENERGY USE. META'S MASSIVE DATA CENTER STRESSING OUT A LOUISIANA COMMUNITY. THIS", "fragments": ["COMPANIES OR HAVE A FINANCIALTAKE IN HAVING A DATA CENTER. >> COUNCILMEMBER RAINVILLE. >> THANK YOU. AND I AGREE", "MEDIA. A BLACKHE OF ENERGY USE. META'S MASSIVE DATA CENTER STRESSING OUT A LOUISIANA COMMUNITY. THIS"], "entities": ["Meta"], "topics": ["data-centers"], "speakerLabel": "Councilmember Rainville, City Council", "speakerRole": "official", "speakerEvidence": "Called by chair in recording", "id": "said_33"}, {"videoId": "WYEWgJODhZg", "meetingTitle": "April 23, 2026, Bucyrus City Council Committee Meeting", "place": "Bucyrus, Ohio", "date": "2026-04-23", "meetingUrl": "https://www.youtube.com/watch?v=WYEWgJODhZg", "rawText": "light that the EPA is considering allowing data centers to dump water in Ohio waterways, waste water ... know anyone that we can contact inside the EPA to discuss that, like the data center issue", "fragments": ["light that the EPA is considering allowing data centers to dump water in Ohio waterways, waste water", "know anyone that we can contact inside the EPA to discuss that, like the data center issue"], "entities": ["EPA"], "topics": ["data-centers", "water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_34"}, {"videoId": "8arVro67ne4", "meetingTitle": "City Council Meeting 04-14-2026", "place": "Columbus, Georgia", "date": "2026-04-14", "meetingUrl": "https://www.youtube.com/watch?v=8arVro67ne4", "rawText": "Next is Mr. Daniel V. regarding the proposed data center. Mr. V. Okay. Miss Jessica W. regarding ... into the rivers. Amazon's already paying 20.5 million to settle a data center water contamination law. Pepsi", "fragments": ["Next is Mr. Daniel V. regarding the proposed data center. Mr. V. Okay. Miss Jessica W. regarding", "into the rivers. Amazon's already paying 20.5 million to settle a data center water contamination law. Pepsi"], "entities": ["Amazon"], "topics": ["data-centers", "water-utilities"], "speakerLabel": "Jessica W.", "speakerRole": "public", "speakerEvidence": "Called to podium in recording (last name hidden)", "id": "said_35"}, {"videoId": "8arVro67ne4", "meetingTitle": "City Council Meeting 04-14-2026", "place": "Columbus, Georgia", "date": "2026-04-14", "meetingUrl": "https://www.youtube.com/watch?v=8arVro67ne4", "rawText": "data centers are pushing climate change into overdrive, not to mention the government's gutting of the EPA ... that. In February of 2026, the data center announcement got my attention. Real estate with blurry LLCs similar", "fragments": ["data centers are pushing climate change into overdrive, not to mention the government's gutting of the EPA", "that. In February of 2026, the data center announcement got my attention. Real estate with blurry LLCs similar"], "entities": ["EPA"], "topics": ["data-centers", "water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_36"}, {"videoId": "VSqxDlVl2_c", "meetingTitle": "Fayetteville City Council Work Session April 6, 2026", "place": "Fayetteville, North Carolina", "date": "2026-04-06", "meetingUrl": "https://www.youtube.com/watch?v=VSqxDlVl2_c", "rawText": "acre data center all the way to uh Forest City and uh Facebook, Meta, they have a footprint ... meeting, everyone come up to speed on what data centers are, and then provide staff with guidance", "fragments": ["acre data center all the way to uh Forest City and uh Facebook, Meta, they have a footprint", "meeting, everyone come up to speed on what data centers are, and then provide staff with guidance"], "entities": ["Meta"], "topics": ["data-centers"], "speakerLabel": "City planning staff", "speakerRole": "staff", "speakerEvidence": "Staff briefing in recording; name not said here", "id": "said_37"}, {"videoId": "x6Juak7L0p0", "meetingTitle": "Memphis City Council: March 24, 2026", "place": "Memphis, Tennessee", "date": "2026-03-24", "meetingUrl": "https://www.youtube.com/watch?v=x6Juak7L0p0", "rawText": "deeper into issues related to XAI and data centers and pollution issues. Stand up for South Memphis. Thank", "fragments": ["deeper into issues related to XAI and data centers and pollution issues. Stand up for South Memphis. Thank"], "entities": ["xAI"], "topics": ["data-centers"], "speakerLabel": "Public speaker", "speakerRole": "public", "speakerEvidence": "Name not said in excerpt", "id": "said_38"}, {"videoId": "Tt58L1NFW0k", "meetingTitle": "Memphis City Council Committee Meetings: March 24, 2026", "place": "Memphis, Tennessee", "date": "2026-03-24", "meetingUrl": "https://www.youtube.com/watch?v=Tt58L1NFW0k", "rawText": "have the figures from uh data centers including the new XAI facility on two-lane road which ... also someone else also asked about um data centers and XAI and u the POS you know pilots", "fragments": ["have the figures from uh data centers including the new XAI facility on two-lane road which", "also someone else also asked about um data centers and XAI and u the POS you know pilots"], "entities": ["xAI"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_39"}, {"videoId": "K20p8bwZuIU", "meetingTitle": "Orange County, Virginia Board of Supervisors' Regular Meeting on March 24th, 2026", "place": "Orange, Virginia", "date": "2026-03-24", "meetingUrl": "https://www.youtube.com/watch?v=K20p8bwZuIU", "rawText": "need to branch off for? Data centers. Thank … Dominion or Valley Link or anybody. I haven't Ireland ... Virginia. 26% of electricity sold by Dominion went to data centers in January of 2024. uh power comparisons", "fragments": ["need to branch off for? Data centers. Thank", "Dominion or Valley Link or anybody. I haven't Ireland", "Virginia. 26% of electricity sold by Dominion went to data centers in January of 2024. uh power comparisons"], "entities": ["Dominion Energy"], "topics": ["water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_40"}, {"videoId": "cQOHqQVKqTY", "meetingTitle": "Ann Arbor City Council Meeting 3/16/26", "place": "Ann Arbor, Michigan", "date": "2026-03-16", "meetingUrl": "https://www.youtube.com/watch?v=cQOHqQVKqTY", "rawText": "unwanted data center, and from which he made $70 million. A center for Oracle of A center", "fragments": ["unwanted data center, and from which he made $70 million. A center for Oracle of A center"], "entities": ["Oracle"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_41"}, {"videoId": "6_vdRi8JqOc", "meetingTitle": "City of Joliet Combined Council Meeting March 16, 2026", "place": "Joliet, Illinois", "date": "2026-03-16", "meetingUrl": "https://www.youtube.com/watch?v=6_vdRi8JqOc", "rawText": "public education … process data, Oracle purchases these chips to make these data centers, and OpenAI then purchases", "fragments": ["public education", "process data, Oracle purchases these chips to make these data centers, and OpenAI then purchases"], "entities": ["Oracle", "OpenAI"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_42"}, {"videoId": "6_vdRi8JqOc", "meetingTitle": "City of Joliet Combined Council Meeting March 16, 2026", "place": "Joliet, Illinois", "date": "2026-03-16", "meetingUrl": "https://www.youtube.com/watch?v=6_vdRi8JqOc", "rawText": "data centers. Only that you find out that Nvidia invested $100 billion … comfortable nodding off at these meetings", "fragments": ["data centers. Only that you find out that Nvidia invested $100 billion", "comfortable nodding off at these meetings"], "entities": ["Nvidia"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_43"}, {"videoId": "E59h4-u_7tY", "meetingTitle": "Council Public Utilities & Sustainability Committee: Data Centers", "place": "Columbus, Ohio", "date": "2026-03-11", "meetingUrl": "https://www.youtube.com/watch?v=E59h4-u_7tY", "rawText": "discharge pathways for the sludge that comes … data centers. As the water reclamation utility and entity in charge ... advocating to Ohio EPA that data centers discharge has to first go through a sanitary sewer process", "fragments": ["discharge pathways for the sludge that comes", "data centers. As the water reclamation utility and entity in charge", "advocating to Ohio EPA that data centers discharge has to first go through a sanitary sewer process"], "entities": ["EPA"], "topics": ["water-utilities"], "speakerLabel": "City water utility staff", "speakerRole": "staff", "speakerEvidence": "Role stated in recording; name not said here", "id": "said_44"}, {"videoId": "qQUkve4sxbg", "meetingTitle": "March 5, 2026, Bucyrus City Council Committee Meeting", "place": "Bucyrus, Ohio", "date": "2026-03-05", "meetingUrl": "https://www.youtube.com/watch?v=qQUkve4sxbg", "rawText": "plan. >> All right. Next up is the data center study. And this is my brainchild. So, I apologize ... EPA Oh, is that the wrong one? They're they're wanting to allow the data centers", "fragments": ["plan. >> All right. Next up is the data center study. And this is my brainchild. So, I apologize", "EPA Oh, is that the wrong one? They're they're wanting to allow the data centers"], "entities": ["EPA"], "topics": ["data-centers", "water-utilities"], "speakerLabel": "Committee Chair", "speakerRole": "official", "speakerEvidence": "Presiding role evidenced in recording; name not said here", "id": "said_45"}, {"videoId": "Qm77Tg8GiSY", "meetingTitle": "Capistrano USD Regular Board Meeting | 12-17-2025", "place": "Capistrano Unified School District, California", "date": "2025-12-17", "meetingUrl": "https://www.youtube.com/watch?v=Qm77Tg8GiSY", "rawText": "billion dollar deal with Oracle to build an AI data center. So we could be seeing the beginnings", "fragments": ["billion dollar deal with Oracle to build an AI data center. So we could be seeing the beginnings"], "entities": ["Oracle"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_46"}, {"videoId": "DFh_s74MGgU", "meetingTitle": "School Board Meeting | September 16, 2025", "place": "Carlynton School District, Pennsylvania", "date": "2025-09-16", "meetingUrl": "https://www.youtube.com/watch?v=DFh_s74MGgU", "rawText": "scale. Also AWS Amazon Web Services is investing 2020 20 billion dollars in data centers in Pennsylvania", "fragments": ["scale. Also AWS Amazon Web Services is investing 2020 20 billion dollars in data centers in Pennsylvania"], "entities": ["Amazon"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_47"}, {"videoId": "wGV6dUXoNjg", "meetingTitle": "Spalding County Planning Commission July 29, 2025 6:00 pm", "place": "Spalding County, Georgia", "date": "2025-07-29", "meetingUrl": "https://www.youtube.com/watch?v=wGV6dUXoNjg", "rawText": "next to the Georgia Power Substation and now right next to the future data center. I I just", "fragments": ["next to the Georgia Power Substation and now right next to the future data center. I I just"], "entities": ["Georgia Power"], "topics": ["data-centers", "water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_48"}, {"videoId": "I4yfgGewMjw", "meetingTitle": "July 24, 2025 BOC Meeting A", "place": "Fayette County, Georgia", "date": "2025-07-24", "meetingUrl": "https://www.youtube.com/watch?v=I4yfgGewMjw", "rawText": "that because with the data centers coming to Georgia Power has said that they are planning on adding ... with a lot of the stuff like the data centers and the crypto mines, people don't even", "fragments": ["that because with the data centers coming to Georgia Power has said that they are planning on adding", "with a lot of the stuff like the data centers and the crypto mines, people don't even"], "entities": ["Georgia Power"], "topics": ["water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_49"}, {"videoId": "Aaci9SJVZ_k", "meetingTitle": "2025.01.15 Columbia County Planning Commission Meeting", "place": "Columbia County, Georgia", "date": "2025-01-15", "meetingUrl": "https://www.youtube.com/watch?v=Aaci9SJVZ_k", "rawText": "chips and the things that again like Nvidia and other … currently zoned RA and a split zone", "fragments": ["chips and the things that again like Nvidia and other", "currently zoned RA and a split zone"], "entities": ["Nvidia"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_50"}, {"videoId": "OXyQU78xJKc", "meetingTitle": "Charlotte City Council Zoning Meeting - August 21, 2023", "place": "Charlotte, North Carolina", "date": "2023-08-21", "meetingUrl": "https://www.youtube.com/watch?v=OXyQU78xJKc", "rawText": "ancillary uses uh like warehousing distribution from those … data centers only and an electric substation that wouldn ... exceed 10 acres which would be coordinated with Duke Energy those accessory uses that I mentioned would also", "fragments": ["ancillary uses uh like warehousing distribution from those", "data centers only and an electric substation that wouldn", "exceed 10 acres which would be coordinated with Duke Energy those accessory uses that I mentioned would also"], "entities": ["Duke Energy"], "topics": ["water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_51"}, {"videoId": "MkQMnpnY_UQ", "meetingTitle": "Public Safety and Justice Subcommittee Meeting - June 14, 2023", "place": "Phoenix, Arizona", "date": "2023-06-14", "meetingUrl": "https://www.youtube.com/watch?v=MkQMnpnY_UQ", "rawText": "United States where this is stored by axon they will", "fragments": ["United States where this is stored by axon they will"], "entities": ["Axon"], "topics": ["cameras"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_52"}, {"videoId": "ieUhQ2Zo3M0", "meetingTitle": "Planning Commission Meeting", "place": "Pittsylvania County, Virginia", "date": "2022-07-05", "meetingUrl": "https://www.youtube.com/watch?v=ieUhQ2Zo3M0", "rawText": "wholesale to dominion energy or perhaps sold to large commercial customers like a data center here under", "fragments": ["wholesale to dominion energy or perhaps sold to large commercial customers like a data center here under"], "entities": ["Dominion Energy"], "topics": ["data-centers", "water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_53"}, {"videoId": "NKpKBF5e6sU", "meetingTitle": "PITTSYLVANIA COUNTY BOARD OF SUPERVISORS BUSINESS MEETING", "place": "Pittsylvania County, Virginia", "date": "2022-05-17", "meetingUrl": "https://www.youtube.com/watch?v=NKpKBF5e6sU", "rawText": "their power to dominion energy or maybe large commercial customers like a data center this shared solar program", "fragments": ["their power to dominion energy or maybe large commercial customers like a data center this shared solar program"], "entities": ["Dominion Energy"], "topics": ["data-centers", "water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_54"}, {"videoId": "1dd2kL5EjyE", "meetingTitle": "City Council Meeting 02-08-2022", "place": "Graham, North Carolina", "date": "2022-02-08", "meetingUrl": "https://www.youtube.com/watch?v=1dd2kL5EjyE", "rawText": "whatever energy issues are related to bitcoin data center whatever that should be between duke power", "fragments": ["whatever energy issues are related to bitcoin data center whatever that should be between duke power"], "entities": ["Duke Energy"], "topics": ["data-centers", "water-utilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_55"}, {"videoId": "cp3ej83-v20", "meetingTitle": "Mayor and Board of Commissioners Regular Study Session - February 1, 2022", "place": "Enid, Oklahoma", "date": "2022-02-01", "meetingUrl": "https://www.youtube.com/watch?v=cp3ej83-v20", "rawText": "offer virtual private connections to virtual data centers like aws and azure because everyone is going ... larger businesses to towns like enid regional data centers you know we have fiber connectivity in most cases", "fragments": ["offer virtual private connections to virtual data centers like aws and azure because everyone is going", "larger businesses to towns like enid regional data centers you know we have fiber connectivity in most cases"], "entities": ["Amazon"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_56"}, {"videoId": "viBLIWEuUJ4", "meetingTitle": "Telecommunications Commission Meeting 10 10 18", "place": "St. Louis Park, Minnesota", "date": "2018-10-10", "meetingUrl": "https://www.youtube.com/watch?v=viBLIWEuUJ4", "rawText": "compete with Microsoft and AWS and those guys in data center kinds of games maybe", "fragments": ["compete with Microsoft and AWS and those guys in data center kinds of games maybe"], "entities": ["Microsoft", "Amazon"], "topics": ["data-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt", "id": "said_57"}]};
+
+  const SAID_ENTITY_ALIASES = {
+    'Google': ['Google'],
+    'Microsoft': ['Microsoft', 'Azure'],
+    'Amazon': ['Amazon', 'AWS', 'Amazon Web Services'],
+    'Meta': ['Meta', 'Facebook'],
+    'Flock Safety': ['Flock Safety', 'Flock cameras', 'Flock'],
+    'Oracle': ['Oracle'],
+    'EPA': ['Ohio EPA', 'EPA'],
+    'Duke Energy': ['Duke Energy', 'Duke Power'],
+    'Nvidia': ['Nvidia'],
+    'Georgia Power': ['Georgia Power'],
+    'Dominion Energy': ['Dominion Energy', 'Dominion'],
+    'xAI': ['xAI', 'XAI', 'EX-A.I.', 'x.ai'],
+    'Axon': ['Axon'],
+    'OpenAI': ['OpenAI', 'Open AI', 'ChatGPT'],
+    'Palantir': ['Palantir'],
+    'Elon Musk': ['Elon Musk', 'Elon'],
+    'Jeff Bezos': ['Jeff Bezos', 'Bezos'],
+    'Sam Altman': ['Sam Altman'],
+    'Peter Thiel': ['Peter Thiel'],
+    'Mark Zuckerberg': ['Mark Zuckerberg', 'Zuckerberg'],
+    'Bill Gates': ['Bill Gates']
+  };
+
+  const SAID_TOPICS = [
+    { id: 'all', label: 'All topics' },
+    { id: 'data-centers', label: 'Data centers' },
+    { id: 'cameras', label: 'License plate cameras' },
+    { id: 'water-utilities', label: 'Water & power' }
+  ];
+
+  function openSaidPage(opts = {}) {
+    dismissSetupAndSubscribePrompts();
+    if (opts.topic) state.saidTopic = opts.topic;
+    if (opts.entity !== undefined) state.saidSelectedEntity = opts.entity;
+    state.view = 'said';
+    if (window.location.hash !== '#said') {
+      try { history.replaceState(null, '', '#said'); } catch {}
+    }
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function clearAllSaidFilters() {
+    state.saidTopic = 'all';
+    state.saidPlace = 'all';
+    state.saidSpeakerRole = 'all';
+    state.saidSearch = '';
+    state.saidSelectedEntity = '';
+    renderAll();
+  }
+
+  function toggleSaidEntity(entityId) {
+    state.saidSelectedEntity = (state.saidSelectedEntity === entityId) ? '' : entityId;
+    renderAll();
+    const qEl = document.getElementById('said-quotes-section');
+    if (qEl && state.saidSelectedEntity && window.innerWidth < 1024) {
+      qEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function setSaidSearchValue(val) {
+    state.saidSearch = val || '';
+    const active = document.activeElement;
+    const selStart = active && active.id === 'said-search-input' ? active.selectionStart : null;
+    renderAll();
+    const inp = document.getElementById('said-search-input');
+    if (inp && selStart !== null) {
+      inp.focus();
+      try { inp.setSelectionRange(selStart, selStart); } catch {}
+    }
+  }
+
+  async function playSaidClip(quoteId) {
+    const q = SAID_VERIFIED_DATA.quotes.find(x => x.id === quoteId);
+    if (!q) return;
+    state.saidActiveClipId = quoteId;
+    state.saidClipStartSec = null;
+    state.saidClipTranscriptState = 'checking';
+    renderAll();
+
+    // Scroll video panel into view on smaller viewports
+    setTimeout(() => {
+      const panel = document.getElementById('said-video-panel');
+      if (panel && (window.innerWidth < 1024 || document.body.classList.contains('phone-preview'))) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 60);
+
+    // Check live timed transcript endpoint; NEVER invent a timestamp if has_transcript is false
+    try {
+      const resp = await fetch(`https://www.communityone.com/api/meeting/${encodeURIComponent(q.videoId)}/transcript`);
+      if (state.saidActiveClipId !== quoteId) return;
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      if (data && data.has_transcript && Array.isArray(data.segments) && data.segments.length) {
+        // Match first significant phrase from fragment 0
+        const needle = (q.fragments[0] || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 6).join(' ');
+        const hit = data.segments.find(seg => ((seg.text || '').toLowerCase().includes(needle)));
+        if (hit && typeof hit.start === 'number') {
+          state.saidClipStartSec = Math.max(0, Math.floor(hit.start));
+          state.saidClipTranscriptState = 'timed';
+          renderAll();
+          return;
+        }
+      }
+      state.saidClipStartSec = null;
+      state.saidClipTranscriptState = 'no_transcript';
+      renderAll();
+    } catch {
+      if (state.saidActiveClipId !== quoteId) return;
+      state.saidClipStartSec = null;
+      state.saidClipTranscriptState = 'no_transcript';
+      renderAll();
+    }
+  }
+
+  function closeSaidClip() {
+    state.saidActiveClipId = '';
+    state.saidClipStartSec = null;
+    state.saidClipTranscriptState = 'idle';
+    renderAll();
+  }
+
+  function openSaidReport(quoteId) {
+    state.saidReportOpenId = (state.saidReportOpenId === quoteId) ? '' : quoteId;
+    renderAll();
+  }
+
+  function submitSaidReport(quoteId, ev) {
+    if (ev) ev.preventDefault();
+    const reasonEl = document.getElementById('said-report-reason-' + quoteId);
+    const noteEl = document.getElementById('said-report-note-' + quoteId);
+    const reason = reasonEl ? reasonEl.value : 'Wrong speaker name';
+    const note = noteEl ? noteEl.value.trim() : '';
+    state.saidReports[quoteId] = { reason, note, ts: new Date().toISOString() };
+    state.saidReportOpenId = '';
+    savePersistedPrefs();
+    renderAll();
+    showToast('Name report saved for human review. Thank you.');
+  }
+
+  function undoSaidReport(quoteId) {
+    delete state.saidReports[quoteId];
+    savePersistedPrefs();
+    renderAll();
+    showToast('Report removed.');
+  }
+
+  async function refreshSaidLiveCounts() {
+    if (state.saidLiveRefreshing) return;
+    state.saidLiveRefreshing = true;
+    renderAll();
+    try {
+      const targets = [
+        ...SAID_VERIFIED_DATA.companies.filter(c => c.query && c.id !== 'Georgia Power' && c.id !== 'OpenAI'),
+        ...SAID_VERIFIED_DATA.people.filter(p => p.query && p.id !== 'Elon Musk')
+      ];
+      let updated = 0;
+      await Promise.all(targets.map(async (item) => {
+        try {
+          const url = 'https://www.communityone.com/api/search?q=' + encodeURIComponent(item.query) + '&types=meetings&limit=1&offset=0';
+          const r = await fetch(url);
+          if (!r.ok) return;
+          const j = await r.json();
+          const cnt = j && j.type_totals && typeof j.type_totals.meetings === 'number' ? j.type_totals.meetings : null;
+          if (cnt !== null) {
+            item.count = cnt;
+            updated++;
+          }
+        } catch {}
+      }));
+      state.saidLiveRefreshing = false;
+      if (updated > 0) {
+        state.saidLiveRefreshedAt = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        showToast(`Refreshed live counts from communityone.com (${updated} queries)`);
+      } else {
+        showToast('Showing verified Dec 27, 2026 snapshot (live API unreachable from this view)');
+      }
+      renderAll();
+    } catch {
+      state.saidLiveRefreshing = false;
+      showToast('Showing verified Dec 27, 2026 snapshot');
+      renderAll();
+    }
+  }
+
+  function escapeSaidHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function highlightSaidFragment(text, selectedEntity, searchQ) {
+    let safe = escapeSaidHtml(text);
+    const terms = [];
+    if (selectedEntity && SAID_ENTITY_ALIASES[selectedEntity]) {
+      terms.push(...SAID_ENTITY_ALIASES[selectedEntity]);
+    }
+    const sq = (searchQ || '').trim();
+    if (sq.length >= 2) {
+      terms.push(sq);
+    }
+    if (!terms.length) return safe;
+    // Sort longest first so "Amazon Web Services" matches before "Amazon"
+    const uniq = [...new Set(terms)].sort((a, b) => b.length - a.length);
+    const pattern = uniq.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    try {
+      const re = new RegExp(`(${pattern})`, 'gi');
+      return safe.replace(re, '<mark class="said-hl">$1</mark>');
+    } catch {
+      return safe;
+    }
+  }
+
+  function formatSaidDate(iso) {
+    if (!iso) return 'Date not listed';
+    const parts = iso.split('-');
+    if (parts.length !== 3) return iso;
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const mIdx = parseInt(parts[1], 10) - 1;
+    const day = parseInt(parts[2], 10);
+    return `${months[mIdx] || parts[1]} ${day}, ${parts[0]}`;
+  }
+
+  function renderSaidHomeEntryCard() {
+    return `
+      <section aria-label="What people say at meetings">
+        <button type="button" onclick="openSaidPage()"
+          class="w-full min-h-[68px] text-left bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] rounded-2xl p-4 flex items-center justify-between gap-3 transition cursor-pointer shadow-xs group"
+          style="border-left:4px solid #0f766e">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="w-11 h-11 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
+            </span>
+            <div class="min-w-0">
+              <div class="font-editorial font-bold text-[17px] leading-snug text-[#0f766e] group-hover:underline">What people say at meetings</div>
+              <div class="text-[14px] text-[#57534e] mt-0.5 leading-snug">See who is speaking and which companies, agencies, and public figures come up</div>
+            </div>
+          </div>
+          <span class="text-[#0f766e] text-lg font-bold shrink-0" aria-hidden="true">→</span>
+        </button>
+      </section>`;
+  }
+
+  function getFilteredSaidQuotes() {
+    const qLower = (state.saidSearch || '').trim().toLowerCase();
+    return SAID_VERIFIED_DATA.quotes.filter(item => {
+      if (state.saidTopic !== 'all' && !item.topics.includes(state.saidTopic)) return false;
+      if (state.saidPlace !== 'all' && item.place !== state.saidPlace) return false;
+      if (state.saidSpeakerRole !== 'all' && item.speakerRole !== state.saidSpeakerRole) return false;
+      if (state.saidSelectedEntity && !item.entities.includes(state.saidSelectedEntity)) return false;
+      if (qLower) {
+        const hay = `${item.speakerLabel} ${item.place} ${item.meetingTitle} ${item.rawText} ${item.entities.join(' ')}`.toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderSaidRoleBadge(role) {
+    if (role === 'official') {
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold bg-[#f0fdfa] text-[#0f766e] border border-[#0f766e]">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Official</span>
+      </span>`;
+    }
+    if (role === 'staff') {
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold bg-[#eff6ff] text-[#1d4ed8] border border-[#93c5fd]">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>Staff</span>
+      </span>`;
+    }
+    if (role === 'public') {
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold bg-[#fefce8] text-[#854d0e] border border-[#eab308]">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Public</span>
+      </span>`;
+    }
+    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-semibold bg-[#f5f5f4] text-[#57534e] border border-dashed border-[#a8a29e]">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Not identified</span>
+    </span>`;
+  }
+
+  function renderSaidView() {
+    const allQuotes = SAID_VERIFIED_DATA.quotes;
+    const filtered = getFilteredSaidQuotes();
+    const places = [...new Set(allQuotes.map(q => q.place))].sort((a, b) => a.localeCompare(b));
+
+    const hasAnyFilter = state.saidTopic !== 'all' || state.saidPlace !== 'all' || state.saidSpeakerRole !== 'all' || Boolean(state.saidSearch.trim()) || Boolean(state.saidSelectedEntity);
+
+    // Count loaded sample quotes per speaker role under current topic/place/entity/search
+    const baseRolePool = allQuotes.filter(item => {
+      if (state.saidTopic !== 'all' && !item.topics.includes(state.saidTopic)) return false;
+      if (state.saidPlace !== 'all' && item.place !== state.saidPlace) return false;
+      if (state.saidSelectedEntity && !item.entities.includes(state.saidSelectedEntity)) return false;
+      const qLower = (state.saidSearch || '').trim().toLowerCase();
+      if (qLower) {
+        const hay = `${item.speakerLabel} ${item.place} ${item.meetingTitle} ${item.rawText} ${item.entities.join(' ')}`.toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+    const roleCounts = {
+      all: baseRolePool.length,
+      official: baseRolePool.filter(x => x.speakerRole === 'official').length,
+      staff: baseRolePool.filter(x => x.speakerRole === 'staff').length,
+      public: baseRolePool.filter(x => x.speakerRole === 'public').length,
+      unknown: baseRolePool.filter(x => x.speakerRole === 'unknown').length
+    };
+
+    // Filter chart visibility cleanly by topic when user picks a specific topic
+    const topicEntityAllowed = (entId) => {
+      if (state.saidTopic === 'all') return true;
+      if (state.saidTopic === 'cameras') return ['Flock Safety', 'Axon'].includes(entId);
+      if (state.saidTopic === 'water-utilities') return ['EPA', 'Duke Energy', 'Georgia Power', 'Dominion Energy', 'Google', 'Amazon', 'Meta'].includes(entId);
+      return true; // data-centers
+    };
+
+    const companyRowsAll = [...SAID_VERIFIED_DATA.companies]
+      .filter(c => c.count > 0 && topicEntityAllowed(c.id))
+      .sort((a, b) => b.count - a.count);
+    const companyZeros = SAID_VERIFIED_DATA.companies.filter(c => c.count === 0);
+    const companyVisible = state.saidShowAllCompanies ? companyRowsAll : companyRowsAll.slice(0, 10);
+    const maxCompanyCount = Math.max(1, ...companyRowsAll.map(c => c.count));
+
+    const peopleRows = [...SAID_VERIFIED_DATA.people]
+      .filter(p => p.count > 0)
+      .sort((a, b) => b.count - a.count);
+    const peopleZeros = SAID_VERIFIED_DATA.people.filter(p => p.count === 0);
+    const maxPeopleCount = Math.max(1, ...peopleRows.map(p => p.count));
+
+    // Sample quote count per entity under current filters (excluding selectedEntity so user can see what's available to click)
+    const sampleCountForEntity = (entId) => allQuotes.filter(item => {
+      if (!item.entities.includes(entId)) return false;
+      if (state.saidTopic !== 'all' && !item.topics.includes(state.saidTopic)) return false;
+      if (state.saidPlace !== 'all' && item.place !== state.saidPlace) return false;
+      if (state.saidSpeakerRole !== 'all' && item.speakerRole !== state.saidSpeakerRole) return false;
+      return true;
+    }).length;
+
+    const activeClip = state.saidActiveClipId ? allQuotes.find(x => x.id === state.saidActiveClipId) : null;
+
+    const embedSrc = activeClip
+      ? `https://www.youtube.com/embed/${encodeURIComponent(activeClip.videoId)}?rel=0${typeof state.saidClipStartSec === 'number' ? '&start=' + state.saidClipStartSec + '&autoplay=1' : ''}`
+      : '';
+
+    const videoPanelHtml = activeClip ? `
+      <aside id="said-video-panel" aria-label="Meeting video clip" class="order-first lg:order-none bg-white border-2 border-[#0f766e] rounded-2xl p-4 sm:p-5 space-y-3.5 lg:sticky lg:top-[80px] shadow-md">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[13px] font-bold uppercase tracking-wider text-[#0f766e]">Meeting recording</div>
+            <h2 class="font-editorial font-bold text-[19px] leading-snug text-[#1c1917] mt-0.5">${escapeSaidHtml(activeClip.place)} · ${formatSaidDate(activeClip.date)}</h2>
+            <p class="text-[14px] text-[#57534e] mt-0.5">${escapeSaidHtml(activeClip.meetingTitle)}</p>
+          </div>
+          <button type="button" onclick="closeSaidClip()" aria-label="Close video panel"
+            class="min-w-[44px] min-h-[44px] rounded-xl bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] font-bold text-base border border-[#d6d3d1] flex items-center justify-center shrink-0 cursor-pointer">✕</button>
+        </div>
+
+        <div class="said-video-frame">
+          <iframe src="${embedSrc}" title="${escapeSaidHtml(activeClip.meetingTitle)}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+
+        <div class="rounded-xl p-3 text-[14px] leading-snug ${state.saidClipTranscriptState === 'timed' ? 'bg-[#f0fdfa] border border-[#99f6e4] text-[#115e59]' : 'bg-[#fafaf9] border border-[#e7e5e4] text-[#44403c]'}">
+          ${state.saidClipTranscriptState === 'checking'
+            ? 'Checking for a timed transcript on communityone.com…'
+            : state.saidClipTranscriptState === 'timed' && typeof state.saidClipStartSec === 'number'
+              ? `<strong>Timed transcript found:</strong> starting near ${Math.floor(state.saidClipStartSec/60)}:${String(state.saidClipStartSec%60).padStart(2,'0')}.`
+              : '<strong>No timed transcript yet:</strong> this recording returned <code>has_transcript: false</code>, so the video opens from the start instead of guessing a timestamp.'}
+        </div>
+
+        <div class="space-y-2 border-t border-[#efedea] pt-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-[15px] text-[#1c1917]">${escapeSaidHtml(activeClip.speakerLabel)}</span>
+            ${renderSaidRoleBadge(activeClip.speakerRole)}
+          </div>
+          <div class="space-y-2 text-[15px] text-[#1c1917] leading-relaxed">
+            ${activeClip.fragments.map((frag, i) => `
+              ${i > 0 ? '<div class="text-[12px] font-mono-civic text-[#78716c] py-0.5">[ … skipped words in transcript … ]</div>' : ''}
+              <p class="m-0 bg-[#fafaf9] border-l-2 border-[#0d9488] pl-3 py-1.5 rounded-r">“${highlightSaidFragment(frag, state.saidSelectedEntity, state.saidSearch)}”</p>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href="https://www.youtube.com/watch?v=${encodeURIComponent(activeClip.videoId)}${typeof state.saidClipStartSec === 'number' ? '&t=' + state.saidClipStartSec + 's' : ''}"
+            target="_blank" rel="noopener noreferrer"
+            class="flex-1 min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-[15px] font-bold inline-flex items-center justify-center gap-1.5 no-underline">
+            <span>Open on YouTube ↗</span>
+          </a>
+          ${activeClip.meetingUrl ? `
+            <a href="${escapeSaidHtml(activeClip.meetingUrl)}" target="_blank" rel="noopener noreferrer"
+              class="flex-1 min-h-[44px] px-4 rounded-xl bg-white hover:bg-[#f0fdfa] text-[#0f766e] border border-[#0f766e] text-[15px] font-bold inline-flex items-center justify-center gap-1.5 no-underline">
+              <span>Meeting page ↗</span>
+            </a>` : ''}
+        </div>
+      </aside>` : '';
+
+    return `
+      <div class="bg-[#f0fdfa] border-b border-[#ccfbf1]">
+        <a href="#mission" onclick="event.preventDefault();openMissionPage()" class="max-w-[1280px] mx-auto px-4 sm:px-5 py-1 flex items-center justify-between gap-2 text-[13px] no-underline hover:bg-[#e6fffa] transition min-h-[44px]">
+          <span class="font-bold text-[#0f766e] leading-snug">A nonprofit, nonpartisan navigator for your local government.</span>
+          <span class="inline-flex items-center font-bold text-[#0f766e] underline underline-offset-2 shrink-0 whitespace-nowrap">Our mission →</span>
+        </a>
+      </div>
+
+      <div class="said-page max-w-[1280px] mx-auto px-3.5 sm:px-5 py-4 sm:py-6 app-content-pad space-y-5">
+
+        <!-- Page Header -->
+        <header class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="setView('feed')"
+              class="min-h-[44px] px-3 -ml-3 rounded-xl text-[15px] font-bold text-[#0f766e] hover:bg-[#f0fdfa] bg-transparent border-0 inline-flex items-center gap-1.5 cursor-pointer">
+              <span aria-hidden="true">←</span><span>Back to Feed</span>
+            </button>
+            <button type="button" onclick="refreshSaidLiveCounts()" ${state.saidLiveRefreshing ? 'disabled' : ''}
+              class="min-h-[44px] px-3.5 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-[14px] font-bold text-[#1c1917] inline-flex items-center gap-2 cursor-pointer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              <span>${state.saidLiveRefreshing ? 'Refreshing…' : state.saidLiveRefreshedAt ? `Refreshed ${state.saidLiveRefreshedAt}` : 'Refresh live counts'}</span>
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <h1 class="font-editorial font-extrabold text-[28px] sm:text-[36px] leading-tight text-[#0f172a]">What people say at meetings</h1>
+            <p class="text-[16px] text-[#44403c] max-w-3xl leading-relaxed">
+              See who is speaking and which companies, agencies, and public figures are named in local government meetings.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-[14px] text-[#57534e] bg-white border border-[#e7e5e4] rounded-xl px-3.5 py-2.5">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-[#0f766e]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              Real records from communityone.com
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>Meeting counts: ${SAID_VERIFIED_DATA.snapshotDate}</span>
+            <span aria-hidden="true">·</span>
+            <span>Checked excerpt sample: ${allQuotes.length} transcript passages</span>
+          </div>
+        </header>
+
+        <!-- Unified Filters Card (Topic + Place dropdown + Speaker Type + Official Search + ONE Clear all button) -->
+        <section aria-label="Filter meeting quotes" class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-4 shadow-xs">
+          <!-- Row 1: Topic pills + Place dropdown -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Topic filter">
+              ${SAID_TOPICS.map(t => {
+                const active = state.saidTopic === t.id;
+                return `
+                  <button type="button" aria-pressed="${active}" onclick="state.saidTopic='${t.id}';renderAll()"
+                    class="shrink-0 min-h-[44px] px-4 rounded-full text-[15px] font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#1c1917] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                    ${t.label}
+                  </button>`;
+              }).join('')}
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <label for="said-place-select" class="text-[14px] font-bold text-[#57534e] shrink-0">Place</label>
+              <select id="said-place-select" onchange="state.saidPlace=this.value;renderAll()"
+                class="min-h-[44px] max-w-full sm:w-[240px] px-3 rounded-xl bg-[#fafaf9] border border-[#d6d3d1] focus:border-[#0f766e] text-[15px] font-semibold text-[#1c1917] cursor-pointer">
+                <option value="all" ${state.saidPlace === 'all' ? 'selected' : ''}>All places (${places.length})</option>
+                ${places.map(pl => `<option value="${escapeSaidHtml(pl)}" ${state.saidPlace === pl ? 'selected' : ''}>${escapeSaidHtml(pl)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 2: Speaker Type pills + Search official/speaker/word -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-[#efedea]">
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Speaker type filter">
+              ${[
+                { id: 'all', label: 'Everyone', count: roleCounts.all },
+                { id: 'official', label: 'Officials', count: roleCounts.official },
+                { id: 'staff', label: 'Staff', count: roleCounts.staff },
+                { id: 'public', label: 'Public', count: roleCounts.public }
+              ].map(r => {
+                const active = state.saidSpeakerRole === r.id;
+                return `
+                  <button type="button" aria-pressed="${active}" onclick="state.saidSpeakerRole='${r.id}';renderAll()"
+                    class="min-h-[44px] px-3.5 rounded-full text-[15px] font-bold border transition cursor-pointer inline-flex items-center gap-1.5 ${active ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-[#fafaf9] text-[#1c1917] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                    <span>${r.label}</span>
+                    <span class="text-[13px] font-mono-civic px-1.5 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#e7e5e4] text-[#44403c]'}">${r.count}</span>
+                  </button>`;
+              }).join('')}
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 lg:max-w-[440px]">
+              <div class="relative flex-1 min-w-0">
+                <label for="said-search-input" class="sr-only">Find an official, speaker, or word</label>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#57534e" stroke-width="2.2" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="said-search-input" type="search" value="${escapeSaidHtml(state.saidSearch)}"
+                  oninput="setSaidSearchValue(this.value)"
+                  placeholder="Find official, speaker, or word…"
+                  class="w-full min-h-[44px] pl-10 pr-3 rounded-xl bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0f766e] text-[15px] text-[#1c1917] placeholder:text-[#78716c]" />
+              </div>
+              ${hasAnyFilter ? `
+                <button type="button" id="said-clear-all-btn" onclick="clearAllSaidFilters()"
+                  class="min-h-[44px] px-4 rounded-xl bg-[#fef2f2] hover:bg-[#fee2e2] text-[#991b1b] border border-[#fca5a5] text-[15px] font-bold whitespace-nowrap cursor-pointer">
+                  Clear all
+                </button>` : ''}
+            </div>
+          </div>
+
+          ${hasAnyFilter ? `
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#efedea] text-[14px]">
+              <span class="font-bold text-[#57534e]">Active filters:</span>
+              ${state.saidTopic !== 'all' ? `<span class="px-2.5 py-1 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] font-semibold">Topic: ${SAID_TOPICS.find(t=>t.id===state.saidTopic)?.label}</span>` : ''}
+              ${state.saidPlace !== 'all' ? `<span class="px-2.5 py-1 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] font-semibold">Place: ${escapeSaidHtml(state.saidPlace)}</span>` : ''}
+              ${state.saidSpeakerRole !== 'all' ? `<span class="px-2.5 py-1 rounded-full bg-[#f5f5f4] border border-[#d6d3d1] text-[#1c1917] font-semibold">Speaker: ${state.saidSpeakerRole}</span>` : ''}
+              ${state.saidSelectedEntity ? `<span class="px-2.5 py-1 rounded-full bg-[#fef08a] border border-[#ca8a04] text-[#1c1917] font-bold">Named: ${escapeSaidHtml(state.saidSelectedEntity)}</span>` : ''}
+              ${state.saidSearch.trim() ? `<span class="px-2.5 py-1 rounded-full bg-[#f5f5f4] border border-[#d6d3d1] text-[#1c1917] font-semibold">Search: “${escapeSaidHtml(state.saidSearch.trim())}”</span>` : ''}
+            </div>` : ''}
+        </section>
+
+        <!-- Main Workspace: Charts + Quotes (left/main) & Side-by-Side Video Clip Panel (right when open) -->
+        <div class="said-workspace ${activeClip ? 'has-clip' : ''}">
+          <div class="min-w-0 space-y-5">
+
+            <!-- PART 2: TWO HORIZONTAL BAR CHARTS (WHO THEY TALK ABOUT) -->
+            <section aria-label="Who they talk about" class="space-y-3">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h2 class="font-editorial font-bold text-[22px] text-[#0f172a]">Who they talk about</h2>
+                  <p class="text-[15px] text-[#57534e]">Tap any bar to filter quotes below and highlight the name.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-[13px] font-bold text-[#44403c]">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-4 h-3 rounded-sm inline-block said-bar-company" aria-hidden="true"></span>
+                    <span>Companies &amp; agencies</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-4 h-3 rounded-sm inline-block said-bar-person" aria-hidden="true"></span>
+                    <span>Public figures (striped)</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="said-charts-grid">
+                <!-- Chart 1: Companies and Organizations -->
+                <article class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xs min-w-0">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-9 h-9 rounded-xl bg-[#f0fdfa] border border-[#0f766e] text-[#0f766e] flex items-center justify-center shrink-0" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
+                      </span>
+                      <div class="min-w-0">
+                        <h3 class="font-bold text-[17px] text-[#0f172a] leading-snug">Companies &amp; organizations</h3>
+                        <p class="text-[14px] text-[#57534e]">Meetings where the name was said</p>
+                      </div>
+                    </div>
+                    <span class="shrink-0 px-2 py-0.5 rounded-md bg-[#f0fdfa] border border-[#0f766e] text-[#0f766e] text-[12px] font-mono-civic font-bold">ORG</span>
+                  </div>
+
+                  <div class="space-y-1.5" role="list" aria-label="Companies and organizations bar chart">
+                    ${companyVisible.map(c => {
+                      const pct = Math.max(4, Math.round((c.count / maxCompanyCount) * 100));
+                      const active = state.saidSelectedEntity === c.id;
+                      const sampleCnt = sampleCountForEntity(c.id);
+                      const aliasLine = c.aliases && c.aliases.length ? `incl. ${c.aliases.join(', ')}` : '';
+                      return `
+                        <button type="button" role="listitem" aria-pressed="${active}"
+                          onclick="toggleSaidEntity('${c.id.replace(/'/g, "\\'")}')"
+                          title="${escapeSaidHtml(c.note)}"
+                          class="w-full min-h-[44px] px-2.5 py-2 rounded-xl text-left border transition cursor-pointer ${active ? 'bg-[#f0fdfa] border-[#0f766e] ring-2 ring-[#99f6e4]' : 'bg-transparent border-transparent hover:bg-[#fafaf9] hover:border-[#e7e5e4]'}">
+                          <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-bold text-[15px] text-[#1c1917] flex items-center gap-1.5 min-w-0">
+                              <span class="truncate">${escapeSaidHtml(c.name)}</span>
+                              ${active ? '<span class="text-[12px] px-1.5 py-0.5 rounded bg-[#0f766e] text-white shrink-0">Selected ✓</span>' : ''}
+                            </span>
+                            <span class="text-[13px] text-[#57534e] shrink-0">${sampleCnt} excerpt${sampleCnt === 1 ? '' : 's'} loaded</span>
+                          </div>
+                          <div class="flex items-center gap-2.5">
+                            <div class="flex-1 h-[18px] bg-[#f5f5f4] rounded-md overflow-hidden">
+                              <div class="h-full rounded-md transition-all ${active ? 'said-bar-company-active' : 'said-bar-company'}" style="width:${pct}%"></div>
+                            </div>
+                            <span class="w-10 text-right font-mono-civic font-bold text-[15px] text-[#0f172a] shrink-0">${c.count}</span>
+                          </div>
+                          ${aliasLine ? `<div class="text-[13px] text-[#57534e] mt-0.5">${escapeSaidHtml(aliasLine)}</div>` : ''}
+                        </button>`;
+                    }).join('')}
+                  </div>
+
+                  ${companyRowsAll.length > 10 ? `
+                    <button type="button" onclick="state.saidShowAllCompanies=!state.saidShowAllCompanies;renderAll()"
+                      class="w-full min-h-[44px] rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] text-[14px] font-bold text-[#0f766e] cursor-pointer">
+                      ${state.saidShowAllCompanies ? 'Show fewer companies' : `Show all ${companyRowsAll.length} companies & agencies`}
+                    </button>` : ''}
+
+                  <p class="text-[14px] text-[#57534e] pt-2 border-t border-[#efedea] leading-snug">
+                    Counts are <strong>meetings</strong> from communityone.com search (not comment counts). False matches like “open an AI data center”, “metadata”, and “post on Facebook” are excluded from quotes.
+                    ${companyZeros.length ? ` 0 meetings found: ${companyZeros.map(z => z.name).join(', ')}.` : ''}
+                  </p>
+                </article>
+
+                <!-- Chart 2: People (Public Figures Only) -->
+                <article class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xs min-w-0">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-9 h-9 rounded-xl bg-[#fefce8] border-2 border-[#b45309] text-[#92400e] flex items-center justify-center shrink-0" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      </span>
+                      <div class="min-w-0">
+                        <h3 class="font-bold text-[17px] text-[#0f172a] leading-snug">People (public figures)</h3>
+                        <p class="text-[14px] text-[#57534e]">Unique meetings where the person was named</p>
+                      </div>
+                    </div>
+                    <span class="shrink-0 px-2 py-0.5 rounded-md bg-[#fefce8] border-2 border-[#b45309] text-[#92400e] text-[12px] font-mono-civic font-bold">PERSON</span>
+                  </div>
+
+                  <div class="space-y-2" role="list" aria-label="Public figures bar chart">
+                    ${peopleRows.map(p => {
+                      const pct = Math.max(12, Math.round((p.count / maxPeopleCount) * 100));
+                      const active = state.saidSelectedEntity === p.id;
+                      const sampleCnt = sampleCountForEntity(p.id);
+                      return `
+                        <button type="button" role="listitem" aria-pressed="${active}"
+                          onclick="toggleSaidEntity('${p.id.replace(/'/g, "\\'")}')"
+                          title="${escapeSaidHtml(p.note)}"
+                          class="w-full min-h-[44px] px-2.5 py-2 rounded-xl text-left border transition cursor-pointer ${active ? 'bg-[#fefce8] border-[#b45309] ring-2 ring-[#fde68a]' : 'bg-transparent border-transparent hover:bg-[#fafaf9] hover:border-[#e7e5e4]'}">
+                          <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-bold text-[15px] text-[#1c1917] flex items-center gap-1.5 min-w-0">
+                              <span class="truncate">${escapeSaidHtml(p.name)}</span>
+                              ${active ? '<span class="text-[12px] px-1.5 py-0.5 rounded bg-[#92400e] text-white shrink-0">Selected ✓</span>' : ''}
+                            </span>
+                            <span class="text-[13px] text-[#57534e] shrink-0">${sampleCnt} excerpt${sampleCnt === 1 ? '' : 's'} loaded</span>
+                          </div>
+                          <div class="flex items-center gap-2.5">
+                            <div class="flex-1 h-[18px] bg-[#f5f5f4] rounded-md overflow-hidden">
+                              <div class="h-full rounded-md transition-all ${active ? 'said-bar-person-active' : 'said-bar-person'}" style="width:${pct}%"></div>
+                            </div>
+                            <span class="w-10 text-right font-mono-civic font-bold text-[15px] text-[#0f172a] shrink-0">${p.count}</span>
+                          </div>
+                          <div class="text-[13px] text-[#57534e] mt-1 leading-snug">${escapeSaidHtml(p.note)}</div>
+                        </button>`;
+                    }).join('')}
+                  </div>
+
+                  <div class="rounded-xl bg-[#fafaf9] border border-[#e7e5e4] p-3 space-y-1.5 text-[14px] text-[#44403c]">
+                    <div class="font-bold text-[#1c1917]">Checked public figures with 0 meetings (${SAID_VERIFIED_DATA.snapshotDate}):</div>
+                    <div>${peopleZeros.map(z => z.name).join(' · ')}</div>
+                  </div>
+
+                  <p class="text-[14px] text-[#57534e] pt-2 border-t border-[#efedea] leading-snug">
+                    <strong>Privacy rule:</strong> Only public figures appear in this chart. Private residents named during meetings are never charted or listed as filters.
+                  </p>
+                </article>
+              </div>
+            </section>
+
+            <!-- PART 1: WHO IS SPEAKING (VERIFIED QUOTES LIST) -->
+            <section id="said-quotes-section" aria-label="Who is speaking" class="space-y-3.5">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h2 class="font-editorial font-bold text-[22px] text-[#0f172a]">Who is speaking</h2>
+                  <p class="text-[15px] text-[#57534e]">
+                    Showing <strong>${filtered.length}</strong> of ${allQuotes.length} verified transcript excerpt${allQuotes.length === 1 ? '' : 's'} (distinct from full-archive meeting counts above).
+                  </p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-[#f0fdfa] border border-[#ccfbf1] px-4 py-3 text-[14px] text-[#115e59] leading-snug">
+                <strong>Attribution &amp; privacy:</strong> Names appear only when spoken in the recording or recorded in minutes — never guessed from voice or face. Public commenters are shown by <strong>first name and last initial only</strong>; addresses, phone numbers, and emails are removed.
+              </div>
+
+              ${filtered.length === 0 ? `
+                <div class="bg-white border border-[#e7e5e4] rounded-2xl p-8 text-center space-y-3">
+                  <p class="font-editorial font-bold text-[20px] text-[#1c1917] m-0">No verified quotes match these filters</p>
+                  <p class="text-[15px] text-[#57534e] m-0">We only show real transcript excerpts and never invent missing records.</p>
+                  <button type="button" onclick="clearAllSaidFilters()"
+                    class="min-h-[44px] px-5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-[15px] font-bold border-0 cursor-pointer">
+                    Clear all filters
+                  </button>
+                </div>
+              ` : `
+                <div class="space-y-3">
+                  ${filtered.map(q => {
+                    const isPlaying = state.saidActiveClipId === q.id;
+                    const reportOpen = state.saidReportOpenId === q.id;
+                    const reported = state.saidReports[q.id];
+                    return `
+                      <article class="bg-white rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs transition ${isPlaying ? 'border-2 border-[#0f766e] ring-2 ring-[#ccfbf1]' : 'border border-[#e7e5e4]'}">
+                        <!-- Speaker + Evidence Row -->
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex flex-wrap items-center gap-2 min-w-0">
+                            <span class="font-bold text-[16px] text-[#0f172a]">${escapeSaidHtml(q.speakerLabel)}</span>
+                            ${renderSaidRoleBadge(q.speakerRole)}
+                          </div>
+                          <span class="text-[13px] font-medium text-[#57534e] bg-[#fafaf9] border border-[#e7e5e4] px-2.5 py-0.5 rounded-full">
+                            ${escapeSaidHtml(q.speakerEvidence)}
+                          </span>
+                        </div>
+
+                        <!-- Place, Date & Meeting -->
+                        <div class="text-[14px] text-[#57534e] font-medium">
+                          <strong class="text-[#1c1917]">${escapeSaidHtml(q.place)}</strong> · ${formatSaidDate(q.date)} · ${escapeSaidHtml(q.meetingTitle)}
+                        </div>
+
+                        <!-- Separate Transcript Fragments (NEVER stitched across ... or …) -->
+                        <div class="space-y-2 text-[15px] sm:text-[16px] text-[#1c1917] leading-relaxed">
+                          ${q.fragments.map((frag, idx) => `
+                            ${idx > 0 ? '<div class="text-[12px] font-mono-civic text-[#78716c] pl-3">[ … words skipped in excerpt … ]</div>' : ''}
+                            <blockquote class="m-0 pl-3.5 border-l-3 border-[#cbd5e1]">“${highlightSaidFragment(frag, state.saidSelectedEntity, state.saidSearch)}”</blockquote>
+                          `).join('')}
+                        </div>
+
+                        <!-- Named Entity Chips -->
+                        ${q.entities.length ? `
+                          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                            <span class="text-[13px] font-semibold text-[#57534e] mr-1">Named:</span>
+                            ${q.entities.map(ent => {
+                              const isPerson = ['Elon Musk','Jeff Bezos'].includes(ent);
+                              const active = state.saidSelectedEntity === ent;
+                              return `
+                                <button type="button" onclick="toggleSaidEntity('${ent.replace(/'/g, "\\'")}')"
+                                  class="min-h-[44px] px-3 rounded-xl text-[14px] font-bold inline-flex items-center gap-1.5 border cursor-pointer transition ${
+                                    active
+                                      ? (isPerson ? 'bg-[#92400e] text-white border-[#78350f]' : 'bg-[#0f766e] text-white border-[#0f766e]')
+                                      : (isPerson ? 'bg-[#fefce8] text-[#92400e] border-[#b45309] hover:bg-[#fef08a]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]')
+                                  }">
+                                  ${isPerson
+                                    ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+                                    : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/></svg>'}
+                                  <span>${escapeSaidHtml(ent)}</span>
+                                </button>`;
+                            }).join('')}
+                          </div>` : ''}
+
+                        <!-- Action Row (Play + Report Wrong Name — all >= 44px) -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#efedea]">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="playSaidClip('${q.id}')"
+                              class="min-h-[44px] px-4 rounded-xl text-[15px] font-bold inline-flex items-center gap-2 cursor-pointer transition ${isPlaying ? 'bg-[#115e59] text-white border border-[#115e59]' : 'bg-[#0f766e] hover:bg-[#115e59] text-white border border-[#0f766e]'}">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                              <span>${isPlaying ? 'Video open' : 'Play video'}</span>
+                            </button>
+                            ${q.meetingUrl ? `
+                              <a href="${escapeSaidHtml(q.meetingUrl)}" target="_blank" rel="noopener noreferrer"
+                                class="min-h-[44px] px-3.5 rounded-xl bg-white hover:bg-[#f0fdfa] text-[#0f766e] border border-[#d6d3d1] hover:border-[#0f766e] text-[14px] font-bold inline-flex items-center no-underline">
+                                Meeting record ↗
+                              </a>` : ''}
+                          </div>
+
+                          ${reported ? `
+                            <div class="inline-flex items-center gap-2 text-[14px] font-semibold text-[#92400e] bg-[#fefce8] border border-[#eab308] px-3 py-1.5 rounded-xl">
+                              <span>Flagged: ${escapeSaidHtml(reported.reason)}</span>
+                              <button type="button" onclick="undoSaidReport('${q.id}')" class="underline font-bold bg-transparent border-0 text-[#92400e] cursor-pointer min-h-[44px] px-2">Undo</button>
+                            </div>
+                          ` : `
+                            <button type="button" onclick="openSaidReport('${q.id}')" aria-expanded="${reportOpen}"
+                              class="min-h-[44px] px-3.5 rounded-xl bg-transparent hover:bg-[#fafaf9] text-[#57534e] hover:text-[#1c1917] border border-[#e7e5e4] text-[14px] font-semibold cursor-pointer">
+                              Report wrong name
+                            </button>`}
+                        </div>
+
+                        ${reportOpen ? `
+                          <form onsubmit="submitSaidReport('${q.id}', event)" class="rounded-xl bg-[#fafaf9] border border-[#d6d3d1] p-3.5 space-y-3">
+                            <div class="font-bold text-[15px] text-[#1c1917]">Report a speaker name or privacy issue</div>
+                            <div class="space-y-1">
+                              <label for="said-report-reason-${q.id}" class="block text-[14px] font-semibold text-[#44403c]">What is wrong?</label>
+                              <select id="said-report-reason-${q.id}" class="w-full min-h-[44px] px-3 rounded-lg bg-white border border-[#d6d3d1] text-[15px] text-[#1c1917]">
+                                <option value="Wrong speaker name">Wrong speaker name</option>
+                                <option value="Wrong role (official vs. staff vs. public)">Wrong role (official vs. staff vs. public)</option>
+                                <option value="Private last name, address, phone, or email shown">Private last name, address, phone, or email shown</option>
+                                <option value="Wrong company or person matched">Wrong company or person matched</option>
+                              </select>
+                            </div>
+                            <div class="space-y-1">
+                              <label for="said-report-note-${q.id}" class="block text-[14px] font-semibold text-[#44403c]">Optional detail or evidence (e.g. timestamp or official title)</label>
+                              <input id="said-report-note-${q.id}" type="text" placeholder="Optional note for reviewers…"
+                                class="w-full min-h-[44px] px-3 rounded-lg bg-white border border-[#d6d3d1] text-[15px] text-[#1c1917]" />
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                              <button type="submit" class="min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-[15px] font-bold border-0 cursor-pointer">Submit report</button>
+                              <button type="button" onclick="openSaidReport('${q.id}')" class="min-h-[44px] px-4 rounded-xl bg-white text-[#57534e] border border-[#d6d3d1] text-[15px] font-semibold cursor-pointer">Cancel</button>
+                            </div>
+                          </form>
+                        ` : ''}
+                      </article>`;
+                  }).join('')}
+                </div>
+              `}
+            </section>
+          </div>
+
+          ${videoPanelHtml}
+        </div>
+
+        <p class="text-[14px] text-[#57534e] text-center pt-2">
+          For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
+        </p>
+      </div>
+      ${renderBrandFooter()}`;
+  }
+
   /* =========================
      MASTER RENDER
   ========================= */
@@ -10700,6 +11630,7 @@
     else if (state.view === 'maps') root.innerHTML = renderMapsView();
     else if (state.view === 'meeting') root.innerHTML = renderMeetingDetailView();
     else if (state.view === 'mission') root.innerHTML = renderMissionView();
+    else if (state.view === 'said') root.innerHTML = renderSaidView();
     renderMobileStickyCtaBar();
   }
 
@@ -10714,6 +11645,11 @@
     }
     if (raw === 'mission') {
       state.view = 'mission';
+      if (!isInit) renderAll();
+      return;
+    }
+    if (raw === 'said') {
+      state.view = 'said';
       if (!isInit) renderAll();
       return;
     }
