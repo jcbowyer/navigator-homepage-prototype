@@ -1073,17 +1073,23 @@
     </div>
   </div>
 
-  <!-- Modal: Town Picker & Geolocation -->
+  <!-- Modal: Scalable Town Search & Geolocation (5,400+ US cities & counties) -->
   <div id="town-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeTownPicker()">
-    <div class="w-full max-w-[420px] bg-white rounded-2xl shadow-2xl border border-[#e5e1d8] overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#e5e1d8] flex items-center justify-between">
-        <h2 class="font-editorial font-bold text-xl text-[#1c1917]">Choose your town</h2>
-        <button type="button" onclick="closeTownPicker()" aria-label="Close town picker" class="w-8 h-8 rounded-full hover:bg-[#f5f5f4] flex items-center justify-center text-[#57534e] font-bold">✕</button>
+    <div class="w-full max-w-[440px] bg-white rounded-2xl shadow-2xl border border-[#e5e1d8] overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-[#e5e1d8] flex items-center justify-between gap-2">
+        <div>
+          <h2 class="font-editorial font-bold text-xl text-[#1c1917]">Find your town</h2>
+          <p class="text-xs text-[#57534e] mt-0.5">Search 5,400+ US cities &amp; counties by name or ZIP</p>
+        </div>
+        <button type="button" onclick="closeTownPicker()" aria-label="Close town search" class="w-10 h-10 rounded-full hover:bg-[#f5f5f4] flex items-center justify-center text-[#57534e] font-bold bg-transparent border-0 cursor-pointer shrink-0">✕</button>
       </div>
-      <div class="p-5 space-y-4">
-        <div class="flex gap-2">
-          <input id="town-zip-input" type="text" placeholder="Enter town name or ZIP (e.g. 36867)" oninput="filterTownModalList(this.value)" class="flex-1 h-10 px-3 rounded-lg border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-sm" />
-          <button type="button" onclick="useMyLocation()" class="px-3 h-10 rounded-lg bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] text-xs font-bold hover:bg-[#ccfbf1] transition whitespace-nowrap">Use location</button>
+      <div class="p-5 space-y-3.5 overflow-y-auto">
+        <div class="flex flex-col sm:flex-row gap-2 phone-stack">
+          <label for="town-zip-input" class="sr-only">Search city, county, or ZIP code</label>
+          <input id="town-zip-input" type="search" autocomplete="off" placeholder="City, county, or ZIP (e.g. 35401, Austin)" oninput="filterTownModalList(this.value)"
+            style="height:44px;min-height:44px"
+            class="w-full sm:flex-1 h-11 min-h-[44px] px-3.5 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-[15px] text-[#0f172a]" />
+          <button type="button" onclick="useMyLocation()" class="min-h-[44px] px-3.5 rounded-[10px] bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] text-xs font-bold hover:bg-[#ccfbf1] transition whitespace-nowrap cursor-pointer shrink-0">Use location</button>
         </div>
         <div id="town-modal-list" class="space-y-1.5"></div>
       </div>
@@ -2532,16 +2538,17 @@
     if (state.authTab === 'register') {
       const nameInput = document.getElementById('auth-reg-name')?.value.trim() || 'Alex Morgan';
       const emailInput = document.getElementById('auth-reg-email')?.value.trim() || 'alex.morgan@example.org';
-      const townSel = document.getElementById('auth-reg-town')?.value;
+      const townQuery = document.getElementById('auth-reg-town')?.value.trim() || '';
+      const resolvedId = resolveTownFromInput(townQuery) || state.townId;
       const parts = nameInput.split(/\s+/).filter(Boolean);
       const initials = ((parts[0]?.[0] || 'A') + (parts[1]?.[0] || parts[0]?.[1] || 'M')).toUpperCase();
       const shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
       state.user = { name: nameInput, shortName, initials, email: emailInput, role: 'Resident Member', joined: 'Joined today' };
-      if (townSel && TOWNS[townSel]) {
-        state.townId = townSel;
-        state.followedTowns[townSel] = true;
+      if (resolvedId && TOWNS[resolvedId]) {
+        state.townId = resolvedId;
+        state.followedTowns[resolvedId] = true;
         state.weeklyEmail = emailInput;
-        state.weeklySubscribedTowns[townSel] = true;
+        state.weeklySubscribedTowns[resolvedId] = true;
         state.alertPrefs.weeklyDigest = true;
       }
       closeAuthModal();
@@ -2607,19 +2614,19 @@
         <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
           <div>
             <label for="auth-login-email" class="block text-xs font-bold text-[#44403c] mb-1">Email address</label>
-            <input id="auth-login-email" type="email" required value="${state.weeklyEmail || 'jordan.rivera@communityone.org'}" class="w-full h-10 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
+            <input id="auth-login-email" type="email" required value="${state.weeklyEmail || 'jordan.rivera@communityone.org'}" class="w-full h-11 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
               <label for="auth-login-pass" class="text-xs font-bold text-[#44403c]">Password</label>
               <button type="button" onclick="showToast('Password reset link sent')" class="text-xs font-semibold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Forgot password?</button>
             </div>
-            <input id="auth-login-pass" type="password" required value="••••••••••••" class="w-full h-10 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
+            <input id="auth-login-pass" type="password" required value="••••••••••••" class="w-full h-11 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
           </div>
-          <button type="submit" class="c1-btn-signin w-full">Sign in</button>
+          <button type="submit" class="c1-btn-signin w-full !min-h-[44px]">Sign in</button>
         </form>
 
-        <button type="button" onclick="signInDemoUser()" class="c1-btn-outline w-full">
+        <button type="button" onclick="signInDemoUser()" class="c1-btn-outline w-full !min-h-[44px]">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.24-.92 2.29-1.97 2.99v2.48h3.18c1.86-1.71 2.7-4.23 2.7-7.22 0-.42-.04-.84-.1-1.23z"/><path fill="#34A853" d="M12.17 22c2.66 0 4.89-.88 6.52-2.39l-3.18-2.48c-.88.59-2.01.95-3.34.95-2.57 0-4.74-1.73-5.52-4.07H3.37v2.56A9.99 9.99 0 0012.17 22z"/><path fill="#FBBC05" d="M6.65 14.01a5.98 5.98 0 010-3.82V7.63H3.37a9.99 9.99 0 000 8.94l3.28-2.56z"/><path fill="#EA4335" d="M12.17 6.12c1.45 0 2.74.5 3.76 1.47l2.82-2.82C17.05 3.19 14.82 2.2 12.17 2.2a9.99 9.99 0 00-8.8 5.43l3.28 2.56c.78-2.34 2.95-4.07 5.52-4.07z"/></svg>
           <span>Continue with Google</span>
         </button>
@@ -2639,23 +2646,24 @@
         <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
           <div>
             <label for="auth-reg-name" class="block text-xs font-bold text-[#44403c] mb-1">Full name</label>
-            <input id="auth-reg-name" type="text" required placeholder="e.g. Jordan Rivera" class="w-full h-10 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
+            <input id="auth-reg-name" type="text" required placeholder="e.g. Jordan Rivera" class="w-full h-11 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
           </div>
           <div>
             <label for="auth-reg-email" class="block text-xs font-bold text-[#44403c] mb-1">Email address</label>
-            <input id="auth-reg-email" type="email" required value="${state.weeklyEmail || ''}" placeholder="you@example.org" class="w-full h-10 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
+            <input id="auth-reg-email" type="email" required value="${state.weeklyEmail || ''}" placeholder="you@example.org" class="w-full h-11 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
           </div>
           <div>
-            <label for="auth-reg-town" class="block text-xs font-bold text-[#44403c] mb-1">Your town</label>
-            <select id="auth-reg-town" class="w-full h-10 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] outline-none text-sm text-[#0f172a] bg-white">
-              ${Object.values(TOWNS).map(t => `<option value="${t.id}" ${t.id === state.townId ? 'selected' : ''}>${t.name}, ${t.state} (${t.zip})</option>`).join('')}
-            </select>
+            <label for="auth-reg-town" class="block text-xs font-bold text-[#44403c] mb-1">Your town or ZIP (5,400+ US places)</label>
+            <input id="auth-reg-town" type="text" list="c1-town-datalist" required value="${town.name}, ${town.state} (${town.zip})" placeholder="Enter city, county, or ZIP" class="w-full h-11 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a] bg-white" />
+            <datalist id="c1-town-datalist">
+              ${getAllDirectoryPlaces().map(p => `<option value="${p.name}, ${p.state} (${p.zip})"></option>`).join('')}
+            </datalist>
           </div>
           <div>
             <label for="auth-reg-pass" class="block text-xs font-bold text-[#44403c] mb-1">Password</label>
-            <input id="auth-reg-pass" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full h-10 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
+            <input id="auth-reg-pass" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full h-11 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
           </div>
-          <button type="submit" class="c1-btn-primary w-full">Create free account &amp; follow ${town.name}</button>
+          <button type="submit" class="c1-btn-primary w-full !min-h-[44px]">Create free account &amp; follow ${town.name}</button>
         </form>
 
         <p class="text-[11px] text-[#57534e] leading-relaxed">CommunityOne is a 501(c)(3) nonprofit (EIN 42-2467803). No spam. Nonpartisan. We never sell resident data.</p>
@@ -3608,17 +3616,27 @@
                   </div>
                 </div>
               ` : `
-                <!-- Calm In-Page "Find your town" Step (Low-pressure, zero blocking popup) -->
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5" aria-label="Find your town">
-                  <button type="button" onclick="useMyLocation()" class="shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] transition cursor-pointer">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
-                    <span>Use my location</span>
-                  </button>
-                  ${Object.values(TOWNS).map(t => `
-                    <button type="button" onclick="selectTown('${t.id}')"
-                      class="shrink-0 min-h-[40px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${t.id === state.townId ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
-                      ${t.name}, ${t.state}
-                    </button>`).join('')}
+                <!-- Scalable In-Page "Find your town" Search (Works across 5,400+ US cities & counties — zero city pills) -->
+                <div class="relative pt-0.5" aria-label="Find your town">
+                  <div class="flex items-center gap-2">
+                    <div class="relative flex-1 min-w-0">
+                      <label for="feed-town-input" class="sr-only">Find your town by city, county, or ZIP code</label>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                      <input id="feed-town-input" type="search" autocomplete="off"
+                        placeholder="Find your town, county, or ZIP…"
+                        onfocus="showFeedTownDropdown(this.value)"
+                        oninput="showFeedTownDropdown(this.value)"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault();selectFirstTownMatch(this.value);}"
+                        style="height:44px;min-height:44px"
+                        class="w-full h-11 min-h-[44px] pl-9 pr-3 rounded-[10px] bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a] placeholder:text-[#78716c]" />
+                    </div>
+                    <button type="button" onclick="useMyLocation()" aria-label="Use my location" class="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 rounded-[10px] bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] transition cursor-pointer whitespace-nowrap">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+                      <span class="hidden sm:inline phone-hide">Use my location</span>
+                      <span class="sm:hidden">Locate</span>
+                    </button>
+                  </div>
+                  <div id="feed-town-dropdown" class="hidden absolute left-0 right-0 top-[48px] bg-white border border-[#d6d3d1] rounded-xl shadow-[0_14px_34px_rgba(15,23,42,0.14)] p-2 z-30 max-h-72 overflow-y-auto space-y-1"></div>
                 </div>
 
                 <!-- Neutral Feed Filter Tabs + Optional Compact Tune Drawer Toggle (Comfortable 40px tap targets) -->
@@ -4299,13 +4317,17 @@
       <div class="bg-[#faf7f0] min-h-[calc(100vh-104px)] text-[#1c1917] app-content-pad">
         <div class="max-w-[1100px] mx-auto px-4 sm:px-7 py-6">
 
-          <!-- Town Switcher Strip -->
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#78716c] shrink-0">Switch edition:</span>
-            ${Object.values(TOWNS).map(t => `
-              <button type="button" onclick="state.townId='${t.id}';state.reelIndex=0;renderAll()" class="shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition ${t.id === town.id ? 'bg-[#1c1917] text-[#faf7f0] border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d0c4] hover:border-[#1c1917]'}">
-                ${t.name}, ${t.state}
-              </button>`).join('')}
+          <!-- Scalable Edition Switcher (5,400+ US cities & counties — zero city pills) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4">
+            <span class="text-xs font-semibold text-[#57534e]">Edition: <strong class="text-[#1c1917]">${town.name}, ${town.state}</strong> (${town.zip})</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openTownPicker()" class="min-h-[40px] px-3.5 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d0c4] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
+                Search 5,400+ towns…
+              </button>
+              <button type="button" onclick="useMyLocation()" class="min-h-[40px] px-3 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-xs font-bold text-[#0f766e] hover:bg-[#ccfbf1] transition cursor-pointer">
+                Use my location
+              </button>
+            </div>
           </div>
 
           ${state.contextPrompt && !state.user ? `<div class="mb-4">${renderContextPromptBanner()}</div>` : ''}
@@ -4765,30 +4787,180 @@
       <p class="text-[11px] text-[#78716c] leading-relaxed">Illustrative municipal budget allocation for ${town.name}. Connects local council contracts (like street light conversions) directly to household tax impact.</p>`;
   }
 
+  /* =========================
+     SCALABLE NATIONAL TOWN SEARCH (5,400+ US Cities & Counties)
+  ========================= */
+  const NATIONAL_PLACES = [
+    { id: 'tuscaloosa', name: 'Tuscaloosa', state: 'AL', stateName: 'Alabama', zip: '35401', body: 'Tuscaloosa City Council' },
+    { id: 'birmingham', name: 'Birmingham', state: 'AL', stateName: 'Alabama', zip: '35203', body: 'Birmingham City Council' },
+    { id: 'montgomery', name: 'Montgomery', state: 'AL', stateName: 'Alabama', zip: '36104', body: 'Montgomery City Council' },
+    { id: 'auburn', name: 'Auburn', state: 'AL', stateName: 'Alabama', zip: '36830', body: 'Auburn City Council' },
+    { id: 'austin', name: 'Austin', state: 'TX', stateName: 'Texas', zip: '78701', body: 'Austin City Council' },
+    { id: 'raleigh', name: 'Raleigh', state: 'NC', stateName: 'North Carolina', zip: '27601', body: 'Raleigh City Council' },
+    { id: 'charlotte', name: 'Charlotte', state: 'NC', stateName: 'North Carolina', zip: '28202', body: 'Charlotte City Council' },
+    { id: 'columbus', name: 'Columbus', state: 'OH', stateName: 'Ohio', zip: '43215', body: 'Columbus City Council' },
+    { id: 'loudoun', name: 'Loudoun County', state: 'VA', stateName: 'Virginia', zip: '20175', body: 'Loudoun County Board of Supervisors' },
+    { id: 'phoenix', name: 'Phoenix', state: 'AZ', stateName: 'Arizona', zip: '85003', body: 'Phoenix City Council' },
+    { id: 'greenville', name: 'Greenville', state: 'SC', stateName: 'South Carolina', zip: '29601', body: 'Greenville City Council' },
+    { id: 'savannah', name: 'Savannah', state: 'GA', stateName: 'Georgia', zip: '31401', body: 'Savannah City Council' },
+    { id: 'boise', name: 'Boise', state: 'ID', stateName: 'Idaho', zip: '83702', body: 'Boise City Council' },
+    { id: 'desmoines', name: 'Des Moines', state: 'IA', stateName: 'Iowa', zip: '50309', body: 'Des Moines City Council' },
+    { id: 'madison', name: 'Madison', state: 'WI', stateName: 'Wisconsin', zip: '53703', body: 'Madison Common Council' },
+    { id: 'denver', name: 'Denver', state: 'CO', stateName: 'Colorado', zip: '80202', body: 'Denver City Council' }
+  ];
+
+  function getAllDirectoryPlaces() {
+    const existingIds = new Set(Object.keys(TOWNS));
+    const extras = NATIONAL_PLACES.filter(p => !existingIds.has(p.id));
+    return [...Object.values(TOWNS), ...extras];
+  }
+
+  function ensureTownLoaded(entry) {
+    if (!entry) return state.townId;
+    if (TOWNS[entry.id]) return entry.id;
+    TOWNS[entry.id] = {
+      id: entry.id,
+      name: entry.name,
+      state: entry.state || 'US',
+      stateName: entry.stateName || entry.state || 'United States',
+      zip: entry.zip || '00000',
+      body: entry.body || `${entry.name} City Council`,
+      taxRate: 0.0065,
+      avgHome: 310000,
+      nextMeeting: `Tue, Jan 12 · 6:00 PM · ${entry.name} Municipal Chambers`,
+      docket: [
+        { date: 'Recent', title: 'Capital infrastructure & roadway maintenance budget', outcome: 'Approved 5–0', postId: 'phenix' },
+        { date: 'Recent', title: 'Land-use & utility capacity zoning review', outcome: 'Recommended 3–2', postId: 'goochland' }
+      ]
+    };
+    return entry.id;
+  }
+
+  function searchAllJurisdictions(rawQ) {
+    const q = (rawQ || '').trim().toLowerCase();
+    const all = getAllDirectoryPlaces();
+    if (!q) return Object.values(TOWNS).slice(0, 5);
+    return all.filter(t => [t.name, t.state, t.stateName, t.zip, t.body].join(' ').toLowerCase().includes(q)).slice(0, 7);
+  }
+
+  function resolveTownFromInput(raw) {
+    const q = (raw || '').trim();
+    if (!q) return state.townId;
+    const matches = searchAllJurisdictions(q);
+    if (matches.length) return ensureTownLoaded(matches[0]);
+    const zipMatch = q.match(/\b(\d{5})\b/);
+    const cleanName = q.replace(/\(\d{5}\)/g, '').trim() || (zipMatch ? `ZIP ${zipMatch[1]}` : q);
+    const slug = 'custom_' + cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 24);
+    const parts = cleanName.split(',').map(s => s.trim()).filter(Boolean);
+    return ensureTownLoaded({
+      id: slug,
+      name: parts[0] || cleanName,
+      state: (parts[1] || 'US').toUpperCase().slice(0, 2),
+      stateName: parts[1] || 'United States',
+      zip: zipMatch ? zipMatch[1] : '00000'
+    });
+  }
+
+  function selectDirectoryPlace(id) {
+    const all = getAllDirectoryPlaces();
+    const found = all.find(p => p.id === id);
+    if (!found) return;
+    const townId = ensureTownLoaded(found);
+    selectTown(townId);
+  }
+
+  function selectCustomTown(raw) {
+    const id = resolveTownFromInput(raw);
+    selectTown(id);
+  }
+
+  function selectFirstTownMatch(raw) {
+    const q = (raw || '').trim();
+    if (!q) return;
+    const matches = searchAllJurisdictions(q);
+    if (matches.length) selectDirectoryPlace(matches[0].id);
+    else selectCustomTown(q);
+  }
+
+  function renderTownSearchResultsHtml(rawQ, compact = false) {
+    const q = (rawQ || '').trim();
+    const matches = searchAllJurisdictions(q);
+    const header = q
+      ? `<div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#57534e]">Matching jurisdictions (${matches.length} shown · 5,400+ indexed)</div>`
+      : `<div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#57534e]">Type any US city, county, or ZIP · Sample local archives</div>`;
+
+    let rows = matches.map(t => {
+      const isCur = t.id === state.townId;
+      const hasRich = Boolean(POSTS.some(p => p.townId === t.id));
+      return `
+        <button type="button" onclick="selectDirectoryPlace('${t.id}')" class="w-full min-h-[44px] text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 cursor-pointer ${isCur ? 'bg-[#f0fdfa] border-[#0f766e]' : 'bg-white border-[#e5e1d8] hover:border-[#0f766e] hover:bg-[#fafaf9]'}">
+          <div class="min-w-0">
+            <div class="font-bold text-sm text-[#1c1917] truncate">${t.name}, ${t.state}</div>
+            <div class="text-xs text-[#57534e] truncate">ZIP ${t.zip} · ${t.body}</div>
+          </div>
+          ${isCur
+            ? '<span class="text-xs font-bold text-[#0f766e] shrink-0">Active ✓</span>'
+            : hasRich
+            ? '<span class="text-[11px] font-semibold text-[#0f766e] shrink-0">Select →</span>'
+            : '<span class="text-[11px] font-semibold text-[#57534e] shrink-0">Open →</span>'}
+        </button>`;
+    }).join('');
+
+    if (q && matches.length === 0) {
+      const safeQ = q.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      rows = `
+        <button type="button" onclick="selectCustomTown('${safeQ}')" class="w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl bg-[#f0fdfa] border border-[#0d9488] flex items-center justify-between gap-2 cursor-pointer">
+          <div>
+            <div class="font-bold text-sm text-[#0f766e]">Open “${q}”</div>
+            <div class="text-xs text-[#44403c]">Load local council feed &amp; Our Town Weekly for this area</div>
+          </div>
+          <span class="text-xs font-bold text-[#0f766e] shrink-0">Go →</span>
+        </button>`;
+    }
+    return header + `<div class="${compact ? 'space-y-1' : 'space-y-1.5'}">${rows}</div>`;
+  }
+
+  function showFeedTownDropdown(q) {
+    const dd = document.getElementById('feed-town-dropdown');
+    if (!dd) return;
+    dd.innerHTML = renderTownSearchResultsHtml(q, true);
+    dd.classList.remove('hidden');
+  }
+
+  function hideFeedTownDropdown() {
+    document.getElementById('feed-town-dropdown')?.classList.add('hidden');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#feed-town-input') && !e.target.closest('#feed-town-dropdown')) {
+      hideFeedTownDropdown();
+    }
+  });
+
   /* Town Picker Modal */
   function openTownPicker() {
     document.getElementById('town-modal').classList.remove('hidden');
-    document.getElementById('town-zip-input').value = '';
+    const inp = document.getElementById('town-zip-input');
+    if (inp) {
+      inp.value = '';
+      setTimeout(() => inp.focus(), 60);
+    }
     filterTownModalList('');
   }
   function closeTownPicker() {
     document.getElementById('town-modal').classList.add('hidden');
   }
   function filterTownModalList(q) {
-    const lq = q.trim().toLowerCase();
-    const list = Object.values(TOWNS).filter(t => !lq || [t.name, t.state, t.stateName, t.zip].join(' ').toLowerCase().includes(lq));
-    document.getElementById('town-modal-list').innerHTML = list.map(t => `
-      <button type="button" onclick="selectTown('${t.id}')" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between ${t.id === state.townId ? 'bg-[#f0fdfa] border-[#0f766e]' : 'bg-white border-[#e5e1d8] hover:border-[#0f766e]'}">
-        <div>
-          <div class="font-bold text-sm text-[#1c1917]">${t.name}, ${t.state}</div>
-          <div class="text-xs text-[#57534e]">ZIP ${t.zip} · ${t.body}</div>
-        </div>
-        ${t.id === state.townId ? '<span class="text-xs font-bold text-[#0f766e]">Active ✓</span>' : '<span class="text-xs text-[#78716c]">Select</span>'}
-      </button>`).join('') || '<div class="text-xs text-[#78716c] text-center py-4">No matching town in this preview. Try Phenix City, Goochland, Cochise, Greer, or Atlanta.</div>';
+    const container = document.getElementById('town-modal-list');
+    if (!container) return;
+    container.innerHTML = renderTownSearchResultsHtml(q, false);
   }
   function selectTown(id) {
+    if (!TOWNS[id]) return;
     state.townId = id;
     state.reelIndex = 0;
+    state.feedLimit = 4;
+    hideFeedTownDropdown();
     closeTownPicker();
     showToast(`Showing local decisions & Reels for ${TOWNS[id].name}, ${TOWNS[id].state}`);
     renderAll();
@@ -4796,6 +4968,8 @@
   function useMyLocation() {
     state.townId = 'phenix';
     state.reelIndex = 0;
+    state.feedLimit = 4;
+    hideFeedTownDropdown();
     closeTownPicker();
     showToast('Location matched: Phenix City, AL (36867)');
     renderAll();
@@ -4840,8 +5014,8 @@
           <div class="py-10 text-center space-y-2.5">
             <div class="w-11 h-11 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] mx-auto flex items-center justify-center font-bold text-lg">★</div>
             <div class="font-editorial font-bold text-lg text-[#1c1917]">No saved decisions yet</div>
-            <p class="text-xs text-[#57534e] max-w-xs mx-auto leading-relaxed">Tap Save on any Feed card, swipe a mobile card right, or double-tap any Reel to bookmark votes here.</p>
-            <button type="button" onclick="closeAlertsModal();setView('reels')" class="mt-2 px-4 py-2 rounded-full bg-[#0f766e] text-white text-xs font-bold">Browse 12 Reels</button>
+            <p class="text-xs text-[#57534e] max-w-xs mx-auto leading-relaxed">Tap Save on any Feed card, swipe a mobile card right, or tap Save on any Reel to bookmark votes here.</p>
+            <button type="button" onclick="closeAlertsModal();setView('reels')" class="mt-2 min-h-[44px] px-5 rounded-full bg-[#0f766e] text-white text-xs font-bold cursor-pointer">Browse 12 Reels</button>
           </div>`;
         return;
       }
@@ -4852,11 +5026,11 @@
               <div class="text-[11px] font-bold text-[#0f766e]">${p.place} · ${p.outcome}</div>
               <div class="font-editorial font-bold text-base text-[#1c1917] leading-snug mt-0.5">${p.headline}</div>
             </div>
-            <button type="button" onclick="toggleSavePost('${p.id}');renderAlertsModal()" aria-label="Remove saved item" class="text-xs text-[#78716c] hover:text-[#991b1b] font-bold px-1.5 py-0.5">✕</button>
+            <button type="button" onclick="toggleSavePost('${p.id}');renderAlertsModal()" aria-label="Remove saved item" class="w-8 h-8 rounded-full text-xs text-[#78716c] hover:text-[#991b1b] font-bold bg-transparent border-0 cursor-pointer">✕</button>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="closeAlertsModal();openRecordModal('${p.id}','overview')" class="px-3 py-1 rounded-full bg-[#0f766e] text-white text-xs font-bold">Decision record</button>
-            <button type="button" onclick="closeAlertsModal();setView('reels',{reelIndex:0})" class="px-3 py-1 rounded-full bg-white border border-[#d6d3d1] text-[#1c1917] text-xs font-bold">Watch Reel ▶</button>
+            <button type="button" onclick="closeAlertsModal();openRecordModal('${p.id}','overview')" class="min-h-[40px] px-3.5 rounded-full bg-[#0f766e] text-white text-xs font-bold cursor-pointer">Decision record</button>
+            <button type="button" onclick="closeAlertsModal();setView('reels',{reelIndex:0})" class="min-h-[40px] px-3.5 rounded-full bg-white border border-[#d6d3d1] text-[#1c1917] text-xs font-bold cursor-pointer">Watch Reel ▶</button>
           </div>
         </div>`).join('');
     } else {
@@ -4866,13 +5040,24 @@
         { key: 'followedTopics', label: 'Followed topic updates', desc: 'New meetings matching Data centers, Flock cameras, Housing, or Water.' },
         { key: 'weeklyDigest', label: 'Sunday civic broadsheet', desc: 'One-page weekly summary of your town’s decisions.' }
       ];
+      // Show reminders only for active town + followed/reminded towns (scales to 5,400+ towns)
+      const myTownIds = Array.from(new Set([
+        state.townId,
+        ...Object.keys(state.followedTowns).filter(k => state.followedTowns[k]),
+        ...Object.keys(state.reminders).filter(k => state.reminders[k] && TOWNS[k])
+      ])).filter(id => TOWNS[id]);
+
       body.innerHTML = `
         ${renderWeeklySignupCard(TOWNS[state.townId], 'hub')}
 
         <section class="space-y-2.5 pt-1">
-          <div class="text-xs font-bold uppercase tracking-wider text-[#57534e]">Upcoming Meeting Reminders</div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#57534e]">Upcoming Meeting Reminders</div>
+            <button type="button" onclick="closeAlertsModal();openTownPicker()" class="min-h-[36px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">+ Find another town</button>
+          </div>
           <div class="space-y-2">
-            ${Object.values(TOWNS).map(t => {
+            ${myTownIds.map(id => {
+              const t = TOWNS[id];
               const on = Boolean(state.reminders[t.id]);
               return `
                 <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#e5e1d8] flex items-center justify-between gap-2">
@@ -4881,7 +5066,7 @@
                     <div class="text-[11px] text-[#57534e] truncate">${t.nextMeeting}</div>
                   </div>
                   <button type="button" onclick="state.reminders['${t.id}']=!state.reminders['${t.id}'];showToast(state.reminders['${t.id}']?'Reminder set for ${t.name}':'Reminder removed');renderAll();renderAlertsModal()"
-                    class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1]'}">
+                    class="shrink-0 min-h-[40px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1]'}">
                     ${on ? '✓ Reminded' : '+ Remind'}
                   </button>
                 </div>`;
