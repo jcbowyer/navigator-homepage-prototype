@@ -2023,11 +2023,18 @@
     reelHintDismissed: false,
     mutedReelIds: {},
     // Maps state
-    mapTopic: 'Data centers', // 'Data centers' | 'Flock cameras' | 'All meetings' | 'Housing & Zoning' | 'Water & Utilities'
+    mapTopic: 'Data centers', // 'Meetings' | 'Data centers' | 'Flock cameras' | 'Housing & Zoning' | 'Water & Utilities'
     mapLayer: 'comments',     // 'comments' | 'locations' | 'decisions'
     mapState: 'AL',
     mapDrilledState: null,    // null (US map) | state code (county drilldown)
     mapCounty: null,          // selected county name when drilled in
+    // Meetings Directory & Meeting Details Page state
+    meetingId: null,          // active POST id for full Meeting Details page
+    meetingTab: 'summary',    // 'summary' | 'transcript' | 'stances' | 'documents'
+    meetingReturnView: 'feed',
+    meetingTranscriptQuery: '',
+    meetingFilters: { state: 'All', topic: 'All', outcome: 'All', q: '' },
+    meetingOverlays: { stances: true, summary: true, transcripts: true, documents: true },
     // Modal state
     recordPostId: null,
     recordTab: 'overview',
@@ -2061,7 +2068,7 @@
     const intervalMs = Math.round(1100 / state.playbackSpeed);
     playbackInterval = setInterval(() => {
       state.playTick += 1;
-      if (state.view === 'feed' && state.playingPostId) {
+      if ((state.view === 'feed' || state.view === 'meeting') && state.playingPostId) {
         const cur = getPostPct(state.playingPostId);
         state.postProgress[state.playingPostId] = cur >= 98 ? 4 : Math.min(100, cur + 8);
         updateLiveFeedCaption();
@@ -2913,12 +2920,12 @@
             </div>` : ''}
 
           <!-- Prominent Verified Official Source & Date Provenance Bar (44px comfortable tap target) -->
-          <button type="button" onclick="openRecordModal('${p.id}','transcript')" class="mt-3 w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#99f6e4] flex flex-wrap items-center justify-between gap-2 transition cursor-pointer">
+          <button type="button" onclick="openMeetingDetail('${p.id}','summary')" class="mt-3 w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#99f6e4] flex flex-wrap items-center justify-between gap-2 transition cursor-pointer">
             <span class="text-xs text-[#44403c] flex items-center gap-1.5 min-w-0">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" class="shrink-0" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
               <span class="truncate"><strong class="text-[#1c1917]">Official source:</strong> ${p.source} · ${p.when}</span>
             </span>
-            <span class="text-xs font-bold text-[#0f766e] shrink-0">Verify record →</span>
+            <span class="text-xs font-bold text-[#0f766e] shrink-0">Meeting details →</span>
           </button>
 
           <!-- Contextual Follow Controls (40px comfortable tap targets; avoid repeating active town Follow button) -->
@@ -3437,7 +3444,9 @@
     let feedCardsHtml = '';
     if (isSearchMode) {
       feedCardsHtml += renderTypedSearchSections(searchRes);
-      if (state.searchScope === 'All' || state.searchScope === 'Meetings' || state.searchScope === 'Decisions') {
+      if (state.searchScope === 'Meetings') {
+        feedCardsHtml += renderMeetingsDirectoryHtml(posts, { context: 'search' });
+      } else if (state.searchScope === 'All' || state.searchScope === 'Decisions') {
         if (posts.length) {
           feedCardsHtml += `
             <div class="flex items-center justify-between px-1 pt-1">
@@ -4406,9 +4415,9 @@
      VIEW 4: MAPS (TOPIC STANCES, LOCATIONS & STATE → COUNTY DRILLDOWN)
   ========================= */
   const MAP_TOPICS = [
+    { id: 'Meetings', locLabel: 'Meeting locations', locUnit: 'meetings' },
     { id: 'Data centers', locLabel: 'Data center sites', locUnit: 'sites' },
     { id: 'Flock cameras', locLabel: 'Flock cameras', locUnit: 'cameras' },
-    { id: 'All meetings', locLabel: 'Meeting locations', locUnit: 'meetings' },
     { id: 'Housing & Zoning', locLabel: 'Housing & zoning sites', locUnit: 'cases' },
     { id: 'Water & Utilities', locLabel: 'Utility & water projects', locUnit: 'projects' }
   ];
@@ -4447,7 +4456,7 @@
   function getStateStanceProfile(code, topic) {
     const seed = code.charCodeAt(0) * 11 + code.charCodeAt(1) * 17 + topic.length * 13;
     const counties = STATE_COUNTY_DATA[code];
-    if (counties && (topic === 'Data centers' || topic === 'Flock cameras' || topic === 'All meetings' || topic === 'Housing & Zoning' || topic === 'Water & Utilities')) {
+    if (counties) {
       const f = counties.reduce((s, c) => s + c.forCount, 0);
       const a = counties.reduce((s, c) => s + c.againstCount, 0);
       const n = counties.reduce((s, c) => s + c.noSideCount, 0);
@@ -4460,7 +4469,7 @@
     }
     const sites = topic === 'Data centers' ? getStateMetric(code, 'Data centers')
       : topic === 'Flock cameras' ? getStateMetric(code, 'Flock cameras')
-      : topic === 'All meetings' ? getStateMetric(code, 'Meetings')
+      : topic === 'Meetings' ? getStateMetric(code, 'Meetings')
       : 6 + (seed % 38);
     if (sites === 0) return { forCount: 0, againstCount: 0, noSideCount: 0, sites: 0, disagreement: false, outcome: 'none', hasData: false };
     const againstCount = 4 + (seed % 26);
@@ -4786,8 +4795,8 @@
                   <span>— <strong class="text-[#1c1917]">${inspectQuote.speaker}</strong></span>
                   <span class="font-bold text-[#0f766e]">${inspectQuote.outcome}</span>
                 </div>
-                <button type="button" onclick="openRecordModal('${inspectQuote.postId}','transcript')" class="w-full min-h-[40px] mt-1 rounded-[10px] bg-white hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] transition cursor-pointer">
-                  Open transcript &amp; vote record →
+                <button type="button" onclick="openMeetingDetail('${inspectQuote.postId}','transcript')" class="w-full min-h-[40px] mt-1 rounded-[10px] bg-white hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] transition cursor-pointer">
+                  Open meeting details &amp; transcript →
                 </button>
               </div>` : ''}
 
@@ -4801,14 +4810,576 @@
                 <button type="button" onclick="setView('town',{townId:'${featuredTown.id}'})" class="c1-btn-outline w-full !min-h-[44px] !text-sm">
                   Open ${featuredTown.name}, ${featuredTown.state} broadsheet →
                 </button>` : `
-                <button type="button" onclick="applyQuickSearch('${stateName}','Meetings')" class="c1-btn-outline w-full !min-h-[44px] !text-sm">
-                  Search ${stateName} meetings in Feed →
+                <button type="button" onclick="state.mapTopic='Meetings';renderAll()" class="c1-btn-outline w-full !min-h-[44px] !text-sm">
+                  Browse ${stateName} recorded meetings →
                 </button>`}
             </div>
 
             <p class="text-[11px] text-[#57534e] leading-relaxed">
               Speaker counts reflect public testimony recorded in official meeting transcripts. Source: CommunityOne open civic archive.
             </p>
+          </aside>
+        </div>
+
+        ${(state.mapTopic === 'Meetings' || state.mapDrilledState) ? `
+          <div class="mt-6">
+            ${renderMeetingsDirectoryHtml(POSTS, {
+              context: 'maps',
+              lockedState: state.mapDrilledState || null,
+              heading: state.mapDrilledState ? `${stateName} Recorded Meetings` : 'Recorded Local Government Meetings'
+            })}
+          </div>` : ''}
+      </div>
+      ${renderBrandFooter()}`;
+  }
+
+  /* =========================
+     VIEW 5: MEETINGS DIRECTORY (FILTERS, OVERLAYS, DRILLDOWNS) & MEETING DETAILS PAGE
+  ========================= */
+  function getMeetingStanceStats(p) {
+    const counties = STATE_COUNTY_DATA[p.state] || [];
+    const match = counties.find(c => c.postId === p.id || c.townId === p.townId);
+    if (match) return { forCount: match.forCount, againstCount: match.againstCount, noSideCount: match.noSideCount, disagreement: match.disagreement };
+    const isOpp = p.outcomeTone === 'rejected' || p.split;
+    return {
+      forCount: isOpp ? 8 : 16,
+      againstCount: isOpp ? 26 : 4,
+      noSideCount: 9,
+      disagreement: Boolean(p.split && p.outcomeTone === 'approved')
+    };
+  }
+
+  function setMeetingFilter(key, val) {
+    state.meetingFilters[key] = val;
+    renderAll();
+  }
+
+  function toggleMeetingOverlay(key) {
+    state.meetingOverlays[key] = !state.meetingOverlays[key];
+    renderAll();
+  }
+
+  function openMeetingDetail(postId, tab = 'summary') {
+    const p = POSTS.find(x => x.id === postId) || POSTS[0];
+    if (!p) return;
+    if (state.view !== 'meeting') {
+      state.meetingReturnView = state.view;
+    }
+    state.meetingId = p.id;
+    state.meetingTab = tab;
+    state.meetingTranscriptQuery = '';
+    state.view = 'meeting';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    renderAll();
+  }
+
+  function exitMeetingDetail() {
+    state.view = state.meetingReturnView || 'feed';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    renderAll();
+  }
+
+  function renderMeetingsDirectoryHtml(sourcePosts, opts = {}) {
+    const allList = sourcePosts && sourcePosts.length ? sourcePosts : POSTS;
+    const f = state.meetingFilters;
+    const ov = state.meetingOverlays;
+    const activeStateFilter = opts.lockedState || f.state;
+    const lq = (f.q || '').trim().toLowerCase();
+
+    const filtered = allList.filter(p => {
+      if (activeStateFilter !== 'All' && p.state !== activeStateFilter) return false;
+      if (f.topic !== 'All' && p.topic !== f.topic) return false;
+      if (f.outcome === 'Approved' && p.outcomeTone !== 'approved') return false;
+      if (f.outcome === 'Split' && !p.split) return false;
+      if (f.outcome === 'Rejected' && p.outcomeTone !== 'rejected') return false;
+      if (lq) {
+        const hay = [
+          p.headline, p.summary, p.body, p.place, p.topic, p.outcome, p.fiscalNote,
+          ...(p.speakers || []).map(s => s.name),
+          ...(p.transcript || []).map(t => t.speaker + ' ' + t.text)
+        ].join(' ').toLowerCase();
+        if (!hay.includes(lq)) return false;
+      }
+      return true;
+    });
+
+    const statesList = ['All', 'AL', 'VA', 'AZ', 'SC', 'GA'];
+    const topicsList = ['All', 'Data centers', 'Flock cameras', 'Street lights', 'Housing & Zoning', 'Water & Utilities'];
+    const outcomesList = [
+      { id: 'All', label: 'All votes' },
+      { id: 'Approved', label: 'Approved' },
+      { id: 'Split', label: 'Split / contested' },
+      { id: 'Rejected', label: 'Rejected / tabled' }
+    ];
+    const overlayDefs = [
+      { key: 'stances', label: 'Public stances' },
+      { key: 'summary', label: 'Summaries & fiscal' },
+      { key: 'transcripts', label: 'Transcript excerpts' },
+      { key: 'documents', label: 'Agenda & votes' }
+    ];
+
+    return `
+      <section id="meetings-directory" class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Full Meetings Explorer</div>
+            <h2 class="font-editorial font-bold text-xl sm:text-2xl text-[#1c1917] leading-tight mt-0.5">
+              ${opts.heading || 'Recorded Local Government Meetings'} <span class="font-mono-civic text-sm font-bold text-[#0f766e]">(${filtered.length})</span>
+            </h2>
+            <p class="text-xs text-[#57534e] mt-0.5">Filter by state, topic, or vote outcome, toggle data overlays, and open any full meeting details page.</p>
+          </div>
+          ${(f.state !== 'All' || f.topic !== 'All' || f.outcome !== 'All' || f.q) ? `
+            <button type="button" onclick="state.meetingFilters={state:'All',topic:'All',outcome:'All',q:''};renderAll()" class="min-h-[40px] px-3 rounded-lg bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#d6d3d1] text-xs font-bold text-[#0f766e] cursor-pointer">
+              Reset filters
+            </button>` : ''}
+        </div>
+
+        <!-- Filters & Search Controls -->
+        <div class="p-3.5 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="sm:col-span-2 relative">
+              <label for="meetings-filter-q" class="sr-only">Filter meetings by keyword, official, or transcript</label>
+              <input id="meetings-filter-q" type="search" value="${(f.q || '').replace(/"/g, '&quot;')}"
+                oninput="state.meetingFilters.q=this.value;renderAll()"
+                placeholder="Filter by agenda item, official, city, or transcript quote…"
+                style="height:44px;min-height:44px"
+                class="w-full h-11 px-3.5 rounded-[10px] bg-white border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label for="meetings-filter-topic" class="sr-only">Filter by topic</label>
+              <select id="meetings-filter-topic" onchange="setMeetingFilter('topic',this.value)"
+                style="height:44px;min-height:44px"
+                class="w-full h-11 px-3 rounded-[10px] bg-white border border-[#d6d3d1] focus:border-[#0d9488] text-xs font-bold text-[#1c1917] cursor-pointer">
+                ${topicsList.map(tp => `<option value="${tp}" ${f.topic === tp ? 'selected' : ''}>${tp === 'All' ? 'All topics' : tp}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- State Drilldown & Outcome Filter Pills -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${!opts.lockedState ? `
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e] mr-1">State:</span>
+              ${statesList.map(st => {
+                const on = f.state === st;
+                return `<button type="button" onclick="setMeetingFilter('state','${st}')" class="min-h-[40px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">${st === 'All' ? 'All states' : st}</button>`;
+              }).join('')}
+              <span class="mx-1 text-[#d6d3d1]">|</span>` : ''}
+            ${outcomesList.map(oc => {
+              const on = f.outcome === oc.id;
+              return `<button type="button" onclick="setMeetingFilter('outcome','${oc.id}')" class="min-h-[40px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#1c1917]'}">${oc.label}</button>`;
+            }).join('')}
+          </div>
+
+          <!-- Interactive Overlays Bar -->
+          <div class="pt-2 border-t border-[#e7e5e4] flex flex-wrap items-center gap-1.5" role="group" aria-label="Meeting overlays">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e] mr-1">Overlays:</span>
+            ${overlayDefs.map(o => {
+              const on = Boolean(ov[o.key]);
+              return `
+                <button type="button" aria-pressed="${on}" onclick="toggleMeetingOverlay('${o.key}')"
+                  class="min-h-[40px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#354F52] text-white border-[#354F52]' : 'bg-white text-[#57534e] border-[#d6d3d1] hover:border-[#354F52]'}">
+                  ${on ? '✓ ' : '+ '}${o.label}
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Full Meetings List -->
+        ${filtered.length ? `
+          <div class="space-y-3">
+            ${filtered.map(p => {
+              const st = getMeetingStanceStats(p);
+              const toneClass = p.outcomeTone === 'rejected'
+                ? 'bg-[#fef2f2] text-[#991b1b] border-[#fecaca]'
+                : p.split
+                ? 'bg-[#fffbeb] text-[#92400e] border-[#fde68a]'
+                : 'bg-[#f0fdf4] text-[#166534] border-[#bbf7d0]';
+              const matchReelIdx = REELS.findIndex(r => r.postId === p.id);
+              return `
+                <article class="rounded-2xl border border-[#e7e5e4] hover:border-[#0d9488] bg-white p-4 transition space-y-3">
+                  <div class="flex flex-col sm:flex-row gap-3.5">
+                    <!-- Official Civic Photo Thumbnail -->
+                    <button type="button" onclick="openMeetingDetail('${p.id}','summary')" class="relative w-full sm:w-44 aspect-video sm:aspect-[16/10] shrink-0 rounded-xl overflow-hidden bg-[#1c1917] border border-black/10 cursor-pointer group">
+                      <img src="${getTopicPhoto(p.topic)}" alt="${p.headline}" loading="lazy" onerror="this.style.display='none'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                      <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" aria-hidden="true"></div>
+                      <span class="absolute bottom-2 left-2 font-mono-civic text-[10px] font-bold bg-black/75 text-white px-2 py-0.5 rounded">${p.watchTime}</span>
+                      <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#0f766e]/90 border border-white/80 flex items-center justify-center">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+                      </span>
+                    </button>
+
+                    <!-- Meeting Core Header & Overlays -->
+                    <div class="min-w-0 flex-1 space-y-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                          <span class="font-bold text-[#0f766e]">${p.body}</span>
+                          <span class="text-[#78716c]">·</span>
+                          <span class="text-[#44403c] font-semibold">${p.place}</span>
+                          <span class="text-[#78716c]">·</span>
+                          <span class="font-mono-civic text-[11px] text-[#57534e]">${p.when}</span>
+                        </div>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${toneClass}">${p.outcome}</span>
+                      </div>
+
+                      <h3 class="font-editorial font-bold text-lg sm:text-xl text-[#1c1917] leading-snug">
+                        <button type="button" onclick="openMeetingDetail('${p.id}','summary')" class="text-left hover:text-[#0f766e] bg-transparent border-0 p-0 cursor-pointer font-editorial font-bold">${p.headline}</button>
+                      </h3>
+
+                      ${ov.summary ? `
+                        <p class="text-sm text-[#44403c] leading-relaxed">${p.summary}</p>
+                        ${p.fiscalNote ? `<div class="text-xs text-[#44403c] bg-[#fafaf9] border border-[#e7e5e4] rounded-lg px-3 py-1.5"><strong class="text-[#1c1917]">Fiscal &amp; impact note:</strong> ${p.fiscalNote}</div>` : ''}` : ''}
+
+                      ${ov.stances ? `
+                        <div class="p-2.5 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-1.5">
+                          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <span class="font-bold text-[#1c1917]">Public comment stances</span>
+                            <span><strong class="text-[#15803D]">${st.forCount} for</strong> · <strong class="text-[#B91C1C]">${st.againstCount} against</strong> · <strong class="text-[#7E57C2]">${st.noSideCount} no side</strong></span>
+                          </div>
+                          ${renderStanceBarHtml(st.forCount, st.againstCount, st.noSideCount, 'h-2')}
+                          ${st.disagreement ? `<div class="text-[11px] font-bold text-[#1c1917]">Officials for, most public speakers against</div>` : ''}
+                        </div>` : ''}
+
+                      ${ov.transcripts && p.transcript && p.transcript.length ? `
+                        <div class="p-2.5 rounded-xl bg-[#f0fdfa]/65 border border-[#ccfbf1] space-y-1">
+                          <div class="text-[10px] font-bold uppercase tracking-wider text-[#0f766e]">Transcript highlights (${p.transcript.length} indexed timestamps)</div>
+                          ${p.transcript.slice(0, 2).map(line => `
+                            <div class="text-xs text-[#1c1917] leading-snug">
+                              <span class="font-mono-civic font-bold text-[#0f766e] mr-1">${line.t}</span>
+                              <strong>${line.speaker}:</strong> “${line.text}”
+                            </div>`).join('')}
+                        </div>` : ''}
+
+                      ${ov.documents ? `
+                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-[#57534e]">
+                          <span class="px-2 py-0.5 rounded bg-[#f5f5f4] border border-[#e7e5e4] font-semibold text-[#1c1917]">✓ Agenda PDF</span>
+                          <span class="px-2 py-0.5 rounded bg-[#f5f5f4] border border-[#e7e5e4] font-semibold text-[#1c1917]">✓ Official Minutes</span>
+                          <span class="px-2 py-0.5 rounded bg-[#f5f5f4] border border-[#e7e5e4] font-semibold text-[#1c1917]">✓ Roll-call (${p.yesVotes}–${p.noVotes})</span>
+                          <span class="px-2 py-0.5 rounded bg-[#f0fdfa] border border-[#99f6e4] font-bold text-[#0f766e]">${p.topic}</span>
+                        </div>` : ''}
+                    </div>
+                  </div>
+
+                  <!-- Meeting Row Action Bar (44px comfortable tap targets) -->
+                  <div class="pt-2.5 border-t border-[#efedea] flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="openMeetingDetail('${p.id}','summary')" class="c1-btn-primary !min-h-[42px] !px-4 !text-xs">
+                      Open meeting details →
+                    </button>
+                    <button type="button" onclick="openMeetingDetail('${p.id}','transcript')" class="min-h-[42px] px-3.5 rounded-[10px] bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
+                      Transcript (${p.transcript.length})
+                    </button>
+                    <button type="button" onclick="openMeetingDetail('${p.id}','stances')" class="min-h-[42px] px-3.5 rounded-[10px] bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
+                      Public stances
+                    </button>
+                    ${matchReelIdx >= 0 ? `
+                      <button type="button" onclick="setView('reels',{reelIndex:${matchReelIdx}})" class="min-h-[42px] px-3.5 rounded-[10px] bg-white hover:bg-[#f5f5f4] border border-[#e7e5e4] text-xs font-bold text-[#44403c] transition cursor-pointer ml-auto">
+                        Watch Reel ▶
+                      </button>` : ''}
+                  </div>
+                </article>`;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="p-8 text-center rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-2">
+            <div class="font-editorial font-bold text-lg text-[#1c1917]">No recorded meetings match these filters</div>
+            <p class="text-xs text-[#57534e]">Try clearing the state, topic, or outcome filter to view all ${allList.length} recorded meetings.</p>
+            <button type="button" onclick="state.meetingFilters={state:'All',topic:'All',outcome:'All',q:''};state.mapDrilledState=null;renderAll()" class="min-h-[42px] px-4 rounded-full bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer">Show all meetings</button>
+          </div>
+        `}
+      </section>`;
+  }
+
+  function renderMeetingDetailView() {
+    const p = POSTS.find(x => x.id === state.meetingId) || POSTS[0];
+    const town = TOWNS[p.townId] || TOWNS[state.townId];
+    const isPlaying = state.playingPostId === p.id;
+    const pct = getPostPct(p.id);
+    const activeCaption = getCaptionForProgress(p.transcript, pct);
+    const isSaved = Boolean(state.savedPosts[p.id]);
+    const st = getMeetingStanceStats(p);
+    const tab = state.meetingTab || 'summary';
+    const tq = (state.meetingTranscriptQuery || '').trim().toLowerCase();
+    const filteredTranscript = (p.transcript || []).filter(line => !tq || (line.speaker + ' ' + line.text + ' ' + line.t).toLowerCase().includes(tq));
+    const relatedReels = REELS.filter(r => r.postId === p.id || r.townId === p.townId).slice(0, 4);
+    const backLabel = state.meetingReturnView === 'maps' ? 'Back to Maps & Meetings'
+      : state.meetingReturnView === 'town' ? `Back to ${town.name}`
+      : state.meetingReturnView === 'reels' ? 'Back to Reels'
+      : state.searchScope === 'Meetings' ? 'Back to Meetings' : 'Back to Feed';
+
+    const tabs = [
+      { id: 'summary', label: 'Summary & Decisions' },
+      { id: 'transcript', label: `Transcript (${p.transcript.length})` },
+      { id: 'stances', label: 'Public Stances' },
+      { id: 'documents', label: 'Documents & Fiscal' }
+    ];
+
+    return `
+      <div class="max-w-[1220px] mx-auto px-4 sm:px-5 py-5 app-content-pad">
+        <!-- Return Bar & Record Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <button type="button" onclick="exitMeetingDetail()" class="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-xs font-bold text-[#1c1917] transition cursor-pointer">
+            ← ${backLabel}
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleSavePost('${p.id}')" class="min-h-[42px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer ${isSaved ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+              ${isSaved ? 'Saved ★' : 'Save meeting'}
+            </button>
+            <button type="button" onclick="showToast('Meeting citation link copied')" class="min-h-[42px] px-3.5 rounded-xl bg-white hover:bg-[#fafaf9] border border-[#d6d3d1] text-xs font-bold text-[#44403c] transition cursor-pointer">
+              Share citation
+            </button>
+          </div>
+        </div>
+
+        <div class="maps-grid">
+          <!-- Main Meeting Details Column -->
+          <main class="space-y-4 min-w-0">
+            <!-- Meeting Masthead Card -->
+            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0f766e] text-white font-bold uppercase tracking-wider text-[10px]">Official Meeting Record</span>
+                  <span class="font-mono-civic text-[#57534e]">${p.when}</span>
+                  <span class="text-[#78716c]">·</span>
+                  <span class="font-bold text-[#0f766e]">${p.topic}</span>
+                </div>
+                <span class="text-xs font-bold px-3 py-1 rounded-full ${p.outcomeTone === 'rejected' ? 'bg-[#fef2f2] text-[#991b1b] border border-[#fecaca]' : p.split ? 'bg-[#fffbeb] text-[#92400e] border border-[#fde68a]' : 'bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0]'}">${p.outcome}</span>
+              </div>
+
+              <div>
+                <div class="text-sm font-bold text-[#0f766e]">${p.body} · ${p.place}</div>
+                <h1 class="font-editorial font-bold text-2xl sm:text-3xl text-[#1c1917] leading-tight mt-1">${p.headline}</h1>
+                <p class="text-sm text-[#44403c] leading-relaxed mt-2">${p.summary}</p>
+              </div>
+
+              <!-- Interactive Meeting Video Player Stage -->
+              <div class="relative aspect-video rounded-xl overflow-hidden bg-[#0c0a09] border border-black/15 select-none">
+                <img src="${getTopicPhoto(p.topic)}" alt="${p.headline}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover" />
+                <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-black/30 to-black/85" aria-hidden="true"></div>
+
+                <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 bg-black/70 text-white text-[11px] font-mono-civic px-2.5 py-1 rounded-md border border-white/15">
+                    <span class="w-2 h-2 rounded-full ${isPlaying ? 'bg-[#22c55e]' : 'bg-[#5eead4]'}"></span>
+                    <span>${p.badge}</span>
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="cyclePlaybackSpeed()" class="min-h-[38px] px-2.5 rounded-lg bg-black/75 hover:bg-black border border-white/20 text-xs font-mono-civic font-bold text-[#5eead4] cursor-pointer">${state.playbackSpeed}×</button>
+                    <button type="button" onclick="toggleGlobalMute()" class="min-h-[38px] px-2.5 rounded-lg bg-black/75 hover:bg-black border border-white/20 text-xs font-bold text-white cursor-pointer">${state.muted ? '🔇' : '🔊'}</button>
+                  </div>
+                </div>
+
+                <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" aria-label="${isPlaying ? 'Pause' : 'Play'} official meeting video"
+                  class="absolute inset-0 z-10 w-full h-full flex flex-col items-center justify-center gap-2 pb-16 sm:pb-12 bg-transparent border-0 cursor-pointer group">
+                  <span class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#0f766e]/90 group-hover:bg-[#115e59] border-2 border-white flex items-center justify-center shadow-xl transition group-hover:scale-105">
+                    ${isPlaying
+                      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="white"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+                      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>'}
+                  </span>
+                  <span class="hidden sm:inline-block text-xs font-semibold text-white bg-black/70 px-3 py-1 rounded-full border border-white/15">
+                    ${isPlaying ? `Playing ${state.playbackSpeed}× · ${activeCaption.speaker}` : `Play official meeting video (${p.watchTime})`}
+                  </span>
+                </button>
+
+                <div class="absolute left-3 right-3 bottom-2.5 z-20 space-y-1.5">
+                  <div id="feed-caption-${p.id}" class="bg-black/80 backdrop-blur-sm text-[#f5f5f4] text-[11px] sm:text-xs leading-snug px-2.5 sm:px-3 py-1.5 rounded-lg border border-white/15 line-clamp-2">
+                    <span class="font-mono-civic text-[#5eead4] mr-1">${activeCaption.t}</span>
+                    <strong class="text-white">${activeCaption.speaker}:</strong> ${activeCaption.text}
+                  </div>
+                  <div class="relative h-4 flex items-center">
+                    <div class="w-full h-1.5 bg-white/30 rounded-full overflow-hidden pointer-events-none">
+                      <div id="feed-bar-${p.id}" class="h-full bg-[#14b8a6] rounded-full transition-all duration-150" style="width:${pct}%"></div>
+                    </div>
+                    <input type="range" min="0" max="100" value="${pct}" aria-label="Scrub meeting timeline"
+                      oninput="scrubPostVideo('${p.id}',this.value)"
+                      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Clickable Meeting Chapters -->
+              ${p.chapters && p.chapters.length ? `
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Jump to moment:</span>
+                  ${p.chapters.map(ch => `
+                    <button type="button" onclick="jumpPostChapter('${p.id}',${ch.pct},'${ch.label.replace(/'/g, "\\'")}','${ch.time}')"
+                      class="min-h-[40px] px-3 rounded-full bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-xs font-semibold text-[#1c1917] transition cursor-pointer">
+                      <span class="font-mono-civic font-bold text-[#0f766e] mr-1">${ch.time}</span>${ch.label}
+                    </button>`).join('')}
+                </div>` : ''}
+            </section>
+
+            <!-- Meeting Details Tabbed Content -->
+            <section class="bg-white border border-[#e7e5e4] rounded-2xl overflow-hidden">
+              <div class="px-4 sm:px-6 pt-3 border-b border-[#e7e5e4] flex items-center gap-2 overflow-x-auto no-scrollbar" role="tablist" aria-label="Meeting details sections">
+                ${tabs.map(t => {
+                  const on = tab === t.id;
+                  return `
+                    <button type="button" role="tab" aria-selected="${on}" onclick="state.meetingTab='${t.id}';renderAll()"
+                      class="shrink-0 min-h-[44px] px-3 pb-2.5 text-sm font-bold border-b-[3px] transition bg-transparent cursor-pointer ${on ? 'border-[#0d9488] text-[#0f766e]' : 'border-transparent text-[#57534e] hover:text-[#1c1917]'}">
+                      ${t.label}
+                    </button>`;
+                }).join('')}
+              </div>
+
+              <div class="p-4 sm:p-6 space-y-5">
+                ${tab === 'summary' ? `
+                  <div class="space-y-4">
+                    <div>
+                      <h2 class="font-editorial font-bold text-xl text-[#1c1917]">Plain-English Summary</h2>
+                      <p class="text-sm text-[#44403c] leading-relaxed mt-1.5">${p.summary}</p>
+                    </div>
+
+                    ${p.fiscalNote ? `
+                      <div class="p-4 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] space-y-1">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Financial &amp; Policy Impact</div>
+                        <p class="text-sm text-[#1c1917] leading-relaxed">${p.fiscalNote}</p>
+                      </div>` : ''}
+
+                    <div class="space-y-2.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-editorial font-bold text-lg text-[#1c1917]">Recorded Roll-Call Votes</h3>
+                        <span class="font-mono-civic text-xs font-bold text-[#0f766e]">${p.yesVotes} Yes · ${p.noVotes} No</span>
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${(p.speakers || []).map(sp => {
+                          const isNo = sp.vote.toLowerCase().includes('no');
+                          return `
+                            <div class="p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] flex items-center justify-between gap-2">
+                              <div class="min-w-0">
+                                <div class="font-bold text-sm text-[#1c1917] truncate">${sp.name}</div>
+                                <div class="text-xs text-[#57534e]">${sp.role}</div>
+                              </div>
+                              <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${isNo ? 'bg-[#fef2f2] text-[#991b1b] border border-[#fecaca]' : 'bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0]'}">${sp.vote}</span>
+                            </div>`;
+                        }).join('')}
+                      </div>
+                    </div>
+                  </div>
+                ` : tab === 'transcript' ? `
+                  <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h2 class="font-editorial font-bold text-xl text-[#1c1917]">Timestamped Transcript</h2>
+                        <p class="text-xs text-[#57534e]">Click any timestamp to jump the meeting player directly to that spoken moment.</p>
+                      </div>
+                      <span class="text-xs font-mono-civic text-[#57534e]">${filteredTranscript.length} of ${p.transcript.length} segments</span>
+                    </div>
+                    <div>
+                      <label for="meeting-transcript-search" class="sr-only">Search this meeting transcript</label>
+                      <input id="meeting-transcript-search" type="search" value="${(state.meetingTranscriptQuery || '').replace(/"/g, '&quot;')}"
+                        oninput="state.meetingTranscriptQuery=this.value;renderAll()"
+                        placeholder="Search speakers or keywords in this transcript…"
+                        style="height:44px;min-height:44px"
+                        class="w-full h-11 px-3.5 rounded-[10px] bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
+                    </div>
+                    <div class="space-y-2.5">
+                      ${filteredTranscript.length ? filteredTranscript.map((line, i) => {
+                        const targetPct = Math.round(((i + 0.5) / Math.max(1, p.transcript.length)) * 100);
+                        return `
+                          <div class="p-3.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#99f6e4] transition flex flex-col sm:flex-row sm:items-start gap-2.5">
+                            <button type="button" onclick="jumpPostChapter('${p.id}',${targetPct},'${line.speaker.replace(/'/g, "\\'")}','${line.t}')"
+                              class="shrink-0 self-start min-h-[40px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white font-mono-civic text-xs font-bold border-0 cursor-pointer">
+                              ▶ ${line.t}
+                            </button>
+                            <div class="min-w-0 flex-1 space-y-1">
+                              <div class="font-bold text-xs text-[#1c1917]">${line.speaker}</div>
+                              <p class="text-sm text-[#44403c] leading-relaxed">“${line.text}”</p>
+                            </div>
+                            <button type="button" onclick="showToast('Copied quote & timestamp ${line.t}')" class="shrink-0 self-start min-h-[40px] px-2.5 rounded-lg bg-white border border-[#d6d3d1] text-xs font-bold text-[#57534e] hover:text-[#0f766e] cursor-pointer">
+                              Copy
+                            </button>
+                          </div>`;
+                      }).join('') : `<p class="text-sm text-[#57534e] py-4 text-center">No transcript lines match “${state.meetingTranscriptQuery}”.</p>`}
+                    </div>
+                  </div>
+                ` : tab === 'stances' ? `
+                  <div class="space-y-4">
+                    <div>
+                      <h2 class="font-editorial font-bold text-xl text-[#1c1917]">Public Comment &amp; Stance Breakdown</h2>
+                      <p class="text-xs text-[#57534e] mt-0.5">Public speakers recorded during open comment and hearing testimony.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-2.5">
+                      ${renderStanceBarHtml(st.forCount, st.againstCount, st.noSideCount, 'h-3')}
+                      <div class="grid grid-cols-3 gap-2 text-xs">
+                        <div class="p-2.5 rounded-lg bg-white border border-[#e7e5e4]">
+                          <div class="font-mono-civic font-bold text-lg text-[#15803D]">${st.forCount}</div>
+                          <div class="text-[#57534e]">Spoke for</div>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-white border border-[#e7e5e4]">
+                          <div class="font-mono-civic font-bold text-lg text-[#B91C1C]">${st.againstCount}</div>
+                          <div class="text-[#57534e]">Spoke against</div>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-white border border-[#e7e5e4]">
+                          <div class="font-mono-civic font-bold text-lg text-[#7E57C2]">${st.noSideCount}</div>
+                          <div class="text-[#57534e]">Spoke, no side</div>
+                        </div>
+                      </div>
+                      ${st.disagreement ? `<div class="p-2.5 rounded-lg bg-white border-2 border-[#1c1917] text-xs font-bold text-[#1c1917]">Officials for, most public speakers against</div>` : ''}
+                    </div>
+                    ${p.eyebrow ? `<div class="p-3.5 rounded-xl bg-[#fffbeb] border border-[#fde68a] text-xs text-[#78350f]"><strong>Public discussion note:</strong> ${p.eyebrow}</div>` : ''}
+                  </div>
+                ` : `
+                  <div class="space-y-4">
+                    <div>
+                      <h2 class="font-editorial font-bold text-xl text-[#1c1917]">Official Documents &amp; Provenance</h2>
+                      <p class="text-xs text-[#57534e] mt-0.5">Primary municipal source records linked to this meeting.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      ${[
+                        { title: 'Official Meeting Agenda (PDF)', meta: `${p.body} · ${p.when}` },
+                        { title: 'Approved Meeting Minutes', meta: `Roll-call vote ${p.yesVotes}–${p.noVotes} · Clerk archive` },
+                        { title: 'Full Official Video Recording', meta: `${p.source} · Key clip at ${p.watchTime}` },
+                        { title: 'Fiscal & Staff Briefing Packet', meta: p.fiscalNote || 'Included in municipal agenda packet' }
+                      ].map(doc => `
+                        <button type="button" onclick="showToast('Opened ${doc.title}')" class="p-3.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] text-left transition cursor-pointer">
+                          <div class="font-bold text-sm text-[#1c1917]">${doc.title}</div>
+                          <div class="text-xs text-[#57534e] mt-0.5">${doc.meta}</div>
+                        </button>`).join('')}
+                    </div>
+                    <p class="text-xs text-[#57534e] leading-relaxed">For information and research only. CommunityOne is a 501(c)(3) nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.</p>
+                  </div>
+                `}
+              </div>
+            </section>
+          </main>
+
+          <!-- Right Companion Column: Related Reels, Town Broadsheet & Our Town Weekly -->
+          <aside class="space-y-4">
+            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Jurisdiction</div>
+              <div>
+                <div class="font-editorial font-bold text-xl text-[#1c1917]">${town.name}, ${town.state}</div>
+                <div class="text-xs text-[#57534e] mt-0.5">${town.body} · Next: ${town.nextMeeting}</div>
+              </div>
+              <button type="button" onclick="setView('town',{townId:'${town.id}'})" class="c1-btn-outline w-full !min-h-[42px] !text-xs">
+                Open ${town.name} broadsheet →
+              </button>
+            </section>
+
+            ${relatedReels.length ? `
+              <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
+                <div class="flex items-baseline justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Clips from this town</span>
+                  <button type="button" onclick="setView('reels',{reelIndex:0})" class="min-h-[40px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">All Reels →</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${relatedReels.map(r => {
+                    const idx = REELS.findIndex(x => x.id === r.id);
+                    return `
+                      <button type="button" onclick="setView('reels',{reelIndex:${Math.max(0, idx)}})" class="relative aspect-[9/14] rounded-xl ${r.mood || 'civic-video-bg'} overflow-hidden text-left p-2 flex flex-col justify-between group border border-black/10 cursor-pointer">
+                        <img src="${getReelPhotoUrl(r)}" alt="${r.title}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/50 pointer-events-none" aria-hidden="true"></div>
+                        <div class="relative z-10 flex items-center justify-between w-full">
+                          <span class="font-mono-civic text-[10px] font-bold bg-black/70 text-white px-1.5 py-0.5 rounded">${r.duration}</span>
+                        </div>
+                        <div class="relative z-10">
+                          <div class="text-[9px] font-bold text-[#5eead4] uppercase truncate">${r.voteBadge}</div>
+                          <div class="text-[11px] font-bold text-white leading-snug line-clamp-3 mt-0.5">${r.title}</div>
+                        </div>
+                      </button>`;
+                  }).join('')}
+                </div>
+              </section>` : ''}
+
+            ${renderWeeklySignupCard(town, 'rail')}
           </aside>
         </div>
       </div>
@@ -5489,6 +6060,7 @@
     else if (state.view === 'reels') root.innerHTML = renderReelsView();
     else if (state.view === 'town') root.innerHTML = renderTownView();
     else if (state.view === 'maps') root.innerHTML = renderMapsView();
+    else if (state.view === 'meeting') root.innerHTML = renderMeetingDetailView();
   }
 
   renderAll();
