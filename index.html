@@ -9832,11 +9832,12 @@
                   <div class="relative flex-1 min-w-0">
                     <label for="reel-search-input" class="sr-only">Search Reels by quote, topic, town, or official</label>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-                    <input id="reel-search-input" type="search" autocomplete="off"
+                    <input id="reel-search-input" type="text" inputmode="search" autocomplete="off"
                       value="${(state.reelSearchQuery || '').replace(/"/g, '&quot;')}"
                       oninput="setReelSearchQuery(this.value, 'reel-search-input')"
                       placeholder="Search clips, quotes, towns, officials…"
-                      class="w-full min-h-[44px] pl-9 pr-8 rounded-xl bg-white/10 focus:bg-white/15 border border-white/20 focus:border-[#5eead4] outline-none text-[15px] text-white placeholder:text-[#a8a29e]" />
+                      style="background:rgba(255,255,255,0.12);color:#ffffff"
+                      class="w-full min-h-[44px] pl-9 pr-9 rounded-xl border border-white/25 focus:border-[#5eead4] outline-none text-[15px] placeholder:text-[#a8a29e]" />
                     <button id="reel-search-clear-x" type="button" onclick="clearReelSearch()" aria-label="Clear Reels search"
                       class="${state.reelSearchQuery.trim() ? '' : 'hidden'} absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/10 hover:bg-white/25 text-xs font-bold text-white border-0 cursor-pointer flex items-center justify-center">✕</button>
                   </div>
@@ -10073,11 +10074,12 @@
               <form onsubmit="event.preventDefault();applyReelSearchQueue(document.getElementById('reel-desktop-search-input').value)" class="relative flex items-center gap-1.5">
                 <label for="reel-desktop-search-input" class="sr-only">Search Reels by quote, topic, town, or official</label>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2" class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-                <input id="reel-desktop-search-input" type="search" autocomplete="off"
+                <input id="reel-desktop-search-input" type="text" inputmode="search" autocomplete="off"
                   value="${(state.reelSearchQuery || '').replace(/"/g, '&quot;')}"
                   oninput="setReelSearchQuery(this.value, 'reel-desktop-search-input')"
                   placeholder="Search Reels by quote, topic, town, official…"
-                  class="w-full min-h-[38px] pl-8 pr-8 rounded-lg bg-white/8 focus:bg-white/14 border border-white/15 focus:border-[#5eead4] outline-none text-xs text-white placeholder:text-[#a8a29e]" />
+                  style="background:rgba(255,255,255,0.1);color:#ffffff"
+                  class="w-full min-h-[38px] pl-8 pr-8 rounded-lg border border-white/20 focus:border-[#5eead4] outline-none text-xs placeholder:text-[#a8a29e]" />
                 <button id="reel-desktop-search-clear" type="button" onclick="clearReelSearch()" aria-label="Clear Reels search"
                   class="${state.reelSearchQuery.trim() ? '' : 'hidden'} absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/10 hover:bg-white/25 text-[11px] font-bold text-white border-0 cursor-pointer flex items-center justify-center">✕</button>
               </form>
