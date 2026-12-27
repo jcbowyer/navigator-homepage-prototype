@@ -1753,10 +1753,18 @@
     },
     stockbridge: {
       id: 'stockbridge', name: 'Stockbridge', state: 'GA', stateName: 'Georgia', zip: '30281',
-      body: 'Henry County & City of Stockbridge', taxRate: 0.0089, avgHome: 295000,
-      nextMeeting: 'Tue, Jan 12 · 6:00 PM EST · Stockbridge City Hall & Henry County Admin',
+      body: 'Stockbridge City Council', countyId: 'henry_county', countyName: 'Henry County',
+      taxRate: 0.0089, avgHome: 295000,
+      nextMeeting: null,
+      docket: []
+    },
+    henry_county: {
+      id: 'henry_county', name: 'Henry County', state: 'GA', stateName: 'Georgia', zip: '30253',
+      body: 'Henry County Board of Commissioners',
+      taxRate: 0.0089, avgHome: 295000,
+      nextMeeting: null,
       docket: [
-        { date: 'Verified record', title: 'Rock Quarry (Rock Corey) Road widening notice to proceed issued', outcome: 'Approved', postId: 'stockbridge-road' }
+        { date: 'Verified record', title: 'Rock Corey Road widening notice to proceed issued (in Stockbridge)', outcome: 'Approved', postId: 'stockbridge-road' }
       ]
     }
   };
@@ -2186,14 +2194,14 @@
     },
     {
       id: 'stockbridge-road',
-      townId: 'stockbridge',
+      townId: 'henry_county',
       state: 'GA',
       source: 'CommunityOne official record · Henry County, GA (video 0QaB-OjSEhk)',
       sourceUrl: 'https://www.communityone.com/decisions/e1c8758f7f53a8e96d9d4df87c6c1dfe',
       videoId: '0QaB-OjSEhk',
-      initials: 'SB',
-      body: 'Henry County & City of Stockbridge',
-      place: 'Stockbridge, GA',
+      initials: 'HC',
+      body: 'Henry County Board of Commissioners',
+      place: 'Henry County, GA',
       when: 'Henry County record',
       date: '2026-05-29',
       outcome: 'Approved',
@@ -3295,7 +3303,7 @@
     try {
       const customTowns = {};
       Object.values(TOWNS).forEach(t => {
-        if (t && t.id && !['phenix','goochland','cochise','greer','atlanta','stockbridge'].includes(t.id)) {
+        if (t && t.id && !['phenix','goochland','cochise','greer','atlanta','stockbridge','henry_county'].includes(t.id)) {
           customTowns[t.id] = { id: t.id, name: t.name, state: t.state, stateName: t.stateName, zip: t.zip, body: t.body };
         }
       });
@@ -6194,6 +6202,8 @@
 
       if (isForYou && state.townConfirmed && townLocalCount === 0) {
         const c1SearchUrl = `https://www.communityone.com/search?q=${encodeURIComponent(townDisplay)}`;
+        const parentCounty = town.countyId && TOWNS[town.countyId] ? TOWNS[town.countyId] : null;
+        const followingCounty = Boolean(parentCounty && state.followedTowns[parentCounty.id]);
         feedCardsHtml += `
           <section id="local-coverage-card" class="bg-white border border-[#99f6e4] rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-[0_1px_2px_rgba(15,118,110,0.06)]">
             <div class="flex items-center justify-between gap-2">
@@ -6203,16 +6213,21 @@
               </span>
               ${state.feedLocalOnly ? `<button type="button" onclick="state.feedLocalOnly=false;renderAll()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Show nearby &amp; topics →</button>` : ''}
             </div>
-            <h2 class="font-editorial font-bold text-lg text-[#1c1917] leading-snug m-0">No recorded meetings loaded yet for ${townDisplay} in this prototype</h2>
+            <h2 class="font-editorial font-bold text-lg text-[#1c1917] leading-snug m-0">No ${town.body || town.name} meetings loaded yet in this prototype</h2>
             <p class="text-xs sm:text-sm text-[#57534e] leading-relaxed m-0">
-              You’re following <strong>${townDisplay}</strong>. This interactive prototype includes sample meeting records for 6 communities.
-              ${hasStateMatches ? `Nearby <strong>${town.stateName || town.state}</strong> records` : 'Recent records'}${activeTopicsNow.length ? ` and your followed topics (<strong>${activeTopicsNow.slice(0, 3).join(', ')}</strong>)` : ''} are shown below.
+              You’re following <strong>${townDisplay}</strong>${parentCounty && !followingCounty ? ` (not ${parentCounty.name})` : ''}.
+              ${hasStateMatches ? `Nearby <strong>${town.stateName || town.state}</strong> records` : 'Recent records'}${activeTopicsNow.length ? ` and your followed topics (<strong>${activeTopicsNow.slice(0, 3).join(', ')}</strong>)` : ''} are clearly separated below.
             </p>
             <div class="flex flex-wrap items-center gap-2 pt-0.5">
               <a href="${c1SearchUrl}" target="_blank" rel="noopener noreferrer"
                 class="min-h-[42px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold inline-flex items-center justify-center no-underline transition">
                 Search ${town.name} on CommunityOne.com →
               </a>
+              ${parentCounty && !followingCounty ? `
+                <button type="button" onclick="toggleFollowTown('${parentCounty.id}')"
+                  class="min-h-[42px] px-4 rounded-xl bg-white hover:bg-[#f0fdfa] text-[#1c1917] border border-[#d6d3d1] hover:border-[#0d9488] text-xs font-bold cursor-pointer transition">
+                  + Also follow ${parentCounty.name}, ${parentCounty.state}
+                </button>` : ''}
               <button type="button" onclick="requestWeeklySubscription('${town.id}')"
                 class="min-h-[42px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
                 Notify me when ${town.name} posts
@@ -9421,27 +9436,29 @@
   function renderTownView() {
     const town = TOWNS[state.townId];
     const townPosts = POSTS.filter(p => p.townId === state.townId);
-    const leadPost = townPosts[0] || POSTS[0];
+    const leadPost = townPosts[0] || null;
     const morePosts = townPosts.slice(1);
     const isFollowed = Boolean(state.followedTowns[town.id]);
     const isWeeklySub = Boolean(state.user && state.weeklySubscribedTowns[town.id]);
-    const isPlaying = state.playingPostId === leadPost.id;
+    const isPlaying = Boolean(leadPost && state.playingPostId === leadPost.id);
     const isReminded = Boolean(state.reminders[town.id]);
-    const activeCaption = leadPost.transcript[state.playTick % leadPost.transcript.length];
-    const leadPhotoUrl = getPostPhotoUrl(leadPost);
+    const activeCaption = leadPost && leadPost.transcript && leadPost.transcript.length
+      ? leadPost.transcript[state.playTick % leadPost.transcript.length]
+      : null;
+    const leadPhotoUrl = leadPost ? getPostPhotoUrl(leadPost) : '';
+    const townDisplay = town.state && town.state !== 'US' ? `${town.name}, ${town.state}` : town.name;
+    const c1TownSearchUrl = `https://www.communityone.com/search?q=${encodeURIComponent(townDisplay)}`;
+    const parentCounty = town.countyId && TOWNS[town.countyId] ? TOWNS[town.countyId] : null;
 
-    // Real matching records for this town (with clear fallback labeling if regional)
-    const townEventsExact = EVENTS.filter(e => e.townId === town.id);
-    const townEvents = townEventsExact.length ? townEventsExact : EVENTS.slice(0, 3);
-    const eventsAreRegional = townEventsExact.length === 0;
-
-    const townOfficialsExact = OFFICIALS.filter(o => o.townId === town.id);
-    const townOfficials = townOfficialsExact.length ? townOfficialsExact : OFFICIALS.slice(0, 2);
-    const officialsAreSample = townOfficialsExact.length === 0;
-
+    // Strict town-scoped records ONLY — never leak other cities' meetings, events, or officials into this town!
+    const townDocket = Array.isArray(town.docket) ? town.docket : [];
+    const townEvents = EVENTS.filter(e => e.townId === town.id);
+    const townOfficials = OFFICIALS.filter(o => o.townId === town.id);
     const townLegExact = LEGISLATION_ITEMS.filter(l => l.place.toLowerCase().includes(town.name.toLowerCase()));
-    const townNonprofitsExact = NONPROFITS.filter(n => n.place.toLowerCase().includes(town.name.toLowerCase()) || n.place.includes(town.state));
-    const townNonprofits = townNonprofitsExact.length ? townNonprofitsExact : NONPROFITS.slice(0, 3);
+    const townNonprofits = NONPROFITS.filter(n =>
+      n.place.toLowerCase().includes(town.name.toLowerCase()) ||
+      (town.state && town.state !== 'US' && n.place.endsWith(', ' + town.state))
+    );
 
     const estAnnualTax = Math.round((town.avgHome || 280000) * (town.taxRate || 0.0065));
     const taxSlices = [
@@ -9453,7 +9470,7 @@
 
     const navSections = [
       { id: 'town-news', label: 'News & Lead' },
-      { id: 'town-meetings', label: `Meetings (${town.docket.length})` },
+      { id: 'town-meetings', label: `Meetings (${townDocket.length})` },
       { id: 'town-events', label: `Events (${townEvents.length})` },
       { id: 'town-officials', label: `Officials (${townOfficials.length})` },
       { id: 'town-taxes', label: 'Taxes' },
@@ -9466,7 +9483,7 @@
 
           <!-- Scalable Edition Switcher (5,400+ US cities & counties) -->
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
-            <span class="text-xs font-semibold text-[#57534e]">Local edition: <strong class="text-[#1c1917]">${town.name}, ${town.state}</strong> (${town.zip})</span>
+            <span class="text-xs font-semibold text-[#57534e]">Local edition: <strong class="text-[#1c1917]">${townDisplay}</strong>${town.zip && town.zip !== '00000' ? ` (${town.zip})` : ''}</span>
             <div class="flex items-center gap-2">
               <button type="button" onclick="openTownPicker()" class="min-h-[40px] px-3 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d0c4] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
                 Switch town…
@@ -9482,7 +9499,7 @@
           <!-- Compact Editorial Newspaper Masthead (Clean on 360px/390px and Desktop) -->
           <header class="text-center border-b-[3px] border-double border-[#1c1917] pb-3.5">
             <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#57534e]">Your town · Verified public records &amp; local edition</div>
-            <h1 class="font-editorial font-black text-[30px] sm:text-5xl leading-none mt-1.5 mb-2 text-[#1c1917]">${town.name}, ${town.state}</h1>
+            <h1 class="font-editorial font-black text-[30px] sm:text-5xl leading-none mt-1.5 mb-2 text-[#1c1917]">${townDisplay}</h1>
             <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#1c1917] pt-2.5 mt-2.5 text-xs sm:text-sm font-semibold text-[#44403c]">
               <span class="truncate">${town.body}</span>
               <div class="flex items-center gap-2">
@@ -9513,48 +9530,79 @@
           <div id="town-news" class="town-grid town-section-anchor">
             <!-- Lead Story Column -->
             <article class="sm:pr-6 sm:border-r border-[#d6cfc0] space-y-4 min-w-0">
-              <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#7c2d12]">
-                <span class="px-2 py-0.5 rounded bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4] normal-case tracking-normal font-bold">Official record</span>
-                <span>${leadPost.body}</span>
-                <span>·</span>
-                <span>${leadPost.when}</span>
-              </div>
-              <h2 class="font-editorial font-bold text-2xl sm:text-4xl leading-[1.1] text-[#1c1917]">${leadPost.headline}</h2>
-
-              <!-- Compact Photographic Meeting Preview -->
-              <div class="story-stage-compact relative civic-video-bg overflow-hidden rounded-xl border border-[#1c1917]/20">
-                <img src="${leadPhotoUrl}" alt="${leadPost.headline}" class="absolute inset-0 w-full h-full object-cover opacity-90" />
-                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/50 pointer-events-none"></div>
-                <button type="button" onclick="togglePlayPost('${leadPost.id}','${leadPost.watchTime}')" aria-label="Play meeting clip"
-                  class="absolute inset-0 w-full h-full flex items-center justify-center pb-6 bg-transparent border-0 cursor-pointer group">
-                  <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0f766e]/95 group-hover:bg-[#115e59] border border-white text-white text-xs font-bold shadow-lg transition">
-                    ${isPlaying
-                      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg><span>Playing official clip</span>'
-                      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg><span>Watch roll-call clip · ' + leadPost.watchTime + '</span>'}
-                  </span>
-                </button>
-                <div id="town-live-caption" class="absolute left-3 right-3 bottom-2 bg-black/80 text-white text-xs px-3 py-1.5 rounded-lg pointer-events-none truncate">
-                  <span class="font-mono-civic text-[#5eead4] mr-1">${activeCaption.t}</span>
-                  <strong>${activeCaption.speaker}:</strong> ${activeCaption.text}
+              ${leadPost ? `
+                <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#7c2d12]">
+                  <span class="px-2 py-0.5 rounded bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4] normal-case tracking-normal font-bold">Official record</span>
+                  <span>${leadPost.body}</span>
+                  <span>·</span>
+                  <span>${leadPost.when}</span>
                 </div>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534e]">
-                <span><strong>Source:</strong> ${leadPost.source}</span>
-                <span class="px-2 py-0.5 rounded bg-[#fef3c7] text-[#92400e] font-bold">Plain-English AI summary below</span>
-              </div>
+                <h2 class="font-editorial font-bold text-2xl sm:text-4xl leading-[1.1] text-[#1c1917]">${leadPost.headline}</h2>
 
-              <div class="town-columns text-[15.5px] leading-[1.6] text-[#292524] font-editorial">
-                <p class="dropcap m-0 mb-3">${leadPost.summary}</p>
-                <p class="m-0 mb-3">${leadPost.fiscalNote}</p>
-                <p class="m-0">Recorded at ${leadPost.watchTime} in the meeting archive. ${leadPost.eyebrow || 'Full roll-call breakdown and verbatim transcript are linked below.'}</p>
-              </div>
+                <!-- Compact Photographic Meeting Preview -->
+                <div class="story-stage-compact relative civic-video-bg overflow-hidden rounded-xl border border-[#1c1917]/20">
+                  <img src="${leadPhotoUrl}" alt="${leadPost.headline}" class="absolute inset-0 w-full h-full object-cover opacity-90" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/50 pointer-events-none"></div>
+                  <button type="button" onclick="togglePlayPost('${leadPost.id}','${leadPost.watchTime}')" aria-label="Play meeting clip"
+                    class="absolute inset-0 w-full h-full flex items-center justify-center pb-6 bg-transparent border-0 cursor-pointer group">
+                    <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0f766e]/95 group-hover:bg-[#115e59] border border-white text-white text-xs font-bold shadow-lg transition">
+                      ${isPlaying
+                        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg><span>Playing official clip</span>'
+                        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg><span>Watch roll-call clip · ' + leadPost.watchTime + '</span>'}
+                    </span>
+                  </button>
+                  ${activeCaption ? `
+                    <div id="town-live-caption" class="absolute left-3 right-3 bottom-2 bg-black/80 text-white text-xs px-3 py-1.5 rounded-lg pointer-events-none truncate">
+                      <span class="font-mono-civic text-[#5eead4] mr-1">${activeCaption.t}</span>
+                      <strong>${activeCaption.speaker}:</strong> ${activeCaption.text}
+                    </div>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534e]">
+                  <span><strong>Source:</strong> ${leadPost.source}</span>
+                  <span class="px-2 py-0.5 rounded bg-[#fef3c7] text-[#92400e] font-bold">Plain-English AI summary below</span>
+                </div>
 
-              <div class="flex flex-wrap gap-2 pt-2 border-t border-[#e2dccd]">
-                <button type="button" onclick="openRecordModal('${leadPost.id}','overview')" class="min-h-[42px] px-4 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold transition border-0 cursor-pointer">Decision record</button>
-                <button type="button" onclick="openRecordModal('${leadPost.id}','transcript')" class="min-h-[42px] px-4 rounded-full border border-[#0f766e] bg-white text-[#0f766e] hover:bg-[#f0fdfa] text-xs font-bold transition cursor-pointer">Transcript (${leadPost.watchTime})</button>
-                <button type="button" onclick="setView('reels',{reelIndex:0})" class="min-h-[42px] px-4 rounded-full border border-[#d6cfc0] bg-white text-[#1c1917] text-xs font-bold hover:border-[#0f766e] transition cursor-pointer">Watch Reels ▶</button>
-                <button type="button" onclick="toggleSavePost('${leadPost.id}')" class="min-h-[42px] px-3.5 rounded-full border border-[#d6cfc0] bg-white text-[#1c1917] text-xs font-bold hover:border-[#0f766e] transition cursor-pointer">${state.savedPosts[leadPost.id] ? '★ Saved' : '☆ Save'}</button>
-              </div>
+                <div class="town-columns text-[15.5px] leading-[1.6] text-[#292524] font-editorial">
+                  <p class="dropcap m-0 mb-3">${leadPost.summary}</p>
+                  <p class="m-0 mb-3">${leadPost.fiscalNote}</p>
+                  <p class="m-0">Recorded at ${leadPost.watchTime} in the meeting archive. ${leadPost.eyebrow || 'Full roll-call breakdown and verbatim transcript are linked below.'}</p>
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-2 border-t border-[#e2dccd]">
+                  <button type="button" onclick="openRecordModal('${leadPost.id}','overview')" class="min-h-[42px] px-4 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold transition border-0 cursor-pointer">Decision record</button>
+                  <button type="button" onclick="openRecordModal('${leadPost.id}','transcript')" class="min-h-[42px] px-4 rounded-full border border-[#0f766e] bg-white text-[#0f766e] hover:bg-[#f0fdfa] text-xs font-bold transition cursor-pointer">Transcript (${leadPost.watchTime})</button>
+                  <button type="button" onclick="setView('reels',{reelIndex:0})" class="min-h-[42px] px-4 rounded-full border border-[#d6cfc0] bg-white text-[#1c1917] text-xs font-bold hover:border-[#0f766e] transition cursor-pointer">Watch Reels ▶</button>
+                  <button type="button" onclick="toggleSavePost('${leadPost.id}')" class="min-h-[42px] px-3.5 rounded-full border border-[#d6cfc0] bg-white text-[#1c1917] text-xs font-bold hover:border-[#0f766e] transition cursor-pointer">${state.savedPosts[leadPost.id] ? '★ Saved' : '☆ Save'}</button>
+                </div>
+              ` : `
+                <div class="bg-white border border-[#e2dccd] rounded-2xl p-5 sm:p-6 space-y-3">
+                  <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2.5 py-0.5 rounded-full">
+                    ${town.body} · Prototype archive
+                  </div>
+                  <h2 class="font-editorial font-bold text-2xl sm:text-3xl leading-tight text-[#1c1917] m-0">No recorded ${town.body} meetings loaded in this prototype yet</h2>
+                  <p class="text-sm text-[#44403c] leading-relaxed m-0">
+                    We never fill ${town.name}’s town page with meetings or officials from other cities. Search the live CommunityOne.com archive for ${townDisplay} or sign up to be notified as soon as ${town.name} council meetings are published.
+                  </p>
+                  <div class="flex flex-wrap gap-2 pt-1">
+                    <a href="${c1TownSearchUrl}" target="_blank" rel="noopener noreferrer"
+                      class="min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold inline-flex items-center justify-center no-underline transition">
+                      Search ${town.name} on CommunityOne.com →
+                    </a>
+                    <button type="button" onclick="requestWeeklySubscription('${town.id}')"
+                      class="min-h-[44px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
+                      Notify me when ${town.name} posts
+                    </button>
+                  </div>
+                  ${parentCounty ? `
+                    <div class="pt-3 mt-1 border-t border-[#efedea] flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534e]">
+                      <span><strong>County government:</strong> ${town.name} is inside <strong>${parentCounty.name}, ${parentCounty.state}</strong>.</span>
+                      <button type="button" onclick="setView('town',{townId:'${parentCounty.id}'})"
+                        class="min-h-[36px] px-3 rounded-lg bg-[#faf7f0] hover:bg-[#f0fdfa] border border-[#d6cfc0] hover:border-[#0f766e] text-xs font-bold text-[#0f766e] cursor-pointer transition">
+                        Open ${parentCounty.name} page →
+                      </button>
+                    </div>` : ''}
+                </div>
+              `}
 
               ${morePosts.length || townLegExact.length ? `
                 <!-- Additional Local News, Decisions & Ordinances -->
@@ -9585,23 +9633,26 @@
 
             <!-- Right Column: Official Vote + Our Town Weekly + Next Meeting -->
             <aside class="space-y-4 min-w-0">
-              <section class="border-2 border-[#1c1917] bg-white p-4 rounded-xl">
-                <div class="text-[11px] font-bold uppercase tracking-widest text-[#57534e]">Official roll-call vote</div>
-                <div class="font-editorial font-black text-4xl mt-1 text-[#1c1917]">${leadPost.yesVotes}–${leadPost.noVotes}</div>
-                <div class="text-sm font-semibold text-[#1c1917] mt-1">${leadPost.outcome}</div>
-                <p class="text-xs text-[#57534e] mt-1 leading-relaxed">${leadPost.split ? 'Divided vote among voting members.' : 'Unanimous vote with zero opposing ballots.'}</p>
-                <button type="button" onclick="openRecordModal('${leadPost.id}','overview')" class="mt-2.5 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">See who voted how →</button>
-              </section>
+              ${leadPost ? `
+                <section class="border-2 border-[#1c1917] bg-white p-4 rounded-xl">
+                  <div class="text-[11px] font-bold uppercase tracking-widest text-[#57534e]">Official roll-call vote</div>
+                  <div class="font-editorial font-black text-4xl mt-1 text-[#1c1917]">${leadPost.yesVotes}–${leadPost.noVotes}</div>
+                  <div class="text-sm font-semibold text-[#1c1917] mt-1">${leadPost.outcome}</div>
+                  <p class="text-xs text-[#57534e] mt-1 leading-relaxed">${leadPost.split ? 'Divided vote among voting members.' : 'Recorded official action from the meeting archive.'}</p>
+                  <button type="button" onclick="openRecordModal('${leadPost.id}','overview')" class="mt-2.5 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">See who voted how →</button>
+                </section>` : ''}
 
               ${renderWeeklySignupCard(town, 'broadsheet')}
 
               <section class="p-4 rounded-xl bg-white border border-[#e2dccd] space-y-2.5">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Next public meeting</div>
-                <div class="text-sm font-bold text-[#1c1917]">${town.nextMeeting}</div>
+                ${town.nextMeeting
+                  ? `<div class="text-sm font-bold text-[#1c1917]">${town.nextMeeting}</div>`
+                  : `<div class="text-xs text-[#57534e] leading-relaxed">No upcoming ${town.body} meeting date is loaded in this prototype yet.</div>`}
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" onclick="addEventReminder('${town.id}','${town.name} meeting')"
                     class="min-h-[40px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${isReminded ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#faf7f0] text-[#1c1917] border-[#d6cfc0] hover:border-[#0f766e]'}">
-                    ${isReminded ? '✓ Reminder set' : '+ Remind me'}
+                    ${isReminded ? '✓ Reminder set' : '+ Notify me when posted'}
                   </button>
                   <button type="button" onclick="openAlertsModal('saved')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Saved &amp; Alerts →</button>
                 </div>
@@ -9613,94 +9664,127 @@
           <section id="town-meetings" class="town-section-anchor mt-8 pt-6 border-t-2 border-[#1c1917] space-y-3">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <div class="text-[11px] font-bold uppercase tracking-widest text-[#0f766e]">Official archive</div>
+                <div class="text-[11px] font-bold uppercase tracking-widest text-[#0f766e]">Official archive · ${town.name}</div>
                 <h2 class="font-editorial font-bold text-2xl text-[#1c1917]">Meetings &amp; Council Docket</h2>
               </div>
-              <button type="button" onclick="handleSearchScopeChange('Meetings')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Browse all recorded meetings →</button>
+              <button type="button" onclick="handleSearchScopeChange('Meetings')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Browse all prototype meetings →</button>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              ${town.docket.map(item => `
-                <div class="bg-white border border-[#e2dccd] rounded-xl p-4 flex flex-col justify-between gap-3">
-                  <div>
-                    <div class="flex items-center justify-between gap-2 text-xs">
-                      <span class="font-semibold text-[#78716c]">${item.date}</span>
-                      <span class="font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2 py-0.5 rounded-full">${item.outcome}</span>
+            ${townDocket.length ? `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                ${townDocket.map(item => `
+                  <div class="bg-white border border-[#e2dccd] rounded-xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 text-xs">
+                        <span class="font-semibold text-[#78716c]">${item.date}</span>
+                        <span class="font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2 py-0.5 rounded-full">${item.outcome}</span>
+                      </div>
+                      <h3 class="font-editorial font-bold text-base text-[#1c1917] leading-snug mt-2">${item.title}</h3>
                     </div>
-                    <h3 class="font-editorial font-bold text-base text-[#1c1917] leading-snug mt-2">${item.title}</h3>
-                  </div>
-                  <div class="flex items-center gap-2 pt-2 border-t border-[#f0ece1]">
-                    <button type="button" onclick="openMeetingDetail('${item.postId}','timeline')" class="flex-1 min-h-[38px] px-3 rounded-lg bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] text-xs font-bold border border-[#99f6e4] cursor-pointer">Timeline &amp; clips</button>
-                    <button type="button" onclick="openRecordModal('${item.postId}','overview')" class="min-h-[38px] px-3 rounded-lg bg-[#faf7f0] hover:bg-[#e7e5e4] text-[#1c1917] text-xs font-bold border border-[#d6cfc0] cursor-pointer">Record</button>
-                  </div>
-                </div>`).join('')}
-            </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-[#f0ece1]">
+                      <button type="button" onclick="openMeetingDetail('${item.postId}','timeline')" class="flex-1 min-h-[38px] px-3 rounded-lg bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] text-xs font-bold border border-[#99f6e4] cursor-pointer">Timeline &amp; clips</button>
+                      <button type="button" onclick="openRecordModal('${item.postId}','overview')" class="min-h-[38px] px-3 rounded-lg bg-[#faf7f0] hover:bg-[#e7e5e4] text-[#1c1917] text-xs font-bold border border-[#d6cfc0] cursor-pointer">Record</button>
+                    </div>
+                  </div>`).join('')}
+              </div>` : `
+              <div class="bg-white border border-[#e2dccd] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="font-bold text-sm text-[#1c1917]">No ${town.name} recorded meetings in this prototype yet</div>
+                  <p class="text-xs text-[#57534e] m-0">Other towns’ meetings are not shown here so your ${town.name} docket stays accurate.</p>
+                </div>
+                <a href="${c1TownSearchUrl}" target="_blank" rel="noopener noreferrer"
+                  class="min-h-[40px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold inline-flex items-center justify-center no-underline shrink-0">
+                  Search live archive →
+                </a>
+              </div>`}
           </section>
 
           <!-- SECTION 3: UPCOMING LOCAL EVENTS & PUBLIC HEARINGS -->
           <section id="town-events" class="town-section-anchor mt-8 pt-6 border-t border-[#d6cfc0] space-y-3">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <div class="text-[11px] font-bold uppercase tracking-widest text-[#0f766e]">${eventsAreRegional ? 'Regional civic calendar' : 'Upcoming in ' + town.name}</div>
+                <div class="text-[11px] font-bold uppercase tracking-widest text-[#0f766e]">Upcoming in ${town.name}</div>
                 <h2 class="font-editorial font-bold text-2xl text-[#1c1917]">Upcoming Meetings &amp; Events</h2>
               </div>
               <button type="button" onclick="handleSearchScopeChange('Events')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">All events →</button>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              ${townEvents.map(ev => {
-                const evRem = Boolean(state.reminders[ev.id]);
-                return `
-                  <div class="bg-white border border-[#e2dccd] rounded-xl p-4 flex items-start gap-3.5">
-                    <div class="w-13 shrink-0 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-center py-2 px-1.5">
-                      <div class="text-[10px] font-bold uppercase text-[#0f766e]">${ev.month}</div>
-                      <div class="font-editorial font-black text-xl leading-none text-[#1c1917] mt-0.5">${ev.day}</div>
-                      <div class="text-[10px] text-[#57534e] mt-0.5">${ev.weekday}</div>
-                    </div>
-                    <div class="min-w-0 flex-1 space-y-1">
-                      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span class="font-bold px-2 py-0.5 rounded-full bg-[#f5f5f4] text-[#44403c]">${ev.kind}</span>
-                        ${ev.publicComment ? '<span class="font-bold px-2 py-0.5 rounded-full bg-[#f0fdfa] text-[#0f766e]">Public comment open</span>' : ''}
+            ${townEvents.length ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${townEvents.map(ev => {
+                  const evRem = Boolean(state.reminders[ev.id]);
+                  return `
+                    <div class="bg-white border border-[#e2dccd] rounded-xl p-4 flex items-start gap-3.5">
+                      <div class="w-13 shrink-0 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-center py-2 px-1.5">
+                        <div class="text-[10px] font-bold uppercase text-[#0f766e]">${ev.month}</div>
+                        <div class="font-editorial font-black text-xl leading-none text-[#1c1917] mt-0.5">${ev.day}</div>
+                        <div class="text-[10px] text-[#57534e] mt-0.5">${ev.weekday}</div>
                       </div>
-                      <h3 class="font-bold text-sm text-[#1c1917] leading-snug">${ev.title}</h3>
-                      <div class="text-xs text-[#57534e]">${ev.timeLabel} · ${ev.venue}</div>
-                      <p class="text-xs text-[#44403c] leading-snug m-0">${ev.agenda}</p>
-                      <div class="pt-1.5">
-                        <button type="button" onclick="addEventReminder('${ev.id}','${ev.title.replace(/'/g, "\'")}')"
-                          class="min-h-[38px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${evRem ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#faf7f0] text-[#1c1917] border-[#d6cfc0] hover:border-[#0f766e]'}">
-                          ${evRem ? '✓ Reminder set' : '+ Remind me'}
-                        </button>
+                      <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                          <span class="font-bold px-2 py-0.5 rounded-full bg-[#f5f5f4] text-[#44403c]">${ev.kind}</span>
+                          ${ev.publicComment ? '<span class="font-bold px-2 py-0.5 rounded-full bg-[#f0fdfa] text-[#0f766e]">Public comment open</span>' : ''}
+                        </div>
+                        <h3 class="font-bold text-sm text-[#1c1917] leading-snug">${ev.title}</h3>
+                        <div class="text-xs text-[#57534e]">${ev.timeLabel} · ${ev.venue}</div>
+                        <p class="text-xs text-[#44403c] leading-snug m-0">${ev.agenda}</p>
+                        <div class="pt-1.5">
+                          <button type="button" onclick="addEventReminder('${ev.id}','${ev.title.replace(/'/g, "\'")}')"
+                            class="min-h-[38px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${evRem ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#faf7f0] text-[#1c1917] border-[#d6cfc0] hover:border-[#0f766e]'}">
+                            ${evRem ? '✓ Reminder set' : '+ Remind me'}
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </div>`;
-              }).join('')}
-            </div>
+                    </div>`;
+                }).join('')}
+              </div>` : `
+              <div class="bg-white border border-[#e2dccd] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="font-bold text-sm text-[#1c1917]">No upcoming ${town.name} meetings scheduled in this prototype yet</div>
+                  <p class="text-xs text-[#57534e] m-0">We only list ${town.name} agendas here — never meetings from Atlanta, Phenix City, or other communities.</p>
+                </div>
+                <button type="button" onclick="addEventReminder('${town.id}','${town.name} upcoming meetings')"
+                  class="min-h-[40px] px-4 rounded-xl bg-[#faf7f0] hover:bg-[#f0fdfa] text-[#1c1917] border border-[#d6cfc0] hover:border-[#0f766e] text-xs font-bold cursor-pointer shrink-0">
+                  ${isReminded ? '✓ Alert set' : '+ Alert me on new agendas'}
+                </button>
+              </div>`}
           </section>
 
           <!-- SECTION 4: YOUR OFFICIALS & VOTING RECORD -->
           <section id="town-officials" class="town-section-anchor mt-8 pt-6 border-t border-[#d6cfc0] space-y-3">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <div class="text-[11px] font-bold uppercase tracking-widest text-[#0f766e]">${officialsAreSample ? 'Sample officials roster' : 'Elected officials'}</div>
+                <div class="text-[11px] font-bold uppercase tracking-widest text-[#0f766e]">Elected officials · ${town.name}</div>
                 <h2 class="font-editorial font-bold text-2xl text-[#1c1917]">Officials &amp; How They Voted</h2>
               </div>
               <button type="button" onclick="state.view='reels';state.reelViewMode='player';openReelMapOverlay({meetingId:'across',lens:'officials',mobilePane:'officials'})" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Open voting map →</button>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              ${townOfficials.map(off => `
-                <div class="bg-white border border-[#e2dccd] rounded-xl p-4 space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <div>
-                      <div class="font-bold text-base text-[#1c1917]">${off.name}</div>
-                      <div class="text-xs text-[#57534e]">${off.role} · ${off.body}</div>
+            ${townOfficials.length ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${townOfficials.map(off => `
+                  <div class="bg-white border border-[#e2dccd] rounded-xl p-4 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="font-bold text-base text-[#1c1917]">${off.name}</div>
+                        <div class="text-xs text-[#57534e]">${off.role} · ${off.body}</div>
+                      </div>
+                      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] shrink-0">${off.topic}</span>
                     </div>
-                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] shrink-0">${off.topic}</span>
-                  </div>
-                  <p class="text-xs text-[#292524] leading-relaxed m-0"><strong>Recorded votes:</strong> ${off.votes}</p>
-                  <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <button type="button" onclick="openRecordModal('${off.postId}','overview')" class="min-h-[38px] px-3 rounded-lg bg-[#faf7f0] hover:bg-[#f0fdfa] border border-[#d6cfc0] text-xs font-bold text-[#1c1917] cursor-pointer">See roll-call record</button>
-                    <button type="button" onclick="state.view='reels';state.reelViewMode='player';openReelMapOverlay({meetingId:'${MEETING_REEL_MAPS[off.townId] ? off.townId : 'across'}',lens:'officials',mobilePane:'officials'})" class="min-h-[38px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">▶ Watch in Reels</button>
-                  </div>
-                </div>`).join('')}
-            </div>
+                    <p class="text-xs text-[#292524] leading-relaxed m-0"><strong>Recorded votes:</strong> ${off.votes}</p>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                      <button type="button" onclick="openRecordModal('${off.postId}','overview')" class="min-h-[38px] px-3 rounded-lg bg-[#faf7f0] hover:bg-[#f0fdfa] border border-[#d6cfc0] text-xs font-bold text-[#1c1917] cursor-pointer">See roll-call record</button>
+                      <button type="button" onclick="state.view='reels';state.reelViewMode='player';openReelMapOverlay({meetingId:'${MEETING_REEL_MAPS[off.townId] ? off.townId : 'across'}',lens:'officials',mobilePane:'officials'})" class="min-h-[38px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">▶ Watch in Reels</button>
+                    </div>
+                  </div>`).join('')}
+              </div>` : `
+              <div class="bg-white border border-[#e2dccd] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="font-bold text-sm text-[#1c1917]">No ${town.name} officials roster loaded in this prototype yet</div>
+                  <p class="text-xs text-[#57534e] m-0">Look up ${town.name}’s elected officials on the live CommunityOne site.</p>
+                </div>
+                <a href="${c1TownSearchUrl}" target="_blank" rel="noopener noreferrer"
+                  class="min-h-[40px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold inline-flex items-center justify-center no-underline shrink-0">
+                  Find ${town.name} officials →
+                </a>
+              </div>`}
           </section>
 
           <!-- SECTION 5: WHERE YOUR LOCAL TAXES GO -->
@@ -9743,15 +9827,26 @@
               </div>
               <button type="button" onclick="handleSearchScopeChange('Nonprofits')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Search all nonprofits →</button>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              ${townNonprofits.map(np => `
-                <div class="bg-white border border-[#e2dccd] rounded-xl p-4 space-y-1.5">
-                  <div class="text-[11px] font-bold text-[#0f766e]">501(c)(3) · EIN ${np.ein}</div>
-                  <div class="font-bold text-sm text-[#1c1917]">${np.name}</div>
-                  <div class="text-xs text-[#57534e]">${np.cause}</div>
-                  <div class="text-[11px] text-[#78716c] pt-1">${np.place} · Reported annual revenue ${np.revenue}</div>
-                </div>`).join('')}
-            </div>
+            ${townNonprofits.length ? `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                ${townNonprofits.map(np => `
+                  <div class="bg-white border border-[#e2dccd] rounded-xl p-4 space-y-1.5">
+                    <div class="text-[11px] font-bold text-[#0f766e]">501(c)(3) · EIN ${np.ein}</div>
+                    <div class="font-bold text-sm text-[#1c1917]">${np.name}</div>
+                    <div class="text-xs text-[#57534e]">${np.cause}</div>
+                    <div class="text-[11px] text-[#78716c] pt-1">${np.place} · Reported annual revenue ${np.revenue}</div>
+                  </div>`).join('')}
+              </div>` : `
+              <div class="bg-white border border-[#e2dccd] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="font-bold text-sm text-[#1c1917]">No local IRS 990 nonprofits loaded for ${townDisplay} in this prototype</div>
+                  <p class="text-xs text-[#57534e] m-0">Search verified 501(c)(3) organizations serving ${town.name} on CommunityOne.com.</p>
+                </div>
+                <a href="${c1TownSearchUrl}" target="_blank" rel="noopener noreferrer"
+                  class="min-h-[40px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold inline-flex items-center justify-center no-underline shrink-0">
+                  Search nonprofits →
+                </a>
+              </div>`}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
               <button type="button" onclick="openSaidPage()" class="min-h-[48px] p-3.5 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#e2dccd] hover:border-[#0f766e] text-left cursor-pointer transition">
                 <div class="font-bold text-xs text-[#0f766e]">What people say at meetings →</div>
@@ -12379,11 +12474,8 @@
       body: entry.body || `${entry.name} City Council`,
       taxRate: 0.0065,
       avgHome: 310000,
-      nextMeeting: `Tue, Jan 12 · 6:00 PM · ${entry.name} Municipal Chambers`,
-      docket: [
-        { date: 'Recent', title: 'Capital infrastructure & roadway maintenance budget', outcome: 'Approved 5–0', postId: 'phenix' },
-        { date: 'Recent', title: 'Land-use & utility capacity zoning review', outcome: 'Recommended 3–2', postId: 'goochland' }
-      ]
+      nextMeeting: null,
+      docket: []
     };
     return entry.id;
   }
