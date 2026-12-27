@@ -2270,9 +2270,11 @@
     reelMapCombineSpeakers: false,
     reelMapQuery: '',
     reelMapSelectedClipId: 'gm-r6',
-    reelMapGraphLens: 'topics',     // 'topics' | 'officials'
+    reelMapGraphLens: 'places',     // 'places' | 'officials' | 'topics'
     reelMapSelectedOfficialId: null,
-    reelMapMobilePane: 'timeline',  // 'timeline' | 'topics' | 'officials' inside Map Overlay
+    reelMapSelectedPlaceId: null,
+    reelMapGeoZoom: 1,
+    reelMapMobilePane: 'places',    // 'places' | 'officials' | 'topics' | 'timeline' inside Map Overlay
     reelMapSweepPlaying: false,
     reelQueueOverride: null,   // null (default global REELS) or array of mapped Reel objects from 2-hr navigator
     reelTab: 'for_you',      // 'for_you' | 'following'
@@ -5088,82 +5090,105 @@
     return MEETING_OFFICIAL_NETWORKS[mapObj.id] || MEETING_OFFICIAL_NETWORKS.goochland;
   }
 
-  // Geographic City / County Boundary Shapes & Plotted Meeting Location Pins for the Reels Topic Map
+  // Geographic City / County Boundary Shapes & Numbered Plotted Location Pins for the Reels Topic Map
   const MEETING_GEO_MAPS = {
     goochland: {
+      cityLabel: 'Goochland',
+      whereHeading: 'WHERE IN GOOCHLAND',
       title: 'Goochland County, VA — Sites & Corridors',
-      subtitle: 'County boundary shape · James River (south) · I-64 & Route 288 tech corridor · Click any pin to watch its Reels.',
-      viewBox: '0 0 400 320',
-      boundaryPath: 'M 38 118 L 96 86 L 166 72 L 242 78 L 318 98 L 364 134 L 352 194 L 310 226 L 248 238 L 184 228 L 122 238 L 62 214 L 34 166 Z',
-      waterPath: 'M 26 208 Q 92 248, 162 236 T 292 238 T 378 198',
-      waterLabel: { x: 186, y: 256, text: 'James River' },
+      subtitle: 'Click any numbered pin or location below to jump straight to those Reels.',
+      viewBox: '0 0 420 270',
+      boundaryPath: 'M 44 102 L 72 82 L 106 78 L 138 62 L 194 56 L 246 66 L 284 62 L 326 84 L 352 94 L 376 122 L 368 158 L 348 184 L 322 198 L 288 214 L 242 206 L 192 218 L 146 208 L 102 216 L 64 190 L 42 156 L 34 128 Z',
+      surroundPaths: [
+        'M 6 60 L 44 102 L 34 128 L 10 144 Z',
+        'M 326 84 L 398 46 L 414 114 L 376 122 L 352 94 Z',
+        'M 348 184 L 408 174 L 412 246 L 318 250 L 322 198 Z',
+        'M 54 202 L 102 216 L 146 208 L 132 258 L 36 254 Z'
+      ],
+      waterPath: 'M 22 194 Q 98 228, 174 218 T 308 216 T 396 176',
+      waterLabel: { x: 184, y: 236, text: 'James River' },
       corridors: [
-        { d: 'M 42 132 Q 168 110, 358 148', label: 'I-64 Corridor', lx: 196, ly: 112, color: '#f59e0b' },
-        { d: 'M 294 82 L 320 224', label: 'Rt. 288', lx: 332, ly: 190, color: '#38bdf8' }
+        { d: 'M 42 114 Q 186 96, 372 132', label: 'I-64', lx: 196, ly: 96, color: '#94a3b8' },
+        { d: 'M 304 68 L 328 198', label: 'Rt. 288', lx: 344, ly: 170, color: '#94a3b8' }
       ],
       zones: [
-        { d: 'M 260 112 L 336 122 L 330 168 L 254 158 Z', fill: 'rgba(244,63,94,0.16)', stroke: '#f43f5e', label: 'M-2 Zone' }
+        { d: 'M 264 96 L 342 106 L 336 150 L 258 140 Z', fill: 'rgba(245,158,11,0.16)', stroke: '#f59e0b' }
       ],
       places: [
-        { id: 'loc-westcreek', name: 'West Creek M-2 Zone', short: 'West Creek M-2', kind: 'Data center parcels', color: '#f43f5e', x: 294, y: 140, clipIds: ['gm-r2', 'gm-r6', 'gm-r8'], note: 'By-right M-2 industrial parcels where neighbors requested mandatory public hearings.' },
-        { id: 'loc-rt288', name: 'Route 288 Homes', short: 'Route 288 Homes', kind: 'Noise buffer zone', color: '#f59e0b', x: 314, y: 186, clipIds: ['gm-r3', 'gm-r4', 'gm-r7'], note: 'Six nearby families recorded overnight transformer hum & debated the 55 dB limit.' },
-        { id: 'loc-oilville', name: 'Oilville Rural Wells', short: 'Oilville Wells', kind: 'Groundwater area', color: '#38bdf8', x: 204, y: 152, clipIds: ['gm-r5', 'gm-r7'], note: 'Well owners challenged industrial water-cooling forecasts and asked for closed-loop rules.' },
-        { id: 'loc-courthouse', name: 'Goochland Courthouse', short: 'Courthouse', kind: '3–2 Vote chamber', color: '#10b981', x: 118, y: 188, clipIds: ['gm-r8', 'gm-r9'], note: 'Planning Commission held the final 3–2 roll-call vote on the 1,000-ft buffer plan.' },
-        { id: 'loc-i64', name: 'I-64 Substation Site', short: 'I-64 Substation', kind: '$4.2M tax corridor', color: '#2dd4bf', x: 148, y: 114, clipIds: ['gm-r2', 'gm-r3'], note: 'Projected $4.2M annual tax revenue tied to new high-voltage substation capacity.' }
+        { id: 'loc-westcreek', num: 1, name: 'West Creek M-2 Zone', short: 'West Creek M-2', kind: 'Data center parcels · 3–2 clash', time: '1:13:18', color: '#f59e0b', x: 294, y: 122, lx: 294, ly: 86, anchor: 'middle', clipIds: ['gm-r2', 'gm-r6', 'gm-r8'], note: 'By-right M-2 industrial parcels where neighbors requested mandatory public hearings.' },
+        { id: 'loc-rt288', num: 2, name: 'Route 288 Homes', short: 'Route 288 Homes', kind: 'Overnight hum · 55 dB limit', time: '0:43:20', color: '#d6d3d1', x: 318, y: 176, lx: 306, ly: 204, anchor: 'middle', clipIds: ['gm-r3', 'gm-r4', 'gm-r7'], note: 'Six nearby families recorded overnight transformer hum & debated the 55 dB limit.' },
+        { id: 'loc-oilville', num: 3, name: 'Oilville Rural Wells', short: 'Oilville Wells', kind: 'Groundwater & cooling study', time: '0:54:08', color: '#d6d3d1', x: 206, y: 146, lx: 206, ly: 174, anchor: 'middle', clipIds: ['gm-r5', 'gm-r7'], note: 'Well owners challenged industrial water-cooling forecasts and asked for closed-loop rules.' },
+        { id: 'loc-i64', num: 4, name: 'I-64 Substation Site', short: 'I-64 Substation', kind: '$4.2M projected tax revenue', time: '0:27:12', color: '#d6d3d1', x: 142, y: 108, lx: 138, ly: 76, anchor: 'middle', clipIds: ['gm-r2', 'gm-r3'], note: 'Projected $4.2M annual tax revenue tied to new high-voltage substation capacity.' },
+        { id: 'loc-courthouse', num: 5, name: 'Goochland Courthouse', short: 'Courthouse', kind: 'Final 3–2 roll-call vote', time: '1:52:40', color: '#d6d3d1', x: 108, y: 172, lx: 112, ly: 198, anchor: 'middle', clipIds: ['gm-r8', 'gm-r9'], note: 'Planning Commission held the final 3–2 roll-call vote on the 1,000-ft buffer plan.' }
       ]
     },
     atlanta: {
+      cityLabel: 'Atlanta',
+      whereHeading: 'WHERE IN ATLANTA',
       title: 'City of Atlanta, GA — Camera & Zoning Locations',
-      subtitle: 'Atlanta municipal boundary shape · BeltLine loop & I-75/85 Connector · Click any pin to watch its Reels.',
-      viewBox: '0 0 400 320',
-      boundaryPath: 'M 158 46 L 236 52 L 284 82 L 314 134 L 298 192 L 266 254 L 214 278 L 154 264 L 116 218 L 94 156 L 118 96 Z',
-      waterPath: 'M 80 124 Q 112 88, 166 56',
-      waterLabel: { x: 86, y: 74, text: 'Chattahoochee' },
+      subtitle: 'Click any numbered pin or location below to jump straight to those Reels.',
+      viewBox: '0 0 420 270',
+      boundaryPath: 'M 156 34 L 224 28 L 268 54 L 304 82 L 324 128 L 304 166 L 312 204 L 268 238 L 214 248 L 166 232 L 136 202 L 104 176 L 116 132 L 96 92 L 132 62 Z',
+      surroundPaths: [
+        'M 32 42 L 132 62 L 96 92 L 116 132 L 26 146 Z',
+        'M 304 82 L 396 66 L 404 164 L 304 166 L 324 128 Z',
+        'M 268 238 L 382 224 L 392 262 L 214 264 L 214 248 Z'
+      ],
+      waterPath: 'M 68 98 Q 108 62, 168 32',
+      waterLabel: { x: 82, y: 54, text: 'Chattahoochee' },
       corridors: [
-        { d: 'M 196 48 L 204 166 L 212 276', label: 'I-75/85', lx: 222, ly: 248, color: '#f59e0b' },
-        { d: 'M 104 166 Q 204 158, 308 164', label: 'I-20', lx: 292, ly: 152, color: '#94a3b8' }
+        { d: 'M 204 30 L 212 142 L 218 246', label: 'I-75/85', lx: 236, ly: 222, color: '#94a3b8' },
+        { d: 'M 110 144 Q 212 138, 318 144', label: 'I-20', lx: 300, ly: 134, color: '#94a3b8' }
       ],
       zones: [
-        { d: 'M 158 124 A 48 48 0 1 0 250 124 A 48 48 0 1 0 158 124', fill: 'rgba(56,189,248,0.12)', stroke: '#38bdf8', label: 'BeltLine' }
+        { d: 'M 164 134 A 46 46 0 1 0 256 134 A 46 46 0 1 0 164 134', fill: 'rgba(245,158,11,0.12)', stroke: '#f59e0b' }
       ],
       places: [
-        { id: 'loc-cityhall', name: 'Atlanta City Hall', short: 'City Hall', kind: '15–0 Vote chamber', color: '#10b981', x: 204, y: 174, clipIds: ['at-r3', 'at-r4'], note: 'Unanimous 15–0 vote adopting 30-day retention caps and public audit dashboards.' },
-        { id: 'loc-midtown', name: 'Midtown & Peachtree', short: 'Midtown', kind: '410 Camera grid', color: '#f59e0b', x: 214, y: 112, clipIds: ['at-r1', 'at-r3'], note: 'City Auditor inventory of 410 active plate-reader contracts totaling $1.8M/yr.' },
-        { id: 'loc-beltline', name: 'Eastside BeltLine', short: 'BeltLine', kind: 'Commuter corridor', color: '#38bdf8', x: 256, y: 158, clipIds: ['at-r1', 'at-r2'], note: 'Residents highlighted automated plate logs along commuter and trail crossings.' },
-        { id: 'loc-westside', name: 'Westside Neighborhoods', short: 'Westside', kind: 'Privacy oversight', color: '#f43f5e', x: 142, y: 168, clipIds: ['at-r2', 'at-r3'], note: 'Public testimony pushing for strict bans on third-party data broker sharing.' }
+        { id: 'loc-cityhall', num: 1, name: 'Atlanta City Hall', short: 'City Hall', kind: '15–0 Camera oversight vote', time: '2:00:05', color: '#f59e0b', x: 210, y: 152, lx: 210, ly: 180, anchor: 'middle', clipIds: ['at-r3', 'at-r4'], note: 'Unanimous 15–0 vote adopting 30-day retention caps and public audit dashboards.' },
+        { id: 'loc-midtown', num: 2, name: 'Midtown & Peachtree', short: 'Midtown', kind: '410 Active camera contracts', time: '0:22:15', color: '#d6d3d1', x: 216, y: 92, lx: 216, ly: 60, anchor: 'middle', clipIds: ['at-r1', 'at-r3'], note: 'City Auditor inventory of 410 active plate-reader contracts totaling $1.8M/yr.' },
+        { id: 'loc-beltline', num: 3, name: 'Eastside BeltLine', short: 'BeltLine', kind: 'Commuter corridor cameras', time: '0:44:30', color: '#d6d3d1', x: 266, y: 138, lx: 318, ly: 140, anchor: 'start', clipIds: ['at-r1', 'at-r2'], note: 'Residents highlighted automated plate logs along commuter and trail crossings.' },
+        { id: 'loc-westside', num: 4, name: 'Westside Neighborhoods', short: 'Westside', kind: '30-day auto-delete testimony', time: '1:34:10', color: '#d6d3d1', x: 148, y: 142, lx: 94, ly: 144, anchor: 'end', clipIds: ['at-r2', 'at-r3'], note: 'Public testimony pushing for strict bans on third-party data broker sharing.' }
       ]
     },
     cochise: {
+      cityLabel: 'Cochise County',
+      whereHeading: 'WHERE IN COCHISE COUNTY',
       title: 'Cochise County, AZ — Site & Aquifer Map',
-      subtitle: 'Cochise County boundary shape · San Pedro River Basin & I-10 corridor · Click any pin to watch its Reels.',
-      viewBox: '0 0 400 320',
-      boundaryPath: 'M 54 62 L 348 62 L 348 258 L 54 258 Z',
-      waterPath: 'M 134 256 Q 124 190, 118 134 T 106 62',
-      waterLabel: { x: 108, y: 246, text: 'San Pedro River' },
+      subtitle: 'Click any numbered pin or location below to jump straight to those Reels.',
+      viewBox: '0 0 420 270',
+      boundaryPath: 'M 64 46 L 358 46 L 358 224 L 64 224 Z',
+      surroundPaths: [
+        'M 12 46 L 64 46 L 64 224 L 12 224 Z',
+        'M 358 46 L 408 46 L 408 224 L 358 224 Z'
+      ],
+      waterPath: 'M 142 224 Q 130 162, 124 114 T 112 46',
+      waterLabel: { x: 122, y: 242, text: 'San Pedro River' },
       corridors: [
-        { d: 'M 54 114 Q 186 122, 348 92', label: 'I-10 Corridor', lx: 256, ly: 92, color: '#f59e0b' }
+        { d: 'M 64 96 Q 198 104, 358 76', label: 'I-10 Corridor', lx: 274, ly: 74, color: '#94a3b8' }
       ],
       zones: [
-        { d: 'M 156 106 L 234 106 L 234 166 L 156 166 Z', fill: 'rgba(244,63,94,0.16)', stroke: '#f43f5e', label: '1,100 ac' }
+        { d: 'M 164 86 L 242 86 L 242 142 L 164 142 Z', fill: 'rgba(245,158,11,0.16)', stroke: '#f59e0b' }
       ],
       places: [
-        { id: 'loc-benson', name: 'Benson / Colossus 3 Site', short: 'Colossus 3 Site', kind: '1,100-acre rezoning', color: '#f43f5e', x: 194, y: 136, clipIds: ['co-r1', 'co-r3'], note: 'Proposed 1,100-acre industrial rezoning with closed-loop cooling & 220 local jobs.' },
-        { id: 'loc-sanpedro', name: 'San Pedro Aquifer Basin', short: 'San Pedro Basin', kind: '40+ Well owners', color: '#38bdf8', x: 116, y: 162, clipIds: ['co-r2', 'co-r3'], note: 'Over 40 residents testified requesting an independent groundwater study before rezoning.' },
-        { id: 'loc-sierravista', name: 'Sierra Vista Wellfield', short: 'Sierra Vista', kind: 'Water monitoring', color: '#f59e0b', x: 112, y: 218, clipIds: ['co-r2', 'co-r4'], note: 'Proposed 20-year industrial groundwater disclosure monitoring zone.' },
-        { id: 'loc-bisbee', name: 'Bisbee County Chamber', short: 'Bisbee Chamber', kind: '7–2 Vote', color: '#10b981', x: 206, y: 226, clipIds: ['co-r3', 'co-r4'], note: 'Planning & Zoning Commission voted 7–2 to advance rezoning to County Supervisors.' }
+        { id: 'loc-benson', num: 1, name: 'Benson / Colossus 3 Site', short: 'Colossus 3 Site', kind: '1,100-acre rezoning · 220 jobs', time: '0:20:40', color: '#f59e0b', x: 204, y: 112, lx: 268, ly: 112, anchor: 'start', clipIds: ['co-r1', 'co-r3'], note: 'Proposed 1,100-acre industrial rezoning with closed-loop cooling & 220 local jobs.' },
+        { id: 'loc-sanpedro', num: 2, name: 'San Pedro Aquifer Basin', short: 'San Pedro Basin', kind: '40+ Well owners testify', time: '0:44:15', color: '#d6d3d1', x: 124, y: 138, lx: 110, ly: 112, anchor: 'end', clipIds: ['co-r2', 'co-r3'], note: 'Over 40 residents testified requesting an independent groundwater study before rezoning.' },
+        { id: 'loc-sierravista', num: 3, name: 'Sierra Vista Wellfield', short: 'Sierra Vista', kind: '20-yr water disclosure zone', time: '1:36:20', color: '#d6d3d1', x: 118, y: 186, lx: 118, ly: 210, anchor: 'middle', clipIds: ['co-r2', 'co-r4'], note: 'Proposed 20-year industrial groundwater disclosure monitoring zone.' },
+        { id: 'loc-bisbee', num: 4, name: 'Bisbee County Chamber', short: 'Bisbee Chamber', kind: '7–2 Rezoning vote', time: '1:56:30', color: '#d6d3d1', x: 222, y: 192, lx: 280, ly: 192, anchor: 'start', clipIds: ['co-r3', 'co-r4'], note: 'Planning & Zoning Commission voted 7–2 to advance rezoning to County Supervisors.' }
       ]
     },
     across: {
+      cityLabel: 'United States',
+      whereHeading: 'WHERE ACROSS TOWNS',
       title: 'Across Meetings — Mapped Towns & Locations',
-      subtitle: 'Real U.S. geographic map · 5 tracked local government towns · Click any town pin to watch its Reels.',
+      subtitle: 'Click any numbered town pin or row below to jump straight to those Reels.',
       isNational: true,
       viewBox: '0 0 975 610',
       places: [
-        { id: 'loc-us-phenix', name: 'Phenix City, AL', short: 'Phenix City', kind: 'LED Street Lights · 5–0', color: '#f59e0b', state: 'AL', x: 696, y: 422, clipIds: ['xm-r1'], note: 'LED roadway street-light contract passed 5–0 in 56 seconds.' },
-        { id: 'loc-us-goochland', name: 'Goochland County, VA', short: 'Goochland', kind: 'Data Centers · 3–2 Split', color: '#f43f5e', state: 'VA', x: 794, y: 318, clipIds: ['xm-r4'], note: '3–2 clash over 1,000-ft data-center buffer near Route 288 homes.' },
-        { id: 'loc-us-atlanta', name: 'Atlanta, GA', short: 'Atlanta', kind: 'Cameras 15–0 · Housing', color: '#10b981', state: 'GA', x: 734, y: 406, clipIds: ['xm-r5', 'xm-r6'], note: 'Unanimous 15–0 camera oversight rules + BeltLine transit housing vote.' },
-        { id: 'loc-us-greer', name: 'Greer, SC', short: 'Greer', kind: 'Flock Cameras · 4–3', color: '#38bdf8', state: 'SC', x: 768, y: 386, clipIds: ['xm-r2'], note: 'Plate-camera ban fell 1 vote short (4–3) after resident privacy debate.' },
-        { id: 'loc-us-cochise', name: 'Cochise County, AZ', short: 'Cochise', kind: 'Colossus 3 · 7–2', color: '#c084fc', state: 'AZ', x: 248, y: 426, clipIds: ['xm-r3'], note: '40+ San Pedro Basin well owners testified ahead of 7–2 rezoning vote.' }
+        { id: 'loc-us-goochland', num: 1, name: 'Goochland County, VA', short: 'Goochland, VA', kind: 'Data Centers · 3–2 Split', time: '1:13:18', color: '#f59e0b', state: 'VA', x: 794, y: 318, clipIds: ['xm-r4'], note: '3–2 clash over 1,000-ft data-center buffer near Route 288 homes.' },
+        { id: 'loc-us-phenix', num: 2, name: 'Phenix City, AL', short: 'Phenix City, AL', kind: 'LED Street Lights · 5–0', time: '21:30', color: '#d6d3d1', state: 'AL', x: 696, y: 422, clipIds: ['xm-r1'], note: 'LED roadway street-light contract passed 5–0 in 56 seconds.' },
+        { id: 'loc-us-atlanta', num: 3, name: 'Atlanta, GA', short: 'Atlanta, GA', kind: 'Cameras 15–0 · Housing', time: '1:39:50', color: '#d6d3d1', state: 'GA', x: 734, y: 406, clipIds: ['xm-r5', 'xm-r6'], note: 'Unanimous 15–0 camera oversight rules + BeltLine transit housing vote.' },
+        { id: 'loc-us-greer', num: 4, name: 'Greer, SC', short: 'Greer, SC', kind: 'Flock Cameras · 4–3', time: '52:40', color: '#d6d3d1', state: 'SC', x: 768, y: 386, clipIds: ['xm-r2'], note: 'Plate-camera ban fell 1 vote short (4–3) after resident privacy debate.' },
+        { id: 'loc-us-cochise', num: 5, name: 'Cochise County, AZ', short: 'Cochise, AZ', kind: 'Colossus 3 · 7–2', time: '0:44:15', color: '#d6d3d1', state: 'AZ', x: 248, y: 426, clipIds: ['xm-r3'], note: '40+ San Pedro Basin well owners testified ahead of 7–2 rezoning vote.' }
       ]
     }
   };
@@ -5443,9 +5468,13 @@
         state.reelMapEndMin = m.totalMin;
       }
     }
-    if (opts.lens) state.reelMapGraphLens = opts.lens;
+    if (opts.lens) {
+      state.reelMapGraphLens = opts.lens;
+      if (!opts.mobilePane) state.reelMapMobilePane = opts.lens;
+    }
     if (opts.mobilePane) state.reelMapMobilePane = opts.mobilePane;
-    else if (state.reelMapMobilePane === 'reels') state.reelMapMobilePane = 'timeline';
+    else if (!['places', 'officials', 'topics', 'timeline'].includes(state.reelMapMobilePane)) state.reelMapMobilePane = state.reelMapGraphLens || 'places';
+    state.reelMapGeoZoom = 1;
     state.reelMapOverlayOpen = true;
     renderAll();
   }
@@ -5515,93 +5544,119 @@
     renderAll();
   }
 
+  function geoMapZoom(action) {
+    const cur = state.reelMapGeoZoom || 1;
+    if (action === 'reset') state.reelMapGeoZoom = 1;
+    else if (action === 'in') state.reelMapGeoZoom = Math.min(1.75, +(cur + 0.35).toFixed(2));
+    else if (action === 'out') state.reelMapGeoZoom = Math.max(1, +(cur - 0.35).toFixed(2));
+    renderAll();
+  }
+
   function renderMeetingGeoMapSvg(mapObj, filteredClips) {
     const geo = getActiveGeoMap(mapObj);
     const selId = state.reelMapSelectedPlaceId;
-    const activeClipId = state.reelMapSelectedClipId;
+    const zoom = state.reelMapGeoZoom || 1;
+
+    const zoomControlsHtml = `
+      <div class="absolute top-2.5 right-2.5 z-20 flex flex-col gap-1">
+        <button type="button" onclick="geoMapZoom('in')" aria-label="Zoom in map"
+          class="w-7 h-7 rounded-lg bg-[#1c1b1a]/90 hover:bg-[#292826] border border-white/20 text-white text-sm font-bold flex items-center justify-center cursor-pointer shadow">+</button>
+        <button type="button" onclick="geoMapZoom('out')" aria-label="Zoom out map"
+          class="w-7 h-7 rounded-lg bg-[#1c1b1a]/90 hover:bg-[#292826] border border-white/20 text-white text-sm font-bold flex items-center justify-center cursor-pointer shadow">−</button>
+        <button type="button" onclick="geoMapZoom('reset')" aria-label="Reset map zoom"
+          class="w-7 h-7 rounded-lg bg-[#1c1b1a]/90 hover:bg-[#292826] border border-white/20 text-white text-[11px] font-bold flex items-center justify-center cursor-pointer shadow">⤢</button>
+      </div>`;
 
     if (geo.isNational) {
       const statesSvg = Object.keys(MAP_SH).map(code => {
         const hasPin = geo.places.some(p => p.state === code);
-        return `<path d="${MAP_SH[code][0]}" fill="${hasPin ? '#164e63' : '#1b2430'}" stroke="${hasPin ? '#5eead4' : '#2d3a49'}" stroke-width="${hasPin ? 1.5 : 0.8}" />`;
+        return `<path d="${MAP_SH[code][0]}" fill="${hasPin ? '#2e515f' : '#242321'}" stroke="${hasPin ? '#ffffff' : '#3f3e3b'}" stroke-width="${hasPin ? 2 : 0.9}" />`;
       }).join('');
 
-      const pinsSvg = geo.places.map(pl => {
-        const isSel = selId === pl.id;
+      const pinsSvg = geo.places.map((pl, idx) => {
+        const isPrimary = selId ? selId === pl.id : idx === 0;
+        const fill = isPrimary ? '#f59e0b' : '#d6d3d1';
+        const num = pl.num || (idx + 1);
         const count = (pl.clipIds || []).length;
         return `
           <g class="cursor-pointer" data-place-pin="${pl.id}" onclick="selectPlaceOnMap('${pl.id}', true)">
-            <circle cx="${pl.x}" cy="${pl.y}" r="${isSel ? 26 : 19}" fill="${pl.color}" fill-opacity="0.22" />
-            <circle cx="${pl.x}" cy="${pl.y}" r="${isSel ? 13 : 10}" fill="${pl.color}" stroke="#ffffff" stroke-width="2.5" />
-            <text x="${pl.x}" y="${pl.y + 4}" text-anchor="middle" fill="#090d12" font-size="11" font-weight="900">${count}</text>
-            <rect x="${pl.x - 58}" y="${pl.y + 15}" width="116" height="24" rx="12" fill="${isSel ? '#0f766e' : '#0b1017'}" stroke="${isSel ? '#5eead4' : pl.color}" stroke-width="1.6" />
-            <text x="${pl.x}" y="${pl.y + 31}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">${pl.short}</text>
+            <path d="M ${pl.x} ${pl.y + 8} C ${pl.x - 18} ${pl.y - 10}, ${pl.x - 20} ${pl.y - 34}, ${pl.x} ${pl.y - 40} C ${pl.x + 20} ${pl.y - 34}, ${pl.x + 18} ${pl.y - 10}, ${pl.x} ${pl.y + 8} Z"
+              fill="${fill}" stroke="#141413" stroke-width="3" />
+            <text x="${pl.x}" y="${pl.y - 16}" text-anchor="middle" fill="#141413" font-size="16" font-weight="900">${num}</text>
+            <text x="${pl.x}" y="${pl.y + 28}" text-anchor="middle" fill="#fde68a" font-size="17" font-weight="800"
+              style="paint-order:stroke;stroke:#141413;stroke-width:5px;stroke-linejoin:round">${pl.short}</text>
             <title>Watch ${count} Reel${count === 1 ? '' : 's'} from ${pl.name} (${pl.kind})</title>
           </g>`;
       }).join('');
 
       return `
-        <svg viewBox="${geo.viewBox}" class="w-full h-[300px] sm:h-[330px] select-none" role="img" aria-label="${geo.title}">
-          <rect x="0" y="0" width="975" height="610" fill="#0f151c" rx="14" />
-          ${statesSvg}
-          ${pinsSvg}
-        </svg>`;
+        <div class="relative w-full rounded-xl overflow-hidden border border-white/15 bg-[#141413]">
+          ${zoomControlsHtml}
+          <svg viewBox="${geo.viewBox}" class="w-full h-[220px] sm:h-[250px] select-none transition-transform duration-200" style="transform:scale(${zoom});transform-origin:center" role="img" aria-label="${geo.title}">
+            <rect x="0" y="0" width="975" height="610" fill="#141413" />
+            ${statesSvg}
+            ${pinsSvg}
+          </svg>
+          <div class="pointer-events-none absolute left-3 bottom-2.5 font-sans font-extrabold text-lg text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">${geo.cityLabel}</div>
+        </div>`;
     }
 
+    const surroundSvg = (geo.surroundPaths || []).map(d =>
+      `<path d="${d}" fill="#262523" stroke="#3f3d3a" stroke-width="0.9" />`
+    ).join('');
+
     const corridorsSvg = (geo.corridors || []).map(c => `
-      <path d="${c.d}" fill="none" stroke="${c.color}" stroke-width="2.2" stroke-dasharray="5 4" stroke-opacity="0.65" />
-      <text x="${c.lx}" y="${c.ly}" text-anchor="middle" fill="${c.color}" font-size="8.5" font-weight="700" opacity="0.88">${c.label}</text>
+      <path d="${c.d}" fill="none" stroke="${c.color}" stroke-width="1.6" stroke-dasharray="4 4" stroke-opacity="0.55" />
+      <text x="${c.lx}" y="${c.ly}" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="700" opacity="0.72">${c.label}</text>
     `).join('');
 
     const zonesSvg = (geo.zones || []).map(z => `
-      <path d="${z.d}" fill="${z.fill}" stroke="${z.stroke}" stroke-width="1.4" stroke-dasharray="4 3" />
+      <path d="${z.d}" fill="${z.fill}" stroke="${z.stroke}" stroke-width="1.2" stroke-dasharray="3 3" />
     `).join('');
 
-    const pinsSvg = geo.places.map(pl => {
-      const isSel = selId === pl.id;
-      const isActiveNow = pl.clipIds && pl.clipIds.includes(activeClipId);
+    const pinsSvg = geo.places.map((pl, idx) => {
+      const isPrimary = selId ? selId === pl.id : idx === 0;
+      const fill = isPrimary ? '#f59e0b' : '#d6d3d1';
+      const num = pl.num || (idx + 1);
       const count = (pl.clipIds || []).length;
+      const lx = pl.lx !== undefined ? pl.lx : pl.x;
+      const ly = pl.ly !== undefined ? pl.ly : (pl.y + 18);
+      const anchor = pl.anchor || 'middle';
       return `
         <g class="cursor-pointer" data-place-pin="${pl.id}" onclick="selectPlaceOnMap('${pl.id}', true)">
-          ${isSel || isActiveNow ? `<circle cx="${pl.x}" cy="${pl.y}" r="18" fill="${pl.color}" fill-opacity="0.22" stroke="${pl.color}" stroke-width="1.2" stroke-dasharray="3 2" />` : ''}
-          <!-- Map Drop Pin Silhouette -->
-          <path d="M ${pl.x} ${pl.y + 4} C ${pl.x - 10} ${pl.y - 6}, ${pl.x - 11} ${pl.y - 18}, ${pl.x} ${pl.y - 22} C ${pl.x + 11} ${pl.y - 18}, ${pl.x + 10} ${pl.y - 6}, ${pl.x} ${pl.y + 4} Z"
-            fill="${pl.color}" stroke="${isSel ? '#ffffff' : '#0b1017'}" stroke-width="${isSel ? 2.2 : 1.5}" />
-          <circle cx="${pl.x}" cy="${pl.y - 12}" r="5.5" fill="#0b1017" />
-          <text x="${pl.x}" y="${pl.y - 9.2}" text-anchor="middle" fill="#ffffff" font-size="7.8" font-weight="800" font-family="'IBM Plex Mono', monospace">${count}</text>
-          <!-- Location Label Pill -->
-          <rect x="${pl.x - 46}" y="${pl.y + 6}" width="92" height="17" rx="8.5" fill="${isSel ? '#0f766e' : '#0c1219'}" stroke="${isSel ? '#5eead4' : pl.color}" stroke-width="1.1" />
-          <text x="${pl.x}" y="${pl.y + 17.5}" text-anchor="middle" fill="#f8fafc" font-size="8.2" font-weight="700">${pl.short}</text>
+          <!-- Numbered Teardrop Map Pin -->
+          <path d="M ${pl.x} ${pl.y + 4} C ${pl.x - 10} ${pl.y - 6}, ${pl.x - 11} ${pl.y - 20}, ${pl.x} ${pl.y - 25} C ${pl.x + 11} ${pl.y - 20}, ${pl.x + 10} ${pl.y - 6}, ${pl.x} ${pl.y + 4} Z"
+            fill="${fill}" stroke="#141413" stroke-width="1.8" />
+          <text x="${pl.x}" y="${pl.y - 10}" text-anchor="middle" fill="#141413" font-size="10.5" font-weight="900">${num}</text>
+          <!-- High-Contrast Gold Location Label with Dark Halo -->
+          <text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="#fde68a" font-size="10.5" font-weight="800"
+            style="paint-order:stroke;stroke:#141413;stroke-width:3.4px;stroke-linejoin:round">${pl.short}</text>
           <title>Watch ${count} Reel${count === 1 ? '' : 's'} at ${pl.name} · ${pl.kind}</title>
         </g>`;
     }).join('');
 
     return `
-      <svg viewBox="${geo.viewBox}" class="w-full h-[300px] sm:h-[330px] select-none" role="img" aria-label="${geo.title}">
-        <defs>
-          <radialGradient id="geoCityGlow" cx="50%" cy="50%" r="58%">
-            <stop offset="0%" stop-color="#1e2d3b" stop-opacity="0.85" />
-            <stop offset="100%" stop-color="#0f151c" stop-opacity="0.2" />
-          </radialGradient>
-          <pattern id="geoGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1e293b" stroke-width="0.6" />
-          </pattern>
-        </defs>
-        <rect x="0" y="0" width="400" height="320" fill="url(#geoGrid)" opacity="0.65" />
-        <rect x="0" y="0" width="400" height="320" fill="url(#geoCityGlow)" />
-        <!-- City / County Geographic Boundary Shape -->
-        <path d="${geo.boundaryPath}" fill="#172430" stroke="#5eead4" stroke-width="2" stroke-opacity="0.72" />
-        ${geo.waterPath ? `<path d="${geo.waterPath}" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-opacity="0.45" stroke-linecap="round" />` : ''}
-        ${geo.waterLabel ? `<text x="${geo.waterLabel.x}" y="${geo.waterLabel.y}" text-anchor="middle" fill="#7dd3fc" font-size="8" font-style="italic" opacity="0.75">${geo.waterLabel.text}</text>` : ''}
-        ${zonesSvg}
-        ${corridorsSvg}
-        <!-- Compass Indicator -->
-        <g transform="translate(368, 28)" opacity="0.65">
-          <circle cx="0" cy="0" r="11" fill="#0c1219" stroke="#334155" stroke-width="1" />
-          <text x="0" y="3.5" text-anchor="middle" fill="#5eead4" font-size="8.5" font-weight="800">N</text>
-        </g>
-        ${pinsSvg}
-      </svg>`;
+      <div class="relative w-full rounded-xl overflow-hidden border border-white/15 bg-[#141413]">
+        ${zoomControlsHtml}
+        <svg viewBox="${geo.viewBox}" class="w-full h-[220px] sm:h-[250px] select-none transition-transform duration-200" style="transform:scale(${zoom});transform-origin:center" role="img" aria-label="${geo.title}">
+          <defs>
+            <linearGradient id="geoCityFill" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#355a69" />
+              <stop offset="100%" stop-color="#1e3844" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="420" height="270" fill="#141413" />
+          ${surroundSvg}
+          <!-- High-Contrast White-Outlined Shaded City / County Shape -->
+          <path d="${geo.boundaryPath}" fill="url(#geoCityFill)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" />
+          ${geo.waterPath ? `<path d="${geo.waterPath}" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-opacity="0.45" stroke-linecap="round" />` : ''}
+          ${geo.waterLabel ? `<text x="${geo.waterLabel.x}" y="${geo.waterLabel.y}" text-anchor="middle" fill="#7dd3fc" font-size="8.5" font-style="italic" opacity="0.8">${geo.waterLabel.text}</text>` : ''}
+          ${zonesSvg}
+          ${corridorsSvg}
+          ${pinsSvg}
+        </svg>
+        <div class="pointer-events-none absolute left-3 bottom-2.5 font-sans font-extrabold text-lg text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">${geo.cityLabel}</div>
+      </div>`;
   }
 
   function renderOfficialsNetworkSvg(mapObj, filteredClips) {
@@ -6090,143 +6145,146 @@
     const geoMap = getActiveGeoMap(mapObj);
     const selectedPlace = state.reelMapSelectedPlaceId ? geoMap.places.find(p => p.id === state.reelMapSelectedPlaceId) : null;
     const isOfficialsLens = state.reelMapGraphLens === 'officials';
-    const isPlacesLens = state.reelMapGraphLens === 'places';
-    const isTopicsLens = !isOfficialsLens && !isPlacesLens;
-    const mobPane = (state.reelMapMobilePane === 'topics' || state.reelMapMobilePane === 'officials' || state.reelMapMobilePane === 'places') ? state.reelMapMobilePane : 'timeline';
+    const isTopicsLens = state.reelMapGraphLens === 'topics';
+    const isPlacesLens = !isOfficialsLens && !isTopicsLens;
+    const mobPane = (state.reelMapMobilePane === 'timeline' || state.reelMapMobilePane === 'topics' || state.reelMapMobilePane === 'officials' || state.reelMapMobilePane === 'places') ? state.reelMapMobilePane : 'places';
 
     return `
-      <div id="reel-map-overlay" role="dialog" aria-modal="true" aria-label="Meeting & Topics Visual Map"
+      <div id="reel-map-overlay" role="dialog" aria-modal="true" aria-label="Topic map — Geographic Map, Officials, and Topics"
         onclick="if(event.target===this) closeReelMapOverlay()"
-        class="fixed inset-0 z-50 bg-[#090d12]/88 backdrop-blur-md flex items-center justify-center p-2 pb-[74px] sm:p-4">
-        <div class="hud-map-panel w-full max-w-[1260px] max-h-full sm:max-h-[92vh] bg-[#12181e]/98 border border-[#334155] rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden text-[#e6edf3]">
+        class="fixed inset-0 z-50 bg-[#090d12]/90 backdrop-blur-md flex items-center justify-center p-2 pb-[74px] sm:p-4">
+        <div class="hud-map-panel w-full max-w-[1260px] max-h-full sm:max-h-[92vh] bg-[#141413]/98 border border-white/15 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.7)] flex flex-col overflow-hidden text-[#f5f5f4]">
 
-          <!-- GAME HUD OVERLAY HEADER: Scope + Meeting Picker + Lens + Fast-Travel Play + Close [M / Esc] -->
-          <div class="px-3 sm:px-4 py-2.5 border-b border-[#28323c] bg-[#0e141a] space-y-2 shrink-0">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <div class="inline-flex bg-[#090d12] border border-[#28323c] rounded-xl p-1" role="group" aria-label="Map scope">
-                  <button type="button" onclick="selectReelMapMeeting('across')"
-                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${mapObj.id === 'across' ? 'bg-[#0f766e] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
-                    Across Meetings
-                  </button>
-                  <button type="button" onclick="selectReelMapMeeting(mapObjIdFallback())"
-                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${mapObj.id !== 'across' ? 'bg-[#0f766e] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
-                    Single 2-Hr Meeting
-                  </button>
-                </div>
-
-                <label for="reel-map-meeting-select" class="sr-only">Choose meeting</label>
-                <select id="reel-map-meeting-select" onchange="selectReelMapMeeting(this.value)"
-                  class="min-h-[34px] rounded-xl bg-[#1a222b] border border-[#334155] text-xs font-bold text-white px-2.5 pr-6 outline-none focus:border-[#5eead4] cursor-pointer">
-                  ${Object.values(MEETING_REEL_MAPS).map(m => `<option value="${m.id}" ${m.id === mapObj.id ? 'selected' : ''}>${m.shortTitle}</option>`).join('')}
-                </select>
-
-                <div class="hidden md:inline-flex bg-[#090d12] border border-[#28323c] rounded-xl p-1" role="tablist" aria-label="Visual map lens">
-                  <button type="button" onclick="state.reelMapGraphLens='topics';renderAll()" role="tab" aria-selected="${isTopicsLens}"
-                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${isTopicsLens ? 'bg-[#334155] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
-                    Topics &amp; Framing
-                  </button>
-                  <button type="button" onclick="state.reelMapGraphLens='officials';renderAll()" role="tab" aria-selected="${isOfficialsLens}"
-                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${isOfficialsLens ? 'bg-[#9333ea] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
-                    Officials &amp; Votes
-                  </button>
-                  <button type="button" onclick="state.reelMapGraphLens='places';renderAll()" role="tab" aria-selected="${isPlacesLens}"
-                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${isPlacesLens ? 'bg-[#0f766e] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
-                    City Map &amp; Locations
-                  </button>
-                </div>
+          <!-- CLEAN EDITORIAL TOPIC MAP HEADER (< Reel · Topic map · This meeting | All meetings) -->
+          <div class="px-3.5 sm:px-5 py-3 border-b border-white/10 bg-[#111110] space-y-2.5 shrink-0">
+            <!-- Row 1: < Reel + Topic map title + This meeting / All meetings scope toggle + Watch CTA -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="closeReelMapOverlay()" aria-label="Back to Reel"
+                  class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#e7e5e4] hover:text-white underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer shrink-0">
+                  <span aria-hidden="true">‹</span>
+                  <span>Reel</span>
+                </button>
+                <h2 class="font-editorial font-black text-xl sm:text-2xl text-white tracking-tight leading-none truncate">Topic map</h2>
               </div>
 
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex bg-[#1c1b1a] border border-white/15 rounded-xl p-0.5" role="group" aria-label="Meeting scope">
+                  <button type="button" onclick="selectReelMapMeeting(mapObjIdFallback())"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${mapObj.id !== 'across' ? 'bg-white text-[#141413] shadow-xs' : 'text-[#d6d3d1] hover:text-white bg-transparent'}">
+                    This meeting
+                  </button>
+                  <button type="button" onclick="selectReelMapMeeting('across')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${mapObj.id === 'across' ? 'bg-white text-[#141413] shadow-xs' : 'text-[#d6d3d1] hover:text-white bg-transparent'}">
+                    All towns
+                  </button>
+                </div>
+
                 <button type="button" onclick="playFilteredMapQueue()"
-                  class="min-h-[36px] px-3.5 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-bold shadow-lg transition cursor-pointer border-0 flex items-center gap-2">
-                  <span>▶ Jump to ${filteredClips.length} Clip${filteredClips.length === 1 ? '' : 's'}</span>
+                  class="min-h-[36px] px-3.5 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-bold shadow transition cursor-pointer border-0 flex items-center gap-1.5">
+                  <span>▶ Watch ${filteredClips.length}</span>
                   <span class="font-mono-civic text-[10.5px] bg-black/25 px-1.5 py-0.5 rounded">${formatDurTotal(totalWatchSec)}</span>
-                </button>
-                <button type="button" onclick="closeReelMapOverlay()" aria-label="Close map and return to Reel"
-                  class="min-h-[36px] px-3 rounded-xl bg-[#1e2731] hover:bg-[#2a3642] text-white text-xs font-bold border border-[#334155] transition cursor-pointer flex items-center gap-1.5">
-                  <span>✕ Back to Reel</span>
-                  <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono-civic rounded bg-[#0c1116] text-[#94a3b8] border border-[#334155]">M</kbd>
                 </button>
               </div>
             </div>
 
-            <!-- Filter Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#222c35]">
+            <!-- Row 2: Clean White Meeting Selector + Watch-Time Summary + ONE Clear Primary Lens Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                <label for="reel-map-meeting-select" class="sr-only">Choose meeting</label>
+                <select id="reel-map-meeting-select" onchange="selectReelMapMeeting(this.value)"
+                  class="h-9 rounded-xl bg-white text-[#141413] border-0 text-xs sm:text-[13px] font-bold px-3 pr-7 outline-none focus:ring-2 focus:ring-[#5eead4] cursor-pointer shadow-xs">
+                  ${Object.values(MEETING_REEL_MAPS).map(m => `<option value="${m.id}" ${m.id === mapObj.id ? 'selected' : ''}>${m.shortTitle}</option>`).join('')}
+                </select>
+                <span class="text-xs text-[#d6d3d1] font-medium hidden sm:inline">
+                  ${mapObj.isCrossMeeting ? `${filteredClips.length} key clips across 5 towns` : `${mapObj.totalLabel} meeting · ${formatDurTotal(totalWatchSec)} to watch`}
+                </span>
+              </div>
+
+              <!-- SINGLE UNIFIED VIEW NAVIGATION (Geographic Map | Officials | Topics | Mobile Timeline) -->
+              <div class="flex items-center gap-1.5 w-full md:w-auto" role="tablist" aria-label="Browse by Geographic Map, Officials, or Topics">
+                <button type="button" role="tab" aria-selected="${isPlacesLens}" data-lens-tab="places"
+                  onclick="state.reelMapGraphLens='places';state.reelMapMobilePane='places';renderAll()"
+                  class="flex-1 md:flex-none min-h-[36px] px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${isPlacesLens && mobPane !== 'timeline' ? 'bg-[#f59e0b] text-[#141413] border-[#fbbf24] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
+                  <span aria-hidden="true">📍</span>
+                  <span>Geographic Map</span>
+                </button>
+                <button type="button" role="tab" aria-selected="${isOfficialsLens}" data-lens-tab="officials"
+                  onclick="state.reelMapGraphLens='officials';state.reelMapMobilePane='officials';renderAll()"
+                  class="flex-1 md:flex-none min-h-[36px] px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${isOfficialsLens && mobPane !== 'timeline' ? 'bg-[#a855f7] text-white border-[#c084fc] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
+                  <span aria-hidden="true">👥</span>
+                  <span>Officials (${officialNet.officials.length})</span>
+                </button>
+                <button type="button" role="tab" aria-selected="${isTopicsLens}" data-lens-tab="topics"
+                  onclick="state.reelMapGraphLens='topics';state.reelMapMobilePane='topics';renderAll()"
+                  class="flex-1 md:flex-none min-h-[36px] px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${isTopicsLens && mobPane !== 'timeline' ? 'bg-[#0f766e] text-white border-[#5eead4] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
+                  <span aria-hidden="true">🏷️</span>
+                  <span>Topics</span>
+                </button>
+                <button type="button" role="tab" aria-selected="${mobPane === 'timeline'}" data-lens-tab="timeline"
+                  onclick="state.reelMapMobilePane='timeline';renderAll()"
+                  class="md:hidden min-h-[36px] px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer whitespace-nowrap ${mobPane === 'timeline' ? 'bg-white text-[#141413] border-white' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15'}">
+                  Timeline
+                </button>
+              </div>
+            </div>
+
+            <!-- Compact Filter Strip (Search + Topic Quick Filters + Active Filter Chips) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
               <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap max-w-full">
                 <input type="search" value="${state.reelMapQuery.replace(/"/g, '&quot;')}" oninput="state.reelMapQuery=this.value;renderAll()"
-                  placeholder="Jump by keyword or official (noise, water, Lassiter)…"
-                  class="h-8 w-44 sm:w-64 shrink-0 rounded-lg bg-[#090d12] border border-[#2d3844] px-2.5 text-xs text-white placeholder:text-[#64748b] outline-none focus:border-[#5eead4]" />
+                  placeholder="Search place, official, or keyword…"
+                  class="h-8 w-44 sm:w-56 shrink-0 rounded-lg bg-[#1c1b1a] border border-white/15 px-2.5 text-xs text-white placeholder:text-[#a8a29e] outline-none focus:border-[#5eead4]" />
                 <button type="button" onclick="setReelMapClusterFilter('all')"
-                  class="h-8 px-2.5 shrink-0 whitespace-nowrap rounded-lg text-[11px] font-bold border transition cursor-pointer ${state.reelMapCluster === 'all' && !selectedOfficial && !selectedPlace ? 'bg-white text-[#0f172a] border-white' : 'bg-[#1a222b] text-[#cbd5e1] border-[#2d3844] hover:border-[#64748b]'}">
+                  class="h-8 px-2.5 shrink-0 whitespace-nowrap rounded-lg text-[11px] font-bold border transition cursor-pointer ${state.reelMapCluster === 'all' && !selectedOfficial && !selectedPlace ? 'bg-white text-[#141413] border-white' : 'bg-[#1c1b1a] text-[#d6d3d1] border-white/15 hover:border-white/35'}">
                   All (${mapObj.clips.filter(c => !state.reelMapSkipProcedural || !c.procedural).length})
                 </button>
                 ${mapObj.clusters.map(cl => {
                   const active = state.reelMapCluster === cl.id;
                   return `
                     <button type="button" onclick="setReelMapClusterFilter('${cl.id}')"
-                      style="${active ? `background:${cl.color};color:#0f172a;border-color:${cl.color}` : `border-color:${cl.color}55`}"
-                      class="h-8 px-2.5 shrink-0 whitespace-nowrap rounded-lg text-[11px] font-bold border transition cursor-pointer inline-flex items-center gap-1.5 ${active ? '' : 'bg-[#1a222b] text-[#e2e8f0] hover:bg-[#232e39]'}">
-                      <span style="background:${active ? '#0f172a' : cl.color}" class="w-2 h-2 rounded-full"></span>
+                      style="${active ? `background:${cl.color};color:#141413;border-color:${cl.color}` : `border-color:${cl.color}55`}"
+                      class="h-8 px-2.5 shrink-0 whitespace-nowrap rounded-lg text-[11px] font-bold border transition cursor-pointer inline-flex items-center gap-1.5 ${active ? '' : 'bg-[#1c1b1a] text-[#e7e5e4] hover:bg-[#292826]'}">
+                      <span style="background:${active ? '#141413' : cl.color}" class="w-2 h-2 rounded-full"></span>
                       <span>${cl.shortLabel}</span>
                     </button>`;
                 }).join('')}
                 ${selectedOfficial ? `
                   <button type="button" onclick="clearOfficialOnMap()"
                     class="h-8 px-2.5 shrink-0 whitespace-nowrap rounded-lg text-[11px] font-bold bg-[#9333ea] text-white border border-[#e9d5ff]/50 inline-flex items-center gap-1.5 cursor-pointer">
-                    <span>${selectedOfficial.short}</span><span>✕</span>
+                    <span>👥 ${selectedOfficial.short}</span><span>✕</span>
                   </button>` : ''}
                 ${selectedPlace ? `
                   <button type="button" onclick="clearPlaceOnMap()"
-                    class="h-8 px-2.5 shrink-0 whitespace-nowrap rounded-lg text-[11px] font-bold bg-[#0f766e] text-white border border-[#5eead4]/50 inline-flex items-center gap-1.5 cursor-pointer">
+                    class="h-8 px-2.5 shrink-0 whitespace-nowrap rounded-lg text-[11px] font-bold bg-[#f59e0b] text-[#141413] border border-[#fde68a]/60 inline-flex items-center gap-1.5 cursor-pointer">
                     <span>📍 ${selectedPlace.short}</span><span>✕</span>
                   </button>` : ''}
               </div>
 
-              <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#cbd5e1]">
+              <div class="hidden sm:flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#d6d3d1]">
                 ${!mapObj.isCrossMeeting ? `
                   <button type="button" onclick="toggleReelMapSkipProcedural()" class="inline-flex items-center gap-1.5 bg-transparent border-0 text-inherit cursor-pointer">
-                    <span>Skip roll call &amp; breaks (-${mapObj.proceduralMin}m)</span>
-                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${state.reelMapSkipProcedural ? 'bg-white text-[#0f172a]' : 'bg-[#2a3441] text-[#64748b]'}">${state.reelMapSkipProcedural ? '✓' : ''}</span>
+                    <span>Skip roll call (-${mapObj.proceduralMin}m)</span>
+                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${state.reelMapSkipProcedural ? 'bg-white text-[#141413]' : 'bg-[#2a2927] text-[#a8a29e]'}">${state.reelMapSkipProcedural ? '✓' : ''}</span>
                   </button>` : ''}
                 <button type="button" onclick="state.reelMapShowAllNotes=!state.reelMapShowAllNotes;renderAll()" class="inline-flex items-center gap-1.5 bg-transparent border-0 text-inherit cursor-pointer">
-                  <span>Video previews</span>
-                  <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${state.reelMapShowAllNotes ? 'bg-white text-[#0f172a]' : 'bg-[#2a3441] text-[#64748b]'}">${state.reelMapShowAllNotes ? '✓' : ''}</span>
+                  <span>Previews</span>
+                  <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${state.reelMapShowAllNotes ? 'bg-white text-[#141413]' : 'bg-[#2a2927] text-[#a8a29e]'}">${state.reelMapShowAllNotes ? '✓' : ''}</span>
                 </button>
-                <button type="button" onclick="state.reelMapCombineSpeakers=!state.reelMapCombineSpeakers;renderAll()" class="inline-flex items-center gap-1.5 bg-transparent border-0 text-inherit cursor-pointer">
-                  <span>Compact</span>
-                  <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${state.reelMapCombineSpeakers ? 'bg-white text-[#0f172a]' : 'bg-[#2a3441] text-[#64748b]'}">${state.reelMapCombineSpeakers ? '✓' : ''}</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Mobile-Only Overlay Pane Switcher (Timeline | Topics | Officials | City Map) -->
-            <div class="mobile-block pt-1">
-              <div class="grid grid-cols-4 gap-1">
-                ${[
-                  { id: 'timeline', label: 'Timeline' },
-                  { id: 'topics', label: 'Topics' },
-                  { id: 'officials', label: 'Officials' },
-                  { id: 'places', label: 'City Map' }
-                ].map(tab => `
-                  <button type="button" onclick="state.reelMapMobilePane='${tab.id}';${tab.id === 'officials' ? "state.reelMapGraphLens='officials';" : tab.id === 'topics' ? "state.reelMapGraphLens='topics';" : tab.id === 'places' ? "state.reelMapGraphLens='places';" : ''}renderAll()"
-                    class="min-h-[34px] px-1 rounded-xl text-[11px] font-bold border transition cursor-pointer truncate ${mobPane === tab.id ? 'bg-[#0f766e] text-white border-[#5eead4]/60' : 'bg-[#1a222b] text-[#cbd5e1] border-[#2d3844]'}">
-                    ${tab.label}
-                  </button>`).join('')}
               </div>
             </div>
           </div>
 
-          <!-- SCROLLABLE SPLIT MAP BODY: Timeline + Video Stems (Left) | Topics / Officials / Geographic City Map (Right) -->
+          <!-- SCROLLABLE SPLIT BODY: Timeline (Left on Desktop) | Geographic Map / Officials / Topics (Primary Right Panel & Mobile Primary) -->
           <div class="flex-1 min-h-0 overflow-y-auto krono-dark-scroll">
             <div class="krono-split">
 
               <!-- LEFT: MULTI-ROW TIMELINE + FLOATING VIDEO-THUMBNAIL CALLOUT STEMS -->
-              <div class="${mobPane !== 'timeline' ? 'hidden md:flex' : 'flex'} flex-col border-b md:border-b-0 md:border-r border-[#28323c] min-w-0">
-                <div class="bg-[#12181e] px-3 sm:px-4 pt-2.5 pb-0 border-b border-[#28323c]">
+              <div class="${mobPane !== 'timeline' ? 'hidden md:flex' : 'flex'} flex-col border-b md:border-b-0 md:border-r border-white/10 min-w-0">
+                <div class="bg-[#161615] px-3 sm:px-4 pt-2.5 pb-0 border-b border-white/10">
                   <div class="flex items-center justify-between gap-2 mb-2">
-                    <div class="text-[11px] text-[#94a3b8] truncate">
-                      <strong class="text-white">${mapObj.title}</strong> · <span class="font-mono-civic text-[#5eead4]">Click any clip to jump straight in</span>
+                    <div class="text-[11px] text-[#a8a29e] truncate">
+                      <strong class="text-white">${mapObj.title}</strong> · <span class="font-mono-civic text-[#5eead4]">Click any clip → Reels</span>
                     </div>
                     <button type="button" onclick="closeReelMapOverlay();openMeetingDetail('${mapObj.postId}','timeline')" class="text-[11px] font-bold text-[#5eead4] hover:underline bg-transparent border-0 cursor-pointer shrink-0">Transcript →</button>
                   </div>
@@ -6241,18 +6299,18 @@
                         <div style="left:${c._pct}%" class="${stemVis} absolute top-[62px] bottom-0 w-[1.5px] bg-white/85 pointer-events-none z-10"></div>
                         <button type="button" onclick="jumpToMapReel('${c.id}', true)"
                           style="left:${clampedLeft}%"
-                          class="${visClass} absolute top-0 -translate-x-1/2 w-[176px] bg-[#1e262f] hover:bg-[#26313d] border border-white/30 hover:border-[#5eead4] rounded-lg p-1.5 items-center gap-2 text-left shadow-xl transition cursor-pointer z-20">
+                          class="${visClass} absolute top-0 -translate-x-1/2 w-[176px] bg-[#1e1e1c] hover:bg-[#292826] border border-white/25 hover:border-[#5eead4] rounded-lg p-1.5 items-center gap-2 text-left shadow-xl transition cursor-pointer z-20">
                           <div class="relative w-11 h-10 rounded overflow-hidden shrink-0 bg-black">
                             <img src="${STORY_PHOTO_BASE}${c.photo}" alt="" class="w-full h-full object-cover opacity-85" />
                             <span class="absolute inset-0 flex items-center justify-center bg-black/30">
-                              <span class="w-5 h-5 rounded-full bg-white/90 text-[#0f172a] flex items-center justify-center text-[9px] font-black pl-0.5">▶</span>
+                              <span class="w-5 h-5 rounded-full bg-white/90 text-[#141413] flex items-center justify-center text-[9px] font-black pl-0.5">▶</span>
                             </span>
                           </div>
                           <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1 text-[9.5px] font-mono-civic">
                               <span style="background:${cl ? cl.color : '#5eead4'}" class="w-1.5 h-1.5 rounded-full shrink-0"></span>
                               <span class="text-[#5eead4] font-bold truncate">${c.timeLabel}</span>
-                              <span class="text-[#94a3b8] shrink-0">· ${c.duration}</span>
+                              <span class="text-[#a8a29e] shrink-0">· ${c.duration}</span>
                             </div>
                             <div class="text-[10px] font-bold text-white leading-tight line-clamp-2 mt-0.5">${c.title}</div>
                           </div>
@@ -6260,12 +6318,12 @@
                     }).join('')}
                   </div>
 
-                  <div class="relative h-6 ml-[88px] sm:ml-[114px] mr-2 border-t border-[#475569]/60 flex items-center justify-between text-[10px] font-mono-civic text-[#cbd5e1]">
-                    ${axisTicks.map(t => `<span class="border-l border-[#475569]/60 pl-1">${t.label}</span>`).join('')}
+                  <div class="relative h-6 ml-[88px] sm:ml-[114px] mr-2 border-t border-white/15 flex items-center justify-between text-[10px] font-mono-civic text-[#d6d3d1]">
+                    ${axisTicks.map(t => `<span class="border-l border-white/15 pl-1">${t.label}</span>`).join('')}
                   </div>
                 </div>
 
-                <div class="p-3 sm:p-4 space-y-2.5 bg-[#182028] flex-1">
+                <div class="p-3 sm:p-4 space-y-2.5 bg-[#181817] flex-1">
                   ${mapObj.clusters.map(cl => {
                     const isClusterDim = state.reelMapCluster !== 'all' && state.reelMapCluster !== cl.id;
                     const rowExpanded = !state.reelMapCombineSpeakers && Boolean(state.reelMapExpandedRows[cl.id]);
@@ -6273,7 +6331,7 @@
                     const clClips = mapObj.clips.filter(c => c.cluster === cl.id && (!state.reelMapSkipProcedural || !c.procedural));
 
                     return `
-                      <div class="rounded-xl border transition ${state.reelMapCluster === cl.id ? 'border-white/30 bg-[#1e2833]' : 'border-[#26313c] bg-[#141b22]/85'} ${isClusterDim ? 'opacity-35' : ''} px-2.5 py-2">
+                      <div class="rounded-xl border transition ${state.reelMapCluster === cl.id ? 'border-white/30 bg-[#22211f]' : 'border-white/10 bg-[#1c1b1a]/90'} ${isClusterDim ? 'opacity-35' : ''} px-2.5 py-2">
                         <div class="flex items-stretch gap-2.5">
                           <div class="w-[82px] sm:w-[106px] shrink-0 flex flex-col justify-between pr-1">
                             <button type="button" onclick="setReelMapClusterFilter('${cl.id}')" class="text-left bg-transparent border-0 p-0 cursor-pointer group">
@@ -6281,24 +6339,24 @@
                                 <span style="background:${cl.color}" class="w-2.5 h-2.5 rounded-full shrink-0"></span>
                                 <span class="text-[11px] font-bold text-white group-hover:text-[#5eead4] leading-tight truncate">${cl.shortLabel}</span>
                               </div>
-                              <div class="text-[10px] font-mono-civic text-[#94a3b8] mt-0.5 pl-4">${clClips.filter(c => c.endMin >= sMin && c.startMin <= eMin).length} clips</div>
+                              <div class="text-[10px] font-mono-civic text-[#a8a29e] mt-0.5 pl-4">${clClips.filter(c => c.endMin >= sMin && c.startMin <= eMin).length} clips</div>
                             </button>
                             ${!state.reelMapCombineSpeakers && cl.tracks.length > 2 ? `
                               <button type="button" onclick="toggleReelMapRowExpand('${cl.id}')"
-                                class="mt-1 inline-flex items-center gap-1 text-[10px] text-[#94a3b8] hover:text-white bg-transparent border-0 p-0 cursor-pointer">
-                                <span class="w-3.5 h-3.5 rounded-full border border-[#64748b] flex items-center justify-center text-[9px] leading-none">${rowExpanded ? '−' : '+'}</span>
+                                class="mt-1 inline-flex items-center gap-1 text-[10px] text-[#a8a29e] hover:text-white bg-transparent border-0 p-0 cursor-pointer">
+                                <span class="w-3.5 h-3.5 rounded-full border border-[#78716c] flex items-center justify-center text-[9px] leading-none">${rowExpanded ? '−' : '+'}</span>
                                 <span>${rowExpanded ? 'Less' : `+${cl.tracks.length - 2}`}</span>
                               </button>` : ''}
                           </div>
 
                           <div class="flex-1 min-w-0 relative space-y-1 py-0.5">
-                            <div class="absolute inset-0 flex justify-between pointer-events-none opacity-20">
-                              ${axisTicks.map(() => `<span class="w-px h-full bg-[#64748b]"></span>`).join('')}
+                            <div class="absolute inset-0 flex justify-between pointer-events-none opacity-15">
+                              ${axisTicks.map(() => `<span class="w-px h-full bg-white"></span>`).join('')}
                             </div>
 
                             ${visibleTracks.map(tr => `
-                              <div class="relative h-[12px] bg-[#0f141a]/75 rounded-sm overflow-hidden">
-                                <span class="absolute left-1.5 top-0 bottom-0 flex items-center text-[8.5px] text-[#64748b] pointer-events-none z-0 truncate max-w-[46%]">${tr.name}</span>
+                              <div class="relative h-[12px] bg-black/35 rounded-sm overflow-hidden">
+                                <span class="absolute left-1.5 top-0 bottom-0 flex items-center text-[8.5px] text-[#a8a29e] pointer-events-none z-0 truncate max-w-[46%]">${tr.name}</span>
                                 ${tr.bars.map(([bs, be, isProc]) => {
                                   if (state.reelMapSkipProcedural && isProc) return '';
                                   if (be < sMin || bs > eMin) return '';
@@ -6318,7 +6376,7 @@
                                 const matchesPl = !selectedPlace || (selectedPlace.clipIds && selectedPlace.clipIds.includes(c.id));
                                 return `
                                   <button type="button" onclick="jumpToMapReel('${c.id}', true)"
-                                    style="left:${l}%;width:${w}%;background:${cl.color};color:#090d12;opacity:${(matchesOff && matchesPl) ? 1 : 0.28}"
+                                    style="left:${l}%;width:${w}%;background:${cl.color};color:#141413;opacity:${(matchesOff && matchesPl) ? 1 : 0.28}"
                                     title="Jump to Reel ${c.timeLabel}: ${c.title}"
                                     class="krono-bar-seg absolute top-0 bottom-0 rounded-md px-1.5 flex items-center gap-1 text-[10px] font-extrabold shadow cursor-pointer border ${isSel ? 'border-white ring-2 ring-white/70 z-20' : 'border-black/40 z-10'} overflow-hidden whitespace-nowrap">
                                     <span>▶</span>
@@ -6334,91 +6392,100 @@
                 </div>
               </div>
 
-              <!-- RIGHT: INTERACTIVE TOPICS BUBBLES, OFFICIALS COALITION NETWORK, OR GEOGRAPHIC CITY MAP WITH PINS -->
-              <div class="${(mobPane !== 'topics' && mobPane !== 'officials' && mobPane !== 'places') ? 'hidden md:flex' : 'flex'} flex-col bg-[#13191f] min-w-0">
-                <div class="px-3.5 py-2.5 border-b border-[#26313c] flex items-center justify-between gap-2 flex-wrap">
-                  <div class="inline-flex bg-[#0c1116] border border-[#28323c] rounded-lg p-0.5">
-                    <button type="button" onclick="state.reelMapGraphLens='topics';renderAll()"
-                      class="px-2.5 py-1 rounded-md text-[11px] font-bold border-0 cursor-pointer transition ${isTopicsLens ? 'bg-[#0f766e] text-white' : 'bg-transparent text-[#94a3b8] hover:text-white'}">
-                      Topics
-                    </button>
-                    <button type="button" onclick="state.reelMapGraphLens='officials';renderAll()"
-                      class="px-2.5 py-1 rounded-md text-[11px] font-bold border-0 cursor-pointer transition ${isOfficialsLens ? 'bg-[#9333ea] text-white' : 'bg-transparent text-[#94a3b8] hover:text-white'}">
-                      Officials (${officialNet.officials.length})
-                    </button>
-                    <button type="button" onclick="state.reelMapGraphLens='places';renderAll()"
-                      class="px-2.5 py-1 rounded-md text-[11px] font-bold border-0 cursor-pointer transition ${isPlacesLens ? 'bg-[#0284c7] text-white' : 'bg-transparent text-[#94a3b8] hover:text-white'}">
-                      📍 Places (${geoMap.places.length})
-                    </button>
-                  </div>
-                  ${isTopicsLens && state.reelMapExpandedCluster ? `
-                    <button type="button" onclick="state.reelMapExpandedCluster=null;renderAll()" class="text-[10.5px] font-bold text-[#cbd5e1] hover:text-white px-2 py-1 rounded-lg bg-[#1e2731] border border-[#334155] cursor-pointer">Zoom out</button>` : ''}
-                  ${isOfficialsLens ? `
-                    <div class="flex items-center gap-2 text-[10px] text-[#94a3b8]">
-                      <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#10b981]"></span>Yes</span>
-                      <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#f43f5e]"></span>No/Split</span>
-                    </div>` : ''}
-                  ${isPlacesLens ? `
-                    <span class="text-[10px] font-mono-civic text-[#5eead4]">Click any pin → Reels</span>` : ''}
-                </div>
-
-                <div class="flex-1 flex items-center justify-center px-2 py-1">
-                  ${isPlacesLens
-                    ? renderMeetingGeoMapSvg(mapObj, filteredClips)
-                    : isOfficialsLens
-                      ? renderOfficialsNetworkSvg(mapObj, filteredClips)
-                      : renderReGraphSvg(mapObj, filteredClips)}
-                </div>
-
-                <!-- Plain-English Framing OR Selected Official OR City Geographic Map Legend -->
+              <!-- RIGHT (AND MOBILE PRIMARY): GEOGRAPHIC CITY MAP, OFFICIALS NETWORK, OR TOPICS — EVERY CLICK JUMPS TO FILTERED REELS -->
+              <div class="${mobPane === 'timeline' ? 'hidden md:flex' : 'flex'} flex-col bg-[#1a1918] min-w-0 p-3.5 sm:p-4 space-y-3">
                 ${isPlacesLens ? `
-                  <div class="px-4 py-2.5 border-t border-[#26313c] bg-[#161e27] space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#5eead4]">${geoMap.title}</span>
-                      <span class="text-[10px] font-mono-civic text-[#94a3b8]">${geoMap.places.length} pinned sites</span>
-                    </div>
-                    <p class="text-[11px] text-[#cbd5e1] leading-snug">${selectedPlace ? selectedPlace.note : geoMap.subtitle}</p>
-                    <div class="flex flex-wrap gap-1.5 pt-0.5">
-                      ${geoMap.places.map(pl => `
-                        <button type="button" onclick="selectPlaceOnMap('${pl.id}', true)"
-                          class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#0f151b] hover:bg-[#1e293b] text-[#e2e8f0] border border-[#334155] hover:border-[#5eead4] transition cursor-pointer inline-flex items-center gap-1">
-                          <span style="background:${pl.color}" class="w-1.5 h-1.5 rounded-full"></span>
-                          <span>${pl.short} (${(pl.clipIds || []).length})</span>
-                        </button>`).join('')}
-                    </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono-civic font-bold uppercase tracking-widest text-[#d6d3d1]">${geoMap.whereHeading}</span>
+                    <span class="text-[11px] font-semibold text-[#fde68a]">Click any pin or row → Reels</span>
+                  </div>
+
+                  ${renderMeetingGeoMapSvg(mapObj, filteredClips)}
+
+                  <!-- Clickable Numbered Location Rows (Matches reference list under map!) -->
+                  <div class="space-y-1.5">
+                    ${geoMap.places.map((pl, idx) => {
+                      const num = pl.num || (idx + 1);
+                      const isPrimary = selectedPlace ? selectedPlace.id === pl.id : idx === 0;
+                      const count = (pl.clipIds || []).length;
+                      return `
+                        <button type="button" data-place-row="${pl.id}" onclick="selectPlaceOnMap('${pl.id}', true)"
+                          class="w-full text-left px-3 py-2.5 rounded-xl bg-[#22211f] hover:bg-[#2c2a27] border ${isPrimary ? 'border-[#f59e0b]/60' : 'border-white/10 hover:border-[#fde68a]/50'} transition flex items-center justify-between gap-3 cursor-pointer">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-6 h-6 rounded-full text-xs font-black flex items-center justify-center shrink-0 ${isPrimary ? 'bg-[#f59e0b] text-[#141413]' : 'bg-[#d6d3d1] text-[#141413]'}">${num}</span>
+                            <div class="min-w-0">
+                              <div class="text-xs sm:text-[13px] font-bold text-white truncate">${pl.name}</div>
+                              <div class="text-[11px] text-[#a8a29e] truncate">${pl.kind}</div>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-mono-civic text-[11px] text-[#d6d3d1] hidden sm:inline">▶ ${pl.time || ''}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-[#0f766e]/80 text-white text-[10.5px] font-bold whitespace-nowrap">${count} ${count === 1 ? 'clip' : 'clips'}</span>
+                          </div>
+                        </button>`;
+                    }).join('')}
                   </div>
                 ` : isOfficialsLens ? `
-                  <div class="px-4 py-2.5 border-t border-[#26313c] bg-[#161e27] space-y-1.5">
-                    ${selectedOfficial ? `
-                      <div class="flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                          <div class="text-xs font-bold text-white truncate">${selectedOfficial.name} <span class="text-[#94a3b8] font-normal">· ${selectedOfficial.role}</span></div>
-                          <div class="text-[10.5px] font-mono-civic text-[#5eead4]">${selectedOfficial.vote} · ${selectedOfficial.spokeMin}m spoken · ${(selectedOfficial.clipIds || []).length} clips</div>
-                        </div>
-                        <button type="button" onclick="playFilteredMapQueue()" class="text-[11px] font-bold text-white px-2.5 py-1 rounded-lg bg-[#0d9488] hover:bg-[#0f766e] border-0 cursor-pointer shrink-0">▶ Watch their clips</button>
-                      </div>
-                      <p class="text-[11px] text-[#cbd5e1] leading-snug">“${selectedOfficial.quote}”</p>
-                    ` : `
-                      <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#c084fc]">Officials &amp; Voting Coalitions</div>
-                      <p class="text-[11px] text-[#cbd5e1] leading-snug">${officialNet.summary}</p>
-                      <div class="text-[10px] text-[#94a3b8]">Green = voted together · Red dashed = disagreed · Click any official to jump to their clips.</div>
-                    `}
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono-civic font-bold uppercase tracking-widest text-[#e9d5ff]">OFFICIALS &amp; HOW THEY VOTED</span>
+                    <span class="text-[11px] font-semibold text-[#c084fc]">Click any official → Reels</span>
                   </div>
-                ` : (framingCluster && (framingCluster.frameA || framingCluster.frameB) ? `
-                  <div class="px-4 py-2.5 border-t border-[#26313c] bg-[#161e27] space-y-1.5">
-                    <span class="text-[10.5px] font-bold uppercase tracking-wider flex items-center gap-1.5" style="color:${framingCluster.color}">
-                      <span style="background:${framingCluster.color}" class="w-2 h-2 rounded-full"></span>
-                      How people talk about: ${framingCluster.label}
-                    </span>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
-                      <div class="rounded-lg bg-[#0f151b] border border-[#28323c] px-2.5 py-1.5 text-[#e2e8f0] leading-snug">
-                        <span class="text-[#94a3b8] font-bold">Angle 1 · </span>${framingCluster.frameA}
-                      </div>
-                      <div class="rounded-lg bg-[#0f151b] border border-[#28323c] px-2.5 py-1.5 text-[#e2e8f0] leading-snug">
-                        <span class="text-[#94a3b8] font-bold">Angle 2 · </span>${framingCluster.frameB}
-                      </div>
+
+                  <div class="rounded-xl overflow-hidden border border-white/10 bg-[#13191f] px-1">
+                    ${renderOfficialsNetworkSvg(mapObj, filteredClips)}
+                  </div>
+
+                  <!-- Clickable Officials Directory Rows (Every click jumps straight to their Reels!) -->
+                  <div class="space-y-1.5">
+                    ${officialNet.officials.map(off => {
+                      const ringBg = off.voteTone === 'yes' ? 'bg-[#10b981] text-[#052e16]' : off.voteTone === 'no' ? 'bg-[#f43f5e] text-white' : 'bg-[#f59e0b] text-[#141413]';
+                      const count = (off.clipIds || []).length;
+                      return `
+                        <button type="button" data-official-row="${off.id}" onclick="selectOfficialOnMap('${off.id}', true)"
+                          class="w-full text-left px-3 py-2 rounded-xl bg-[#22211f] hover:bg-[#2c2a27] border border-white/10 hover:border-[#c084fc]/60 transition flex items-center justify-between gap-3 cursor-pointer">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-full text-[11px] font-mono-civic font-black flex items-center justify-center shrink-0 ${ringBg}">${off.initials}</span>
+                            <div class="min-w-0">
+                              <div class="text-xs sm:text-[13px] font-bold text-white truncate">${off.name} <span class="text-[#a8a29e] font-normal">· ${off.vote}</span></div>
+                              <div class="text-[11px] text-[#a8a29e] truncate">“${off.quote}”</div>
+                            </div>
+                          </div>
+                          <span class="px-2 py-0.5 rounded-full bg-[#9333ea]/85 text-white text-[10.5px] font-bold shrink-0 whitespace-nowrap">▶ ${count} ${count === 1 ? 'clip' : 'clips'}</span>
+                        </button>`;
+                    }).join('')}
+                  </div>
+                ` : `
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono-civic font-bold uppercase tracking-widest text-[#5eead4]">WHAT PEOPLE TALKED ABOUT</span>
+                    <div class="flex items-center gap-2">
+                      ${state.reelMapExpandedCluster ? `<button type="button" onclick="state.reelMapExpandedCluster=null;renderAll()" class="text-[10.5px] font-bold text-[#e7e5e4] hover:text-white px-2 py-0.5 rounded-lg bg-[#292826] border border-white/15 cursor-pointer">Zoom out</button>` : ''}
+                      <span class="text-[11px] font-semibold text-[#5eead4]">Click any topic → Reels</span>
                     </div>
-                  </div>` : '')}
+                  </div>
+
+                  <div class="rounded-xl overflow-hidden border border-white/10 bg-[#13191f] px-1">
+                    ${renderReGraphSvg(mapObj, filteredClips)}
+                  </div>
+
+                  <!-- Clickable Topic Rows (Every click jumps straight to that topic's Reels!) -->
+                  <div class="space-y-1.5">
+                    ${mapObj.clusters.map(cl => {
+                      const count = mapObj.clips.filter(c => c.cluster === cl.id && (!state.reelMapSkipProcedural || !c.procedural)).length;
+                      return `
+                        <button type="button" data-topic-row="${cl.id}" onclick="setReelMapClusterFilter('${cl.id}', true)"
+                          class="w-full text-left px-3 py-2 rounded-xl bg-[#22211f] hover:bg-[#2c2a27] border border-white/10 hover:border-[#5eead4]/60 transition flex items-center justify-between gap-3 cursor-pointer">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            <span style="background:${cl.color}" class="w-3 h-3 rounded-full shrink-0"></span>
+                            <div class="min-w-0">
+                              <div class="text-xs sm:text-[13px] font-bold text-white truncate">${cl.label}</div>
+                              <div class="text-[11px] text-[#a8a29e] truncate">${cl.frameA}</div>
+                            </div>
+                          </div>
+                          <span class="px-2 py-0.5 rounded-full bg-[#0f766e]/85 text-white text-[10.5px] font-bold shrink-0 whitespace-nowrap">▶ ${count} ${count === 1 ? 'clip' : 'clips'}</span>
+                        </button>`;
+                    }).join('')}
+                  </div>
+                `}
               </div>
             </div>
           </div>
@@ -6785,29 +6852,27 @@
                 <div class="flex gap-1 mb-2.5">
                   ${list.map((_, i) => `<div class="h-0.5 flex-1 rounded-full transition-all ${i < safeIdx ? 'bg-[#5eead4]' : i === safeIdx ? 'bg-white' : 'bg-white/25'}"></div>`).join('')}
                 </div>` : ''}
-              <div class="flex items-center justify-between gap-2 pointer-events-auto">
-                <button id="reel-hud-map-btn" type="button" onclick="openReelMapOverlay()" aria-label="Open interactive meeting & topics map (press M)"
-                  class="group flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#090d12]/80 hover:bg-[#0f766e] backdrop-blur-md text-white text-[11px] font-bold border border-white/20 hover:border-[#5eead4] shadow-md transition cursor-pointer shrink-0">
-                  <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" class="shrink-0">
-                    <rect x="0" y="6" width="2.4" height="6" rx="1" fill="#38bdf8"/>
-                    <rect x="3.8" y="3" width="2.4" height="9" rx="1" fill="#f59e0b"/>
-                    <rect x="7.6" y="1" width="2.4" height="11" rx="1" fill="#fb7185"/>
-                    <rect x="11.4" y="4.5" width="2.4" height="7.5" rx="1" fill="#2dd4bf"/>
-                  </svg>
-                  <span>Map</span>
-                  <kbd class="hidden sm:inline-block px-1 py-0 rounded bg-white/15 text-[9px] font-mono-civic text-[#5eead4] leading-tight">M</kbd>
+              <div class="flex items-center justify-between gap-1.5 pointer-events-auto">
+                <button id="reel-hud-map-btn" type="button" onclick="openReelMapOverlay({lens:'places'})" aria-label="Open Geographic Map & locations (press M)"
+                  class="group flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#090d12]/85 hover:bg-[#f59e0b] hover:text-[#141413] backdrop-blur-md text-[#fde68a] text-[11px] font-bold border border-[#f59e0b]/45 hover:border-[#fde68a] shadow-md transition cursor-pointer shrink-0">
+                  <span aria-hidden="true">📍</span>
+                  <span>Geo Map</span>
                 </button>
                 <div class="flex items-center justify-center gap-2 min-w-0">
                   ${isFilteredQueue ? `
-                    <span id="reel-active-filter-pill" class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${state.reelQueueOverride.filterKind === 'official' ? 'bg-[#9333ea]/90 border border-[#e9d5ff]/50 text-white' : 'bg-[#0f766e]/90 border border-[#5eead4]/50 text-white'} truncate max-w-[190px] shadow-md">
+                    <span id="reel-active-filter-pill" class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full ${state.reelQueueOverride.filterKind === 'official' ? 'bg-[#9333ea]/95 border border-[#e9d5ff]/50 text-white' : state.reelQueueOverride.filterKind === 'place' ? 'bg-[#f59e0b]/95 border border-[#fde68a]/60 text-[#141413]' : 'bg-[#0f766e]/95 border border-[#5eead4]/50 text-white'} truncate max-w-[155px] shadow-md">
                       <span class="truncate">${state.reelQueueOverride.label}</span>
                       <span class="font-mono-civic text-[10px] opacity-90 shrink-0">(${list.length})</span>
                     </span>
-                    <button id="reel-clear-filter-btn" type="button" onclick="clearReelQueueOverride()" class="text-[11px] font-bold text-[#e2e8f0] hover:text-white bg-black/65 hover:bg-black/85 px-2.5 py-1 rounded-full border border-white/20 cursor-pointer shrink-0">✕ All</button>` : `
-                    <button type="button" onclick="state.reelTab='for_you';state.reelIndex=0;renderAll()" class="text-xs sm:text-sm font-bold pb-0.5 border-b-2 transition bg-transparent border-x-0 border-t-0 cursor-pointer whitespace-nowrap ${state.reelTab === 'for_you' ? 'text-white border-[#5eead4]' : 'text-[#a8a29e] border-transparent hover:text-white'}">For you (${REELS.length - Object.keys(state.mutedReelIds).length})</button>
-                    <button type="button" onclick="state.reelTab='following';state.reelIndex=0;renderAll()" class="text-xs sm:text-sm font-bold pb-0.5 border-b-2 transition bg-transparent border-x-0 border-t-0 cursor-pointer whitespace-nowrap ${state.reelTab === 'following' ? 'text-white border-[#5eead4]' : 'text-[#a8a29e] border-transparent hover:text-white'}">Following (${followingCount})</button>`}
+                    <button id="reel-clear-filter-btn" type="button" onclick="clearReelQueueOverride()" class="text-[11px] font-bold text-[#e2e8f0] hover:text-white bg-black/70 hover:bg-black/90 px-2 py-1 rounded-full border border-white/20 cursor-pointer shrink-0">✕ All</button>` : `
+                    <button type="button" onclick="state.reelTab='for_you';state.reelIndex=0;renderAll()" class="text-xs sm:text-[13px] font-bold pb-0.5 border-b-2 transition bg-transparent border-x-0 border-t-0 cursor-pointer whitespace-nowrap ${state.reelTab === 'for_you' ? 'text-white border-[#5eead4]' : 'text-[#a8a29e] border-transparent hover:text-white'}">For you (${REELS.length - Object.keys(state.mutedReelIds).length})</button>
+                    <button type="button" onclick="state.reelTab='following';state.reelIndex=0;renderAll()" class="text-xs sm:text-[13px] font-bold pb-0.5 border-b-2 transition bg-transparent border-x-0 border-t-0 cursor-pointer whitespace-nowrap ${state.reelTab === 'following' ? 'text-white border-[#5eead4]' : 'text-[#a8a29e] border-transparent hover:text-white'}">Following (${followingCount})</button>`}
                 </div>
-                <span class="w-10 shrink-0" aria-hidden="true"></span>
+                <button id="reel-hud-officials-btn" type="button" onclick="openReelMapOverlay({lens:'officials'})" aria-label="Filter Reels by Officials and how they voted"
+                  class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#090d12]/85 hover:bg-[#9333ea] backdrop-blur-md text-[#e9d5ff] hover:text-white text-[11px] font-bold border border-[#c084fc]/45 shadow-md transition cursor-pointer shrink-0">
+                  <span aria-hidden="true">👥</span>
+                  <span>Officials</span>
+                </button>
               </div>
             </div>
 
@@ -6996,39 +7061,28 @@
               </div>
             </div>
 
-            <!-- Compact Game-Style Corner Minimap Radar (Summons translucent Map Overlay on demand) -->
-            <div class="rounded-xl bg-[#11161d] border border-[#2a3848] px-3 py-2 flex items-center justify-between gap-2.5">
-              <button type="button" onclick="openReelMapOverlay({lens:'topics'})"
-                class="flex items-center gap-2.5 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer group">
-                <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true" class="shrink-0 rounded bg-[#090d12] border border-[#243242] p-0.5">
-                  <rect x="2" y="14" width="4" height="10" rx="1" fill="#38bdf8" opacity="0.85"/>
-                  <rect x="8" y="8" width="4" height="16" rx="1" fill="#f59e0b" opacity="0.9"/>
-                  <rect x="14" y="4" width="4" height="20" rx="1" fill="#fb7185"/>
-                  <rect x="20" y="10" width="4" height="14" rx="1" fill="#2dd4bf" opacity="0.9"/>
-                  <rect x="26" y="6" width="4" height="18" rx="1" fill="#a78bfa" opacity="0.85"/>
-                </svg>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-white group-hover:text-[#5eead4] transition truncate">
-                    ${isFilteredQueue ? `Filtered: ${state.reelQueueOverride.label}` : '2-Hr Meeting & Topics Map'}
-                  </div>
-                  <div class="text-[11px] text-[#94a3b8] truncate">Jump to any vote, topic, or official</div>
-                </div>
-              </button>
-              <div class="flex items-center gap-1 shrink-0">
+            <!-- Clear 3-Way Jump Bar: Geographic Map | Officials | Topics (Every click filters Reels!) -->
+            <div class="rounded-xl bg-[#141413] border border-white/15 p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-[#e7e5e4] truncate">
+                  ${isFilteredQueue ? `Active filter: ${state.reelQueueOverride.label}` : 'Filter Reels by Map, Official, or Topic'}
+                </span>
                 ${isFilteredQueue ? `
-                  <button type="button" onclick="clearReelQueueOverride()" class="px-2 py-1 rounded-lg bg-[#292524] hover:bg-[#3f3a36] text-[11px] font-bold text-[#e2e8f0] border border-white/10 cursor-pointer">All</button>` : ''}
+                  <button type="button" onclick="clearReelQueueOverride()" class="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[10.5px] font-bold text-white border border-white/15 cursor-pointer shrink-0">✕ Show all</button>` : `
+                  <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-[9.5px] font-mono-civic text-[#fde68a] shrink-0">Press M</kbd>`}
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
                 <button type="button" onclick="openReelMapOverlay({lens:'places'})"
-                  class="px-2 py-1.5 rounded-lg bg-[#1e293b] hover:bg-[#334155] text-[11px] font-bold text-[#5eead4] border border-[#334155] transition cursor-pointer">
-                  📍 Places
+                  class="min-h-[34px] px-2 rounded-lg bg-[#f59e0b]/20 hover:bg-[#f59e0b] text-[#fde68a] hover:text-[#141413] text-[11px] font-bold border border-[#f59e0b]/45 transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap">
+                  <span>📍</span><span>Geo Map</span>
                 </button>
                 <button type="button" onclick="openReelMapOverlay({lens:'officials'})"
-                  class="px-2 py-1.5 rounded-lg bg-[#1e293b] hover:bg-[#334155] text-[11px] font-bold text-[#e2e8f0] border border-[#334155] transition cursor-pointer">
-                  Officials
+                  class="min-h-[34px] px-2 rounded-lg bg-[#9333ea]/25 hover:bg-[#9333ea] text-[#e9d5ff] hover:text-white text-[11px] font-bold border border-[#c084fc]/45 transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap">
+                  <span>👥</span><span>Officials</span>
                 </button>
                 <button type="button" onclick="openReelMapOverlay({lens:'topics'})"
-                  class="px-2.5 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#14b8a6] hover:text-[#042f2e] text-[11px] font-bold text-white border border-[#5eead4]/40 transition cursor-pointer flex items-center gap-1">
-                  <span>Map</span>
-                  <kbd class="px-1 rounded bg-black/25 text-[9px] font-mono-civic">M</kbd>
+                  class="min-h-[34px] px-2 rounded-lg bg-[#0f766e]/30 hover:bg-[#0f766e] text-[#5eead4] hover:text-white text-[11px] font-bold border border-[#5eead4]/40 transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap">
+                  <span>🏷️</span><span>Topics</span>
                 </button>
               </div>
             </div>
