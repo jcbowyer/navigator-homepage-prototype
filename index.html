@@ -516,8 +516,41 @@
     body.phone-preview #alerts-modal,
     body.phone-preview #auth-modal,
     body.phone-preview #mission-modal,
+    body.phone-preview #chat-contact-modal,
     body.phone-preview #reel-map-overlay {
       position: absolute !important;
+    }
+    body.phone-preview #chat-contact-modal {
+      padding: 0 !important;
+    }
+    body.phone-preview #chat-contact-panel {
+      max-width: 100% !important;
+      height: 100% !important;
+      border-radius: 0 !important;
+      border: 0 !important;
+    }
+    body.phone-preview .chat-signedin-grid {
+      flex-direction: column !important;
+    }
+    body.phone-preview .chat-sidebar-desktop {
+      display: none !important;
+    }
+    body.phone-preview .chat-sidebar-mobile {
+      display: block !important;
+    }
+    .chat-sidebar-mobile {
+      display: none;
+    }
+    @media (max-width: 639px) {
+      .chat-signedin-grid {
+        flex-direction: column !important;
+      }
+      .chat-sidebar-desktop {
+        display: none !important;
+      }
+      .chat-sidebar-mobile {
+        display: block !important;
+      }
     }
     @keyframes hudMapIn {
       from { opacity: 0; transform: scale(0.97); }
@@ -1626,6 +1659,11 @@
     </div>
   </div>
 
+  <!-- Right-docked Panel: Chat & Contact (Matches live open-navigator MeetingChat.tsx — 100% interactive mockup, no external communityone.com links) -->
+  <div id="chat-contact-modal" class="hidden fixed inset-0 z-[70] bg-black/45 backdrop-blur-[1px] flex justify-end sm:p-4" role="dialog" aria-modal="true" aria-label="Chat and contact" onclick="if(event.target===this) closeChatContactModal()">
+    <div id="chat-contact-panel" class="w-full h-full sm:max-w-[660px] bg-white sm:rounded-xl sm:border sm:border-[#e7e5e4] sm:shadow-2xl flex flex-col overflow-hidden min-h-0"></div>
+  </div>
+
   </div><!-- /#app-viewport -->
 
 <script>
@@ -2496,6 +2534,26 @@
     user: null,              // null (signed out) | { name, shortName, initials, email, role, joined }
     authTab: 'login',        // 'login' | 'register'
     profileMenuOpen: false,
+    chatContactOpen: false,
+    chatPanelMode: 'main',   // 'main' | 'contact' | 'corrections'
+    chatScope: 'town',       // 'town' | 'national'
+    chatMobileThreadsOpen: false,
+    chatActiveThreadId: null,
+    chatThreads: [],         // [{ id, title, scope, townId, messages: [{ id, role, text, citations, quote }] }]
+    chatDraft: '',
+    chatReportMsgId: null,
+    chatReportKind: '',
+    chatReportNote: '',
+    chatReportedIds: {},
+    contactTopic: 'General question',
+    contactEmail: '',
+    contactSubject: '',
+    contactMessage: '',
+    contactSentRef: '',
+    correctionKind: 'hide_name',
+    correctionLink: '',
+    correctionNote: '',
+    correctionSentRef: '',
     townId: 'phenix',
     followedTopics: { 'Data centers': true, 'Flock cameras': false, 'Street lights': false, 'Housing & Zoning': false, 'Water & Utilities': false },
     followedTowns: {},
@@ -3575,6 +3633,7 @@
     }
     showToast(`Signed in with ${provider} as ${state.user.name}`);
     renderAll();
+    if (state.chatContactOpen) renderChatContactModal();
   }
 
   function signInDemoUser() {
@@ -3586,6 +3645,7 @@
     state.profileMenuOpen = false;
     showToast('Signed out of CommunityOne Navigator');
     renderAll();
+    if (state.chatContactOpen) renderChatContactModal();
   }
 
   const OAUTH_PROVIDERS = [
@@ -3658,6 +3718,9 @@
           <button type="button" onclick="state.profileMenuOpen=false;renderAuthControls();focusWeeklySignup()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>Our Town Weekly</span><span class="text-[11px] font-bold text-[#0f766e]">Free</span>
           </button>
+          <button type="button" onclick="openChatContactModal()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
+            <span>Chat &amp; Contact</span><span class="text-xs text-[#0f766e] font-bold">→</span>
+          </button>
           <button type="button" onclick="openMissionPage()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>About &amp; Mission</span><span class="text-xs text-[#57534e]">501(c)(3)</span>
           </button>
@@ -3707,6 +3770,9 @@
           </button>
           <button type="button" onclick="state.profileMenuOpen=false;openTownPicker()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>Change my town</span><span class="text-xs text-[#57534e]">${town.state}</span>
+          </button>
+          <button type="button" onclick="openChatContactModal()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
+            <span>Chat &amp; Contact</span><span class="text-xs text-[#0f766e] font-bold">→</span>
           </button>
           <button type="button" onclick="state.profileMenuOpen=false;openMissionModal()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>About &amp; Mission</span><span class="text-xs text-[#57534e]">501(c)(3)</span>
@@ -3809,6 +3875,998 @@
   function closeMissionModal() {
     document.getElementById('mission-modal')?.classList.add('hidden');
     if (state.view === 'mission') exitMissionPage();
+  }
+
+  /* =========================
+     CHAT & CONTACT PANEL (Interactive Mockup)
+     Matches live open-navigator MeetingChat.tsx + Corrections.tsx + ReportMistake.tsx:
+     - Signed out: Contact comes FIRST (no sign-in needed), Meeting Chat sign-in below divider
+     - Signed in: Full Meeting Chat thread + Recent threads sidebar + top-bar Contact us
+     - 100% self-contained mockup (no links to communityone.com or external mailto:)
+  ========================= */
+  const CHAT_CONTACT_EMAIL = 'support@communityone.com';
+
+  const CHAT_REPORT_CHOICES = [
+    ['wrong_fact', 'The answer is wrong'],
+    ['not_in_sources', "The sources don't say this"],
+    ['missing', 'It missed something'],
+    ['wrong_place', "It's about the wrong place"],
+    ['privacy', 'It shows something private'],
+    ['other', 'Something else']
+  ];
+
+  const CORRECTION_CHOICES = [
+    ['hide_name', 'Hide my name from a transcript or summary'],
+    ['remove_quote', 'Remove a quote or public comment'],
+    ['wrong_speaker', 'Fix who said something or a wrong vote'],
+    ['official_page', 'Update a public official page']
+  ];
+
+  function escChatHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getChatScopeLabel() {
+    if (state.chatScope === 'national') return 'National';
+    const town = TOWNS[state.townId] || TOWNS.phenix;
+    return `${town.name}, ${town.state}`;
+  }
+
+  function ensureChatThreads() {
+    if (state.chatThreads.length > 0) return;
+    const phenixPost = POSTS.find(p => p.id === 'phenix') || POSTS[0];
+    const goochPost = POSTS.find(p => p.id === 'goochland') || POSTS[1];
+    const cochisePost = POSTS.find(p => p.id === 'cochise') || POSTS[2];
+    state.chatThreads = [
+      {
+        id: 'thread-new',
+        title: 'New chat',
+        scope: 'town',
+        townId: state.townId,
+        messages: []
+      },
+      {
+        id: 'thread-sample-lights',
+        title: 'LED street light vote',
+        scope: 'town',
+        townId: 'phenix',
+        messages: [
+          {
+            id: 'm-s1',
+            role: 'user',
+            text: 'What did Phenix City Council vote on LED street lights?'
+          },
+          {
+            id: 'm-s2',
+            role: 'assistant',
+            text: `In **${phenixPost.when}**, the **${phenixPost.body}** (${phenixPost.place}) voted **${phenixPost.outcome}** to authorize an agreement with Alabama Power for LED roadway street light conversion.`,
+            bullets: [
+              phenixPost.summary,
+              `Fiscal note: ${phenixPost.fiscalNote}`,
+              `Vote record: passed unanimously in 56 seconds with zero council discussion or public comment (${phenixPost.badge}).`
+            ],
+            citations: [{
+              postId: phenixPost.id,
+              headline: phenixPost.headline,
+              body: phenixPost.body,
+              place: phenixPost.place,
+              when: phenixPost.when,
+              outcome: phenixPost.outcome
+            }]
+          }
+        ]
+      },
+      {
+        id: 'thread-sample-dc',
+        title: 'Recent data center zoning votes',
+        scope: 'national',
+        townId: null,
+        messages: [
+          {
+            id: 'm-s3',
+            role: 'user',
+            text: 'Which towns voted on data centers recently?'
+          },
+          {
+            id: 'm-s4',
+            role: 'assistant',
+            text: 'Two jurisdictions in the current prototype archive held split votes on data center zoning in December 2026:',
+            bullets: [
+              `**${goochPost.place}** (${goochPost.when}, ${goochPost.outcome}): ${goochPost.summary}`,
+              `**${cochisePost.place}** (${cochisePost.when}, ${cochisePost.outcome}): ${cochisePost.summary}`
+            ],
+            citations: [goochPost, cochisePost].map(p => ({
+              postId: p.id,
+              headline: p.headline,
+              body: p.body,
+              place: p.place,
+              when: p.when,
+              outcome: p.outcome
+            }))
+          }
+        ]
+      }
+    ];
+    state.chatActiveThreadId = 'thread-new';
+  }
+
+  function getActiveChatThread() {
+    ensureChatThreads();
+    let thread = state.chatThreads.find(t => t.id === state.chatActiveThreadId);
+    if (!thread) {
+      thread = state.chatThreads[0];
+      state.chatActiveThreadId = thread.id;
+    }
+    return thread;
+  }
+
+  function getChatStarterPrompts() {
+    const town = TOWNS[state.townId] || TOWNS.phenix;
+    if (state.chatScope === 'national') {
+      return [
+        'Which towns voted on data centers recently?',
+        'Compare Flock camera votes in Greer and Atlanta',
+        'Quote what residents said about groundwater in Cochise County'
+      ];
+    }
+    const promptsByTown = {
+      phenix: [
+        'What did council vote on LED street lights?',
+        'Who voted yes on the Alabama Power contract?',
+        'Quote the transcript from the street light vote'
+      ],
+      goochland: [
+        'Why was the data center zoning vote split 3–2?',
+        'What happened with the Route 288 substation noise study?',
+        'Quote Commissioner Lassiter on by-right zoning'
+      ],
+      cochise: [
+        'What happened with the SpaceX Colossus 3 rezoning?',
+        'Why was the industrial aquifer disclosure tabled?',
+        'Quote what residents said at the public hearing'
+      ],
+      greer: [
+        'How did council vote on the Flock camera ban?',
+        'Who voted to keep vs. ban license plate readers?',
+        'Quote the police chief briefing on plate alerts'
+      ],
+      atlanta: [
+        'What surveillance rules did Atlanta City Council pass?',
+        'Tell me about the BeltLine duplex housing overlay',
+        'How much funding went to anti-displacement relief?'
+      ]
+    };
+    return promptsByTown[town.id] || [
+      `Summarize recent votes in ${town.name}`,
+      `What is on the docket for ${town.body}?`,
+      'Show transcript quotes from the latest meeting'
+    ];
+  }
+
+  function buildMockChatReply(question, scope, townId) {
+    const q = (question || '').toLowerCase();
+    const town = TOWNS[townId] || TOWNS.phenix;
+    const scopeLabel = scope === 'national' ? 'National' : `${town.name}, ${town.state}`;
+    const wantsQuote = /\b(quote|transcript|said|say|word|exact|cue|testif|comment)\b/.test(q);
+    const wantsVotes = /\b(vote|voted|who|roll[- ]?call|split|unanimous|yes|no|tally)\b/.test(q);
+    const wantsBudget = /\b(budget|cost|money|dollar|fund|tax|contract|tariff|revenue|fiscal|\$)\b/.test(q);
+    const wantsDocket = /\b(next|upcoming|docket|agenda|schedule|when is)\b/.test(q);
+
+    // Search posts within active scope first
+    const scopedPosts = scope === 'national'
+      ? POSTS.slice()
+      : POSTS.filter(p => p.townId === town.id);
+
+    // Score posts against the question tokens
+    const tokens = q.split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !['what', 'when', 'where', 'which', 'about', 'with', 'from', 'that', 'this', 'were', 'have', 'does', 'there', 'their', 'they', 'tell', 'show'].includes(w));
+    const scorePost = (p) => {
+      const hay = `${p.place} ${p.body} ${p.topic} ${p.headline} ${p.summary} ${p.fiscalNote || ''} ${p.outcome} ${(p.speakers || []).map(s => s.name).join(' ')} ${(p.transcript || []).map(t => `${t.speaker} ${t.text}`).join(' ')}`.toLowerCase();
+      let score = 0;
+      for (const tok of tokens) {
+        if (hay.includes(tok)) score += 2;
+      }
+      if (q.includes('flock') || q.includes('camera') || q.includes('surveillance') || q.includes('plate')) {
+        if (p.topic.toLowerCase().includes('flock')) score += 6;
+      }
+      if (q.includes('data center') || q.includes('colossus') || q.includes('spacex') || q.includes('substation') || q.includes('noise') || q.includes('hum')) {
+        if (p.topic.toLowerCase().includes('data center')) score += 6;
+      }
+      if (q.includes('water') || q.includes('aquifer') || q.includes('groundwater') || q.includes('well')) {
+        if (p.topic.toLowerCase().includes('water') || hay.includes('aquifer') || hay.includes('groundwater')) score += 6;
+      }
+      if (q.includes('housing') || q.includes('beltline') || q.includes('duplex') || q.includes('displacement')) {
+        if (p.topic.toLowerCase().includes('housing')) score += 6;
+      }
+      if (q.includes('light') || q.includes('led') || q.includes('alabama power')) {
+        if (p.topic.toLowerCase().includes('street light')) score += 6;
+      }
+      return score;
+    };
+
+    const rankedScoped = scopedPosts
+      .map(p => ({ post: p, score: scorePost(p) }))
+      .sort((a, b) => b.score - a.score);
+
+    const bestScopedScore = rankedScoped[0]?.score || 0;
+
+    // If town-scoped query clearly asks about a topic only found in another town, stay faithful to scope
+    if (scope === 'town' && bestScopedScore === 0 && !wantsDocket && tokens.length > 0) {
+      const otherMatches = POSTS
+        .filter(p => p.townId !== town.id)
+        .map(p => ({ post: p, score: scorePost(p) }))
+        .filter(x => x.score >= 4)
+        .sort((a, b) => b.score - a.score);
+
+      if (otherMatches.length > 0) {
+        const places = [...new Set(otherMatches.map(x => x.post.place))].slice(0, 3).join(', ');
+        return {
+          text: `No meeting records returned for **${scopeLabel}** match that question.`,
+          bullets: [
+            `This chat only cites meetings inside the active scope (**${scopeLabel}**).`,
+            `Matching prototype records exist under **National** scope (${places}). Switch the scope in the right panel to **National** to search across all towns.`
+          ],
+          citations: []
+        };
+      }
+    }
+
+    if (wantsDocket && scope === 'town') {
+      const topPost = scopedPosts[0];
+      return {
+        text: `Here is the current docket on file for **${town.body}** (${town.name}, ${town.state}):`,
+        bullets: [
+          `Next scheduled session: **${town.nextMeeting}**`,
+          ...(town.docket || []).map(d => `${d.date}: **${d.title}** — *${d.outcome}*`)
+        ],
+        citations: topPost ? [{
+          postId: topPost.id,
+          headline: topPost.headline,
+          body: topPost.body,
+          place: topPost.place,
+          when: topPost.when,
+          outcome: topPost.outcome
+        }] : []
+      };
+    }
+
+    const picked = (bestScopedScore > 0
+      ? rankedScoped.filter(x => x.score > 0).slice(0, scope === 'national' ? 3 : 2)
+      : rankedScoped.slice(0, scope === 'national' ? 2 : 1)
+    ).map(x => x.post);
+
+    if (picked.length === 0) {
+      return {
+        text: `No meeting records were returned for **${scopeLabel}** matching that question.`,
+        bullets: ['Try asking about budgets, zoning, data centers, Flock cameras, water, or street lights.'],
+        citations: []
+      };
+    }
+
+    const primary = picked[0];
+    const bullets = [];
+
+    if (picked.length === 1) {
+      bullets.push(primary.summary);
+      if (wantsBudget && primary.fiscalNote) {
+        bullets.push(`Fiscal details on record: ${primary.fiscalNote}`);
+      } else if (primary.fiscalNote) {
+        bullets.push(`Fiscal note: ${primary.fiscalNote}`);
+      }
+      if (wantsVotes && primary.speakers?.length) {
+        bullets.push(`Recorded roll-call / speakers: ${primary.speakers.map(s => `${s.name} (${s.vote})`).join('; ')}.`);
+      }
+      if (wantsQuote && primary.transcript?.length) {
+        const cue = primary.transcript.find(c => tokens.some(tok => `${c.speaker} ${c.text}`.toLowerCase().includes(tok))) || primary.transcript[0];
+        bullets.push(`Transcript cue [${cue.t}] — **${cue.speaker}**: "${cue.text}"`);
+      }
+      return {
+        text: `From **${primary.body}** (${primary.place}, ${primary.when} — **${primary.outcome}**):`,
+        bullets,
+        citations: [{
+          postId: primary.id,
+          headline: primary.headline,
+          body: primary.body,
+          place: primary.place,
+          when: primary.when,
+          outcome: primary.outcome
+        }]
+      };
+    }
+
+    // Multiple matching meetings
+    for (const p of picked) {
+      let line = `**${p.place}** (${p.when}, **${p.outcome}**): ${p.summary}`;
+      if (wantsBudget && p.fiscalNote) line += ` *Fiscal note:* ${p.fiscalNote}`;
+      if (wantsVotes && p.speakers?.length) {
+        line += ` *Votes:* ${p.speakers.slice(0, 4).map(s => `${s.name} (${s.vote})`).join(', ')}.`;
+      }
+      bullets.push(line);
+      if (wantsQuote && p.transcript?.length) {
+        const cue = p.transcript[0];
+        bullets.push(`Transcript cue [${cue.t}] (${p.place}) — **${cue.speaker}**: "${cue.text}"`);
+      }
+    }
+
+    return {
+      text: `Here is what the returned meeting records for **${scopeLabel}** show:`,
+      bullets,
+      citations: picked.map(p => ({
+        postId: p.id,
+        headline: p.headline,
+        body: p.body,
+        place: p.place,
+        when: p.when,
+        outcome: p.outcome
+      }))
+    };
+  }
+
+  function formatChatInlineMd(text) {
+    return escChatHtml(text)
+      .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-[#1c1917]">$1</strong>')
+      .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  }
+
+  function openChatContactModal(mode = 'main') {
+    state.profileMenuOpen = false;
+    document.getElementById('auth-modal')?.classList.add('hidden');
+    state.chatContactOpen = true;
+    state.chatPanelMode = mode || 'main';
+    state.chatMobileThreadsOpen = false;
+    state.chatReportMsgId = null;
+    if (state.user && !state.contactEmail) {
+      state.contactEmail = state.user.email;
+    }
+    ensureChatThreads();
+    const modal = document.getElementById('chat-contact-modal');
+    if (modal) modal.classList.remove('hidden');
+    renderAuthControls();
+    renderChatContactModal();
+    setTimeout(() => {
+      if (state.chatPanelMode === 'main' && state.user) {
+        document.getElementById('chat-composer-input')?.focus();
+      } else if (state.chatPanelMode === 'contact') {
+        document.getElementById('contact-subject-input')?.focus();
+      } else if (state.chatPanelMode === 'corrections') {
+        document.getElementById('correction-note-input')?.focus();
+      }
+    }, 30);
+  }
+
+  function closeChatContactModal() {
+    state.chatContactOpen = false;
+    state.chatMobileThreadsOpen = false;
+    state.chatReportMsgId = null;
+    document.getElementById('chat-contact-modal')?.classList.add('hidden');
+    if (window.location.hash === '#chat') {
+      try { history.pushState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+    }
+  }
+
+  function setChatPanelMode(mode) {
+    state.chatPanelMode = mode;
+    state.chatReportMsgId = null;
+    if (mode === 'contact' && state.user && !state.contactEmail) {
+      state.contactEmail = state.user.email;
+    }
+    renderChatContactModal();
+  }
+
+  function signInFromChat(provider = 'Google') {
+    state.user = { ...DEMO_USER, provider };
+    state.profileMenuOpen = false;
+    state.contextPrompt = null;
+    state.chatPanelMode = 'main';
+    if (!state.contactEmail) state.contactEmail = state.user.email;
+    ensureChatThreads();
+    showToast(`Signed in with ${provider} — meeting chat unlocked`);
+    renderAll();
+    renderChatContactModal();
+    setTimeout(() => document.getElementById('chat-composer-input')?.focus(), 40);
+  }
+
+  function setChatScope(scope) {
+    state.chatScope = scope === 'national' ? 'national' : 'town';
+    const active = getActiveChatThread();
+    if (active && active.messages.length === 0) {
+      active.scope = state.chatScope;
+      active.townId = state.chatScope === 'town' ? state.townId : null;
+    }
+    renderChatContactModal();
+  }
+
+  function toggleChatMobileThreads() {
+    state.chatMobileThreadsOpen = !state.chatMobileThreadsOpen;
+    renderChatContactModal();
+  }
+
+  function startNewChatThread() {
+    ensureChatThreads();
+    const existingEmpty = state.chatThreads.find(t => t.messages.length === 0);
+    if (existingEmpty) {
+      existingEmpty.scope = state.chatScope;
+      existingEmpty.townId = state.chatScope === 'town' ? state.townId : null;
+      state.chatActiveThreadId = existingEmpty.id;
+    } else {
+      const id = 'thread-' + Date.now();
+      state.chatThreads.unshift({
+        id,
+        title: 'New chat',
+        scope: state.chatScope,
+        townId: state.chatScope === 'town' ? state.townId : null,
+        messages: []
+      });
+      state.chatActiveThreadId = id;
+    }
+    state.chatMobileThreadsOpen = false;
+    state.chatReportMsgId = null;
+    renderChatContactModal();
+    setTimeout(() => document.getElementById('chat-composer-input')?.focus(), 30);
+  }
+
+  function selectChatThread(threadId) {
+    const t = state.chatThreads.find(x => x.id === threadId);
+    if (!t) return;
+    state.chatActiveThreadId = t.id;
+    if (t.scope) state.chatScope = t.scope;
+    state.chatMobileThreadsOpen = false;
+    state.chatReportMsgId = null;
+    renderChatContactModal();
+  }
+
+  function deleteChatThread(threadId, ev) {
+    if (ev) ev.stopPropagation();
+    state.chatThreads = state.chatThreads.filter(t => t.id !== threadId);
+    if (state.chatThreads.length === 0) {
+      state.chatThreads.push({
+        id: 'thread-' + Date.now(),
+        title: 'New chat',
+        scope: state.chatScope,
+        townId: state.chatScope === 'town' ? state.townId : null,
+        messages: []
+      });
+    }
+    if (state.chatActiveThreadId === threadId) {
+      state.chatActiveThreadId = state.chatThreads[0].id;
+    }
+    state.chatReportMsgId = null;
+    renderChatContactModal();
+  }
+
+  function handleChatComposerKeydown(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendChatPrompt();
+    }
+  }
+
+  function sendChatPrompt(prefillText) {
+    if (!state.user) return;
+    const raw = typeof prefillText === 'string' ? prefillText : (document.getElementById('chat-composer-input')?.value ?? state.chatDraft);
+    const text = (raw || '').trim();
+    if (!text) return;
+
+    const thread = getActiveChatThread();
+    if (thread.messages.length === 0) {
+      thread.title = text.length > 36 ? text.slice(0, 35).trim() + '…' : text;
+      thread.scope = state.chatScope;
+      thread.townId = state.chatScope === 'town' ? state.townId : null;
+    }
+
+    const userMsgId = 'msg-u-' + Date.now();
+    thread.messages.push({ id: userMsgId, role: 'user', text });
+
+    const reply = buildMockChatReply(text, state.chatScope, state.townId);
+    const assistantMsgId = 'msg-a-' + (Date.now() + 1);
+    thread.messages.push({
+      id: assistantMsgId,
+      role: 'assistant',
+      text: reply.text,
+      bullets: reply.bullets || [],
+      citations: reply.citations || []
+    });
+
+    state.chatDraft = '';
+    state.chatReportMsgId = null;
+    renderChatContactModal();
+    setTimeout(() => {
+      const scroller = document.getElementById('chat-thread-scroll');
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+      document.getElementById('chat-composer-input')?.focus();
+    }, 20);
+  }
+
+  function openCitedRecordFromChat(postId) {
+    closeChatContactModal();
+    openRecordModal(postId, 'overview');
+  }
+
+  function toggleChatReportForm(msgId) {
+    if (state.chatReportMsgId === msgId) {
+      state.chatReportMsgId = null;
+    } else {
+      state.chatReportMsgId = msgId;
+      state.chatReportKind = '';
+      state.chatReportNote = '';
+    }
+    renderChatContactModal();
+  }
+
+  function selectChatReportKind(kind) {
+    state.chatReportKind = kind;
+    renderChatContactModal();
+  }
+
+  function submitChatReport(e, msgId) {
+    if (e) e.preventDefault();
+    if (!state.chatReportKind) {
+      showToast('Pick what looks wrong first');
+      return;
+    }
+    state.chatReportedIds[msgId] = true;
+    state.chatReportMsgId = null;
+    state.chatReportKind = '';
+    state.chatReportNote = '';
+    showToast('Mistake report saved to mockup review list');
+    renderChatContactModal();
+  }
+
+  function submitContactMockup(e) {
+    if (e) e.preventDefault();
+    const msg = (state.contactMessage || '').trim();
+    if (!msg) {
+      showToast('Write a short message before sending');
+      document.getElementById('contact-message-input')?.focus();
+      return;
+    }
+    state.contactSentRef = 'C1-MOCK-' + String(Math.floor(1000 + Math.random() * 9000));
+    showToast('Contact message sent (mockup)');
+    renderChatContactModal();
+  }
+
+  function resetContactMockup() {
+    state.contactSentRef = '';
+    state.contactSubject = '';
+    state.contactMessage = '';
+    renderChatContactModal();
+  }
+
+  function submitCorrectionMockup(e) {
+    if (e) e.preventDefault();
+    const note = (state.correctionNote || '').trim();
+    if (!note) {
+      showToast('Tell us which name, quote, or meeting to update');
+      document.getElementById('correction-note-input')?.focus();
+      return;
+    }
+    state.correctionSentRef = 'C1-CORR-' + String(Math.floor(1000 + Math.random() * 9000));
+    showToast('Correction or removal request logged (mockup)');
+    renderChatContactModal();
+  }
+
+  function resetCorrectionMockup() {
+    state.correctionSentRef = '';
+    state.correctionLink = '';
+    state.correctionNote = '';
+    renderChatContactModal();
+  }
+
+  function renderChatSignedOutBody() {
+    const scopeLabel = getChatScopeLabel();
+    return `
+      <div class="flex-1 overflow-y-auto flex items-start sm:items-center justify-center p-6 sm:p-8">
+        <div class="w-full max-w-sm space-y-6">
+          <!-- Contact comes FIRST when signed out — no sign-in needed (matches live MeetingChat.tsx) -->
+          <div class="space-y-2.5 text-center">
+            <h2 class="font-editorial text-xl font-bold text-[#1c1917]">Contact us</h2>
+            <p class="text-sm text-[#57534e]">Email a person, no sign-in needed.</p>
+            <div class="pt-1 flex flex-col items-center gap-2.5">
+              <button type="button" data-testid="chat-email-us" onclick="setChatPanelMode('contact')"
+                class="c1-btn-primary !px-5 !min-h-[42px] gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                <span>Email us</span>
+              </button>
+              <button type="button" data-testid="chat-corrections-link" onclick="setChatPanelMode('corrections')"
+                class="text-xs font-semibold text-[#57534e] underline underline-offset-2 hover:text-[#0f766e] bg-transparent border-0 cursor-pointer">
+                Ask for a correction or removal
+              </button>
+            </div>
+          </div>
+
+          <hr class="border-[#e7e5e4]" />
+
+          <!-- Meeting Chat requires sign-in (interactive mockup OAuth, returns straight back here) -->
+          <div class="space-y-3 text-center">
+            <h2 class="font-editorial text-lg font-bold text-[#1c1917]">Ask the meeting chat</h2>
+            <p class="text-sm text-[#57534e] leading-relaxed">
+              The chat answers questions from meeting records (<strong class="font-semibold text-[#1c1917]">${escChatHtml(scopeLabel)}</strong>).
+              Sign in to use it; you'll come straight back here.
+            </p>
+            <div class="space-y-2 pt-1">
+              ${OAUTH_PROVIDERS.map(p => `
+                <button type="button" onclick="signInFromChat('${p.name}')"
+                  class="c1-btn-outline w-full !min-h-[44px] !justify-start !px-4 gap-3">
+                  ${p.icon}
+                  <span class="flex-1 text-left">Continue with ${p.name}</span>
+                  <span class="text-[#78716c] text-xs">→</span>
+                </button>`).join('')}
+            </div>
+            <p class="text-[11px] text-[#78716c] pt-1">Prototype sign-in stays inside this mockup — no external login or redirect.</p>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderChatContactFormBody() {
+    const backLabel = state.user ? '← Back to chat' : '← Back';
+    if (state.contactSentRef) {
+      return `
+        <div class="flex-1 overflow-y-auto p-6 sm:p-8 flex items-start sm:items-center justify-center">
+          <div class="w-full max-w-md space-y-4 bg-[#fafaf9] border border-[#e7e5e4] rounded-2xl p-6">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[11px] font-bold text-[#0f766e]">
+              <span>✓</span><span>Message received (mockup)</span>
+            </div>
+            <div class="space-y-1">
+              <h2 class="font-editorial text-xl font-bold text-[#1c1917]">Thanks — we got your note</h2>
+              <p class="text-xs text-[#57534e]">Reference <span class="font-mono-civic font-semibold text-[#1c1917]">${escChatHtml(state.contactSentRef)}</span> · Demo destination: <span class="font-mono-civic">${CHAT_CONTACT_EMAIL}</span></p>
+            </div>
+            <div class="rounded-xl bg-white border border-[#e7e5e4] p-3.5 text-xs text-[#44403c] space-y-1">
+              <div><strong class="text-[#1c1917]">Topic:</strong> ${escChatHtml(state.contactTopic)}</div>
+              ${state.contactSubject ? `<div><strong class="text-[#1c1917]">Subject:</strong> ${escChatHtml(state.contactSubject)}</div>` : ''}
+              <div><strong class="text-[#1c1917]">Message:</strong> ${escChatHtml(state.contactMessage)}</div>
+            </div>
+            <p class="text-[11px] text-[#78716c]">This is an interactive prototype mockup — no external email was sent.</p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="setChatPanelMode('main')" class="c1-btn-primary !min-h-[38px] !px-4 !text-xs">${backLabel}</button>
+              <button type="button" onclick="resetContactMockup()" class="c1-btn-outline !min-h-[38px] !px-4 !text-xs">Send another message</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6">
+        <div class="max-w-md mx-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="setChatPanelMode('main')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">${backLabel}</button>
+            <span class="text-[11px] font-mono-civic text-[#78716c]">${CHAT_CONTACT_EMAIL}</span>
+          </div>
+
+          <div class="space-y-1">
+            <h2 class="font-editorial text-xl font-bold text-[#1c1917]">Contact us</h2>
+            <p class="text-sm text-[#57534e]">Send a message to a person on the CommunityOne team — no sign-in needed. Runs inside this mockup without leaving the page.</p>
+          </div>
+
+          <form onsubmit="submitContactMockup(event)" class="space-y-3">
+            <div class="space-y-1">
+              <label for="contact-topic-select" class="block text-xs font-bold text-[#44403c]">Topic</label>
+              <select id="contact-topic-select" onchange="state.contactTopic=this.value" class="w-full rounded-lg border border-[#d6d3d1] bg-white px-3 py-2 text-sm text-[#1c1917] focus:border-[#0d9488] focus:outline-none">
+                ${['General question', 'Missing town or meeting', 'Feedback on a summary', 'Data or partnership inquiry', 'Privacy or removal request'].map(t => `<option value="${escChatHtml(t)}" ${state.contactTopic === t ? 'selected' : ''}>${escChatHtml(t)}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label for="contact-email-input" class="block text-xs font-bold text-[#44403c]">Your email <span class="font-normal text-[#78716c]">(optional, for a reply)</span></label>
+              <input id="contact-email-input" type="email" value="${escChatHtml(state.contactEmail)}" oninput="state.contactEmail=this.value" placeholder="you@example.com"
+                class="w-full rounded-lg border border-[#d6d3d1] bg-white px-3 py-2 text-sm text-[#1c1917] focus:border-[#0d9488] focus:outline-none" />
+            </div>
+
+            <div class="space-y-1">
+              <label for="contact-subject-input" class="block text-xs font-bold text-[#44403c]">Subject</label>
+              <input id="contact-subject-input" type="text" value="${escChatHtml(state.contactSubject)}" oninput="state.contactSubject=this.value" placeholder="e.g. Question about Phenix City meetings"
+                class="w-full rounded-lg border border-[#d6d3d1] bg-white px-3 py-2 text-sm text-[#1c1917] focus:border-[#0d9488] focus:outline-none" />
+            </div>
+
+            <div class="space-y-1">
+              <label for="contact-message-input" class="block text-xs font-bold text-[#44403c]">Message</label>
+              <textarea id="contact-message-input" rows="4" oninput="state.contactMessage=this.value" placeholder="How can we help?"
+                class="w-full rounded-lg border border-[#d6d3d1] bg-white px-3 py-2 text-sm text-[#1c1917] focus:border-[#0d9488] focus:outline-none resize-none">${escChatHtml(state.contactMessage)}</textarea>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <button type="submit" class="c1-btn-primary !min-h-[40px] !px-5">Send message</button>
+              <button type="button" onclick="setChatPanelMode('corrections')" class="text-xs font-semibold text-[#57534e] underline underline-offset-2 hover:text-[#0f766e] bg-transparent border-0 cursor-pointer">
+                Ask for a correction or removal
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>`;
+  }
+
+  function renderChatCorrectionsBody() {
+    const backLabel = state.user ? '← Back to chat' : '← Back';
+    if (state.correctionSentRef) {
+      return `
+        <div class="flex-1 overflow-y-auto p-6 sm:p-8 flex items-start sm:items-center justify-center">
+          <div class="w-full max-w-md space-y-4 bg-[#fafaf9] border border-[#e7e5e4] rounded-2xl p-6">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[11px] font-bold text-[#0f766e]">
+              <span>✓</span><span>Request logged (mockup)</span>
+            </div>
+            <div class="space-y-1">
+              <h2 class="font-editorial text-xl font-bold text-[#1c1917]">Correction or removal request received</h2>
+              <p class="text-xs text-[#57534e]">Reference <span class="font-mono-civic font-semibold text-[#1c1917]">${escChatHtml(state.correctionSentRef)}</span> · No sign-in required.</p>
+            </div>
+            <p class="text-xs text-[#44403c] leading-relaxed">In the live site, privacy and removal requests go straight to our review queue and we handle them without asking you to prove anything. Nothing was transmitted externally in this prototype.</p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="setChatPanelMode('main')" class="c1-btn-primary !min-h-[38px] !px-4 !text-xs">${backLabel}</button>
+              <button type="button" onclick="resetCorrectionMockup()" class="c1-btn-outline !min-h-[38px] !px-4 !text-xs">Submit another request</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6">
+        <div class="max-w-md mx-auto space-y-4">
+          <button type="button" onclick="setChatPanelMode('main')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">${backLabel}</button>
+
+          <div class="space-y-1.5">
+            <h2 class="font-editorial text-xl font-bold text-[#1c1917]">Corrections and removals</h2>
+            <p class="text-sm text-[#44403c] leading-relaxed">
+              To hide your name or remove a quote, you don't need to sign in or prove anything. Tell us what to change and we'll handle it.
+            </p>
+          </div>
+
+          <form onsubmit="submitCorrectionMockup(event)" class="space-y-3.5">
+            <fieldset class="space-y-2 border-0 p-0 m-0">
+              <legend class="text-xs font-bold text-[#44403c] mb-1.5">What should we do?</legend>
+              ${CORRECTION_CHOICES.map(([val, label]) => `
+                <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg border ${state.correctionKind === val ? 'border-[#0d9488] bg-[#f0fdfa]' : 'border-[#e7e5e4] bg-white hover:bg-[#fafaf9]'} cursor-pointer text-sm text-[#1c1917]">
+                  <input type="radio" name="correction-kind" value="${val}" ${state.correctionKind === val ? 'checked' : ''} onchange="state.correctionKind=this.value;renderChatContactModal()" class="accent-[#0f766e]" />
+                  <span>${escChatHtml(label)}</span>
+                </label>`).join('')}
+            </fieldset>
+
+            <div class="space-y-1">
+              <label for="correction-link-input" class="block text-xs font-bold text-[#44403c]">Meeting or page <span class="font-normal text-[#78716c]">(optional)</span></label>
+              <input id="correction-link-input" type="text" value="${escChatHtml(state.correctionLink)}" oninput="state.correctionLink=this.value" placeholder="e.g. Phenix City Council · May 2026"
+                class="w-full rounded-lg border border-[#d6d3d1] bg-white px-3 py-2 text-sm text-[#1c1917] focus:border-[#0d9488] focus:outline-none" />
+            </div>
+
+            <div class="space-y-1">
+              <label for="correction-note-input" class="block text-xs font-bold text-[#44403c]">Details</label>
+              <textarea id="correction-note-input" rows="3" oninput="state.correctionNote=this.value" placeholder="Tell us which name, quote, or record to hide or fix..."
+                class="w-full rounded-lg border border-[#d6d3d1] bg-white px-3 py-2 text-sm text-[#1c1917] focus:border-[#0d9488] focus:outline-none resize-none">${escChatHtml(state.correctionNote)}</textarea>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <button type="submit" class="c1-btn-primary !min-h-[40px] !px-5">Submit request</button>
+              <button type="button" onclick="setChatPanelMode('contact')" class="text-xs font-semibold text-[#57534e] underline underline-offset-2 hover:text-[#0f766e] bg-transparent border-0 cursor-pointer">
+                Email us instead
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>`;
+  }
+
+  function renderChatThreadsListHtml() {
+    return state.chatThreads.map(t => {
+      const isActive = t.id === state.chatActiveThreadId;
+      return `
+        <div class="group flex items-center gap-1 rounded-md ${isActive ? 'bg-[#f0fdfa] text-[#0f766e]' : 'hover:bg-[#f5f5f4] text-[#44403c]'}">
+          <button type="button" onclick="selectChatThread('${t.id}')"
+            class="flex-1 min-w-0 px-2.5 py-1.5 text-left text-xs truncate bg-transparent border-0 cursor-pointer ${isActive ? 'font-bold text-[#0f766e]' : 'font-medium text-[#44403c]'}">
+            ${escChatHtml(t.title)}
+          </button>
+          <button type="button" onclick="deleteChatThread('${t.id}', event)" aria-label="Delete thread ${escChatHtml(t.title)}" title="Delete"
+            class="px-1.5 py-1 text-[11px] text-[#78716c] hover:text-[#b91c1c] bg-transparent border-0 cursor-pointer opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition">✕</button>
+        </div>`;
+    }).join('');
+  }
+
+  function renderChatSignedInBody() {
+    const town = TOWNS[state.townId] || TOWNS.phenix;
+    const scopeLabel = getChatScopeLabel();
+    const thread = getActiveChatThread();
+    const starters = getChatStarterPrompts();
+
+    const scopeToggleHtml = `
+      <div class="inline-flex rounded-lg border border-[#e7e5e4] bg-[#fafaf9] p-0.5 text-[11px] font-semibold w-full">
+        <button type="button" onclick="setChatScope('town')"
+          class="flex-1 px-2 py-1 rounded-md truncate border-0 cursor-pointer transition ${state.chatScope === 'town' ? 'bg-white text-[#0f766e] shadow-sm font-bold' : 'bg-transparent text-[#57534e] hover:text-[#1c1917]'}">
+          ${escChatHtml(town.name)}
+        </button>
+        <button type="button" onclick="setChatScope('national')"
+          class="flex-1 px-2 py-1 rounded-md truncate border-0 cursor-pointer transition ${state.chatScope === 'national' ? 'bg-white text-[#0f766e] shadow-sm font-bold' : 'bg-transparent text-[#57534e] hover:text-[#1c1917]'}">
+          National
+        </button>
+      </div>`;
+
+    const messagesHtml = thread.messages.length === 0
+      ? `
+        <div class="my-auto py-4 space-y-4">
+          <div class="space-y-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">${escChatHtml(scopeLabel)}</div>
+            <h2 class="font-editorial text-xl font-bold text-[#1c1917]">Ask about public meeting records</h2>
+            <p class="text-xs text-[#57534e] leading-relaxed">
+              Ask about votes, zoning, budgets, or specific transcript quotes. Answers cite meetings returned for this scope.
+            </p>
+          </div>
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#78716c]">Try asking</div>
+            <div class="flex flex-col gap-1.5">
+              ${starters.map(q => `
+                <button type="button" onclick="sendChatPrompt('${escChatHtml(q).replace(/'/g, "\\'")}')"
+                  class="text-left px-3 py-2 rounded-xl border border-[#e7e5e4] bg-[#fafaf9] hover:bg-[#f0fdfa] hover:border-[#0d9488] text-xs font-semibold text-[#1c1917] transition cursor-pointer">
+                  ${escChatHtml(q)}
+                </button>`).join('')}
+            </div>
+          </div>
+        </div>`
+      : thread.messages.map(m => {
+          if (m.role === 'user') {
+            return `
+              <div class="flex justify-end">
+                <div class="max-w-[85%] rounded-2xl bg-[#0f766e] px-3.5 py-2 text-sm text-white leading-relaxed">
+                  ${escChatHtml(m.text)}
+                </div>
+              </div>`;
+          }
+          const isReporting = state.chatReportMsgId === m.id;
+          const isReported = Boolean(state.chatReportedIds[m.id]);
+          return `
+            <div class="flex justify-start">
+              <div class="max-w-[92%] space-y-2">
+                <div class="rounded-2xl bg-[#f5f5f4] border border-[#e7e5e4] px-3.5 py-2.5 text-sm text-[#1c1917] space-y-2 leading-relaxed">
+                  <p class="m-0">${formatChatInlineMd(m.text)}</p>
+                  ${m.bullets && m.bullets.length ? `
+                    <ul class="m-0 pl-4 space-y-1.5 text-[13px] text-[#44403c] list-disc">
+                      ${m.bullets.map(b => `<li>${formatChatInlineMd(b)}</li>`).join('')}
+                    </ul>` : ''}
+                  ${m.citations && m.citations.length ? `
+                    <div class="pt-1.5 border-t border-[#e7e5e4] space-y-1.5">
+                      <div class="text-[10px] font-bold uppercase tracking-wider text-[#78716c]">Cited meeting records</div>
+                      ${m.citations.map(c => `
+                        <button type="button" onclick="openCitedRecordFromChat('${c.postId}')"
+                          class="w-full text-left px-2.5 py-2 rounded-lg bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] transition cursor-pointer block">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-[#0f766e] truncate">${escChatHtml(c.headline)}</span>
+                            <span class="text-[10px] font-mono-civic font-semibold text-[#57534e] shrink-0">${escChatHtml(c.outcome)}</span>
+                          </div>
+                          <div class="text-[11px] text-[#57534e] mt-0.5">${escChatHtml(c.body)} · ${escChatHtml(c.place)} · ${escChatHtml(c.when)} · <span class="underline text-[#0f766e]">Open record →</span></div>
+                        </button>`).join('')}
+                    </div>` : ''}
+                </div>
+
+                <!-- Report a mistake (matches live ReportMistake.tsx chat_answer choices) -->
+                <div class="pl-1">
+                  ${isReported
+                    ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0f766e]">✓ Saved to review list (mockup)</span>`
+                    : `<button type="button" onclick="toggleChatReportForm('${m.id}')" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#78716c] hover:text-[#1c1917] bg-transparent border-0 p-0 cursor-pointer">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                        <span>Report a mistake</span>
+                      </button>`}
+                  ${isReporting ? `
+                    <form onsubmit="submitChatReport(event, '${m.id}')" class="mt-2 p-3 rounded-xl bg-white border border-[#d6d3d1] shadow-sm space-y-2">
+                      <div class="text-xs font-bold text-[#1c1917]">What's wrong with this answer?</div>
+                      <div class="grid grid-cols-1 gap-1">
+                        ${CHAT_REPORT_CHOICES.map(([val, label]) => `
+                          <label class="flex items-center gap-2 text-xs text-[#44403c] cursor-pointer py-0.5">
+                            <input type="radio" name="chat-report-kind" value="${val}" ${state.chatReportKind === val ? 'checked' : ''} onchange="selectChatReportKind('${val}')" class="accent-[#0f766e]" />
+                            <span>${escChatHtml(label)}</span>
+                          </label>`).join('')}
+                      </div>
+                      <input type="text" value="${escChatHtml(state.chatReportNote)}" oninput="state.chatReportNote=this.value" placeholder="Optional note..."
+                        class="w-full rounded-md border border-[#d6d3d1] px-2.5 py-1.5 text-xs text-[#1c1917] focus:border-[#0d9488] focus:outline-none" />
+                      <div class="flex items-center gap-2">
+                        <button type="submit" class="px-3 py-1 rounded-md bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">Send report</button>
+                        <button type="button" onclick="toggleChatReportForm('${m.id}')" class="px-2.5 py-1 rounded-md bg-transparent text-xs font-semibold text-[#57534e] hover:text-[#1c1917] border-0 cursor-pointer">Cancel</button>
+                      </div>
+                    </form>` : ''}
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+    return `
+      <div class="chat-signedin-grid flex-1 flex min-h-0 overflow-hidden">
+        <!-- Mobile collapsible Recent & Scope drawer (matches MeetingChatSidebar.tsx on phones) -->
+        <div class="chat-sidebar-mobile border-b border-[#e7e5e4] bg-[#fafaf9] shrink-0">
+          <div class="flex items-center justify-between gap-2 px-3 py-2">
+            <button type="button" onclick="toggleChatMobileThreads()" aria-expanded="${state.chatMobileThreadsOpen}"
+              class="flex items-center gap-1.5 text-xs font-bold text-[#44403c] bg-transparent border-0 p-0 cursor-pointer">
+              <span>${state.chatMobileThreadsOpen ? '▾' : '▸'} Recent (${state.chatThreads.length}) · ${escChatHtml(scopeLabel)}</span>
+            </button>
+            <button type="button" onclick="startNewChatThread()"
+              class="rounded-md bg-[#0f766e] hover:bg-[#115e59] px-2.5 py-1 text-xs font-bold text-white border-0 cursor-pointer">
+              + New chat
+            </button>
+          </div>
+          ${state.chatMobileThreadsOpen ? `
+            <div class="px-3 pb-3 pt-1 space-y-2 border-t border-[#e7e5e4]">
+              ${scopeToggleHtml}
+              <div class="max-h-36 overflow-y-auto space-y-0.5">${renderChatThreadsListHtml()}</div>
+            </div>` : ''}
+        </div>
+
+        <!-- Main Thread Pane (matches MeetingChatThread.tsx) -->
+        <div class="flex-1 flex flex-col min-w-0 min-h-0 bg-white">
+          <div id="chat-thread-scroll" class="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3.5 min-h-0">
+            ${messagesHtml}
+          </div>
+
+          <form onsubmit="event.preventDefault(); sendChatPrompt()" class="border-t border-[#e7e5e4] p-3 shrink-0 bg-white">
+            <div class="flex items-end gap-2">
+              <textarea id="chat-composer-input" rows="2" placeholder="Ask about budgets, zoning, fluoride…"
+                oninput="state.chatDraft=this.value" onkeydown="handleChatComposerKeydown(event)"
+                class="flex-1 resize-none rounded-lg border border-[#d6d3d1] px-3 py-2 text-sm text-[#1c1917] placeholder:text-[#78716c] focus:border-[#0d9488] focus:outline-none">${escChatHtml(state.chatDraft)}</textarea>
+              <button type="submit"
+                class="rounded-lg bg-[#0f766e] hover:bg-[#115e59] px-4 py-2 text-sm font-bold text-white border-0 cursor-pointer self-stretch flex items-center">
+                Send
+              </button>
+            </div>
+            <p class="mt-1.5 text-[11px] text-[#78716c]">Never invents figures. Cite only meetings returned for this scope.</p>
+          </form>
+        </div>
+
+        <!-- Desktop Right Sidebar (matches MeetingChatSidebar.tsx) -->
+        <aside class="chat-sidebar-desktop w-48 shrink-0 flex flex-col border-l border-[#e7e5e4] bg-[#fafaf9] min-h-0">
+          <div class="p-3 border-b border-[#e7e5e4] space-y-2">
+            <div>
+              <h2 class="text-sm font-bold text-[#1c1917]">Ask meetings</h2>
+              <p class="text-[11px] text-[#57534e] truncate">${escChatHtml(scopeLabel)}</p>
+            </div>
+            ${scopeToggleHtml}
+            <button type="button" onclick="startNewChatThread()"
+              class="w-full rounded-lg bg-[#0f766e] hover:bg-[#115e59] px-3 py-1.5 text-xs font-bold text-white border-0 cursor-pointer transition">
+              + New chat
+            </button>
+          </div>
+          <div class="flex-1 overflow-y-auto p-2 space-y-0.5 min-h-0">
+            <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#78716c]">Recent</div>
+            ${renderChatThreadsListHtml()}
+          </div>
+          <div class="p-3 border-t border-[#e7e5e4] text-[11px] text-[#57534e] leading-snug">
+            Answers use meeting summaries. Quotes load transcript cues only when you ask.
+          </div>
+        </aside>
+      </div>`;
+  }
+
+  function renderChatContactModal() {
+    const panel = document.getElementById('chat-contact-panel');
+    if (!panel || !state.chatContactOpen) return;
+
+    // Match live MeetingChat.tsx panel width: slightly wider when signed-in chat + sidebar is open
+    const isSignedInChat = Boolean(state.user && state.chatPanelMode === 'main');
+    panel.style.maxWidth = isSignedInChat ? '680px' : '576px';
+
+    let bodyHtml = '';
+    if (state.chatPanelMode === 'contact') {
+      bodyHtml = renderChatContactFormBody();
+    } else if (state.chatPanelMode === 'corrections') {
+      bodyHtml = renderChatCorrectionsBody();
+    } else if (!state.user) {
+      bodyHtml = renderChatSignedOutBody();
+    } else {
+      bodyHtml = renderChatSignedInBody();
+    }
+
+    panel.innerHTML = `
+      <!-- Top bar: exact copy & controls from live MeetingChat.tsx -->
+      <div class="flex items-center justify-between gap-2.5 border-b border-[#e7e5e4] bg-[#fafaf9] px-4 py-2.5 shrink-0">
+        <p class="text-xs text-[#44403c] m-0 leading-snug">
+          The chat answers from meeting records. Need a person, or have feedback?
+        </p>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="setChatPanelMode('contact')"
+            class="rounded-md border px-2.5 py-1 text-xs font-bold transition cursor-pointer ${state.chatPanelMode === 'contact' ? 'border-[#0d9488] bg-[#f0fdfa] text-[#0f766e]' : 'border-[#d6d3d1] bg-white text-[#1c1917] hover:bg-[#f5f5f4]'}">
+            Contact us
+          </button>
+          <button type="button" onclick="closeChatContactModal()" aria-label="Close chat and contact"
+            class="w-7 h-7 rounded-md hover:bg-[#e7e5e4] flex items-center justify-center text-[#57534e] hover:text-[#1c1917] font-bold bg-transparent border-0 cursor-pointer">
+            ✕
+          </button>
+        </div>
+      </div>
+      ${bodyHtml}`;
   }
 
   /* =========================
@@ -10593,7 +11651,7 @@
 
         <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
           <button type="button" onclick="closeAuthModal();state.profileMenuOpen=false;renderAuthControls();openMissionModal()" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Our mission</button>
-          <button type="button" onclick="showToast('Chat & Contact · support@getcommunityone.org')" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Chat &amp; Contact</button>
+          <button type="button" onclick="openChatContactModal()" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Chat &amp; Contact</button>
           <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
           <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
           <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
@@ -10623,7 +11681,7 @@
         <div class="max-w-[1280px] mx-auto px-5 py-6 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <button type="button" onclick="showToast('Chat & Contact · support@getcommunityone.org')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Chat &amp; Contact</button>
+              <button type="button" onclick="openChatContactModal()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Chat &amp; Contact</button>
               <button type="button" onclick="openSaidPage()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">What people say</button>
               <button type="button" onclick="openMissionModal()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Our mission</button>
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
@@ -10668,7 +11726,7 @@
 
         <div class="mt-3.5 pt-3.5 border-t border-[#24201d] flex flex-wrap items-center justify-between gap-3 text-[12px]">
           <nav aria-label="Reels footer navigation" class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            <button type="button" onclick="showToast('Chat & Contact · support@getcommunityone.org')" class="font-semibold text-[#a8a29e] hover:text-[#5eead4] hover:underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer transition">Chat &amp; Contact</button>
+            <button type="button" onclick="openChatContactModal()" class="font-semibold text-[#a8a29e] hover:text-[#5eead4] hover:underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer transition">Chat &amp; Contact</button>
             <button type="button" onclick="openMissionModal()" class="font-semibold text-[#a8a29e] hover:text-[#5eead4] hover:underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer transition">Our mission</button>
             <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" class="font-semibold text-[#a8a29e] hover:text-[#5eead4] hover:underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer transition">Privacy Policy</button>
             <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" class="font-semibold text-[#a8a29e] hover:text-[#5eead4] hover:underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer transition">Terms of Service</button>
@@ -10686,6 +11744,13 @@
   ========================= */
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (state.chatContactOpen) {
+        const t = e.target;
+        const inChatInput = t && t.closest && t.closest('#chat-contact-modal') && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT');
+        if (inChatInput && (t.value || '').trim().length > 0) return;
+        closeChatContactModal();
+        return;
+      }
       closeRecordModal();
       closeTaxModal();
       closeTownPicker();
@@ -11632,6 +12697,7 @@
     else if (state.view === 'mission') root.innerHTML = renderMissionView();
     else if (state.view === 'said') root.innerHTML = renderSaidView();
     renderMobileStickyCtaBar();
+    if (state.chatContactOpen) renderChatContactModal();
   }
 
   function applyHashRoute(isInit = false) {
@@ -11640,6 +12706,17 @@
       if (!isInit && state.view !== 'feed') {
         state.view = 'feed';
         renderAll();
+      }
+      return;
+    }
+    if (raw === 'chat' || raw === 'contact' || raw === 'corrections') {
+      const mode = raw === 'chat' ? 'main' : raw;
+      if (isInit) {
+        state.chatContactOpen = true;
+        state.chatPanelMode = mode;
+        setTimeout(() => openChatContactModal(mode), 0);
+      } else {
+        openChatContactModal(mode);
       }
       return;
     }
