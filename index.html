@@ -2,11 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" type="image/svg+xml" href="./communityone_logo.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>CommunityOne Navigator — Feed + Reels</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town broadsheet, and Maps explorer with official Brand Kit styling." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="./communityone_logo.svg" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Merriweather:wght@700;800&family=Inter:wght@700&display=swap">
   <script src="./tailwindcss.min.js"></script>
@@ -469,7 +468,7 @@
     body.phone-preview .app-viewport {
       max-width: 390px;
       height: calc(100vh - 36px);
-      min-height: 680px;
+      min-height: min(680px, calc(100vh - 36px));
       max-height: 844px;
       margin: 18px auto;
       border-radius: 34px;
@@ -487,7 +486,7 @@
       bottom: 14px;
       z-index: 60;
     }
-    @media (max-width: 767px) {
+    @media (max-width: 767px), (max-width: 932px) and (max-height: 500px) {
       #preview-dock {
         display: none !important;
       }
@@ -517,6 +516,8 @@
     body.phone-preview #mobile-bottom-nav {
       position: relative !important;
       flex-shrink: 0;
+      width: 100%;
+      z-index: 90;
     }
 
     /* Responsive + Phone-Preview Mode Overrides */
@@ -567,7 +568,50 @@
       }
     }
 
-    @media (max-width: 767px) {
+    @media (max-width: 767px), (max-width: 932px) and (max-height: 500px) {
+      html, body {
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .app-viewport {
+        height: 100%;
+        height: 100dvh;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        position: relative;
+      }
+      #app-header {
+        position: relative !important;
+        top: 0 !important;
+        flex-shrink: 0;
+        z-index: 40;
+      }
+      #view-root {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+      }
+      #mobile-bottom-nav {
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        flex-shrink: 0;
+        width: 100%;
+        z-index: 90;
+        background: #ffffff;
+        border-top: 1px solid #e7e5e4;
+        min-height: calc(56px + env(safe-area-inset-bottom, 0px));
+        height: auto !important;
+        padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+      }
       .desktop-only { display: none !important; }
       .mobile-only { display: flex !important; }
       .desktop-block { display: none !important; }
@@ -586,7 +630,25 @@
         columns: 1 !important;
       }
       .app-content-pad {
-        padding-bottom: 84px !important;
+        padding-bottom: 24px !important;
+      }
+      .reels-stage-wrap {
+        padding: 0 !important;
+        background: #0c0a09 !important;
+        min-height: 100% !important;
+        height: 100% !important;
+      }
+      .reels-layout {
+        height: 100% !important;
+        padding-bottom: 0 !important;
+      }
+      .reels-card-shell {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        max-height: none !important;
+        border-radius: 0 !important;
+        border: 0 !important;
       }
     }
 
@@ -2192,7 +2254,7 @@
 
   function setView(v, opts = {}) {
     state.view = v;
-    if (v !== 'mission' && window.location.hash === '#mission') {
+    if (v !== 'mission' && v !== 'meeting' && window.location.hash) {
       try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
     }
     if (opts.reelIndex !== undefined) {
@@ -2207,8 +2269,9 @@
       state.searchQuery = opts.searchQuery;
       syncSearchInputs();
     }
-    document.getElementById('view-root')?.scrollTo({ top: 0, behavior: 'smooth' });
-    document.getElementById('app-viewport').scrollTo({ top: 0, behavior: 'smooth' });
+    const vr = document.getElementById('view-root');
+    if (vr) vr.scrollTop = 0;
+    document.getElementById('app-viewport')?.scrollTo({ top: 0, behavior: 'smooth' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
     renderAll();
   }
@@ -2773,6 +2836,8 @@
     if (window.location.hash !== '#mission') {
       try { history.pushState(null, '', '#mission'); } catch (_) { window.location.hash = 'mission'; }
     }
+    const vr = document.getElementById('view-root');
+    if (vr) vr.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'instant' });
     renderAll();
   }
@@ -2782,6 +2847,8 @@
     if (window.location.hash === '#mission') {
       try { history.pushState(null, '', window.location.pathname + window.location.search); } catch (_) { window.location.hash = ''; }
     }
+    const vr = document.getElementById('view-root');
+    if (vr) vr.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'instant' });
     renderAll();
   }
@@ -2968,12 +3035,12 @@
             </div>` : ''}
 
           <!-- Prominent Verified Official Source & Date Provenance Bar (44px comfortable tap target) -->
-          <button type="button" onclick="openMeetingDetail('${p.id}','summary')" class="mt-3 w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#99f6e4] flex flex-wrap items-center justify-between gap-2 transition cursor-pointer">
+          <button type="button" onclick="openMeetingDetail('${p.id}','timeline')" class="mt-3 w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#99f6e4] flex flex-wrap items-center justify-between gap-2 transition cursor-pointer">
             <span class="text-xs text-[#44403c] flex items-center gap-1.5 min-w-0">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" class="shrink-0" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
               <span class="truncate"><strong class="text-[#1c1917]">Official source:</strong> ${p.source} · ${p.when}</span>
             </span>
-            <span class="text-xs font-bold text-[#0f766e] shrink-0">Meeting details →</span>
+            <span class="text-xs font-bold text-[#0f766e] shrink-0">Heatmap &amp; timeline →</span>
           </button>
 
           <!-- Contextual Follow Controls (40px comfortable tap targets; avoid repeating active town Follow button) -->
@@ -4907,7 +4974,7 @@
     renderAll();
   }
 
-  function openMeetingDetail(postId, tab = 'timeline') {
+  function openMeetingDetail(postId, tab = 'timeline', opts = {}) {
     const p = POSTS.find(x => x.id === postId) || POSTS[0];
     if (!p) return;
     if (state.view !== 'meeting') {
@@ -4924,6 +4991,12 @@
     state.meetingSpeakerFilter = 'All';
     state.meetingMentionIdx = 0;
     state.view = 'meeting';
+    const targetHash = '#meeting/' + p.id;
+    if (!opts.skipHash && window.location.hash !== targetHash) {
+      try { history.pushState(null, '', targetHash); } catch (_) { window.location.hash = targetHash; }
+    }
+    const vr = document.getElementById('view-root');
+    if (vr) vr.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'instant' });
     renderAll();
   }
@@ -4931,6 +5004,11 @@
   function exitMeetingDetail() {
     state.meetingSupercutOn = false;
     state.view = state.meetingReturnView || 'feed';
+    if (window.location.hash.startsWith('#meeting') || window.location.hash === '#heatmap') {
+      try { history.pushState(null, '', window.location.pathname + window.location.search); } catch (_) { window.location.hash = ''; }
+    }
+    const vr = document.getElementById('view-root');
+    if (vr) vr.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'instant' });
     renderAll();
   }
@@ -6661,18 +6739,42 @@
     else if (state.view === 'mission') root.innerHTML = renderMissionView();
   }
 
-  window.addEventListener('hashchange', () => {
-    if (window.location.hash === '#mission' && state.view !== 'mission') {
-      openMissionPage();
-    } else if (window.location.hash !== '#mission' && state.view === 'mission') {
-      state.view = state.missionReturnView || 'feed';
-      renderAll();
+  function applyHashRoute(isInit = false) {
+    const raw = (window.location.hash || '').replace(/^#/, '').trim();
+    if (!raw || raw === 'feed') {
+      if (!isInit && state.view !== 'feed') {
+        state.view = 'feed';
+        renderAll();
+      }
+      return;
     }
-  });
-
-  if (window.location.hash === '#mission') {
-    state.view = 'mission';
+    if (raw === 'mission') {
+      state.view = 'mission';
+      if (!isInit) renderAll();
+      return;
+    }
+    if (raw === 'heatmap' || raw === 'meeting' || raw.startsWith('meeting/')) {
+      const id = raw.startsWith('meeting/') ? raw.slice('meeting/'.length) : 'goochland';
+      const match = POSTS.find(x => x.id === id) || POSTS.find(x => x.id === 'goochland') || POSTS[0];
+      if (match) {
+        if (isInit) {
+          state.meetingId = match.id;
+          state.meetingTab = 'timeline';
+          state.view = 'meeting';
+        } else {
+          openMeetingDetail(match.id, 'timeline', { skipHash: true });
+        }
+      }
+      return;
+    }
+    if (raw === 'reels' || raw === 'town' || raw === 'maps') {
+      state.view = raw;
+      if (!isInit) renderAll();
+    }
   }
+
+  window.addEventListener('hashchange', () => applyHashRoute(false));
+  applyHashRoute(true);
   renderAll();
   startPlaybackTicker();
 </script>
