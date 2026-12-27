@@ -2025,6 +2025,13 @@
     meetingTranscriptQuery: '',
     meetingFilters: { state: 'All', topic: 'All', outcome: 'All', q: '' },
     meetingOverlays: { stances: true, summary: true, transcripts: true, documents: true },
+    meetingSupercutOn: false,
+    meetingSupercutIdx: 0,
+    meetingZoom: 'full',       // 'full' | 'debate' | 'votes'
+    meetingShowAllNotes: false,
+    meetingActiveMomentId: null,
+    meetingSpeakerFilter: 'All',
+    meetingMentionIdx: 0,
     // Modal state
     recordPostId: null,
     recordTab: 'overview',
@@ -2060,7 +2067,28 @@
       state.playTick += 1;
       if ((state.view === 'feed' || state.view === 'meeting') && state.playingPostId) {
         const cur = getPostPct(state.playingPostId);
-        state.postProgress[state.playingPostId] = cur >= 98 ? 4 : Math.min(100, cur + 8);
+        if (state.view === 'meeting' && state.meetingSupercutOn) {
+          const p = POSTS.find(x => x.id === state.playingPostId);
+          if (p && typeof getMeetingTimelineData === 'function') {
+            const tl = getMeetingTimelineData(p);
+            const clip = tl.reels[state.meetingSupercutIdx % tl.reels.length];
+            if (clip) {
+              const nextPct = cur + 2.4;
+              if (nextPct >= clip.endPct) {
+                state.meetingSupercutIdx = (state.meetingSupercutIdx + 1) % tl.reels.length;
+                const nextClip = tl.reels[state.meetingSupercutIdx];
+                state.postProgress[state.playingPostId] = nextClip.startPct;
+                state.meetingActiveMomentId = nextClip.momentId;
+                renderAll();
+                return;
+              } else {
+                state.postProgress[state.playingPostId] = nextPct;
+              }
+            }
+          }
+        } else {
+          state.postProgress[state.playingPostId] = cur >= 98 ? 4 : Math.min(100, cur + 5);
+        }
         updateLiveFeedCaption();
       }
       if (state.view === 'reels' && state.reelPlaying) {
@@ -4879,21 +4907,29 @@
     renderAll();
   }
 
-  function openMeetingDetail(postId, tab = 'summary') {
+  function openMeetingDetail(postId, tab = 'timeline') {
     const p = POSTS.find(x => x.id === postId) || POSTS[0];
     if (!p) return;
     if (state.view !== 'meeting') {
       state.meetingReturnView = state.view;
     }
     state.meetingId = p.id;
-    state.meetingTab = tab;
+    state.meetingTab = tab === 'summary' ? 'timeline' : tab;
     state.meetingTranscriptQuery = '';
+    state.meetingSupercutOn = false;
+    state.meetingSupercutIdx = 0;
+    state.meetingZoom = 'full';
+    state.meetingShowAllNotes = false;
+    state.meetingActiveMomentId = 'm-brief';
+    state.meetingSpeakerFilter = 'All';
+    state.meetingMentionIdx = 0;
     state.view = 'meeting';
     window.scrollTo({ top: 0, behavior: 'instant' });
     renderAll();
   }
 
   function exitMeetingDetail() {
+    state.meetingSupercutOn = false;
     state.view = state.meetingReturnView || 'feed';
     window.scrollTo({ top: 0, behavior: 'instant' });
     renderAll();
@@ -5108,6 +5144,215 @@
       </section>`;
   }
 
+  /* =========================
+     SMART MEETING TIMELINE, HEATMAP SCRUBBER, AUTO-REELS SUPERCUT & SPEAKER LENS
+  ========================= */
+  function getMeetingTimelineData(p) {
+    const st = getMeetingStanceStats(p);
+    const sp1 = (p.speakers && p.speakers[0]?.name) || 'Chair';
+    const sp2 = (p.speakers && p.speakers[1]?.name) || 'Councilmember';
+    const spNo = (p.speakers && p.speakers.find(s => s.vote.toLowerCase().includes('no'))?.name) || sp2;
+    const t0 = (p.transcript && p.transcript[0]) || { t: '18:10', speaker: sp1, text: p.summary };
+    const t1 = (p.transcript && p.transcript[1]) || t0;
+    const tLast = (p.transcript && p.transcript[p.transcript.length - 1]) || t1;
+
+    // 48-bucket 60-minute activity & debate intensity waveform (low during procedural intro, spikes on public comment & vote)
+    const baseWave = [
+      12,14,10,8,9,11,16,14,18,22,
+      28,36,44,48,38,46,58,64,78,86,
+      92,84,76,94,88,72,62,54,68,82,
+      96,88,74,60,52,66,78,90,82,64,
+      54,72,88,95,84,68,42,24
+    ];
+    const seed = p.id.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    const heatmap = baseWave.map((v, i) => Math.max(8, Math.min(100, v + (((seed + i * 17) % 15) - 7))));
+
+    const moments = [
+      {
+        id: 'm-proc', lane: 'agenda', label: 'Roll call & consent agenda', shortLabel: 'Procedural',
+        startMin: 0, endMin: 11, startPct: 1, endPct: 18, time: '00:00–11:00',
+        speaker: 'City Clerk', kind: 'procedural', tone: 'muted', color: '#9ca3af',
+        quote: 'Pledge of allegiance, roll call, and approval of prior session minutes (auto-skipped in Highlights mode).'
+      },
+      {
+        id: 'm-brief', lane: 'agenda', label: `Staff briefing: ${p.topic}`, shortLabel: 'Briefing',
+        startMin: 14, endMin: 22, startPct: 23, endPct: 37, time: t0.t || '14:20',
+        speaker: t0.speaker, kind: 'briefing', tone: 'teal', color: '#0f766e',
+        quote: t0.text
+      },
+      {
+        id: 'm-off-1', lane: 'officials', label: `${sp1} introduces motion`, shortLabel: sp1.split(' ').slice(-1)[0],
+        startMin: 20, endMin: 27, startPct: 33, endPct: 45, time: '20:40',
+        speaker: sp1, kind: 'official', tone: 'teal', color: '#0f766e',
+        quote: `${sp1} outlines the proposed ${p.topic.toLowerCase()} terms and responds to initial committee questions.`
+      },
+      {
+        id: 'm-pub-against', lane: 'public', label: `Public testimony (${st.againstCount} opposed)`, shortLabel: `${st.againstCount} Against`,
+        startMin: 25, endMin: 36, startPct: 42, endPct: 60, time: '28:15',
+        speaker: 'Residents (Public Comment)', kind: 'public_against', tone: 'against', color: '#B91C1C',
+        quote: p.eyebrow || `Residents raise neighborhood impact, transparency, and oversight concerns during open public comment.`
+      },
+      {
+        id: 'm-pub-for', lane: 'public', label: `Supporting testimony (${st.forCount} for)`, shortLabel: `${st.forCount} For`,
+        startMin: 36, endMin: 42, startPct: 60, endPct: 70, time: '36:50',
+        speaker: 'Community Speakers', kind: 'public_for', tone: 'for', color: '#15803D',
+        quote: `Supporters cite regional investment, service reliability, and measurable local upgrades tied to ${p.topic.toLowerCase()}.`
+      },
+      {
+        id: 'm-money', lane: 'money', label: 'Fiscal & contract breakdown', shortLabel: '$ Fiscal',
+        startMin: 32, endMin: 40, startPct: 53, endPct: 66, time: '34:10',
+        speaker: 'Finance & Staff', kind: 'fiscal', tone: 'amber', color: '#b45309',
+        quote: p.fiscalNote || 'Staff reviews budget allocations, long-term utility/tax impact, and compliance terms.'
+      },
+      {
+        id: 'm-off-2', lane: 'officials', label: `${spNo} debate & rebuttal`, shortLabel: spNo.split(' ').slice(-1)[0],
+        startMin: 43, endMin: 50, startPct: 71, endPct: 83, time: t1.t || '44:15',
+        speaker: spNo, kind: 'official', tone: p.split ? 'amber' : 'teal', color: p.split ? '#b45309' : '#0f766e',
+        quote: t1.text
+      },
+      {
+        id: 'm-doc', lane: 'money', label: 'Agenda packet & amendment filed', shortLabel: 'Doc PDF',
+        startMin: 48, endMin: 53, startPct: 80, endPct: 88, time: '48:45',
+        speaker: 'Clerk Archive', kind: 'doc', tone: 'plum', color: '#7E57C2',
+        quote: `Verified primary source (${p.source}) with full roll-call sheet attached to official minutes.`
+      },
+      {
+        id: 'm-vote', lane: 'agenda', label: `Final roll-call: ${p.outcome}`, shortLabel: p.outcome,
+        startMin: 52, endMin: 58, startPct: 86, endPct: 97, time: tLast.t || '54:12',
+        speaker: tLast.speaker, kind: 'vote',
+        tone: p.outcomeTone === 'rejected' ? 'against' : p.split ? 'amber' : 'for',
+        color: p.outcomeTone === 'rejected' ? '#B91C1C' : p.split ? '#b45309' : '#15803D',
+        quote: tLast.text
+      }
+    ];
+
+    const reels = [
+      {
+        id: `${p.id}-auto-1`, momentId: 'm-brief', kind: 'Briefing & Hook', duration: '0:32',
+        startPct: 24, endPct: 35, range: '14:20–14:52', tone: 'approved',
+        title: `What ${p.body} is deciding on ${p.topic.toLowerCase()}`,
+        speaker: t0.speaker, quote: t0.text
+      },
+      {
+        id: `${p.id}-auto-2`, momentId: 'm-pub-against', kind: 'Public Comment Clash', duration: '0:44',
+        startPct: 44, endPct: 58, range: '28:15–28:59', tone: st.againstCount > st.forCount ? 'rejected' : 'split',
+        title: `${st.againstCount} residents push back vs ${st.forCount} in favor`,
+        speaker: 'Residents (Public Comment)', quote: p.eyebrow || t1.text
+      },
+      {
+        id: `${p.id}-auto-3`, momentId: 'm-money', kind: 'Follow the Money', duration: '0:28',
+        startPct: 54, endPct: 64, range: '34:10–34:38', tone: 'split',
+        title: 'Budget, rate & contract impact explained',
+        speaker: 'Finance & Staff', quote: p.fiscalNote || p.summary
+      },
+      {
+        id: `${p.id}-auto-4`, momentId: 'm-vote', kind: 'Final Roll-Call Vote', duration: '0:31',
+        startPct: 87, endPct: 96, range: '54:12–54:43', tone: p.outcomeTone === 'rejected' ? 'rejected' : p.split ? 'split' : 'approved',
+        title: `The final tally: ${p.outcome} (${p.yesVotes}–${p.noVotes})`,
+        speaker: tLast.speaker, quote: tLast.text
+      }
+    ];
+
+    // Speaker & Topic Cluster Lens nodes (inspired by ReGraph / Kronograph linked speaker clusters)
+    const actors = [
+      { id: sp1, role: p.speakers?.[0]?.role || 'Sponsor', vote: p.speakers?.[0]?.vote || 'Yes', color: '#0f766e', momentIds: ['m-brief', 'm-off-1', 'm-vote'], relation: 'Introduced motion & voted with majority' },
+      { id: spNo, role: p.speakers?.[1]?.role || 'Councilmember', vote: p.speakers?.find(s => s.name === spNo)?.vote || 'Yes', color: p.split ? '#b45309' : '#0f766e', momentIds: ['m-off-2', 'm-vote'], relation: p.split ? 'Challenged terms during debate' : 'Spoke in chamber debate' },
+      { id: 'Residents (Public Comment)', role: `${st.forCount + st.againstCount + st.noSideCount} speakers`, vote: st.againstCount > st.forCount ? 'Mostly opposed' : 'Mixed / supportive', color: st.againstCount > st.forCount ? '#B91C1C' : '#15803D', momentIds: ['m-pub-against', 'm-pub-for'], relation: st.disagreement ? 'Majority opposed official vote' : 'Testified during open hearing' },
+      { id: 'Finance & Staff', role: 'Budget & Clerk', vote: 'Non-voting', color: '#7E57C2', momentIds: ['m-brief', 'm-money', 'm-doc'], relation: 'Presented fiscal packet & official record' }
+    ];
+
+    return { heatmap, moments, reels, actors, totalHighlightDuration: '2:15' };
+  }
+
+  function toggleMeetingSupercut(postId) {
+    const p = POSTS.find(x => x.id === postId);
+    if (!p) return;
+    const tl = getMeetingTimelineData(p);
+    state.meetingSupercutOn = !state.meetingSupercutOn;
+    if (state.meetingSupercutOn) {
+      state.meetingSupercutIdx = 0;
+      const first = tl.reels[0];
+      state.playingPostId = p.id;
+      state.postProgress[p.id] = first.startPct;
+      state.meetingActiveMomentId = first.momentId;
+      showToast(`Highlights Supercut (${tl.totalHighlightDuration}) · skipping procedural dead air`);
+    } else {
+      showToast('Switched back to full 60-minute meeting playback');
+    }
+    renderAll();
+  }
+
+  function playMeetingSupercutReel(postId, idx) {
+    const p = POSTS.find(x => x.id === postId);
+    if (!p) return;
+    const tl = getMeetingTimelineData(p);
+    const clip = tl.reels[idx] || tl.reels[0];
+    state.meetingSupercutOn = true;
+    state.meetingSupercutIdx = idx;
+    state.playingPostId = p.id;
+    state.postProgress[p.id] = clip.startPct;
+    state.meetingActiveMomentId = clip.momentId;
+    showToast(`Playing Highlight ${idx + 1}/${tl.reels.length}: ${clip.kind} (${clip.range})`);
+    renderAll();
+  }
+
+  function jumpMeetingMoment(postId, momentId) {
+    const p = POSTS.find(x => x.id === postId);
+    if (!p) return;
+    const tl = getMeetingTimelineData(p);
+    const m = tl.moments.find(x => x.id === momentId);
+    if (!m) return;
+    state.meetingSupercutOn = false;
+    state.meetingActiveMomentId = m.id;
+    state.playingPostId = p.id;
+    state.postProgress[p.id] = Math.min(97, m.startPct + 2);
+    showToast(`Jumped to ${m.time} · ${m.label}`);
+    renderAll();
+  }
+
+  function seekMeetingHeatmap(postId, pct) {
+    const p = POSTS.find(x => x.id === postId);
+    if (!p) return;
+    const tl = getMeetingTimelineData(p);
+    state.meetingSupercutOn = false;
+    state.playingPostId = p.id;
+    state.postProgress[p.id] = pct;
+    const nearest = tl.moments.reduce((best, m) => Math.abs((m.startPct + m.endPct) / 2 - pct) < Math.abs((best.startPct + best.endPct) / 2 - pct) ? m : best, tl.moments[0]);
+    if (nearest) state.meetingActiveMomentId = nearest.id;
+    renderAll();
+  }
+
+  function selectMeetingSpeakerLens(postId, actorId) {
+    state.meetingSpeakerFilter = state.meetingSpeakerFilter === actorId ? 'All' : actorId;
+    state.meetingMentionIdx = 0;
+    if (state.meetingSpeakerFilter !== 'All') {
+      const p = POSTS.find(x => x.id === postId);
+      if (p) {
+        const tl = getMeetingTimelineData(p);
+        const act = tl.actors.find(a => a.id === state.meetingSpeakerFilter);
+        if (act && act.momentIds.length) {
+          const m = tl.moments.find(x => x.id === act.momentIds[0]);
+          if (m) {
+            state.meetingActiveMomentId = m.id;
+            state.postProgress[p.id] = m.startPct + 1;
+          }
+        }
+      }
+    }
+    renderAll();
+  }
+
+  function stepSpeakerMention(postId, delta) {
+    const p = POSTS.find(x => x.id === postId);
+    if (!p) return;
+    const tl = getMeetingTimelineData(p);
+    const act = tl.actors.find(a => a.id === state.meetingSpeakerFilter);
+    if (!act || !act.momentIds.length) return;
+    state.meetingMentionIdx = (state.meetingMentionIdx + delta + act.momentIds.length) % act.momentIds.length;
+    const mId = act.momentIds[state.meetingMentionIdx];
+    jumpMeetingMoment(postId, mId);
+  }
+
   function renderMeetingDetailView() {
     const p = POSTS.find(x => x.id === state.meetingId) || POSTS[0];
     const town = TOWNS[p.townId] || TOWNS[state.townId];
@@ -5116,7 +5361,8 @@
     const activeCaption = getCaptionForProgress(p.transcript, pct);
     const isSaved = Boolean(state.savedPosts[p.id]);
     const st = getMeetingStanceStats(p);
-    const tab = state.meetingTab || 'summary';
+    const tl = getMeetingTimelineData(p);
+    const tab = state.meetingTab || 'timeline';
     const tq = (state.meetingTranscriptQuery || '').trim().toLowerCase();
     const filteredTranscript = (p.transcript || []).filter(line => !tq || (line.speaker + ' ' + line.text + ' ' + line.t).toLowerCase().includes(tq));
     const relatedReels = REELS.filter(r => r.postId === p.id || r.townId === p.townId).slice(0, 4);
@@ -5125,7 +5371,27 @@
       : state.meetingReturnView === 'reels' ? 'Back to Reels'
       : state.searchScope === 'Meetings' ? 'Back to Meetings' : 'Back to Feed';
 
+    const activeMoment = tl.moments.find(m => m.id === state.meetingActiveMomentId) || tl.moments[1];
+    const activeSupercutReel = tl.reels[state.meetingSupercutIdx % tl.reels.length];
+    const activeActor = state.meetingSpeakerFilter !== 'All' ? tl.actors.find(a => a.id === state.meetingSpeakerFilter) : null;
+
+    // Zoom window mapping for multi-lane timeline
+    const zMin = state.meetingZoom === 'debate' ? 20 : state.meetingZoom === 'votes' ? 45 : 0;
+    const zMax = state.meetingZoom === 'debate' ? 56 : 60;
+    const zSpan = Math.max(1, zMax - zMin);
+    const mapToZoom = (minVal) => Math.max(0, Math.min(100, ((minVal - zMin) / zSpan) * 100));
+    const playheadMin = (pct / 100) * 60;
+    const playheadZoomPct = mapToZoom(playheadMin);
+
+    const lanes = [
+      { id: 'agenda', label: 'Agenda & Votes', dot: '#0f766e' },
+      { id: 'officials', label: 'Officials', dot: '#1c1917' },
+      { id: 'public', label: 'Public Comment', dot: '#B91C1C' },
+      { id: 'money', label: 'Money & Docs', dot: '#b45309' }
+    ];
+
     const tabs = [
+      { id: 'timeline', label: 'Smart Timeline & Reels' },
       { id: 'summary', label: 'Summary & Decisions' },
       { id: 'transcript', label: `Transcript (${p.transcript.length})` },
       { id: 'stances', label: 'Public Stances' },
@@ -5152,11 +5418,11 @@
         <div class="maps-grid">
           <!-- Main Meeting Details Column -->
           <main class="space-y-4 min-w-0">
-            <!-- Meeting Masthead Card -->
+            <!-- Meeting Masthead + Player + 60-Min Heatmap Scrubber + Highlights Supercut -->
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-6 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2 text-xs">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0f766e] text-white font-bold uppercase tracking-wider text-[10px]">Official Meeting Record</span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0f766e] text-white font-bold uppercase tracking-wider text-[10px]">Official Meeting Record · 60 min</span>
                   <span class="font-mono-civic text-[#57534e]">${p.when}</span>
                   <span class="text-[#78716c]">·</span>
                   <span class="font-bold text-[#0f766e]">${p.topic}</span>
@@ -5176,11 +5442,11 @@
                 <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-black/30 to-black/85" aria-hidden="true"></div>
 
                 <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-1.5 bg-black/70 text-white text-[11px] font-mono-civic px-2.5 py-1 rounded-md border border-white/15">
-                    <span class="w-2 h-2 rounded-full ${isPlaying ? 'bg-[#22c55e]' : 'bg-[#5eead4]'}"></span>
-                    <span>${p.badge}</span>
+                  <span class="inline-flex items-center gap-1.5 bg-black/75 text-white text-[11px] font-mono-civic px-2.5 py-1 rounded-md border border-white/15 truncate">
+                    <span class="w-2 h-2 rounded-full shrink-0 ${state.meetingSupercutOn ? 'bg-[#f59e0b]' : isPlaying ? 'bg-[#22c55e]' : 'bg-[#5eead4]'}"></span>
+                    <span class="truncate">${state.meetingSupercutOn ? `HIGHLIGHTS ${state.meetingSupercutIdx + 1}/${tl.reels.length} · ${activeSupercutReel.kind}` : `${Math.round(playheadMin)}:00 / 60:00 · ${activeMoment.shortLabel}`}</span>
                   </span>
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" onclick="cyclePlaybackSpeed()" class="min-h-[38px] px-2.5 rounded-lg bg-black/75 hover:bg-black border border-white/20 text-xs font-mono-civic font-bold text-[#5eead4] cursor-pointer">${state.playbackSpeed}×</button>
                     <button type="button" onclick="toggleGlobalMute()" class="min-h-[38px] px-2.5 rounded-lg bg-black/75 hover:bg-black border border-white/20 text-xs font-bold text-white cursor-pointer">${state.muted ? '🔇' : '🔊'}</button>
                   </div>
@@ -5194,16 +5460,16 @@
                       : '<svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>'}
                   </span>
                   <span class="hidden sm:inline-block text-xs font-semibold text-white bg-black/70 px-3 py-1 rounded-full border border-white/15">
-                    ${isPlaying ? `Playing ${state.playbackSpeed}× · ${activeCaption.speaker}` : `Play official meeting video (${p.watchTime})`}
+                    ${state.meetingSupercutOn ? `Supercut Reel ${state.meetingSupercutIdx + 1}/${tl.reels.length}: ${activeSupercutReel.title}` : isPlaying ? `Playing ${state.playbackSpeed}× · ${activeCaption.speaker}` : `Play official meeting video (${p.watchTime})`}
                   </span>
                 </button>
 
                 <div class="absolute left-3 right-3 bottom-2.5 z-20 space-y-1.5">
                   <div id="feed-caption-${p.id}" class="bg-black/80 backdrop-blur-sm text-[#f5f5f4] text-[11px] sm:text-xs leading-snug px-2.5 sm:px-3 py-1.5 rounded-lg border border-white/15 line-clamp-2">
-                    <span class="font-mono-civic text-[#5eead4] mr-1">${activeCaption.t}</span>
-                    <strong class="text-white">${activeCaption.speaker}:</strong> ${activeCaption.text}
+                    <span class="font-mono-civic text-[#5eead4] mr-1">${state.meetingSupercutOn ? activeSupercutReel.range.split('–')[0] : activeCaption.t}</span>
+                    <strong class="text-white">${state.meetingSupercutOn ? activeSupercutReel.speaker : activeCaption.speaker}:</strong> ${state.meetingSupercutOn ? activeSupercutReel.quote : activeCaption.text}
                   </div>
-                  <div class="relative h-4 flex items-center">
+                  <div class="relative h-3.5 flex items-center">
                     <div class="w-full h-1.5 bg-white/30 rounded-full overflow-hidden pointer-events-none">
                       <div id="feed-bar-${p.id}" class="h-full bg-[#14b8a6] rounded-full transition-all duration-150" style="width:${pct}%"></div>
                     </div>
@@ -5214,16 +5480,76 @@
                 </div>
               </div>
 
-              <!-- Clickable Meeting Chapters -->
-              ${p.chapters && p.chapters.length ? `
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Jump to moment:</span>
-                  ${p.chapters.map(ch => `
-                    <button type="button" onclick="jumpPostChapter('${p.id}',${ch.pct},'${ch.label.replace(/'/g, "\\'")}','${ch.time}')"
-                      class="min-h-[40px] px-3 rounded-full bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-xs font-semibold text-[#1c1917] transition cursor-pointer">
-                      <span class="font-mono-civic font-bold text-[#0f766e] mr-1">${ch.time}</span>${ch.label}
-                    </button>`).join('')}
-                </div>` : ''}
+              <!-- LEVEL 1: 60-Minute Activity & Debate Heatmap Scrubber + Highlights Supercut Bar -->
+              <div id="meeting-heatmap-box" class="p-3.5 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">60-Min Debate &amp; Vote Heatmap</div>
+                    <div class="text-xs text-[#57534e]">Taller peaks = public comment clashes &amp; votes. Click any peak to jump instantly.</div>
+                  </div>
+                  <button type="button" onclick="toggleMeetingSupercut('${p.id}')"
+                    class="min-h-[42px] px-4 rounded-full text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${state.meetingSupercutOn ? 'bg-[#1c1917] text-[#5eead4] border-[#1c1917]' : 'bg-[#0f766e] hover:bg-[#115e59] text-white border-[#0f766e]'}">
+                    <span>${state.meetingSupercutOn ? '⏸ Playing Highlights (' + (state.meetingSupercutIdx + 1) + '/' + tl.reels.length + ')' : '▶ Watch Highlights Only (' + tl.totalHighlightDuration + ')'}</span>
+                  </button>
+                </div>
+
+                ${state.meetingSupercutOn ? `
+                  <div class="p-2.5 rounded-xl bg-[#1c1917] text-white flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <span class="font-bold text-[#5eead4]">Auto-Reels Supercut active:</span>
+                      <span class="text-[#e7e5e4]"> skipping 57+ min of procedural roll call &amp; silence — playing 4 key clips back-to-back.</span>
+                    </div>
+                    <button type="button" onclick="toggleMeetingSupercut('${p.id}')" class="min-h-[36px] px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold border border-white/15 cursor-pointer shrink-0">
+                      Watch full context
+                    </button>
+                  </div>` : ''}
+
+                <!-- Interactive Sparkline Heatmap + Highlight Bands + Event Markers -->
+                <div class="relative pt-1 pb-5 select-none" aria-label="Interactive 60-minute meeting activity heatmap">
+                  <!-- Highlighted Supercut Reel Bands -->
+                  <div class="absolute inset-x-0 top-1 bottom-5 pointer-events-none">
+                    ${tl.reels.map((r, ri) => `
+                      <div style="left:${r.startPct}%;width:${Math.max(4, r.endPct - r.startPct)}%"
+                        class="absolute top-0 bottom-0 rounded-sm transition ${state.meetingSupercutOn && state.meetingSupercutIdx === ri ? 'bg-[#0d9488]/30 border-x border-[#0f766e]' : 'bg-[#0d9488]/10'}"></div>`).join('')}
+                    <!-- Playhead indicator -->
+                    <div style="left:${pct}%" class="absolute top-0 bottom-0 w-0.5 bg-[#1c1917] z-20">
+                      <div class="w-2.5 h-2.5 -ml-[4px] -mt-1 rounded-full bg-[#0f766e] border-2 border-white shadow"></div>
+                    </div>
+                  </div>
+
+                  <!-- Clickable 48-bar Activity Waveform -->
+                  <div class="relative z-10 h-14 flex items-end gap-[2px] cursor-pointer">
+                    ${tl.heatmap.map((val, idx) => {
+                      const barPct = Math.round(((idx + 0.5) / tl.heatmap.length) * 100);
+                      const inProcedural = barPct < 19;
+                      const isPeak = val >= 78;
+                      const isPlayed = barPct <= pct;
+                      const barColor = inProcedural ? '#d6d3d1'
+                        : isPeak ? (st.againstCount > st.forCount && barPct > 40 && barPct < 62 ? '#B91C1C' : '#0f766e')
+                        : isPlayed ? '#14b8a6' : '#99f6e4';
+                      return `<button type="button" onclick="seekMeetingHeatmap('${p.id}',${barPct})" aria-label="Jump to minute ${Math.round((barPct / 100) * 60)}" title="Jump to ${Math.round((barPct / 100) * 60)}:00" class="flex-1 h-full flex items-end bg-transparent border-0 p-0 cursor-pointer group"><span style="height:${val}%;background:${barColor}" class="w-full rounded-t-[2px] transition group-hover:opacity-75"></span></button>`;
+                    }).join('')}
+                  </div>
+
+                  <!-- Key Event Pins & Time Labels -->
+                  <div class="relative h-5 mt-1 flex items-center justify-between text-[10px] font-mono-civic text-[#78716c]">
+                    <span>0:00</span>
+                    <span>15:00</span>
+                    <span>30:00</span>
+                    <span>45:00</span>
+                    <span>60:00</span>
+                  </div>
+                </div>
+
+                <!-- Intent-Based Smart Jump Pills ("Skip the Boring Parts") -->
+                <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#e7e5e4]">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e] mr-1">Smart jump:</span>
+                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-brief')" class="min-h-[40px] px-3 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-xs font-bold text-[#0f766e] cursor-pointer">Skip procedural →</button>
+                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-pub-against')" class="min-h-[40px] px-3 rounded-full bg-white hover:bg-[#fef2f2] border border-[#d6d3d1] hover:border-[#B91C1C] text-xs font-bold text-[#1c1917] cursor-pointer">Public comment (${st.forCount + st.againstCount})</button>
+                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-money')" class="min-h-[40px] px-3 rounded-full bg-white hover:bg-[#fffbeb] border border-[#d6d3d1] hover:border-[#b45309] text-xs font-bold text-[#1c1917] cursor-pointer">$ Dollar figures</button>
+                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-vote')" class="min-h-[40px] px-3 rounded-full bg-white hover:bg-[#f0fdf4] border border-[#d6d3d1] hover:border-[#15803D] text-xs font-bold text-[#1c1917] cursor-pointer">Final vote (${p.yesVotes}–${p.noVotes})</button>
+                </div>
+              </div>
             </section>
 
             <!-- Meeting Details Tabbed Content -->
@@ -5239,8 +5565,173 @@
                 }).join('')}
               </div>
 
-              <div class="p-4 sm:p-6 space-y-5">
-                ${tab === 'summary' ? `
+              <div class="p-4 sm:p-6 space-y-6">
+                ${tab === 'timeline' ? `
+                  <!-- LEVEL 2: MULTI-LANE ANNOTATED TIMELINE + SPEAKER CLUSTER LENS + AUTO-REELS -->
+                  <div class="space-y-5">
+                    <!-- Zoom & Annotation Controls -->
+                    <div class="flex flex-wrap items-center justify-between gap-2.5">
+                      <div class="inline-flex items-center p-1 gap-1 rounded-full bg-[#eef1f5] border border-[#c9d1dc]" role="group" aria-label="Timeline zoom">
+                        ${[
+                          { id: 'full', label: 'Full 60 min' },
+                          { id: 'debate', label: 'Debate peak (20–56m)' },
+                          { id: 'votes', label: 'Final vote (45–60m)' }
+                        ].map(z => {
+                          const on = state.meetingZoom === z.id;
+                          return `<button type="button" onclick="state.meetingZoom='${z.id}';renderAll()" class="min-h-[38px] px-3 rounded-full text-xs font-bold border-0 cursor-pointer transition ${on ? 'bg-[#354F52] text-white' : 'bg-transparent text-[#1f2937] hover:bg-white/70'}">${z.label}</button>`;
+                        }).join('')}
+                      </div>
+
+                      <button type="button" aria-pressed="${state.meetingShowAllNotes}" onclick="state.meetingShowAllNotes=!state.meetingShowAllNotes;renderAll()"
+                        class="min-h-[40px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${state.meetingShowAllNotes ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                        ${state.meetingShowAllNotes ? '✓ Showing all annotations' : 'Show all annotations'}
+                      </button>
+                    </div>
+
+                    <!-- 4-Lane Kronograph-Style Interactive Swimlane Timeline -->
+                    <div class="rounded-2xl border border-[#e7e5e4] bg-[#fafaf9] overflow-hidden">
+                      <div class="overflow-x-auto">
+                        <div class="min-w-[540px] p-4 space-y-3">
+                          <!-- Time Axis Header -->
+                          <div class="grid grid-cols-[120px_1fr] items-center gap-3 text-[11px] font-mono-civic text-[#78716c]">
+                            <span class="font-sans font-bold uppercase tracking-wider text-[10px] text-[#57534e]">Track / Lane</span>
+                            <div class="flex items-center justify-between border-b border-[#e7e5e4] pb-1.5">
+                              <span>${zMin}:00</span>
+                              <span>${Math.round(zMin + zSpan * 0.25)}:00</span>
+                              <span>${Math.round(zMin + zSpan * 0.5)}:00</span>
+                              <span>${Math.round(zMin + zSpan * 0.75)}:00</span>
+                              <span>${zMax}:00</span>
+                            </div>
+                          </div>
+
+                          <!-- 4 Parallel Swimlanes -->
+                          <div class="relative space-y-2.5">
+                            ${lanes.map(ln => {
+                              const laneMoments = tl.moments.filter(m => m.lane === ln.id && m.endMin >= zMin && m.startMin <= zMax);
+                              return `
+                                <div class="grid grid-cols-[120px_1fr] items-center gap-3">
+                                  <div class="flex items-center gap-1.5 text-xs font-bold text-[#1c1917] truncate">
+                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${ln.dot}"></span>
+                                    <span class="truncate">${ln.label}</span>
+                                  </div>
+                                  <div class="relative h-11 rounded-lg bg-white border border-[#e7e5e4] overflow-hidden">
+                                    <!-- Playhead Vertical Line -->
+                                    <div style="left:${playheadZoomPct}%" class="absolute top-0 bottom-0 w-0.5 bg-[#0f766e]/60 pointer-events-none z-10"></div>
+                                    ${laneMoments.map(m => {
+                                      const left = mapToZoom(Math.max(zMin, m.startMin));
+                                      const right = mapToZoom(Math.min(zMax, m.endMin));
+                                      const width = Math.max(9, right - left);
+                                      const isSel = activeMoment && activeMoment.id === m.id;
+                                      const dimmed = activeActor && !activeActor.momentIds.includes(m.id);
+                                      return `
+                                        <button type="button" onclick="jumpMeetingMoment('${p.id}','${m.id}')"
+                                          title="${m.time} · ${m.label}"
+                                          style="left:${left}%;width:${width}%;background:${m.color};opacity:${dimmed ? '0.2' : '1'}"
+                                          class="absolute top-1.5 bottom-1.5 rounded-md px-2 text-left text-[10px] font-bold text-white truncate border-0 cursor-pointer transition hover:brightness-110 ${isSel ? 'ring-2 ring-offset-1 ring-[#1c1917] z-20' : 'z-10'}">
+                                          ${m.shortLabel}
+                                        </button>`;
+                                    }).join('')}
+                                  </div>
+                                </div>`;
+                            }).join('')}
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Anchored Annotation Callout Card(s) -->
+                      <div class="border-t border-[#e7e5e4] bg-white p-4 space-y-3">
+                        ${(state.meetingShowAllNotes ? tl.moments.filter(m => m.kind !== 'procedural') : [activeMoment]).map(m => `
+                          <div class="p-3.5 rounded-xl bg-[#f0fdfa]/75 border border-[#99f6e4] flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="min-w-0 flex-1 space-y-1">
+                              <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                                <span class="font-mono-civic font-bold px-2 py-0.5 rounded text-white" style="background:${m.color}">${m.time}</span>
+                                <span class="font-bold text-[#1c1917]">${m.label}</span>
+                                <span class="text-[#57534e]">· ${m.speaker}</span>
+                              </div>
+                              <p class="text-xs sm:text-sm text-[#1c1917] leading-relaxed">“${m.quote}”</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                              <button type="button" onclick="jumpMeetingMoment('${p.id}','${m.id}')" class="min-h-[40px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">▶ Jump here</button>
+                              <button type="button" onclick="state.meetingTab='transcript';renderAll()" class="min-h-[40px] px-3 rounded-lg bg-white border border-[#99f6e4] text-[#0f766e] text-xs font-bold cursor-pointer">Transcript</button>
+                            </div>
+                          </div>`).join('')}
+                      </div>
+                    </div>
+
+                    <!-- Expandable Speaker & Topic Cluster Lens (Adapted from ReGraph / Kronograph Actor Clusters) -->
+                    <div class="rounded-2xl border border-[#e7e5e4] bg-white p-4 space-y-3">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Speaker &amp; Cluster Lens</div>
+                          <h3 class="font-editorial font-bold text-lg text-[#1c1917]">Click any official or speaker group to isolate their moments</h3>
+                        </div>
+                        ${activeActor ? `
+                          <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="stepSpeakerMention('${p.id}',-1)" class="min-h-[40px] px-3 rounded-lg bg-[#fafaf9] border border-[#d6d3d1] text-xs font-bold text-[#1c1917] cursor-pointer">← Prev</button>
+                            <span class="font-mono-civic text-xs font-bold text-[#0f766e] px-1">${(state.meetingMentionIdx % activeActor.momentIds.length) + 1}/${activeActor.momentIds.length}</span>
+                            <button type="button" onclick="stepSpeakerMention('${p.id}',1)" class="min-h-[40px] px-3 rounded-lg bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer">Next mention →</button>
+                            <button type="button" onclick="selectMeetingSpeakerLens('${p.id}','All')" class="min-h-[40px] px-2.5 rounded-lg bg-white border border-[#e7e5e4] text-xs font-bold text-[#57534e] cursor-pointer">Reset</button>
+                          </div>` : ''}
+                      </div>
+
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${tl.actors.map(act => {
+                          const isSel = state.meetingSpeakerFilter === act.id;
+                          return `
+                            <button type="button" onclick="selectMeetingSpeakerLens('${p.id}','${act.id.replace(/'/g, "\\'")}')" aria-pressed="${isSel}"
+                              class="text-left p-3 rounded-xl border transition cursor-pointer flex items-start gap-3 ${isSel ? 'bg-[#f0fdfa] border-2 border-[#0f766e] shadow-xs' : 'bg-[#fafaf9] hover:bg-white border-[#e7e5e4] hover:border-[#0d9488]'}">
+                              <span style="background:${act.color}" class="w-9 h-9 rounded-full text-white font-mono-civic font-bold text-xs grid place-items-center shrink-0 mt-0.5">${act.momentIds.length}×</span>
+                              <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                  <span class="font-bold text-sm text-[#1c1917] truncate">${act.id}</span>
+                                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#e7e5e4] text-[#44403c] shrink-0">${act.vote}</span>
+                                </div>
+                                <div class="text-xs text-[#57534e] mt-0.5">${act.role} · ${act.relation}</div>
+                              </div>
+                            </button>`;
+                        }).join('')}
+                      </div>
+                    </div>
+
+                    <!-- Auto-Generated Virtual Reels Extracted From This 1-Hour Meeting -->
+                    <div class="space-y-3">
+                      <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <div>
+                          <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Auto-Extracted Virtual Reels (4 Clips · ${tl.totalHighlightDuration} Total)</div>
+                          <h3 class="font-editorial font-bold text-lg text-[#1c1917]">Ready-to-watch highlights from this 60-minute meeting</h3>
+                        </div>
+                        <button type="button" onclick="toggleMeetingSupercut('${p.id}')" class="min-h-[40px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">
+                          ${state.meetingSupercutOn ? 'Stop supercut' : 'Play all 4 back-to-back →'}
+                        </button>
+                      </div>
+
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${tl.reels.map((r, ri) => {
+                          const isCur = state.meetingSupercutOn && state.meetingSupercutIdx === ri;
+                          return `
+                            <div class="rounded-xl border p-3.5 transition flex flex-col justify-between gap-2.5 ${isCur ? 'bg-[#f0fdfa] border-2 border-[#0f766e]' : 'bg-[#fafaf9] border-[#e7e5e4] hover:border-[#0d9488]'}">
+                              <div class="space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${r.tone === 'rejected' ? 'bg-[#fef2f2] text-[#991b1b]' : r.tone === 'split' ? 'bg-[#fffbeb] text-[#92400e]' : 'bg-[#f0fdf4] text-[#166534]'}">${r.kind}</span>
+                                  <span class="font-mono-civic text-[11px] font-bold text-[#57534e]">${r.range} (${r.duration})</span>
+                                </div>
+                                <div class="font-editorial font-bold text-base text-[#1c1917] leading-snug">${r.title}</div>
+                                <p class="text-xs text-[#44403c] line-clamp-2 leading-relaxed">“${r.quote}”</p>
+                              </div>
+                              <div class="flex items-center gap-2 pt-1">
+                                <button type="button" onclick="playMeetingSupercutReel('${p.id}',${ri})" class="flex-1 min-h-[40px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">
+                                  ${isCur ? '▶ Playing clip' : '▶ Play clip'}
+                                </button>
+                                <button type="button" onclick="showToast('Copied shareable Reel clip link (${r.range})')" class="min-h-[40px] px-3 rounded-lg bg-white border border-[#d6d3d1] text-xs font-bold text-[#44403c] cursor-pointer">
+                                  Share
+                                </button>
+                              </div>
+                            </div>`;
+                        }).join('')}
+                      </div>
+                    </div>
+                  </div>
+                ` : tab === 'summary' ? `
                   <div class="space-y-4">
                     <div>
                       <h2 class="font-editorial font-bold text-xl text-[#1c1917]">Plain-English Summary</h2>
