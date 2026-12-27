@@ -1343,6 +1343,7 @@
                 <optgroup label="Meetings &amp; Decisions">
                   <option value="Decisions">Decisions</option>
                   <option value="Meetings">Meetings</option>
+                  <option value="Reels">Reels</option>
                   <option value="Videos">Videos</option>
                   <option value="Meeting Documents">Meeting Documents</option>
                   <option value="Events">Events</option>
@@ -1454,6 +1455,7 @@
               <option value="All">All</option>
               <option value="Decisions">Decisions</option>
               <option value="Meetings">Meetings</option>
+              <option value="Reels">Reels</option>
               <option value="Videos">Videos</option>
               <option value="Meeting Documents">Meeting Documents</option>
               <option value="Events">Events</option>
@@ -2599,6 +2601,7 @@
     All: 'Search meetings, legislation, officials, grants...',
     Decisions: 'Search official decisions',
     Meetings: 'Search public meetings',
+    Reels: 'Search Reels by quote, topic, town, or official',
     Videos: 'Search meeting videos & transcripts',
     'Meeting Documents': 'Search agendas, minutes & PDFs',
     Events: 'Search upcoming hearings & events',
@@ -2825,6 +2828,8 @@
     reelQueueOverride: null,   // null (default global REELS) or array of mapped Reel objects from 2-hr navigator
     reelTab: 'for_you',      // 'for_you' | 'following'
     reelIndex: 0,
+    reelSearchQuery: '',
+    reelSearchOpen: false,
     reelPlaying: true,
     reelMuted: false,
     reelCaptionsOn: true,
@@ -3096,7 +3101,7 @@
   ];
 
   const SEARCH_TYPE_GROUPS = [
-    { heading: 'Meetings & decisions', items: ['Decisions', 'Meetings', 'Videos', 'Meeting Documents', 'Events'] },
+    { heading: 'Meetings & decisions', items: ['Decisions', 'Meetings', 'Reels', 'Videos', 'Meeting Documents', 'Events'] },
     { heading: 'Laws & policy', items: ['Legislation', 'Bills', 'Topics', 'Questions'] },
     { heading: 'Officials, people & places', items: ['Officials', 'People', 'Places'] },
     { heading: 'Organizations & causes', items: ['Organizations', ...ORG_SUBTYPE_LABELS, 'Causes'] },
@@ -3104,7 +3109,7 @@
   ];
 
   const SEARCH_TYPE_OPTIONS = [
-    'Decisions', 'Meetings', 'Videos', 'Meeting Documents', 'Events',
+    'Decisions', 'Meetings', 'Reels', 'Videos', 'Meeting Documents', 'Events',
     'Legislation', 'Bills', 'Officials', 'People',
     'Organizations', ...ORG_SUBTYPE_LABELS, 'Causes',
     'Places', 'Topics', 'Questions',
@@ -5914,7 +5919,7 @@
     const events = EVENTS.filter(ev => matches([ev.title, ev.body, ev.place, ev.dateLabel, ev.venue, ev.kind, ev.categoryLabel, ev.topic, ev.agenda].join(' ')));
     const meetings = POSTS.filter(p => matches([p.body, p.place, p.topic, p.headline, p.summary, p.badge, p.source].join(' ')));
     const decisions = POSTS.filter(p => matches([p.outcome, p.headline, p.summary, p.body, p.place, p.topic, p.fiscalNote].join(' ')));
-    const videos = REELS.filter(r => matches([r.title, r.caption, r.body, r.place, r.topic, r.voteBadge].join(' ')));
+    const videos = searchReels(rawQ, REELS).map(x => x.reel);
     const meetingDocs = MEETING_DOCUMENTS_ITEMS.filter(d => matches([d.title, d.kind, d.place, d.date, d.topic].join(' ')));
     const legislation = LEGISLATION_ITEMS.filter(l => matches([l.code, l.title, l.place, l.status, l.topic, l.summary].join(' ')));
     const bills = BILLS_ITEMS.filter(b => matches([b.code, b.title, b.place, b.status, b.topic, b.summary].join(' ')));
@@ -5949,6 +5954,7 @@
         All: totalAll,
         Decisions: decisions.length,
         Meetings: meetings.length,
+        Reels: videos.length,
         Videos: videos.length,
         'Meeting Documents': meetingDocs.length,
         Events: events.length,
@@ -6161,17 +6167,21 @@
         </section>`;
     }
 
-    // 5. VIDEOS & TRANSCRIPT CLIPS
-    if ((sc === 'All' || sc === 'Videos') && res.videos.length) {
+    // 5. REELS, VIDEOS & TRANSCRIPT CLIPS
+    if ((sc === 'All' || sc === 'Reels' || sc === 'Videos') && res.videos.length) {
       const list = sc === 'All' ? res.videos.slice(0, 3) : res.videos;
+      const safeQ = (state.searchQuery || '').trim().replace(/'/g, "\\'");
       html += `
         <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Videos &amp; Transcripts (${res.videos.length})</h3>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Reels &amp; Videos (${res.videos.length})</h3>
               <div class="text-[11px] text-[#57534e]">Timestamped meeting clips &amp; searchable spoken passages</div>
             </div>
-            ${sc === 'All' && res.videos.length > 3 ? `<button type="button" onclick="handleSearchScopeChange('Videos')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">View all (${res.videos.length})</button>` : ''}
+            <div class="flex items-center gap-2 shrink-0">
+              ${safeQ ? `<button type="button" onclick="applyReelSearchQueue('${safeQ}')" class="min-h-[34px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">▶ Play ${res.videos.length} in Reels</button>` : ''}
+              ${sc === 'All' && res.videos.length > 3 ? `<button type="button" onclick="handleSearchScopeChange('Reels')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">View all (${res.videos.length})</button>` : ''}
+            </div>
           </div>
           <div class="space-y-2">
             ${list.map(r => {
@@ -6503,7 +6513,7 @@
     const remainingCount = Math.max(0, posts.length - visiblePosts.length);
 
     const primaryScopes = [
-      'All', 'Decisions', 'Meetings', 'Videos', 'Meeting Documents', 'Events',
+      'All', 'Decisions', 'Meetings', 'Reels', 'Videos', 'Meeting Documents', 'Events',
       'Legislation', 'Bills', 'Officials', 'People', 'Organizations',
       'Causes', 'Places', 'Topics', 'Questions', 'Grants', 'Grant Opportunities',
       'News', 'Newsletters'
@@ -7227,6 +7237,169 @@
   ========================= */
   function getPrioritizedReels() {
     return sortItemsByFollowRule(REELS.filter(r => !state.mutedReelIds[r.id]));
+  }
+
+  function escapeRegExpStr(s) {
+    return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function highlightMatchTerms(text, tokens) {
+    let safe = String(text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    if (!tokens || !tokens.length) return safe;
+    const pat = new RegExp('(' + tokens.map(escapeRegExpStr).join('|') + ')', 'gi');
+    return safe.replace(pat, '<mark class="bg-[#0f766e]/70 text-[#ccfbf1] px-0.5 rounded">$1</mark>');
+  }
+
+  function searchReels(rawQ, sourceList = null) {
+    const base = sourceList ? sourceList.slice() : getPrioritizedReels();
+    const q = (rawQ || '').trim();
+    if (!q) return base.map(reel => ({ reel, snippet: '' }));
+    const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const out = [];
+    for (const r of base) {
+      const post = r.postId ? POSTS.find(p => p.id === r.postId) : null;
+      const speakerNames = post && post.speakers ? post.speakers.map(s => s.name + ' ' + (s.role || '')).join(' ') : '';
+      const transcriptLines = post && post.transcript ? post.transcript.map(t => `${t.t} ${t.speaker}: ${t.text}`) : [];
+      const captionLines = Array.isArray(r.captions) ? r.captions : [];
+      const haystack = [
+        r.title, r.caption, captionLines.join(' '), r.body, r.place, r.topic, r.voteBadge, r.clip,
+        post ? post.headline : '', post ? post.summary : '', post ? post.outcome : '',
+        speakerNames, transcriptLines.join(' ')
+      ].join(' ').toLowerCase();
+      if (!tokens.every(tok => haystack.includes(tok))) continue;
+      // Pick the best spoken quote snippet matching any token
+      const spokenPool = [...captionLines, ...transcriptLines];
+      const hitLine = spokenPool.find(line => tokens.some(tok => line.toLowerCase().includes(tok))) || r.caption || '';
+      out.push({ reel: r, snippet: hitLine });
+    }
+    return out;
+  }
+
+  function renderReelSearchResultsHtml(rawQ, variant = 'overlay') {
+    const q = (rawQ || '').trim();
+    const matches = searchReels(q);
+    const tokens = q ? q.toLowerCase().split(/\s+/).filter(Boolean) : [];
+    const safeQ = q.replace(/'/g, "\\'");
+
+    if (!q) {
+      const quickTerms = ['Data center', 'Flock', 'Street light', 'Noise', 'Water', 'Atlanta'];
+      return `
+        <div class="space-y-2.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#a8a29e]">Try searching clips, quotes, towns, or officials</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${quickTerms.map(term => `
+              <button type="button" onclick="setReelSearchQuery('${term}', '${variant === 'desktop' ? 'reel-desktop-search-input' : 'reel-search-input'}')"
+                class="min-h-[34px] px-3 rounded-full bg-white/10 hover:bg-[#0f766e] text-[#e7e5e4] hover:text-white text-xs font-semibold border border-white/15 cursor-pointer transition">
+                ${term}
+              </button>`).join('')}
+          </div>
+          <div class="text-[11px] text-[#a8a29e]">${REELS.length} meeting clips indexed across titles, captions, speakers &amp; vote outcomes.</div>
+        </div>`;
+    }
+
+    if (!matches.length) {
+      return `
+        <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-center space-y-2">
+          <div class="text-sm font-bold text-white">No Reels matching “${q.replace(/</g, '&lt;')}”</div>
+          <div class="text-xs text-[#a8a29e]">Try a topic (data center, flock, water), place (Atlanta, Goochland), or speaker (Lowe, Lassiter).</div>
+          <button type="button" onclick="clearReelSearch()" class="min-h-[36px] px-3.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 cursor-pointer">Clear search</button>
+        </div>`;
+    }
+
+    return `
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#5eead4]">${matches.length} matching clip${matches.length === 1 ? '' : 's'}</span>
+          <button type="button" onclick="applyReelSearchQueue('${safeQ}')"
+            class="min-h-[32px] px-3 rounded-full bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-[11px] font-extrabold border-0 cursor-pointer shrink-0">
+            ▶ Play ${matches.length === 1 ? 'clip' : `all ${matches.length}`}
+          </button>
+        </div>
+        <div class="space-y-1.5 ${variant === 'desktop' ? 'max-h-[210px]' : 'max-h-[430px]'} overflow-y-auto pr-0.5">
+          ${matches.map(({ reel: r, snippet }) => `
+            <button type="button" onclick="applyReelSearchQueue('${safeQ}','${r.id}')"
+              class="w-full text-left p-2 rounded-xl bg-white/8 hover:bg-white/15 border border-white/10 hover:border-[#5eead4]/60 flex items-start gap-2.5 cursor-pointer transition">
+              <div class="relative w-12 h-16 rounded-lg overflow-hidden shrink-0 ${r.mood || 'civic-video-bg'} border border-white/15">
+                <img src="${getReelPhotoUrl(r)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+                <span class="absolute bottom-0.5 right-0.5 font-mono-civic text-[9px] font-bold bg-black/80 text-white px-1 rounded">${r.duration}</span>
+              </div>
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="text-[10.5px] font-bold text-[#5eead4] truncate">${r.place} · ${r.voteBadge}</div>
+                <div class="text-xs font-bold text-white leading-snug line-clamp-2">${highlightMatchTerms(r.title, tokens)}</div>
+                ${snippet ? `<div class="text-[11px] text-[#d6d3d1] leading-snug line-clamp-2">${highlightMatchTerms(snippet, tokens)}</div>` : ''}
+              </div>
+            </button>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  function toggleReelSearchOverlay(forceOpen) {
+    state.reelSearchOpen = typeof forceOpen === 'boolean' ? forceOpen : !state.reelSearchOpen;
+    renderAll();
+    if (state.reelSearchOpen) {
+      setTimeout(() => {
+        const inp = document.getElementById('reel-search-input');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }, 30);
+    }
+  }
+
+  function setReelSearchQuery(val, sourceId) {
+    state.reelSearchQuery = val;
+    const mobBox = document.getElementById('reel-search-results');
+    if (mobBox) mobBox.innerHTML = renderReelSearchResultsHtml(val, 'overlay');
+    const deskBox = document.getElementById('reel-desktop-search-results');
+    if (deskBox) deskBox.innerHTML = val.trim() ? renderReelSearchResultsHtml(val, 'desktop') : '';
+    // Keep synced across both inputs if both exist in DOM
+    ['reel-search-input', 'reel-desktop-search-input'].forEach(id => {
+      if (id === sourceId) return;
+      const el = document.getElementById(id);
+      if (el && el.value !== val) el.value = val;
+    });
+    const mobClear = document.getElementById('reel-search-clear-x');
+    if (mobClear) mobClear.classList.toggle('hidden', !val.trim());
+    const deskClear = document.getElementById('reel-desktop-search-clear');
+    if (deskClear) deskClear.classList.toggle('hidden', !val.trim());
+  }
+
+  function applyReelSearchQueue(rawQ, startReelId = null) {
+    const q = (rawQ || state.reelSearchQuery || '').trim();
+    if (!q) { clearReelSearch(); return; }
+    const matches = searchReels(q);
+    if (!matches.length) {
+      showToast(`No Reels matching “${q}”`);
+      return;
+    }
+    const items = matches.map(m => m.reel);
+    const startIdx = startReelId ? Math.max(0, items.findIndex(r => r.id === startReelId)) : 0;
+    state.reelSearchQuery = q;
+    state.reelSearchOpen = false;
+    state.reelQueueOverride = {
+      label: `Search: “${q}”`,
+      filterKind: 'search',
+      query: q,
+      items
+    };
+    state.reelIndex = startIdx;
+    state.reelPlaying = true;
+    state.reelProgress = 0;
+    if (state.view !== 'reels') {
+      state.view = 'reels';
+      state.reelViewMode = 'player';
+      state.reelMapOverlayOpen = false;
+    }
+    showToast(`Playing ${items.length} Reel${items.length === 1 ? '' : 's'} matching “${q}”`);
+    renderAll();
+  }
+
+  function clearReelSearch() {
+    state.reelSearchQuery = '';
+    state.reelSearchOpen = false;
+    if (state.reelQueueOverride && state.reelQueueOverride.filterKind === 'search') {
+      state.reelQueueOverride = null;
+      state.reelIndex = 0;
+    }
+    renderAll();
   }
 
   /* =========================
@@ -8230,6 +8403,8 @@
 
   function clearReelQueueOverride() {
     state.reelQueueOverride = null;
+    state.reelSearchQuery = '';
+    state.reelSearchOpen = false;
     state.reelMapCluster = 'all';
     state.reelMapSelectedOfficialId = null;
     state.reelMapSelectedPlaceId = null;
@@ -9634,13 +9809,47 @@
                     <button type="button" onclick="state.reelTab='for_you';state.reelIndex=0;renderAll()" class="text-xs sm:text-[13px] font-bold pb-0.5 border-b-2 transition bg-transparent border-x-0 border-t-0 cursor-pointer whitespace-nowrap ${state.reelTab === 'for_you' ? 'text-white border-[#5eead4]' : 'text-[#a8a29e] border-transparent hover:text-white'}">For you (${REELS.length - Object.keys(state.mutedReelIds).length})</button>
                     <button type="button" onclick="state.reelTab='following';state.reelIndex=0;renderAll()" class="text-xs sm:text-[13px] font-bold pb-0.5 border-b-2 transition bg-transparent border-x-0 border-t-0 cursor-pointer whitespace-nowrap ${state.reelTab === 'following' ? 'text-white border-[#5eead4]' : 'text-[#a8a29e] border-transparent hover:text-white'}">Following (${followingCount})</button>`}
                 </div>
-                <button id="reel-hud-officials-btn" type="button" onclick="openReelMapOverlay({lens:'officials'})" aria-label="Filter Reels by Officials and how they voted"
-                  class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#090d12]/85 hover:bg-[#9333ea] backdrop-blur-md text-[#e9d5ff] hover:text-white text-[11px] font-bold border border-[#c084fc]/45 shadow-md transition cursor-pointer shrink-0">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                  <span>Officials</span>
-                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button id="reel-hud-search-btn" type="button" onclick="toggleReelSearchOverlay()" aria-label="Search Reels" aria-expanded="${Boolean(state.reelSearchOpen)}"
+                    class="w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center border shadow-md transition cursor-pointer shrink-0 ${state.reelSearchOpen || (isFilteredQueue && state.reelQueueOverride.filterKind === 'search') ? 'bg-[#14b8a6] text-[#042f2e] border-[#5eead4]' : 'bg-[#090d12]/85 hover:bg-[#0f766e] text-[#ccfbf1] hover:text-white border-white/25'}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                  </button>
+                  <button id="reel-hud-officials-btn" type="button" onclick="openReelMapOverlay({lens:'officials'})" aria-label="Filter Reels by Officials and how they voted"
+                    class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#090d12]/85 hover:bg-[#9333ea] backdrop-blur-md text-[#e9d5ff] hover:text-white text-[11px] font-bold border border-[#c084fc]/45 shadow-md transition cursor-pointer shrink-0">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>Officials</span>
+                  </button>
+                </div>
               </div>
             </div>
+
+            ${state.reelSearchOpen ? `
+              <!-- Reels Search Overlay (Stops pointer/wheel propagation so typing & scrolling never triggers swipe physics) -->
+              <div id="reel-search-overlay" role="dialog" aria-label="Search Reels"
+                onpointerdown="event.stopPropagation()" onpointermove="event.stopPropagation()" onpointerup="event.stopPropagation()" onwheel="event.stopPropagation()"
+                class="absolute inset-0 z-40 bg-[#0c0a09]/95 backdrop-blur-md p-4 pt-14 flex flex-col gap-3 select-text">
+                <form onsubmit="event.preventDefault();applyReelSearchQueue(document.getElementById('reel-search-input').value)" class="flex items-center gap-2">
+                  <div class="relative flex-1 min-w-0">
+                    <label for="reel-search-input" class="sr-only">Search Reels by quote, topic, town, or official</label>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                    <input id="reel-search-input" type="search" autocomplete="off"
+                      value="${(state.reelSearchQuery || '').replace(/"/g, '&quot;')}"
+                      oninput="setReelSearchQuery(this.value, 'reel-search-input')"
+                      placeholder="Search clips, quotes, towns, officials…"
+                      class="w-full min-h-[44px] pl-9 pr-8 rounded-xl bg-white/10 focus:bg-white/15 border border-white/20 focus:border-[#5eead4] outline-none text-[15px] text-white placeholder:text-[#a8a29e]" />
+                    <button id="reel-search-clear-x" type="button" onclick="clearReelSearch()" aria-label="Clear Reels search"
+                      class="${state.reelSearchQuery.trim() ? '' : 'hidden'} absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/10 hover:bg-white/25 text-xs font-bold text-white border-0 cursor-pointer flex items-center justify-center">✕</button>
+                  </div>
+                  <button type="button" onclick="toggleReelSearchOverlay(false)"
+                    class="min-h-[44px] px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-[#e7e5e4] border border-white/15 cursor-pointer shrink-0">
+                    Close
+                  </button>
+                </form>
+                <div id="reel-search-results" class="flex-1 min-h-0 overflow-y-auto">
+                  ${renderReelSearchResultsHtml(state.reelSearchQuery, 'overlay')}
+                </div>
+              </div>
+            ` : ''}
 
             ${reel ? `
               <!-- Under-Cards for Live Peek During Swipe -->
@@ -9857,6 +10066,22 @@
                 <button type="button" onclick="stepReel(-1)" class="px-2.5 py-1.5 rounded-lg bg-[#292524] hover:bg-[#3f3a36] text-xs font-bold whitespace-nowrap cursor-pointer">↑ Prev</button>
                 <button type="button" onclick="stepReel(1)" class="px-2.5 py-1.5 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-xs font-bold text-white whitespace-nowrap cursor-pointer">↓ Next</button>
               </div>
+            </div>
+
+            <!-- Search Reels (Desktop Companion Panel) -->
+            <div class="rounded-xl bg-[#141413] border border-white/15 p-2.5 space-y-2">
+              <form onsubmit="event.preventDefault();applyReelSearchQueue(document.getElementById('reel-desktop-search-input').value)" class="relative flex items-center gap-1.5">
+                <label for="reel-desktop-search-input" class="sr-only">Search Reels by quote, topic, town, or official</label>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2" class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input id="reel-desktop-search-input" type="search" autocomplete="off"
+                  value="${(state.reelSearchQuery || '').replace(/"/g, '&quot;')}"
+                  oninput="setReelSearchQuery(this.value, 'reel-desktop-search-input')"
+                  placeholder="Search Reels by quote, topic, town, official…"
+                  class="w-full min-h-[38px] pl-8 pr-8 rounded-lg bg-white/8 focus:bg-white/14 border border-white/15 focus:border-[#5eead4] outline-none text-xs text-white placeholder:text-[#a8a29e]" />
+                <button id="reel-desktop-search-clear" type="button" onclick="clearReelSearch()" aria-label="Clear Reels search"
+                  class="${state.reelSearchQuery.trim() ? '' : 'hidden'} absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/10 hover:bg-white/25 text-[11px] font-bold text-white border-0 cursor-pointer flex items-center justify-center">✕</button>
+              </form>
+              <div id="reel-desktop-search-results">${state.reelSearchQuery.trim() ? renderReelSearchResultsHtml(state.reelSearchQuery, 'desktop') : ''}</div>
             </div>
 
             <!-- Clear 3-Way Jump Bar: Geographic Map | Officials | Topics (Every click filters Reels!) -->
