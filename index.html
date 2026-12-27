@@ -6202,28 +6202,28 @@
               </div>
 
               <!-- SINGLE UNIFIED VIEW NAVIGATION (Geographic Map | Officials | Topics | Mobile Timeline) -->
-              <div class="flex items-center gap-1.5 w-full md:w-auto" role="tablist" aria-label="Browse by Geographic Map, Officials, or Topics">
+              <div class="grid grid-cols-4 md:flex items-center gap-1.5 w-full md:w-auto" role="tablist" aria-label="Browse by Geographic Map, Officials, or Topics">
                 <button type="button" role="tab" aria-selected="${isPlacesLens}" data-lens-tab="places"
                   onclick="state.reelMapGraphLens='places';state.reelMapMobilePane='places';renderAll()"
-                  class="flex-1 md:flex-none min-h-[36px] px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${isPlacesLens && mobPane !== 'timeline' ? 'bg-[#f59e0b] text-[#141413] border-[#fbbf24] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
+                  class="min-h-[36px] px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${isPlacesLens && mobPane !== 'timeline' ? 'bg-[#f59e0b] text-[#141413] border-[#fbbf24] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
                   <span aria-hidden="true">📍</span>
-                  <span>Geographic Map</span>
+                  <span><span class="hidden md:inline">Geographic </span>Map</span>
                 </button>
                 <button type="button" role="tab" aria-selected="${isOfficialsLens}" data-lens-tab="officials"
                   onclick="state.reelMapGraphLens='officials';state.reelMapMobilePane='officials';renderAll()"
-                  class="flex-1 md:flex-none min-h-[36px] px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${isOfficialsLens && mobPane !== 'timeline' ? 'bg-[#a855f7] text-white border-[#c084fc] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
+                  class="min-h-[36px] px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${isOfficialsLens && mobPane !== 'timeline' ? 'bg-[#a855f7] text-white border-[#c084fc] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
                   <span aria-hidden="true">👥</span>
-                  <span>Officials (${officialNet.officials.length})</span>
+                  <span>Officials<span class="hidden md:inline"> (${officialNet.officials.length})</span></span>
                 </button>
                 <button type="button" role="tab" aria-selected="${isTopicsLens}" data-lens-tab="topics"
                   onclick="state.reelMapGraphLens='topics';state.reelMapMobilePane='topics';renderAll()"
-                  class="flex-1 md:flex-none min-h-[36px] px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${isTopicsLens && mobPane !== 'timeline' ? 'bg-[#0f766e] text-white border-[#5eead4] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
+                  class="min-h-[36px] px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${isTopicsLens && mobPane !== 'timeline' ? 'bg-[#0f766e] text-white border-[#5eead4] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
                   <span aria-hidden="true">🏷️</span>
                   <span>Topics</span>
                 </button>
                 <button type="button" role="tab" aria-selected="${mobPane === 'timeline'}" data-lens-tab="timeline"
                   onclick="state.reelMapMobilePane='timeline';renderAll()"
-                  class="md:hidden min-h-[36px] px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer whitespace-nowrap ${mobPane === 'timeline' ? 'bg-white text-[#141413] border-white' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15'}">
+                  class="md:hidden min-h-[36px] px-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer flex items-center justify-center whitespace-nowrap ${mobPane === 'timeline' ? 'bg-white text-[#141413] border-white' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15'}">
                   Timeline
                 </button>
               </div>
