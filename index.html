@@ -2178,6 +2178,11 @@
     expandedSummaries: {},     // postId -> true (collapsed by default for compact scannable cards)
     weeklyFormExpanded: false, // expands single-field inline weekly signup in place
     recentPopKey: '',          // brief micro-animation trigger key
+    feedbackRating: 0,         // 0 = unrated, 1..5 stars
+    feedbackText: '',
+    feedbackSubmitted: false,
+    postConversionDonate: null, // null on cold load; populated ONLY after subscribe / positive rating / conversion
+    donateDismissed: false,    // persisted so dismissed donate prompts never nag
     tuneOpen: false,
     feedLimit: 4,
     weeklyEmail: '',
@@ -2572,6 +2577,10 @@
   }
 
   const PREFS_STORAGE_KEY = 'c1_navigator_prefs_v1';
+  const DONATE_URLS = {
+    zeffy: 'https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room',
+    every: 'https://www.every.org/communityone-navigator/f/your-town-is-deciding'
+  };
 
   function loadPersistedPrefs() {
     try {
@@ -2585,6 +2594,9 @@
       if (typeof saved.weeklyEmail === 'string') state.weeklyEmail = saved.weeklyEmail;
       if (saved.weeklySubscribedTowns && typeof saved.weeklySubscribedTowns === 'object') state.weeklySubscribedTowns = saved.weeklySubscribedTowns;
       if (typeof saved.progressBannerDismissed === 'boolean') state.progressBannerDismissed = saved.progressBannerDismissed;
+      if (typeof saved.feedbackRating === 'number') state.feedbackRating = saved.feedbackRating;
+      if (typeof saved.feedbackSubmitted === 'boolean') state.feedbackSubmitted = saved.feedbackSubmitted;
+      if (typeof saved.donateDismissed === 'boolean') state.donateDismissed = saved.donateDismissed;
       if (saved.alertPrefs && typeof saved.alertPrefs === 'object') state.alertPrefs = { ...state.alertPrefs, ...saved.alertPrefs };
     } catch (_) {}
   }
@@ -2599,9 +2611,153 @@
         weeklyEmail: state.weeklyEmail,
         weeklySubscribedTowns: state.weeklySubscribedTowns,
         progressBannerDismissed: state.progressBannerDismissed,
+        feedbackRating: state.feedbackRating,
+        feedbackSubmitted: state.feedbackSubmitted,
+        donateDismissed: state.donateDismissed,
         alertPrefs: state.alertPrefs
       }));
     } catch (_) {}
+  }
+
+  function dismissDonatePrompt() {
+    state.postConversionDonate = null;
+    state.donateDismissed = true;
+    savePersistedPrefs();
+    renderAll();
+    if (!document.getElementById('record-modal').classList.contains('hidden')) renderRecordModal();
+  }
+
+  function setFeedbackRating(stars) {
+    state.feedbackRating = stars;
+    state.feedbackSubmitted = false;
+    if (stars >= 4 && !state.donateDismissed) {
+      state.postConversionDonate = {
+        source: 'rating',
+        eyebrow: `Thank you for the ${stars}★ rating`,
+        heading: 'Help keep local government coverage free & nonpartisan',
+        body: 'CommunityOne Navigator is a 501(c)(3) nonprofit (EIN 42-2467803). Every gift directly funds free meeting transcripts, clips, and weekly digests — with an instant tax-deductible receipt.'
+      };
+      triggerPop('donate-card');
+      showToast(`Thanks for rating Navigator ${stars}★!`);
+    } else if (stars > 0 && stars < 4) {
+      state.postConversionDonate = null;
+      showToast('Thanks — tell us what we can improve below');
+    }
+    savePersistedPrefs();
+    renderAll();
+    if (!document.getElementById('record-modal').classList.contains('hidden')) renderRecordModal();
+  }
+
+  function submitFeedbackNote(e, inputId) {
+    if (e) e.preventDefault();
+    const input = inputId ? document.getElementById(inputId) : null;
+    const note = (input ? input.value : state.feedbackText || '').trim();
+    state.feedbackText = note;
+    state.feedbackSubmitted = true;
+    if (state.feedbackRating >= 4 && !state.donateDismissed) {
+      state.postConversionDonate = {
+        source: 'feedback',
+        eyebrow: 'Thank you for your feedback',
+        heading: 'Want to help keep your town in the room?',
+        body: 'Your support keeps local meeting records free, ad-free, and nonpartisan. Donate with an instant tax-deductible receipt via Zeffy (0% fees) or Every.org.'
+      };
+    }
+    savePersistedPrefs();
+    showToast('✓ Feedback received — thank you!');
+    renderAll();
+    if (!document.getElementById('record-modal').classList.contains('hidden')) renderRecordModal();
+  }
+
+  function renderDonateCardHtml(opts = {}) {
+    const id = opts.id || 'post-conversion-donate-card';
+    const eyebrow = opts.eyebrow || '501(c)(3) Nonprofit · Tax-deductible receipt';
+    const heading = opts.heading || 'Keep local government coverage free for everyone';
+    const body = opts.body || 'CommunityOne Navigator is nonprofit, ad-free, and strictly nonpartisan (EIN 42-2467803). You can donate with an automatic tax-deductible receipt via:';
+    const compact = Boolean(opts.compact);
+    const dismissible = opts.dismissible !== false;
+    const popClass = state.recentPopKey === 'donate-card' ? 'c1-pop' : '';
+
+    return `
+      <section id="${id}" data-donate-card="true" class="${popClass} c1-expand-in rounded-2xl ${compact ? 'p-3.5' : 'p-4 sm:p-5'} bg-gradient-to-br from-[#fffbeb] via-[#fefce8] to-[#f0fdfa] border border-[#0d9488]/40 shadow-[0_4px_18px_rgba(15,118,110,0.08)] space-y-2.5" aria-label="Support CommunityOne Navigator">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e]">
+              <span class="w-4 h-4 rounded-full bg-[#0f766e] text-white inline-flex items-center justify-center text-[10px]" aria-hidden="true">♥</span>
+              <span>${eyebrow}</span>
+            </div>
+            <h3 class="font-editorial font-bold ${compact ? 'text-[16px]' : 'text-[18px] sm:text-[20px]'} text-[#1c1917] leading-snug mt-1">${heading}</h3>
+          </div>
+          ${dismissible ? `
+            <button type="button" onclick="dismissDonatePrompt()" aria-label="Dismiss donation option"
+              class="w-8 h-8 rounded-full hover:bg-black/5 text-[#57534e] text-xs font-bold bg-transparent border-0 cursor-pointer flex items-center justify-center shrink-0">✕</button>` : ''}
+        </div>
+        <p class="text-xs text-[#44403c] leading-relaxed">${body}</p>
+        <div class="grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-2'} gap-2 pt-0.5">
+          <a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer"
+            class="min-h-[44px] px-4 py-2 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white no-underline flex items-center justify-between gap-2 transition shadow-xs">
+            <span class="min-w-0">
+              <span class="block text-xs sm:text-[13px] font-bold leading-tight">Donate via Zeffy</span>
+              <span class="block text-[10.5px] text-[#ccfbf1] leading-tight mt-0.5">0% platform fees · Tax receipt</span>
+            </span>
+            <span class="text-sm font-bold shrink-0" aria-hidden="true">↗</span>
+          </a>
+          <a href="${DONATE_URLS.every}" target="_blank" rel="noopener noreferrer"
+            class="min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#f0fdfa] text-[#0f766e] border border-[#0f766e]/50 hover:border-[#0f766e] no-underline flex items-center justify-between gap-2 transition">
+            <span class="min-w-0">
+              <span class="block text-xs sm:text-[13px] font-bold leading-tight">Donate via Every.org</span>
+              <span class="block text-[10.5px] text-[#57534e] leading-tight mt-0.5">Card, Apple Pay, DAF · Tax receipt</span>
+            </span>
+            <span class="text-sm font-bold shrink-0" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57534e]">
+          <span>501(c)(3) Nonprofit · EIN 42-2467803 · 100% tax-deductible</span>
+          ${dismissible ? `<button type="button" onclick="dismissDonatePrompt()" class="font-semibold text-[#57534e] hover:text-[#1c1917] underline bg-transparent border-0 p-0 cursor-pointer">Maybe later</button>` : ''}
+        </div>
+      </section>`;
+  }
+
+  function renderFeedbackRatingWidget(contextKey = 'feed') {
+    const rating = state.feedbackRating || 0;
+    const isPositive = rating >= 4;
+    const isNeedsWork = rating > 0 && rating < 4;
+    const inputId = `feedback-note-${contextKey}`;
+
+    return `
+      <section id="feedback-widget-${contextKey}" class="rounded-2xl p-3.5 sm:p-4 bg-white border border-[#e7e5e4] space-y-2.5" aria-label="Rate CommunityOne Navigator">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[#1c1917]">${rating ? (isPositive ? `Thanks for the ${rating}★ rating!` : 'Thanks for your honest rating') : 'Finding these local records helpful?'}</div>
+            <div class="text-[11px] text-[#57534e]">${rating ? (state.feedbackSubmitted ? 'Your note helps our nonprofit team improve coverage.' : 'Optional: tell us what worked or what’s missing.') : 'Quick 1-tap rating helps us improve your town’s coverage.'}</div>
+          </div>
+          <div class="flex items-center gap-1" role="group" aria-label="Rate from 1 to 5 stars">
+            ${[1, 2, 3, 4, 5].map(n => `
+              <button type="button" onclick="setFeedbackRating(${n})" aria-label="Rate ${n} out of 5 stars" aria-pressed="${rating >= n}"
+                class="w-9 h-9 rounded-lg border text-base leading-none transition cursor-pointer flex items-center justify-center ${rating >= n ? 'bg-[#fef3c7] border-[#f59e0b] text-[#d97706]' : 'bg-[#fafaf9] border-[#e7e5e4] text-[#a8a29e] hover:border-[#f59e0b] hover:text-[#d97706]'}">★</button>`).join('')}
+          </div>
+        </div>
+
+        ${rating > 0 && !state.feedbackSubmitted ? `
+          <form onsubmit="submitFeedbackNote(event,'${inputId}')" class="c1-expand-in flex flex-col sm:flex-row gap-2">
+            <label for="${inputId}" class="sr-only">Share optional feedback</label>
+            <input id="${inputId}" type="text" value="${(state.feedbackText || '').replace(/"/g, '&quot;')}"
+              placeholder="${isPositive ? 'What was most useful to you? (optional)' : 'What can we improve for your town?'}"
+              class="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#fafaf9] border border-[#d6d3d1] focus:border-[#0d9488] outline-none text-xs text-[#1c1917]" />
+            <button type="submit" class="min-h-[40px] px-3.5 rounded-lg bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer shrink-0">Send feedback</button>
+          </form>` : ''}
+
+        ${isNeedsWork && state.feedbackSubmitted ? `
+          <div class="text-xs font-semibold text-[#0f766e]">✓ Thank you — we read every note to make Navigator more useful.</div>` : ''}
+
+        ${isPositive && !state.donateDismissed ? renderDonateCardHtml({
+          id: `donate-after-rating-${contextKey}`,
+          eyebrow: `Glad Navigator helped (${rating}★)`,
+          heading: 'Support free, nonpartisan local records',
+          body: 'You can also donate with tax-deductible receipts via Zeffy or Every.org to help keep more towns in the room:',
+          compact: contextKey === 'record',
+          dismissible: true
+        }) : ''}
+      </section>`;
   }
 
   let popClearTimer = null;
@@ -2671,6 +2827,14 @@
     state.alertPrefs.weeklyDigest = true;
     state.weeklyFormExpanded = false;
     state.contextPrompt = null;
+    if (!state.donateDismissed) {
+      state.postConversionDonate = {
+        source: 'weekly',
+        eyebrow: `You’re subscribed to ${town.name} Weekly ✓`,
+        heading: 'Your town is deciding — help keep residents in the room',
+        body: 'Our Town Weekly is always 100% free and ad-free. If you’d like to back our nonprofit, nonpartisan work, you can donate with a tax-deductible receipt via:'
+      };
+    }
     triggerPop(`weekly-${id}`);
     savePersistedPrefs();
     showToast(`✓ Subscribed · Our Town Weekly for ${town.name}, ${town.state} → ${rawEmail}`);
@@ -2733,7 +2897,7 @@
 
     if (isSub) {
       return `
-        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2 ${state.recentPopKey === `weekly-${town.id}` ? 'c1-pop' : ''}" aria-label="Our Town Weekly subscription status">
+        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5 ${state.recentPopKey === `weekly-${town.id}` ? 'c1-pop' : ''}" aria-label="Our Town Weekly subscription status">
           <div class="flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">
               <span class="w-4 h-4 rounded-full bg-[#0f766e] text-white inline-flex items-center justify-center text-[10px]">✓</span>
@@ -2745,6 +2909,21 @@
           <p class="text-xs text-[#44403c] leading-relaxed">
             Sunday summary of ${town.body} votes${followedTopics.length ? ` + ${followedTopics.slice(0, 2).join(', ')}` : ''} → <strong class="text-[#1c1917]">${state.weeklyEmail}</strong>.
           </p>
+          ${!state.donateDismissed && !(variant === 'rail' && state.postConversionDonate && state.postConversionDonate.source === 'weekly') ? `
+            <div class="pt-2.5 mt-1 border-t border-[#99f6e4] space-y-2">
+              <div class="text-[11px] font-bold text-[#0f766e]">♥ Keep local coverage free &amp; nonpartisan</div>
+              <p class="text-[11px] text-[#44403c] leading-snug">You can also donate with tax-deductible receipts (501(c)(3) · EIN 42-2467803):</p>
+              <div class="flex flex-col gap-1.5">
+                <a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer"
+                  class="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold no-underline flex items-center justify-between gap-2 transition">
+                  <span>Donate via Zeffy (0% fees)</span><span aria-hidden="true">↗</span>
+                </a>
+                <a href="${DONATE_URLS.every}" target="_blank" rel="noopener noreferrer"
+                  class="min-h-[40px] px-3 py-1.5 rounded-xl bg-white hover:bg-[#e6fffa] text-[#0f766e] border border-[#0f766e]/45 text-xs font-bold no-underline flex items-center justify-between gap-2 transition">
+                  <span>Donate via Every.org</span><span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>` : ''}
           <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
             <button type="button" onclick="openAlertsModal('alerts')" class="min-h-[36px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Alert preferences →</button>
             <button type="button" onclick="unsubscribeWeeklyTown('${town.id}')" class="min-h-[36px] px-2 text-xs font-semibold text-[#57534e] hover:text-[#b91c1c] underline bg-transparent border-0 cursor-pointer">Unsubscribe</button>
@@ -3915,6 +4094,7 @@
         // Surface single-field inline Our Town Weekly form right after Decision #2
         if (idx === weeklySlotIdx) {
           feedCardsHtml += `<div class="inline-mobile-modules hidden">${renderWeeklySignupCard(town, 'inline')}</div>`;
+          feedCardsHtml += renderFeedbackRatingWidget('feed');
         }
       });
       if (remainingCount > 0) {
@@ -4095,6 +4275,9 @@
 
           <!-- CENTER MAIN FEED -->
           <main class="min-w-0 space-y-3">
+            ${state.postConversionDonate && !state.donateDismissed && state.postConversionDonate.source === 'weekly'
+              ? renderDonateCardHtml({ ...state.postConversionDonate, id: 'feed-post-conversion-donate' })
+              : ''}
             ${progressBannerHtml}
             ${renderContextPromptBanner()}
 
@@ -8214,6 +8397,8 @@
           </div>
         </section>
 
+        ${renderFeedbackRatingWidget('record')}
+
         ${postTown ? renderWeeklySignupCard(postTown, 'record') : ''}`;
     } else {
       const q = state.recordSearch.trim().toLowerCase();
@@ -8822,6 +9007,17 @@
               </p>
             </div>
           </section>
+
+          <!-- Tax-Deductible Support Card (Quietly available on Mission page, never first ask on Feed) -->
+          <div class="max-w-[720px] mx-auto">
+            ${renderDonateCardHtml({
+              id: 'mission-donate-card',
+              eyebrow: 'Support This 501(c)(3) Nonprofit',
+              heading: 'Your town is deciding — help keep residents in the room',
+              body: 'Every gift funds free local meeting transcripts, video clips, and nonpartisan weekly summaries. You can donate with an automatic tax-deductible receipt via:',
+              dismissible: false
+            })}
+          </div>
 
           <!-- Stay Informed Card -->
           <div class="max-w-[720px] mx-auto">
