@@ -932,21 +932,39 @@
       bottom: 66px;
     }
 
-    /* Outer-Level 2-Hour Reels Navigator (Kronograph + ReGraph aesthetic) */
+    /* Outer-Level 2-Hour Reels Navigator + Docked Live Reels Workspace */
     .krono-cockpit {
       background: #171d23;
       color: #e6edf3;
     }
+    .krono-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 364px;
+      gap: 14px;
+      align-items: start;
+    }
     .krono-split {
       display: grid;
-      grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.92fr);
+      grid-template-columns: minmax(0, 1.24fr) minmax(300px, 0.96fr);
       gap: 0;
     }
-    @media (max-width: 1020px) {
+    @media (max-width: 1180px) {
+      .krono-workspace {
+        grid-template-columns: minmax(0, 1fr) 330px;
+      }
       .krono-split {
         grid-template-columns: minmax(0, 1fr);
       }
     }
+    @media (max-width: 960px) {
+      .krono-workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .krono-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    body.phone-preview .krono-workspace,
     body.phone-preview .krono-split {
       grid-template-columns: minmax(0, 1fr) !important;
     }
@@ -2122,7 +2140,9 @@
     reelMapCombineSpeakers: false,
     reelMapQuery: '',
     reelMapSelectedClipId: 'gm-r6',
-    reelMapMobilePane: 'timeline', // 'timeline' | 'graph' | 'queue'
+    reelMapGraphLens: 'topics',     // 'topics' | 'officials'
+    reelMapSelectedOfficialId: null,
+    reelMapMobilePane: 'reels',     // 'reels' | 'timeline' | 'topics' | 'officials'
     reelMapSweepPlaying: false,
     reelQueueOverride: null,   // null (default global REELS) or array of mapped Reel objects from 2-hr navigator
     reelTab: 'for_you',      // 'for_you' | 'following'
@@ -2221,9 +2241,11 @@
         state.reelMapEndMin = Math.min(m.totalMin, ns + span);
         renderAll();
       }
-      if (state.view === 'reels' && state.reelViewMode === 'player' && state.reelPlaying) {
+      if (state.view === 'reels' && state.reelPlaying) {
         state.reelProgress = state.reelProgress >= 98 ? 4 : Math.min(100, state.reelProgress + 7);
-        updateLiveReelCaption();
+        const bar = document.getElementById('reel-scrub-bar');
+        if (bar) bar.style.width = state.reelProgress + '%';
+        if (state.reelViewMode === 'player') updateLiveReelCaption();
       }
       if (state.view === 'town' && state.playingPostId) {
         updateLiveTownCaption();
@@ -4386,13 +4408,97 @@
     return MEETING_REEL_MAPS[state.reelMapMeetingId] || MEETING_REEL_MAPS.goochland;
   }
 
+  const MEETING_OFFICIAL_NETWORKS = {
+    goochland: {
+      summary: '3–2 Majority (Myers, Carter, Brooks) advanced the 1,000-ft buffer · 2 Dissenters (Lassiter, Vance) sought public hearings on all M-2 lots.',
+      officials: [
+        { id: 'off-myers', name: 'Chair Tom Myers', short: 'Chair Myers', initials: 'TM', role: 'Chair · Dist. 1', place: 'Goochland County, VA', vote: 'Yes', voteTone: 'yes', spokeMin: 16, x: 204, y: 74, clipIds: ['gm-r8', 'gm-r9'], quote: 'This adds a 1,000-foot residential buffer while keeping countywide rules clear.' },
+        { id: 'off-carter', name: 'Comm. Anita Carter', short: 'A. Carter', initials: 'AC', role: 'District 2', place: 'Goochland County, VA', vote: 'Yes', voteTone: 'yes', spokeMin: 9, x: 318, y: 102, clipIds: ['gm-r2', 'gm-r9'], quote: 'We can review acoustic setbacks again before the Board of Supervisors votes.' },
+        { id: 'off-brooks', name: 'Comm. Dale Brooks', short: 'D. Brooks', initials: 'DB', role: 'District 4', place: 'Goochland County, VA', vote: 'Yes', voteTone: 'yes', spokeMin: 7, x: 314, y: 218, clipIds: ['gm-r3', 'gm-r9'], quote: 'Commercial tax revenue helps fund schools without raising home tax rates.' },
+        { id: 'off-lassiter', name: 'Comm. M. Lassiter', short: 'M. Lassiter', initials: 'ML', role: 'District 3', place: 'Goochland County, VA', vote: 'No', voteTone: 'no', spokeMin: 19, x: 106, y: 232, clipIds: ['gm-r6', 'gm-r7', 'gm-r8'], quote: 'By-right M-2 zones still bypass public hearings right next to family homes.' },
+        { id: 'off-vance', name: 'Comm. Elena Vance', short: 'E. Vance', initials: 'EV', role: 'District 5', place: 'Goochland County, VA', vote: 'No', voteTone: 'no', spokeMin: 12, x: 102, y: 124, clipIds: ['gm-r4', 'gm-r5', 'gm-r7'], quote: 'Neighbors asked for bedroom-edge noise testing and closed-loop water rules first.' },
+        { id: 'off-staff', name: 'Planning & Budget Staff', short: 'County Staff', initials: 'ST', role: 'Advisory', place: 'Goochland County, VA', vote: 'Briefed', voteTone: 'neutral', spokeMin: 21, x: 216, y: 274, clipIds: ['gm-r2', 'gm-r3'], quote: 'Projected $4.2M annual tax revenue alongside new Route 288 substation capacity.' }
+      ],
+      edges: [
+        { from: 'off-myers', to: 'off-carter', kind: 'agree', label: 'Voted Yes (3–2)' },
+        { from: 'off-myers', to: 'off-brooks', kind: 'agree', label: 'Voted Yes (3–2)' },
+        { from: 'off-carter', to: 'off-brooks', kind: 'agree', label: 'Voted Yes (3–2)' },
+        { from: 'off-lassiter', to: 'off-vance', kind: 'agree', label: 'Voted No (2–3)' },
+        { from: 'off-lassiter', to: 'off-myers', kind: 'clash', label: 'By-right M-2 clash' },
+        { from: 'off-vance', to: 'off-staff', kind: 'clash', label: 'Noise & water test clash' },
+        { from: 'off-brooks', to: 'off-staff', kind: 'neutral', label: '$4.2M tax exhibit' }
+      ]
+    },
+    across: {
+      summary: 'Key local officials across 5 towns · Green rings voted Yes / passed rules · Coral rings voted No or dissented in split votes.',
+      officials: [
+        { id: 'x-lowe', name: 'Mayor Eddie Lowe', short: 'Mayor Lowe', initials: 'EL', role: 'Mayor · Phenix City, AL', place: 'Phenix City, AL', vote: 'Yes (5–0)', voteTone: 'yes', spokeMin: 8, x: 306, y: 256, clipIds: ['xm-r1'], quote: 'Approved LED street-light conversion 5–0 and water main renewal with no rate hike.' },
+        { id: 'x-lassiter', name: 'Comm. M. Lassiter', short: 'M. Lassiter', initials: 'ML', role: 'Dist. 3 · Goochland, VA', place: 'Goochland County, VA', vote: 'No (3–2)', voteTone: 'no', spokeMin: 19, x: 112, y: 248, clipIds: ['xm-r4'], quote: 'Pushed to require public hearings for data centers near residential roads.' },
+        { id: 'x-ortiz', name: 'Comm. L. Ortiz', short: 'L. Ortiz', initials: 'LO', role: 'Dist. 2 · Cochise, AZ', place: 'Cochise County, AZ', vote: 'No (7–2)', voteTone: 'no', spokeMin: 14, x: 204, y: 274, clipIds: ['xm-r3'], quote: 'Argued for an independent San Pedro aquifer study before approving rezoning.' },
+        { id: 'x-dozier', name: 'CM L. Dozier', short: 'CM Dozier', initials: 'LD', role: 'Dist. 4 · Atlanta, GA', place: 'Atlanta, GA', vote: 'Yes (15–0)', voteTone: 'yes', spokeMin: 15, x: 120, y: 92, clipIds: ['xm-r5'], quote: 'Sponsored 30-day plate-reader retention cap, audit logs, and yearly renewal votes.' },
+        { id: 'x-farokhi', name: 'CM A. Farokhi', short: 'CM Farokhi', initials: 'AF', role: 'Dist. 2 · Atlanta, GA', place: 'Atlanta, GA', vote: 'Yes (15–0)', voteTone: 'yes', spokeMin: 11, x: 278, y: 80, clipIds: ['xm-r5', 'xm-r6'], quote: 'Backed BeltLine duplex/cottage housing alongside longtime homeowner tax relief.' },
+        { id: 'x-danner', name: 'Mayor R. Danner', short: 'Mayor Danner', initials: 'RD', role: 'Mayor · Greer, SC', place: 'Greer, SC', vote: 'Keep (4–3)', voteTone: 'yes', spokeMin: 10, x: 214, y: 162, clipIds: ['xm-r2'], quote: 'Voted with 4–3 majority to keep police Flock cameras active for stolen-car alerts.' },
+        { id: 'x-dumas', name: 'CM L. Dumas', short: 'CM Dumas', initials: 'LM', role: 'Dist. 4 · Greer, SC', place: 'Greer, SC', vote: 'Ban (3–4)', voteTone: 'no', spokeMin: 13, x: 86, y: 172, clipIds: ['xm-r2'], quote: 'Sponsored Flock camera ban arguing residents never voted for automated commuter logs.' }
+      ],
+      edges: [
+        { from: 'x-dozier', to: 'x-farokhi', kind: 'agree', label: '15–0 Camera Oversight' },
+        { from: 'x-dumas', to: 'x-danner', kind: 'clash', label: '4–3 Flock Camera Split' },
+        { from: 'x-dumas', to: 'x-dozier', kind: 'agree', label: 'Privacy Guardrails' },
+        { from: 'x-lassiter', to: 'x-ortiz', kind: 'agree', label: 'Data Center Limits' },
+        { from: 'x-lowe', to: 'x-farokhi', kind: 'neutral', label: 'Infrastructure & Growth' },
+        { from: 'x-danner', to: 'x-lowe', kind: 'neutral', label: 'Mayors' }
+      ]
+    },
+    atlanta: {
+      summary: 'Unanimous 15–0 coalition led by Dozier & Farokhi passed 30-day retention caps, public audit dashboards, and yearly renewal reviews.',
+      officials: [
+        { id: 'at-dozier', name: 'CM L. Dozier', short: 'CM Dozier', initials: 'LD', role: 'Sponsor · Dist. 4', place: 'Atlanta, GA', vote: 'Yes', voteTone: 'yes', spokeMin: 18, x: 140, y: 106, clipIds: ['at-r3', 'at-r4'], quote: 'Locks in clear audit logs, 30-day retention limits, and a ban on third-party data brokering.' },
+        { id: 'at-farokhi', name: 'CM A. Farokhi', short: 'CM Farokhi', initials: 'AF', role: 'Co-Sponsor · Dist. 2', place: 'Atlanta, GA', vote: 'Yes', voteTone: 'yes', spokeMin: 13, x: 274, y: 108, clipIds: ['at-r3', 'at-r4'], quote: 'Every camera contract renewal now comes back before the full chamber.' },
+        { id: 'at-pres', name: 'Council President', short: 'Council Pres.', initials: 'CP', role: 'Presiding Officer', place: 'Atlanta, GA', vote: 'Yes (15–0)', voteTone: 'yes', spokeMin: 10, x: 206, y: 212, clipIds: ['at-r4'], quote: 'Fifteen yeas, zero nays. The surveillance oversight ordinance is adopted.' },
+        { id: 'at-auditor', name: 'City Auditor', short: 'City Auditor', initials: 'AU', role: 'Oversight Office', place: 'Atlanta, GA', vote: 'Briefed', voteTone: 'neutral', spokeMin: 15, x: 312, y: 248, clipIds: ['at-r1'], quote: 'Mapped 410 active plate-reader contracts totaling $1.8M in annual renewals.' },
+        { id: 'at-res', name: 'Privacy & Watch Panels', short: 'Residents', initials: 'RP', role: 'Public Comment', place: 'Atlanta, GA', vote: 'Testified', voteTone: 'neutral', spokeMin: 24, x: 102, y: 248, clipIds: ['at-r2'], quote: 'Residents urged a strict 30-day auto-delete rule on outside agency queries.' }
+      ],
+      edges: [
+        { from: 'at-dozier', to: 'at-farokhi', kind: 'agree', label: 'Co-sponsored 15–0' },
+        { from: 'at-dozier', to: 'at-pres', kind: 'agree', label: '15–0 Unanimous' },
+        { from: 'at-farokhi', to: 'at-pres', kind: 'agree', label: '15–0 Unanimous' },
+        { from: 'at-res', to: 'at-dozier', kind: 'agree', label: '30-day retention cap' },
+        { from: 'at-auditor', to: 'at-pres', kind: 'neutral', label: '$1.8M inventory' }
+      ]
+    },
+    cochise: {
+      summary: '7–2 Majority advanced Colossus 3 rezoning to Supervisors · 2 Dissenters (Ortiz, Reyes) sought an independent water study first.',
+      officials: [
+        { id: 'co-chair', name: 'Commission Chair', short: 'Chair', initials: 'CC', role: 'Presiding Chair', place: 'Cochise County, AZ', vote: 'Yes (7–2)', voteTone: 'yes', spokeMin: 14, x: 236, y: 82, clipIds: ['co-r4'], quote: 'Rezoning recommendation passes 7–2 with voluntary water reporting.' },
+        { id: 'co-maj', name: '6 Majority Commissioners', short: 'Majority (6)', initials: 'M6', role: 'Planning Commission', place: 'Cochise County, AZ', vote: 'Yes', voteTone: 'yes', spokeMin: 16, x: 320, y: 178, clipIds: ['co-r1', 'co-r4'], quote: 'Cited 220 local jobs and closed-loop cooling pledge.' },
+        { id: 'co-ortiz', name: 'Comm. L. Ortiz', short: 'L. Ortiz', initials: 'LO', role: 'District 2', place: 'Cochise County, AZ', vote: 'No', voteTone: 'no', spokeMin: 18, x: 110, y: 132, clipIds: ['co-r3'], quote: 'Approving zoning before an aquifer study removes the county’s enforcement leverage.' },
+        { id: 'co-english', name: 'Sup. A. English', short: 'A. English', initials: 'AE', role: 'Supervisor · Dist. 3', place: 'Cochise County, AZ', vote: 'Water Rule', voteTone: 'no', spokeMin: 11, x: 118, y: 256, clipIds: ['co-r2', 'co-r3'], quote: 'Sponsored mandatory 20-year industrial groundwater disclosure rule.' },
+        { id: 'co-counsel', name: 'Applicant Counsel', short: 'Developer', initials: 'DC', role: 'Colossus 3 Team', place: 'Cochise County, AZ', vote: 'Briefed', voteTone: 'neutral', spokeMin: 20, x: 266, y: 268, clipIds: ['co-r1'], quote: 'Proposed closed-loop cooling system to cut local groundwater draw.' }
+      ],
+      edges: [
+        { from: 'co-chair', to: 'co-maj', kind: 'agree', label: 'Voted Yes (7–2)' },
+        { from: 'co-ortiz', to: 'co-english', kind: 'agree', label: 'Aquifer safeguards' },
+        { from: 'co-ortiz', to: 'co-chair', kind: 'clash', label: 'Water study timing clash' },
+        { from: 'co-english', to: 'co-counsel', kind: 'clash', label: 'Groundwater disclosure' },
+        { from: 'co-counsel', to: 'co-maj', kind: 'neutral', label: '220 jobs & site plan' }
+      ]
+    }
+  };
+
+  function getActiveOfficialNetwork(mapObj) {
+    return MEETING_OFFICIAL_NETWORKS[mapObj.id] || MEETING_OFFICIAL_NETWORKS.goochland;
+  }
+
   function getFilteredMapClips(mapObj) {
     const q = (state.reelMapQuery || '').trim().toLowerCase();
     const sMin = Math.min(state.reelMapStartMin, state.reelMapEndMin);
     const eMin = Math.max(state.reelMapStartMin, state.reelMapEndMin);
+    const net = getActiveOfficialNetwork(mapObj);
+    const selOff = state.reelMapSelectedOfficialId ? net.officials.find(o => o.id === state.reelMapSelectedOfficialId) : null;
     return mapObj.clips.filter(c => {
       if (state.reelMapSkipProcedural && c.procedural) return false;
       if (state.reelMapCluster !== 'all' && c.cluster !== state.reelMapCluster) return false;
+      if (selOff && selOff.clipIds && !selOff.clipIds.includes(c.id)) return false;
       if (c.endMin < sMin || c.startMin > eMin) return false;
       if (q) {
         const hay = `${c.title} ${c.caption} ${c.speaker} ${c.topic} ${c.voteBadge}`.toLowerCase();
@@ -4438,12 +4544,14 @@
     if (!m) return;
     state.reelMapMeetingId = id;
     state.reelMapCluster = 'all';
+    state.reelMapSelectedOfficialId = null;
     state.reelMapExpandedCluster = 'clashes';
     state.reelMapStartMin = m.isCrossMeeting ? 0 : (state.reelMapSkipProcedural ? Math.min(14, Math.floor(m.totalMin * 0.12)) : 0);
     state.reelMapEndMin = m.totalMin;
     state.reelMapQuery = '';
     state.reelMapSelectedClipId = (m.clips.find(c => !c.procedural) || m.clips[0]).id;
     state.reelMapSweepPlaying = false;
+    state.reelProgress = 12;
     renderAll();
   }
 
@@ -4456,6 +4564,18 @@
     const matched = getFilteredMapClips(m);
     if (matched.length && !matched.some(c => c.id === state.reelMapSelectedClipId)) {
       state.reelMapSelectedClipId = matched[0].id;
+    }
+    renderAll();
+  }
+
+  function selectOfficialOnMap(officialId) {
+    state.reelMapSelectedOfficialId = (state.reelMapSelectedOfficialId === officialId) ? null : officialId;
+    const m = getActiveReelMap();
+    const matched = getFilteredMapClips(m);
+    if (matched.length) {
+      state.reelMapSelectedClipId = matched[0].id;
+      state.reelPlaying = true;
+      state.reelProgress = 10;
     }
     renderAll();
   }
@@ -4486,6 +4606,7 @@
   function resetReelMapFilters() {
     const m = getActiveReelMap();
     state.reelMapCluster = 'all';
+    state.reelMapSelectedOfficialId = null;
     state.reelMapQuery = '';
     state.reelMapStartMin = m.isCrossMeeting ? 0 : (state.reelMapSkipProcedural ? 14 : 0);
     state.reelMapEndMin = m.totalMin;
@@ -4497,7 +4618,6 @@
     const m = getActiveReelMap();
     const span = Math.max(20, state.reelMapEndMin - state.reelMapStartMin);
     if (span >= m.totalMin - 2) {
-      // If currently full range, zoom into a 45-min slice starting at delta > 0 ? 40 : 14
       state.reelMapStartMin = deltaMin > 0 ? 40 : 14;
       state.reelMapEndMin = Math.min(m.totalMin, state.reelMapStartMin + 45);
     } else {
@@ -4511,27 +4631,35 @@
     renderAll();
   }
 
-  function jumpToMapReel(clipId, openPlayer = true) {
+  function isNarrowReelViewport() {
+    return document.body.classList.contains('phone-preview') || window.innerWidth <= 960;
+  }
+
+  function jumpToMapReel(clipId, openMobileReels = true) {
     const m = getActiveReelMap();
     state.reelMapSelectedClipId = clipId;
-    const filtered = getFilteredMapClips(m);
-    const pool = filtered.some(c => c.id === clipId) ? filtered : m.clips.filter(c => !state.reelMapSkipProcedural || !c.procedural || c.id === clipId);
-    const queue = pool.map(c => mapClipToReelObj(m, c));
-    const idx = Math.max(0, queue.findIndex(r => r.id === clipId));
-    if (openPlayer) {
-      state.reelQueueOverride = {
-        meetingId: m.id,
-        label: `${m.shortTitle} · ${state.reelMapCluster === 'all' ? formatMinClock(state.reelMapStartMin) + '–' + formatMinClock(state.reelMapEndMin) : m.clusters.find(x => x.id === state.reelMapCluster)?.shortLabel || 'Filtered'}`,
-        items: queue
-      };
-      state.reelIndex = idx;
-      state.reelPlaying = true;
-      state.reelViewMode = 'player';
-      state.reelMapSweepPlaying = false;
+    state.reelPlaying = true;
+    state.reelProgress = 8;
+    const clip = m.clips.find(c => c.id === clipId);
+    if (openMobileReels && isNarrowReelViewport()) {
+      state.reelMapMobilePane = 'reels';
       const vr = document.getElementById('view-root');
       if (vr) vr.scrollTop = 0;
-      showToast(`Jumped to ${queue[idx].clip} in Reels`);
     }
+    if (clip) showToast(`Playing ${clip.timeLabel} · ${clip.speaker}`);
+    renderAll();
+  }
+
+  function stepDockedMapReel(delta) {
+    const m = getActiveReelMap();
+    const filtered = getFilteredMapClips(m);
+    const list = filtered.length ? filtered : m.clips;
+    if (!list.length) return;
+    const curIdx = Math.max(0, list.findIndex(c => c.id === state.reelMapSelectedClipId));
+    const nextIdx = (curIdx + delta + list.length) % list.length;
+    state.reelMapSelectedClipId = list[nextIdx].id;
+    state.reelPlaying = true;
+    state.reelProgress = 8;
     renderAll();
   }
 
@@ -4550,6 +4678,161 @@
     state.reelQueueOverride = null;
     state.reelIndex = 0;
     renderAll();
+  }
+
+  function renderOfficialsNetworkSvg(mapObj, filteredClips) {
+    const W = 400, H = 336;
+    const net = getActiveOfficialNetwork(mapObj);
+    const selId = state.reelMapSelectedOfficialId;
+    const activeClipId = state.reelMapSelectedClipId;
+
+    const edgesHtml = net.edges.map(ed => {
+      const a = net.officials.find(o => o.id === ed.from);
+      const b = net.officials.find(o => o.id === ed.to);
+      if (!a || !b) return '';
+      const touchesSel = !selId || selId === a.id || selId === b.id;
+      const mx = (a.x + b.x) / 2 + (a.y < b.y ? 14 : -14);
+      const my = (a.y + b.y) / 2 - 8;
+      const color = ed.kind === 'agree' ? '#10b981' : ed.kind === 'clash' ? '#f43f5e' : '#64748b';
+      const dash = ed.kind === 'clash' ? '5 4' : '';
+      return `
+        <path d="M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" fill="none" stroke="${color}"
+          stroke-width="${touchesSel ? (ed.kind === 'clash' ? 2.4 : 2.1) : 1.1}"
+          stroke-dasharray="${dash}" stroke-opacity="${touchesSel ? 0.85 : 0.22}" />`;
+    }).join('');
+
+    const nodesHtml = net.officials.map(off => {
+      const isSel = selId === off.id;
+      const isSpeakingNow = off.clipIds && off.clipIds.includes(activeClipId);
+      const dimmed = selId && !isSel && !net.edges.some(e => (e.from === selId && e.to === off.id) || (e.to === selId && e.from === off.id));
+      const ring = off.voteTone === 'yes' ? '#10b981' : off.voteTone === 'no' ? '#f43f5e' : '#f59e0b';
+      const R = Math.min(28, 19 + Math.round(off.spokeMin / 3.5));
+
+      return `
+        <g class="cursor-pointer" opacity="${dimmed ? 0.32 : 1}" onclick="selectOfficialOnMap('${off.id}')">
+          ${isSel ? `<circle cx="${off.x}" cy="${off.y}" r="${R + 13}" fill="rgba(168,85,247,0.16)" stroke="#c084fc" stroke-width="1.8" stroke-dasharray="4 3" />` : ''}
+          ${isSpeakingNow && !isSel ? `<circle cx="${off.x}" cy="${off.y}" r="${R + 6}" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-opacity="0.8" />` : ''}
+          <circle cx="${off.x}" cy="${off.y}" r="${R}" fill="#1e293b" stroke="${isSel ? '#ffffff' : ring}" stroke-width="${isSel ? 3.2 : 2.6}" />
+          <text x="${off.x}" y="${off.y + 1}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="'IBM Plex Mono', monospace">${off.initials}</text>
+          <text x="${off.x}" y="${off.y + 12}" text-anchor="middle" fill="${ring}" font-size="7.5" font-weight="800">${off.vote}</text>
+          <!-- Emerald Clip Count Badge -->
+          <circle cx="${off.x + R * 0.72}" cy="${off.y - R * 0.72}" r="8.5" fill="${isSel ? '#9333ea' : '#0d9488'}" stroke="#13191f" stroke-width="1.6" />
+          <text x="${off.x + R * 0.72}" y="${off.y - R * 0.72 + 3}" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">${(off.clipIds || []).length}</text>
+          <!-- Name Pill -->
+          <rect x="${off.x - 42}" y="${off.y + R + 4}" width="84" height="16" rx="8" fill="${isSel ? '#9333ea' : '#0f161d'}" stroke="${isSel ? '#e9d5ff' : '#334155'}" stroke-width="1" />
+          <text x="${off.x}" y="${off.y + R + 15}" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="700">${off.short}</text>
+          <title>${off.name} (${off.role}) · ${off.vote} · ${off.spokeMin}m spoken</title>
+        </g>`;
+    }).join('');
+
+    return `
+      <svg viewBox="0 0 ${W} ${H}" class="w-full h-[300px] sm:h-[330px] select-none" role="img" aria-label="Interactive map of elected officials and voting coalitions">
+        <defs>
+          <radialGradient id="officialsBgGlow" cx="50%" cy="50%" r="58%">
+            <stop offset="0%" stop-color="#222d3a" stop-opacity="0.7" />
+            <stop offset="100%" stop-color="#13191f" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="${W}" height="${H}" fill="url(#officialsBgGlow)" />
+        ${edgesHtml}
+        ${nodesHtml}
+      </svg>`;
+  }
+
+  function renderDockedReelPlayerHtml(mapObj, filteredClips) {
+    const pool = filteredClips.length ? filteredClips : mapObj.clips;
+    const activeClip = pool.find(c => c.id === state.reelMapSelectedClipId) || pool[0];
+    const safeIdx = Math.max(0, pool.findIndex(c => c.id === activeClip.id));
+    const reel = mapClipToReelObj(mapObj, activeClip);
+    const cl = mapObj.clusters.find(x => x.id === activeClip.cluster);
+    const post = POSTS.find(p => p.id === reel.postId) || POSTS[0];
+    const isSaved = Boolean(state.savedPosts[reel.postId]);
+    const isTopicFollowed = Boolean(state.followedTopics[reel.topic]);
+    const captionLine = reel.captions[state.playTick % reel.captions.length];
+
+    return `
+      <aside class="bg-[#12181e] border border-[#28323c] rounded-2xl overflow-hidden shadow-2xl flex flex-col">
+        <!-- Live Synced Player Header -->
+        <div class="px-3.5 py-2.5 border-b border-[#26313c] flex items-center justify-between gap-2 bg-[#0f141a]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-[#10b981] shrink-0"></span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-white truncate">Live Reel · ${safeIdx + 1} of ${pool.length}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="state.reelCaptionsOn=!state.reelCaptionsOn;renderAll()" class="px-2 py-0.5 rounded text-[10px] font-mono-civic font-bold border cursor-pointer ${state.reelCaptionsOn ? 'bg-[#0f766e] border-[#5eead4] text-white' : 'bg-[#1a222b] border-[#334155] text-[#94a3b8]'}">CC</button>
+            <button type="button" onclick="cyclePlaybackSpeed()" class="px-2 py-0.5 rounded text-[10px] font-mono-civic font-bold bg-[#1a222b] border border-[#334155] text-[#5eead4] cursor-pointer">${state.playbackSpeed}×</button>
+            <button type="button" onclick="toggleGlobalMute()" class="px-1.5 py-0.5 rounded text-[10px] bg-[#1a222b] border border-[#334155] text-white cursor-pointer">${state.muted ? '🔇' : '🔊'}</button>
+          </div>
+        </div>
+
+        <!-- 9:16 Live Video Stage (Stays visually locked to the dark cockpit!) -->
+        <div id="reel-shell" class="relative w-full h-[500px] sm:h-[528px] bg-[#0b0f14] overflow-hidden select-none">
+          <img src="${getReelPhotoUrl(reel)}" alt="${reel.title}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-85 pointer-events-none" />
+          <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/25 to-black/95 pointer-events-none"></div>
+
+          <!-- Top Queue Progress Segments & Timestamp Badge -->
+          <div class="absolute top-0 left-0 right-0 z-20 pt-2.5 px-3 space-y-2">
+            <div class="flex gap-1">
+              ${pool.map((item, i) => `<button type="button" onclick="jumpToMapReel('${item.id}', false)" aria-label="Jump to clip ${i + 1}" class="h-1 flex-1 rounded-full border-0 p-0 cursor-pointer transition ${i < safeIdx ? 'bg-[#5eead4]' : i === safeIdx ? 'bg-white' : 'bg-white/25 hover:bg-white/50'}"></button>`).join('')}
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-mono-civic bg-black/70 border border-white/15 px-2 py-0.5 rounded text-[#5eead4] font-bold">${activeClip.timeLabel} · ${activeClip.duration}</span>
+              <span style="background:${cl ? cl.color : '#0f766e'};color:#090d12" class="px-2 py-0.5 rounded-full font-extrabold text-[10px]">${activeClip.voteBadge}</span>
+            </div>
+          </div>
+
+          <!-- Center Tap-to-Play + Live Synced Caption -->
+          <button type="button" onclick="state.reelPlaying=!state.reelPlaying;renderAll()" aria-label="${state.reelPlaying ? 'Pause clip' : 'Play clip'}"
+            class="absolute inset-0 z-10 w-full h-full flex flex-col items-center justify-center gap-3 bg-transparent border-0 cursor-pointer pb-36 px-5">
+            <span class="w-13 h-13 w-14 h-14 rounded-full bg-black/55 border-2 border-white/90 flex items-center justify-center shadow-2xl transition ${state.reelPlaying ? 'opacity-80 hover:opacity-100' : 'opacity-100 scale-105'}">
+              ${state.reelPlaying
+                ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+                : '<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>'}
+            </span>
+            ${state.reelCaptionsOn ? `
+              <div id="reel-live-caption" class="max-w-full bg-black/80 border border-white/15 rounded-xl px-3 py-2 text-center text-[11.5px] text-[#f1f5f9] leading-snug shadow-lg">
+                ${captionLine}
+              </div>` : ''}
+          </button>
+
+          <!-- Bottom Clip Metadata, Scrubber, Follow, & Prev/Next Controls -->
+          <div class="absolute left-0 right-0 bottom-0 z-20 p-3.5 bg-gradient-to-t from-black via-black/90 to-transparent space-y-2">
+            <div>
+              <div class="text-[11px] font-bold text-[#5eead4]">${activeClip.speaker} · ${mapObj.place}</div>
+              <h3 class="font-editorial font-bold text-[17px] leading-snug text-white mt-0.5">${activeClip.title}</h3>
+              <p class="text-[11.5px] text-[#cbd5e1] leading-snug line-clamp-2 mt-0.5">${activeClip.caption}</p>
+            </div>
+
+            <!-- Interactive Scrubber -->
+            <div class="relative h-3 flex items-center">
+              <div class="w-full h-1 bg-white/25 rounded-full overflow-hidden pointer-events-none">
+                <div id="reel-scrub-bar" class="h-full bg-[#5eead4] rounded-full transition-all duration-150" style="width:${state.reelProgress}%"></div>
+              </div>
+              <input type="range" min="0" max="100" value="${state.reelProgress}" aria-label="Scrub Reel clip" oninput="scrubReelVideo(this.value)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+            </div>
+
+            <!-- Action Row: Save, Record, Follow -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button type="button" onclick="toggleSavePost('${reel.postId}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${isSaved ? 'bg-[#0f766e] text-white border-[#5eead4]' : 'bg-white/10 text-white border-white/20 hover:bg-white/20'}">${isSaved ? '★ Saved' : '☆ Save'}</button>
+              <button type="button" onclick="openRecordModal('${reel.postId}','overview')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 cursor-pointer">Vote Record</button>
+              <button type="button" onclick="toggleTopic('${reel.topic}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer border-0 ${isTopicFollowed ? 'bg-[#14b8a6] text-[#042f2e]' : 'bg-white text-[#0f172a]'}">${isTopicFollowed ? '✓ ' + reel.topic : '+ ' + reel.topic}</button>
+            </div>
+
+            <!-- Prev / Play / Next Queue Navigation -->
+            <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+              <button type="button" onclick="stepDockedMapReel(-1)" class="py-2 rounded-xl text-xs font-bold bg-white/12 hover:bg-white/22 text-white border border-white/15 cursor-pointer">← Prev</button>
+              <button type="button" onclick="state.reelPlaying=!state.reelPlaying;renderAll()" class="py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/20 cursor-pointer">${state.reelPlaying ? '⏸ Pause' : '▶ Play'}</button>
+              <button type="button" onclick="stepDockedMapReel(1)" class="py-2 rounded-xl text-xs font-bold bg-[#0d9488] hover:bg-[#0f766e] text-white border border-[#5eead4]/40 cursor-pointer">Next →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Synced Footer: Open Full Meeting Record or All Towns Queue -->
+        <div class="px-3.5 py-2.5 border-t border-[#26313c] bg-[#0f141a] flex items-center justify-between gap-2 text-[11px]">
+          <button type="button" onclick="openMeetingDetail('${post.id}','transcript')" class="font-bold text-[#5eead4] hover:underline bg-transparent border-0 p-0 cursor-pointer">Read full transcript →</button>
+          <span class="font-mono-civic text-[#94a3b8]">Synced with map</span>
+        </div>
+      </aside>`;
   }
 
   // Draggable Bottom Spline Brush Controller
@@ -4861,7 +5144,7 @@
       const sorted = filteredClips.slice().sort((a, b) => a.startMin - b.startMin);
       for (const c of sorted) {
         const p = pctInView((c.startMin + c.endMin) / 2);
-        if (calloutClips.every(prev => Math.abs(prev._pct - p) >= 34) && calloutClips.length < 3) {
+        if (calloutClips.every(prev => Math.abs(prev._pct - p) >= 44) && calloutClips.length < 2) {
           calloutClips.push({ ...c, _pct: p });
         }
       }
@@ -4873,64 +5156,66 @@
 
     const activeClusterObj = mapObj.clusters.find(c => c.id === state.reelMapCluster);
     const framingCluster = mapObj.clusters.find(c => c.id === (state.reelMapExpandedCluster || state.reelMapCluster)) || mapObj.clusters[0];
+    const officialNet = getActiveOfficialNetwork(mapObj);
+    const selectedOfficial = state.reelMapSelectedOfficialId ? officialNet.officials.find(o => o.id === state.reelMapSelectedOfficialId) : null;
+    const isOfficialsLens = state.reelMapGraphLens === 'officials';
 
     return `
       <div class="krono-cockpit min-h-[calc(100vh-104px)] flex flex-col justify-between app-content-pad">
-        <div class="max-w-[1380px] w-full mx-auto px-3 sm:px-5 pt-3 pb-4 space-y-2.5">
+        <div class="max-w-[1440px] w-full mx-auto px-3 sm:px-4 pt-3 pb-4 space-y-2.5">
 
-          <!-- TOP OUTER-LEVEL CONTROL BAR: Mode Switcher + Across Meetings / Single 2-Hr Meeting + Play CTA -->
-          <div class="bg-[#12181e] border border-[#28323c] rounded-2xl p-3 sm:p-3.5 space-y-2.5">
+          <!-- UNIFIED TOP CONTROL BAR (Zero duplicate mode buttons — Reels is live right alongside!) -->
+          <div class="bg-[#12181e] border border-[#28323c] rounded-2xl p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
-                <!-- Outer Mode Switcher -->
-                <div class="inline-flex bg-[#0c1116] border border-[#28323c] rounded-xl p-1" role="tablist" aria-label="Reels view mode">
-                  <button type="button" onclick="state.reelViewMode='navigator';renderAll()" role="tab" aria-selected="true"
-                    class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0f766e] text-white cursor-pointer border-0 flex items-center gap-1.5">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg>
-                    <span>Visual Topic Map</span>
-                  </button>
-                  <button type="button" onclick="playFilteredMapQueue()" role="tab" aria-selected="false"
-                    class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#cbd5e1] hover:text-white bg-transparent cursor-pointer border-0 flex items-center gap-1.5">
-                    <span>▶ Watch Reels (${filteredClips.length})</span>
-                  </button>
-                </div>
-
-                <!-- Quick Scope Pills: Across Meetings vs 2-Hr Single Meeting -->
-                <div class="inline-flex bg-[#0c1116] border border-[#28323c] rounded-xl p-1">
+                <!-- Scope: Across Meetings vs Single 2-Hr Meeting -->
+                <div class="inline-flex bg-[#0c1116] border border-[#28323c] rounded-xl p-1" role="group" aria-label="Scope">
                   <button type="button" onclick="selectReelMapMeeting('across')"
-                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer border-0 ${mapObj.id === 'across' ? 'bg-[#334155] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${mapObj.id === 'across' ? 'bg-[#0f766e] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
                     Across Meetings
                   </button>
                   <button type="button" onclick="selectReelMapMeeting(mapObjIdFallback())"
-                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer border-0 ${mapObj.id !== 'across' ? 'bg-[#334155] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${mapObj.id !== 'across' ? 'bg-[#0f766e] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
                     Single 2-Hr Meeting
                   </button>
                 </div>
 
-                <!-- Meeting Switcher -->
-                <label for="reel-map-meeting-select" class="sr-only">Choose scope or 2-hour meeting</label>
+                <!-- Meeting Picker -->
+                <label for="reel-map-meeting-select" class="sr-only">Choose meeting</label>
                 <select id="reel-map-meeting-select" onchange="selectReelMapMeeting(this.value)"
                   class="min-h-[36px] rounded-xl bg-[#1a222b] border border-[#334155] text-xs font-bold text-white px-3 pr-7 outline-none focus:border-[#5eead4] cursor-pointer">
                   ${Object.values(MEETING_REEL_MAPS).map(m => `<option value="${m.id}" ${m.id === mapObj.id ? 'selected' : ''}>${m.shortTitle}</option>`).join('')}
                 </select>
+
+                <!-- Map Lens Toggle: Topics & Framing vs Officials & Votes Map -->
+                <div class="hidden md:inline-flex bg-[#0c1116] border border-[#28323c] rounded-xl p-1" role="tablist" aria-label="Visual map lens">
+                  <button type="button" onclick="state.reelMapGraphLens='topics';renderAll()" role="tab" aria-selected="${!isOfficialsLens}"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${!isOfficialsLens ? 'bg-[#334155] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
+                    Topics &amp; Framing
+                  </button>
+                  <button type="button" onclick="state.reelMapGraphLens='officials';renderAll()" role="tab" aria-selected="${isOfficialsLens}"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${isOfficialsLens ? 'bg-[#9333ea] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
+                    Officials &amp; Votes Map
+                  </button>
+                </div>
               </div>
 
-              <!-- Primary Action: Launch Filtered Clips straight into Reels -->
+              <!-- Live Queue Summary Pill + Reset -->
               <div class="flex items-center gap-2">
-                <button type="button" onclick="playFilteredMapQueue()"
-                  class="min-h-[38px] px-4 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs sm:text-sm font-bold shadow-lg transition cursor-pointer border-0 flex items-center gap-2">
-                  <span>▶ Play ${filteredClips.length} Matching Reel${filteredClips.length === 1 ? '' : 's'}</span>
-                  <span class="font-mono-civic text-[11px] bg-black/25 px-1.5 py-0.5 rounded">${formatDurTotal(totalWatchSec)}</span>
-                </button>
+                <span class="text-xs font-mono-civic text-[#5eead4] bg-[#0f766e]/20 border border-[#0f766e]/50 px-3 py-1.5 rounded-xl font-bold">
+                  ${filteredClips.length} matching ${filteredClips.length === 1 ? 'clip' : 'clips'} · ${formatDurTotal(totalWatchSec)}
+                </span>
+                ${(state.reelMapCluster !== 'all' || state.reelMapSelectedOfficialId || state.reelMapQuery) ? `
+                  <button type="button" onclick="resetReelMapFilters()" class="min-h-[34px] px-2.5 rounded-xl bg-[#1e2731] hover:bg-[#2a3642] text-[11px] font-bold text-[#e2e8f0] border border-[#334155] cursor-pointer">Reset</button>` : ''}
               </div>
             </div>
 
-            <!-- Second Row: Everyday Keyword Filter + Topic Pills + Clean Toggles -->
+            <!-- Row 2: Instant Search + Everyday Topic Pills + Active Official Filter Chip + Clean Toggles -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#222c35]">
               <div class="flex flex-wrap items-center gap-1.5">
                 <input type="search" value="${state.reelMapQuery.replace(/"/g, '&quot;')}" oninput="state.reelMapQuery=this.value;renderAll()"
-                  placeholder="Find a topic, word, or speaker (noise, water, $4.2M, cameras)…"
-                  class="h-8 w-56 sm:w-72 rounded-lg bg-[#0d1217] border border-[#2d3844] px-2.5 text-xs text-white placeholder:text-[#64748b] outline-none focus:border-[#5eead4]" />
+                  placeholder="Filter by topic, word, or official (noise, water, Lassiter)…"
+                  class="h-8 w-56 sm:w-64 rounded-lg bg-[#0d1217] border border-[#2d3844] px-2.5 text-xs text-white placeholder:text-[#64748b] outline-none focus:border-[#5eead4]" />
                 <button type="button" onclick="setReelMapClusterFilter('all')"
                   class="h-8 px-2.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${state.reelMapCluster === 'all' ? 'bg-white text-[#0f172a] border-white' : 'bg-[#1a222b] text-[#cbd5e1] border-[#2d3844] hover:border-[#64748b]'}">
                   All (${mapObj.clips.filter(c => !state.reelMapSkipProcedural || !c.procedural).length})
@@ -4945,6 +5230,12 @@
                       <span>${cl.shortLabel}</span>
                     </button>`;
                 }).join('')}
+                ${selectedOfficial ? `
+                  <button type="button" onclick="selectOfficialOnMap('${selectedOfficial.id}')"
+                    class="h-8 px-2.5 rounded-lg text-[11px] font-bold bg-[#9333ea] text-white border border-[#e9d5ff]/50 inline-flex items-center gap-1.5 cursor-pointer">
+                    <span>Official: ${selectedOfficial.short}</span>
+                    <span>✕</span>
+                  </button>` : ''}
               </div>
 
               <!-- Everyday Toggle Switches -->
@@ -4955,7 +5246,7 @@
                     <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${state.reelMapSkipProcedural ? 'bg-white text-[#0f172a]' : 'bg-[#2a3441] text-[#64748b]'}">${state.reelMapSkipProcedural ? '✓' : ''}</span>
                   </button>` : ''}
                 <button type="button" onclick="state.reelMapShowAllNotes=!state.reelMapShowAllNotes;renderAll()" class="inline-flex items-center gap-1.5 bg-transparent border-0 text-inherit cursor-pointer">
-                  <span>Show video previews</span>
+                  <span>Video previews</span>
                   <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${state.reelMapShowAllNotes ? 'bg-white text-[#0f172a]' : 'bg-[#2a3441] text-[#64748b]'}">${state.reelMapShowAllNotes ? '✓' : ''}</span>
                 </button>
                 <button type="button" onclick="state.reelMapCombineSpeakers=!state.reelMapCombineSpeakers;renderAll()" class="inline-flex items-center gap-1.5 bg-transparent border-0 text-inherit cursor-pointer">
@@ -4965,15 +5256,16 @@
               </div>
             </div>
 
-            <!-- Mobile-Only Sub-Pane Switcher (Hidden cleanly on desktop so the full split cockpit + brush bar fit above the fold!) -->
+            <!-- Mobile-Only 4-Tab Workspace Switcher (Reels | Timeline | Topics | Officials — all inside one dark shell!) -->
             <div class="mobile-block pt-1">
-              <div class="grid grid-cols-3 gap-1.5">
+              <div class="grid grid-cols-4 gap-1">
                 ${[
+                  { id: 'reels', label: '▶ Reels' },
                   { id: 'timeline', label: 'Timeline' },
-                  { id: 'graph', label: 'Topics & Sides' },
-                  { id: 'queue', label: `Clips (${filteredClips.length})` }
+                  { id: 'topics', label: 'Topics' },
+                  { id: 'officials', label: 'Officials' }
                 ].map(tab => `
-                  <button type="button" onclick="state.reelMapMobilePane='${tab.id}';renderAll()"
+                  <button type="button" onclick="state.reelMapMobilePane='${tab.id}';${tab.id === 'officials' ? "state.reelMapGraphLens='officials';" : tab.id === 'topics' ? "state.reelMapGraphLens='topics';" : ''}renderAll()"
                     class="min-h-[36px] rounded-xl text-[11px] font-bold border transition cursor-pointer ${state.reelMapMobilePane === tab.id ? 'bg-[#0f766e] text-white border-[#5eead4]/60' : 'bg-[#1a222b] text-[#cbd5e1] border-[#2d3844]'}">
                     ${tab.label}
                   </button>`).join('')}
@@ -4981,185 +5273,197 @@
             </div>
           </div>
 
-          <!-- MAIN SPLIT-SCREEN VISUAL NAVIGATOR (Timeline + Video Callouts | Interactive Topic Bubbles & Plain-English Framing) -->
-          <div class="bg-[#161d24] border border-[#28323c] rounded-2xl overflow-hidden shadow-2xl">
-            <div class="krono-split">
+          <!-- UNIFIED DESKTOP SPLIT WORKSPACE: [Timeline + Topics/Officials Map + Spline Brush] | [Live Docked Reels Player] -->
+          <div class="krono-workspace">
 
-              <!-- LEFT PANEL: MULTI-TOPIC TIMELINE + FLOATING VIDEO-THUMBNAIL CALLOUT STEMS -->
-              <div class="${state.reelMapMobilePane !== 'timeline' ? 'hidden md:flex' : 'flex'} flex-col border-b md:border-b-0 md:border-r border-[#28323c] min-w-0">
+            <!-- LEFT EXPLORER COLUMN -->
+            <div class="${state.reelMapMobilePane === 'reels' ? 'hidden md:block' : 'block'} bg-[#161d24] border border-[#28323c] rounded-2xl overflow-hidden shadow-2xl min-w-0">
+              <div class="krono-split">
 
-                <!-- Floating Video-Thumbnail Callout Deck -->
-                <div class="bg-[#12181e] px-3 sm:px-4 pt-2.5 pb-0 border-b border-[#28323c]">
-                  <div class="flex items-center justify-between gap-2 mb-2">
-                    <div class="text-[11px] text-[#94a3b8]">
-                      <strong class="text-white">${mapObj.title}</strong> · <span class="font-mono-civic text-[#5eead4]">${mapObj.totalLabel} → ${formatDurTotal(totalWatchSec)} to watch</span>
+                <!-- PANEL 1: MULTI-ROW TIMELINE + FLOATING VIDEO-THUMBNAIL CALLOUT STEMS -->
+                <div class="${state.reelMapMobilePane !== 'timeline' ? 'hidden md:flex' : 'flex'} flex-col border-b md:border-b-0 md:border-r border-[#28323c] min-w-0">
+                  <div class="bg-[#12181e] px-3 pt-2.5 pb-0 border-b border-[#28323c]">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <div class="text-[11px] text-[#94a3b8] truncate">
+                        <strong class="text-white">${mapObj.title}</strong>
+                      </div>
+                      <button type="button" onclick="openMeetingDetail('${mapObj.postId}','timeline')" class="text-[11px] font-bold text-[#5eead4] hover:underline bg-transparent border-0 cursor-pointer shrink-0">Transcript →</button>
                     </div>
-                    <button type="button" onclick="openMeetingDetail('${mapObj.postId}','timeline')" class="text-[11px] font-bold text-[#5eead4] hover:underline bg-transparent border-0 cursor-pointer shrink-0">Full transcript →</button>
+
+                    <!-- Anchored Video Preview Callout Cards + Vertical White Stems -->
+                    <div class="relative h-[84px] ml-[84px] sm:ml-[106px] mr-2">
+                      ${calloutClips.map((c, idx) => {
+                        const cl = mapObj.clusters.find(x => x.id === c.cluster);
+                        const clampedLeft = Math.max(19, Math.min(81, c._pct));
+                        const visClass = idx === 0 ? 'flex' : (idx === 1 ? 'hidden sm:flex' : 'hidden xl:flex');
+                        const stemVis = idx === 0 ? 'block' : (idx === 1 ? 'hidden sm:block' : 'hidden xl:block');
+                        const isPlayingNow = state.reelMapSelectedClipId === c.id;
+                        return `
+                          <div style="left:${c._pct}%" class="${stemVis} absolute top-[60px] bottom-0 w-[1.5px] ${isPlayingNow ? 'bg-[#5eead4]' : 'bg-white/80'} pointer-events-none z-10"></div>
+                          <button type="button" onclick="jumpToMapReel('${c.id}', true)"
+                            style="left:${clampedLeft}%"
+                            class="${visClass} absolute top-0 -translate-x-1/2 w-[164px] bg-[#1e262f] hover:bg-[#26313d] border ${isPlayingNow ? 'border-[#5eead4] ring-1 ring-[#5eead4]/50' : 'border-white/25 hover:border-[#5eead4]'} rounded-lg p-1.5 items-center gap-2 text-left shadow-xl transition cursor-pointer z-20">
+                            <div class="relative w-10 h-9 rounded overflow-hidden shrink-0 bg-black">
+                              <img src="${STORY_PHOTO_BASE}${c.photo}" alt="" class="w-full h-full object-cover opacity-85" />
+                              <span class="absolute inset-0 flex items-center justify-center bg-black/30">
+                                <span class="w-4 h-4 rounded-full bg-white/90 text-[#0f172a] flex items-center justify-center text-[8px] font-black pl-0.5">▶</span>
+                              </span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                              <div class="flex items-center gap-1 text-[9px] font-mono-civic">
+                                <span style="background:${cl ? cl.color : '#5eead4'}" class="w-1.5 h-1.5 rounded-full shrink-0"></span>
+                                <span class="text-[#5eead4] font-bold truncate">${c.timeLabel}</span>
+                              </div>
+                              <div class="text-[9.5px] font-bold text-white leading-tight line-clamp-2 mt-0.5">${c.title}</div>
+                            </div>
+                          </button>`;
+                      }).join('')}
+                    </div>
+
+                    <!-- Crisp Top Time Axis -->
+                    <div class="relative h-6 ml-[84px] sm:ml-[106px] mr-2 border-t border-[#475569]/60 flex items-center justify-between text-[10px] font-mono-civic text-[#cbd5e1]">
+                      ${axisTicks.map(t => `<span class="border-l border-[#475569]/60 pl-1">${t.label}</span>`).join('')}
+                    </div>
                   </div>
 
-                  <!-- Anchored Video Thumbnail Callout Cards + Vertical White Stems (1 clean card on 390px mobile, up to 3 spaced cards on desktop) -->
-                  <div class="relative h-[86px] sm:h-[92px] ml-[90px] sm:ml-[128px] mr-2">
-                    ${calloutClips.map((c, idx) => {
-                      const cl = mapObj.clusters.find(x => x.id === c.cluster);
-                      const clampedLeft = Math.max(17, Math.min(83, c._pct));
-                      const visClass = idx === 0 ? 'flex' : 'hidden sm:flex';
-                      const stemVis = idx === 0 ? 'block' : 'hidden sm:block';
+                  <!-- 4-Cluster Dense Activity Lanes -->
+                  <div class="p-3 space-y-2.5 bg-[#182028] flex-1">
+                    ${mapObj.clusters.map(cl => {
+                      const isClusterDim = state.reelMapCluster !== 'all' && state.reelMapCluster !== cl.id;
+                      const rowExpanded = !state.reelMapCombineSpeakers && Boolean(state.reelMapExpandedRows[cl.id]);
+                      const visibleTracks = state.reelMapCombineSpeakers ? [cl.tracks[0]] : (rowExpanded ? cl.tracks : cl.tracks.slice(0, 2));
+                      const clClips = mapObj.clips.filter(c => c.cluster === cl.id && (!state.reelMapSkipProcedural || !c.procedural));
+
                       return `
-                        <div style="left:${c._pct}%" class="${stemVis} absolute top-[62px] bottom-0 w-[1.5px] bg-white/85 pointer-events-none z-10"></div>
-                        <button type="button" onclick="jumpToMapReel('${c.id}', true)"
-                          style="left:${clampedLeft}%"
-                          class="${visClass} absolute top-0 -translate-x-1/2 w-[178px] bg-[#1e262f] hover:bg-[#26313d] border border-white/30 hover:border-[#5eead4] rounded-lg p-1.5 items-center gap-2 text-left shadow-xl transition cursor-pointer z-20">
-                          <div class="relative w-11 h-10 rounded overflow-hidden shrink-0 bg-black">
-                            <img src="${STORY_PHOTO_BASE}${c.photo}" alt="" class="w-full h-full object-cover opacity-85" />
-                            <span class="absolute inset-0 flex items-center justify-center bg-black/30">
-                              <span class="w-5 h-5 rounded-full bg-white/90 text-[#0f172a] flex items-center justify-center text-[9px] font-black pl-0.5">▶</span>
-                            </span>
-                          </div>
-                          <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-1 text-[9.5px] font-mono-civic">
-                              <span style="background:${cl ? cl.color : '#5eead4'}" class="w-1.5 h-1.5 rounded-full shrink-0"></span>
-                              <span class="text-[#5eead4] font-bold truncate">${c.timeLabel}</span>
-                              <span class="text-[#94a3b8] shrink-0">· ${c.duration}</span>
+                        <div class="rounded-xl border transition ${state.reelMapCluster === cl.id ? 'border-white/30 bg-[#1e2833]' : 'border-[#26313c] bg-[#141b22]/85'} ${isClusterDim ? 'opacity-35' : ''} px-2 py-2">
+                          <div class="flex items-stretch gap-2">
+                            <div class="w-[78px] sm:w-[98px] shrink-0 flex flex-col justify-between pr-0.5">
+                              <button type="button" onclick="setReelMapClusterFilter('${cl.id}')" class="text-left bg-transparent border-0 p-0 cursor-pointer group">
+                                <div class="flex items-center gap-1.5">
+                                  <span style="background:${cl.color}" class="w-2 h-2 rounded-full shrink-0"></span>
+                                  <span class="text-[11px] font-bold text-white group-hover:text-[#5eead4] leading-tight truncate">${cl.shortLabel}</span>
+                                </div>
+                                <div class="text-[9.5px] font-mono-civic text-[#94a3b8] mt-0.5 pl-3.5">${clClips.filter(c => c.endMin >= sMin && c.startMin <= eMin).length} clips</div>
+                              </button>
+                              ${!state.reelMapCombineSpeakers && cl.tracks.length > 2 ? `
+                                <button type="button" onclick="toggleReelMapRowExpand('${cl.id}')"
+                                  class="mt-1 inline-flex items-center gap-1 text-[9.5px] text-[#94a3b8] hover:text-white bg-transparent border-0 p-0 cursor-pointer">
+                                  <span class="w-3.5 h-3.5 rounded-full border border-[#64748b] flex items-center justify-center text-[9px] leading-none">${rowExpanded ? '−' : '+'}</span>
+                                  <span>${rowExpanded ? 'Less' : `+${cl.tracks.length - 2}`}</span>
+                                </button>` : ''}
                             </div>
-                            <div class="text-[10px] font-bold text-white leading-tight line-clamp-2 mt-0.5">${c.title}</div>
+
+                            <div class="flex-1 min-w-0 relative space-y-1 py-0.5">
+                              <div class="absolute inset-0 flex justify-between pointer-events-none opacity-20">
+                                ${axisTicks.map(() => `<span class="w-px h-full bg-[#64748b]"></span>`).join('')}
+                              </div>
+
+                              ${visibleTracks.map(tr => `
+                                <div class="relative h-[12px] bg-[#0f141a]/75 rounded-sm overflow-hidden">
+                                  <span class="absolute left-1 top-0 bottom-0 flex items-center text-[8.5px] text-[#64748b] pointer-events-none z-0 truncate max-w-[48%]">${tr.name}</span>
+                                  ${tr.bars.map(([bs, be, isProc]) => {
+                                    if (state.reelMapSkipProcedural && isProc) return '';
+                                    if (be < sMin || bs > eMin) return '';
+                                    const l = pctInView(bs);
+                                    const w = Math.max(1.8, pctInView(be) - l);
+                                    return `<div style="left:${l}%;width:${w}%;background:${cl.color};opacity:${isProc ? 0.25 : 0.62}" class="krono-bar-seg absolute top-[2px] bottom-[2px] rounded-[2px]"></div>`;
+                                  }).join('')}
+                                </div>`).join('')}
+
+                              <div class="relative h-[20px] mt-1">
+                                ${clClips.map(c => {
+                                  if (c.endMin < sMin || c.startMin > eMin) return '';
+                                  const l = pctInView(c.startMin);
+                                  const w = Math.max(7, pctInView(c.endMin) - l);
+                                  const isSel = state.reelMapSelectedClipId === c.id;
+                                  const matchesOff = !selectedOfficial || (selectedOfficial.clipIds && selectedOfficial.clipIds.includes(c.id));
+                                  return `
+                                    <button type="button" onclick="jumpToMapReel('${c.id}', true)"
+                                      style="left:${l}%;width:${w}%;background:${cl.color};color:#090d12;opacity:${matchesOff ? 1 : 0.28}"
+                                      title="Play clip ${c.timeLabel}: ${c.title}"
+                                      class="krono-bar-seg absolute top-0 bottom-0 rounded-md px-1 flex items-center gap-1 text-[9.5px] font-extrabold shadow cursor-pointer border ${isSel ? 'border-white ring-2 ring-white/70 z-20' : 'border-black/40 z-10'} overflow-hidden whitespace-nowrap">
+                                      <span>▶</span>
+                                      <span class="font-mono-civic">${c.timeLabel}</span>
+                                    </button>`;
+                                }).join('')}
+                              </div>
+                            </div>
                           </div>
-                        </button>`;
+                        </div>`;
                     }).join('')}
                   </div>
-
-                  <!-- Crisp Top Time Axis -->
-                  <div class="relative h-6 ml-[90px] sm:ml-[128px] mr-2 border-t border-[#475569]/60 flex items-center justify-between text-[10px] font-mono-civic text-[#cbd5e1]">
-                    ${axisTicks.map(t => `<span class="border-l border-[#475569]/60 pl-1">${t.label}</span>`).join('')}
-                  </div>
                 </div>
 
-                <!-- 4-Cluster Dense Activity Lanes -->
-                <div class="p-3 sm:p-4 space-y-3 bg-[#182028] flex-1">
-                  ${mapObj.clusters.map(cl => {
-                    const isClusterDim = state.reelMapCluster !== 'all' && state.reelMapCluster !== cl.id;
-                    const rowExpanded = !state.reelMapCombineSpeakers && Boolean(state.reelMapExpandedRows[cl.id]);
-                    const visibleTracks = state.reelMapCombineSpeakers ? [cl.tracks[0]] : (rowExpanded ? cl.tracks : cl.tracks.slice(0, 2));
-                    const clClips = mapObj.clips.filter(c => c.cluster === cl.id && (!state.reelMapSkipProcedural || !c.procedural));
+                <!-- PANEL 2: INTERACTIVE TOPICS & FRAMING OR OFFICIALS & VOTES MAP -->
+                <div class="${(state.reelMapMobilePane !== 'topics' && state.reelMapMobilePane !== 'officials') ? 'hidden md:flex' : 'flex'} flex-col bg-[#13191f] min-w-0">
+                  <div class="px-3.5 py-2.5 border-b border-[#26313c] flex items-center justify-between gap-2">
+                    <div class="inline-flex bg-[#0c1116] border border-[#28323c] rounded-lg p-0.5">
+                      <button type="button" onclick="state.reelMapGraphLens='topics';renderAll()"
+                        class="px-2.5 py-1 rounded-md text-[11px] font-bold border-0 cursor-pointer transition ${!isOfficialsLens ? 'bg-[#0f766e] text-white' : 'bg-transparent text-[#94a3b8] hover:text-white'}">
+                        Topics
+                      </button>
+                      <button type="button" onclick="state.reelMapGraphLens='officials';renderAll()"
+                        class="px-2.5 py-1 rounded-md text-[11px] font-bold border-0 cursor-pointer transition ${isOfficialsLens ? 'bg-[#9333ea] text-white' : 'bg-transparent text-[#94a3b8] hover:text-white'}">
+                        Officials (${officialNet.officials.length})
+                      </button>
+                    </div>
+                    ${!isOfficialsLens && state.reelMapExpandedCluster ? `
+                      <button type="button" onclick="state.reelMapExpandedCluster=null;renderAll()" class="text-[10.5px] font-bold text-[#cbd5e1] hover:text-white px-2 py-1 rounded-lg bg-[#1e2731] border border-[#334155] cursor-pointer">Zoom out</button>` : ''}
+                    ${isOfficialsLens ? `
+                      <div class="flex items-center gap-2 text-[10px] text-[#94a3b8]">
+                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#10b981]"></span>Yes</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#f43f5e]"></span>No/Split</span>
+                      </div>` : ''}
+                  </div>
 
-                    return `
-                      <div class="rounded-xl border transition ${state.reelMapCluster === cl.id ? 'border-white/30 bg-[#1e2833]' : 'border-[#26313c] bg-[#141b22]/85'} ${isClusterDim ? 'opacity-35' : ''} px-2.5 py-2">
-                        <div class="flex items-stretch gap-2.5">
-                          <div class="w-[88px] sm:w-[116px] shrink-0 flex flex-col justify-between pr-1">
-                            <button type="button" onclick="setReelMapClusterFilter('${cl.id}')" class="text-left bg-transparent border-0 p-0 cursor-pointer group">
-                              <div class="flex items-center gap-1.5">
-                                <span style="background:${cl.color}" class="w-2.5 h-2.5 rounded-full shrink-0"></span>
-                                <span class="text-[11px] sm:text-xs font-bold text-white group-hover:text-[#5eead4] leading-tight truncate">${cl.shortLabel}</span>
-                              </div>
-                              <div class="text-[10px] font-mono-civic text-[#94a3b8] mt-0.5 pl-4">${clClips.filter(c => c.endMin >= sMin && c.startMin <= eMin).length} clips</div>
-                            </button>
-                            ${!state.reelMapCombineSpeakers && cl.tracks.length > 2 ? `
-                              <button type="button" onclick="toggleReelMapRowExpand('${cl.id}')" title="${rowExpanded ? 'Show fewer rows' : 'Show more speakers'}"
-                                class="mt-1.5 inline-flex items-center gap-1 text-[10px] text-[#94a3b8] hover:text-white bg-transparent border-0 p-0 cursor-pointer">
-                                <span class="w-4 h-4 rounded-full border border-[#64748b] flex items-center justify-center text-[10px] leading-none">${rowExpanded ? '−' : '+'}</span>
-                                <span>${rowExpanded ? 'Less' : `+${cl.tracks.length - 2} more`}</span>
-                              </button>` : ''}
+                  <div class="flex-1 flex items-center justify-center px-1.5 py-1">
+                    ${isOfficialsLens ? renderOfficialsNetworkSvg(mapObj, filteredClips) : renderReGraphSvg(mapObj, filteredClips)}
+                  </div>
+
+                  <!-- Bottom Lens Detail Card: Either Plain-English Framing OR Selected Official Record -->
+                  ${isOfficialsLens ? `
+                    <div class="px-3.5 py-2.5 border-t border-[#26313c] bg-[#161e27] space-y-1.5">
+                      ${selectedOfficial ? `
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="min-w-0">
+                            <div class="text-xs font-bold text-white truncate">${selectedOfficial.name} <span class="text-[#94a3b8] font-normal">· ${selectedOfficial.role}</span></div>
+                            <div class="text-[10.5px] font-mono-civic text-[#5eead4]">${selectedOfficial.vote} · ${selectedOfficial.spokeMin}m spoken · ${(selectedOfficial.clipIds || []).length} clips</div>
                           </div>
-
-                          <div class="flex-1 min-w-0 relative space-y-1.5 py-0.5">
-                            <div class="absolute inset-0 flex justify-between pointer-events-none opacity-20">
-                              ${axisTicks.map(() => `<span class="w-px h-full bg-[#64748b]"></span>`).join('')}
-                            </div>
-
-                            ${visibleTracks.map(tr => `
-                              <div class="relative h-[13px] bg-[#0f141a]/75 rounded-sm overflow-hidden">
-                                <span class="absolute left-1.5 top-0 bottom-0 flex items-center text-[9px] text-[#64748b] pointer-events-none z-0 truncate max-w-[45%]">${tr.name}</span>
-                                ${tr.bars.map(([bs, be, isProc]) => {
-                                  if (state.reelMapSkipProcedural && isProc) return '';
-                                  if (be < sMin || bs > eMin) return '';
-                                  const l = pctInView(bs);
-                                  const w = Math.max(1.8, pctInView(be) - l);
-                                  return `<div style="left:${l}%;width:${w}%;background:${cl.color};opacity:${isProc ? 0.25 : 0.62}" class="krono-bar-seg absolute top-[2px] bottom-[2px] rounded-[2px]"></div>`;
-                                }).join('')}
-                              </div>`).join('')}
-
-                            <!-- Jumpable Reel Clip Markers -->
-                            <div class="relative h-[22px] mt-1">
-                              ${clClips.map(c => {
-                                if (c.endMin < sMin || c.startMin > eMin) return '';
-                                const l = pctInView(c.startMin);
-                                const w = Math.max(6, pctInView(c.endMin) - l);
-                                const isSel = state.reelMapSelectedClipId === c.id;
-                                return `
-                                  <button type="button" onclick="jumpToMapReel('${c.id}', true)"
-                                    onmouseenter="if(state.reelMapSelectedClipId!=='${c.id}'){state.reelMapSelectedClipId='${c.id}';}"
-                                    style="left:${l}%;width:${w}%;background:${cl.color};color:#090d12"
-                                    title="Watch clip ${c.timeLabel}: ${c.title}"
-                                    class="krono-bar-seg absolute top-0 bottom-0 rounded-md px-1.5 flex items-center gap-1 text-[10px] font-extrabold shadow cursor-pointer border ${isSel ? 'border-white ring-2 ring-white/50 z-20' : 'border-black/40 z-10'} overflow-hidden whitespace-nowrap">
-                                    <span>▶</span>
-                                    <span class="font-mono-civic">${c.timeLabel}</span>
-                                    <span class="hidden sm:inline truncate font-semibold opacity-90">${c.speaker}</span>
-                                  </button>`;
-                              }).join('')}
-                            </div>
-                          </div>
+                          <button type="button" onclick="selectOfficialOnMap('${selectedOfficial.id}')" class="text-[10.5px] font-bold text-[#cbd5e1] hover:text-white px-2 py-1 rounded bg-[#1f2933] border border-[#334155] cursor-pointer shrink-0">All officials</button>
                         </div>
-                      </div>`;
-                  }).join('')}
-                </div>
-              </div>
-
-              <!-- RIGHT PANEL: WHAT PEOPLE ARE TALKING ABOUT (Interactive Topic Bubbles + Plain-English Framing) -->
-              <div class="${state.reelMapMobilePane !== 'graph' ? 'hidden md:flex' : 'flex'} flex-col bg-[#13191f] min-w-0">
-                <div class="px-4 py-2.5 border-b border-[#26313c] flex items-center justify-between gap-2">
-                  <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#c084fc]">What People Are Talking About</div>
-                    <div class="text-[11px] text-[#94a3b8]">Click any bubble to peek inside · Click ▶ to watch that clip</div>
-                  </div>
-                  ${state.reelMapExpandedCluster ? `
-                    <button type="button" onclick="state.reelMapExpandedCluster=null;renderAll()" class="text-[11px] font-bold text-[#cbd5e1] hover:text-white px-2.5 py-1 rounded-lg bg-[#1e2731] border border-[#334155] cursor-pointer shrink-0">Zoom out</button>` : ''}
-                </div>
-
-                <div class="flex-1 flex items-center justify-center px-2 py-1">
-                  ${renderReGraphSvg(mapObj, filteredClips)}
-                </div>
-
-                <!-- Plain-English "How People Talk About It" Framing Box (Nonpartisan Everyday Terms) -->
-                ${framingCluster && (framingCluster.frameA || framingCluster.frameB) ? `
-                  <div class="px-4 py-2.5 border-t border-[#26313c] bg-[#161e27] space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-[11px] text-[#cbd5e1] leading-snug">“${selectedOfficial.quote}”</p>
+                      ` : `
+                        <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#c084fc]">Officials &amp; Voting Coalitions</div>
+                        <p class="text-[11px] text-[#cbd5e1] leading-snug">${officialNet.summary}</p>
+                        <div class="text-[10px] text-[#94a3b8]">Green line = voted together · Red dashed = disagreed · Click any official to watch their clips.</div>
+                      `}
+                    </div>
+                  ` : (framingCluster && (framingCluster.frameA || framingCluster.frameB) ? `
+                    <div class="px-3.5 py-2.5 border-t border-[#26313c] bg-[#161e27] space-y-1.5">
                       <span class="text-[10.5px] font-bold uppercase tracking-wider flex items-center gap-1.5" style="color:${framingCluster.color}">
                         <span style="background:${framingCluster.color}" class="w-2 h-2 rounded-full"></span>
                         How people talk about: ${framingCluster.label}
                       </span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
-                      <div class="rounded-lg bg-[#0f151b] border border-[#28323c] px-2.5 py-1.5 text-[#e2e8f0] leading-snug">
-                        <span class="text-[#94a3b8] font-bold">Angle 1 · </span>${framingCluster.frameA}
-                      </div>
-                      <div class="rounded-lg bg-[#0f151b] border border-[#28323c] px-2.5 py-1.5 text-[#e2e8f0] leading-snug">
-                        <span class="text-[#94a3b8] font-bold">Angle 2 · </span>${framingCluster.frameB}
-                      </div>
-                    </div>
-                  </div>` : ''}
-
-                <!-- Compact Selected Clip Preview Footer under Graph -->
-                ${(() => {
-                  const previewClip = filteredClips.find(c => c.id === state.reelMapSelectedClipId) || filteredClips[0];
-                  if (!previewClip) return `<div class="px-4 py-3 border-t border-[#26313c] text-xs text-[#94a3b8]">No clips in this slice. Drag the bottom <strong class="text-white">||</strong> handles wider to see more.</div>`;
-                  const cl = mapObj.clusters.find(x => x.id === previewClip.cluster);
-                  return `
-                    <div class="px-4 py-3 border-t border-[#26313c] bg-[#10161c] flex items-center justify-between gap-3">
-                      <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 text-[10.5px] font-mono-civic">
-                          <span style="background:${cl ? cl.color : '#5eead4'}" class="w-2 h-2 rounded-full"></span>
-                          <span class="text-[#5eead4] font-bold">${previewClip.timeLabel}</span>
-                          <span class="text-[#94a3b8]">· ${previewClip.speaker} · ${previewClip.duration}</span>
+                      <div class="grid grid-cols-1 gap-1.5 text-[11px]">
+                        <div class="rounded-lg bg-[#0f151b] border border-[#28323c] px-2.5 py-1.5 text-[#e2e8f0] leading-snug">
+                          <span class="text-[#94a3b8] font-bold">Angle 1 · </span>${framingCluster.frameA}
                         </div>
-                        <div class="text-xs font-bold text-white truncate mt-0.5">${previewClip.title}</div>
+                        <div class="rounded-lg bg-[#0f151b] border border-[#28323c] px-2.5 py-1.5 text-[#e2e8f0] leading-snug">
+                          <span class="text-[#94a3b8] font-bold">Angle 2 · </span>${framingCluster.frameB}
+                        </div>
                       </div>
-                      <button type="button" onclick="jumpToMapReel('${previewClip.id}', true)" class="shrink-0 min-h-[36px] px-3.5 rounded-lg bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer">▶ Watch clip</button>
-                    </div>`;
-                })()}
+                    </div>` : '')}
+                </div>
               </div>
+
+              <!-- BOTTOM FULL-WIDTH SMOOTH SPLINE AREA-CURVE BRUSH TIMEBAR -->
+              ${renderSplineBrushBar(mapObj, filteredClips)}
             </div>
 
-            <!-- BOTTOM FULL-WIDTH SMOOTH SPLINE AREA-CURVE BRUSH TIMEBAR (Screenshot 2 bottom!) -->
-            ${renderSplineBrushBar(mapObj, filteredClips)}
+            <!-- RIGHT DOCKED LIVE REELS PLAYER (Always visible beside the map on Desktop; shown on '▶ Reels' tab on Mobile!) -->
+            <div class="${state.reelMapMobilePane !== 'reels' ? 'hidden md:block' : 'block'} min-w-0">
+              ${renderDockedReelPlayerHtml(mapObj, filteredClips)}
+            </div>
           </div>
 
           <!-- FILTERED REEL JUMP STRIP (Direct 1-Tap Reel Cards Synced to Active Filter & Time Brush) -->
@@ -6136,6 +6440,14 @@
         fg = (high || mid) ? '#ffffff' : '#1c1917';
         border = '1px solid rgba(28,25,23,0.12)';
         extraHtml = p.sites > 0 ? `<span class="text-[9px] font-mono-civic opacity-90 leading-none mt-0.5">${p.sites}</span>` : '';
+      } else if (layer === 'officials') {
+        const stateOfficials = OFFICIALS.filter(o => o.place.endsWith(', ' + code));
+        const offCount = stateOfficials.length ? stateOfficials.length * 4 + 6 : (p.hasData ? 4 + ((code.charCodeAt(0) + code.charCodeAt(1)) % 12) : 0);
+        const featured = stateOfficials.length > 0;
+        bg = featured ? '#312e81' : offCount >= 10 ? '#4c1d95' : offCount > 0 ? '#ede9fe' : '#e7e5e4';
+        fg = (featured || offCount >= 10) ? '#ffffff' : '#3b0764';
+        border = featured ? '2px solid #0d9488' : '1px solid rgba(76,29,149,0.2)';
+        extraHtml = offCount > 0 ? `<span class="text-[9px] font-mono-civic opacity-90 leading-none mt-0.5">${offCount}</span>` : '';
       } else {
         if (p.outcome === 'approved') { bg = '#15803D'; fg = '#ffffff'; border = '1px solid #166534'; }
         else if (p.outcome === 'split') { bg = '#b45309'; fg = '#ffffff'; border = '1px solid #92400e'; }
@@ -6161,6 +6473,11 @@
     const inspectSites = state.mapDrilledState && activeCounty ? activeCounty.sites : profile.sites;
     const inspectDisagree = state.mapDrilledState && activeCounty ? activeCounty.disagreement : profile.disagreement;
     const inspectQuote = activeCounty || counties[0];
+    const stateOfficialsList = OFFICIALS.filter(o => o.place.endsWith(', ' + activeCode));
+    const displayOfficials = stateOfficialsList.length ? stateOfficialsList : [
+      { name: `${stateName} County Chair`, role: 'Board Chair', body: `${inspectTitle} Board`, place: `${inspectTitle}, ${activeCode}`, votes: `Presided over recent ${state.mapTopic.toLowerCase()} public hearing`, postId: 'goochland', townId: 'goochland' },
+      { name: `District 2 Representative`, role: 'District 2', body: `${inspectTitle} Council`, place: `${inspectTitle}, ${activeCode}`, votes: `Requested public comment review before final roll-call vote`, postId: 'atlanta', townId: 'atlanta' }
+    ];
 
     return `
       <div class="max-w-[1220px] mx-auto px-4 sm:px-5 py-5 app-content-pad">
@@ -6170,14 +6487,15 @@
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h1 class="font-editorial font-bold text-2xl sm:text-3xl text-[#1c1917]">Maps</h1>
-                <p class="text-xs sm:text-sm text-[#57534e] mt-0.5">Pick a topic and layer, then select any state to drill into its counties, comments, and sites.</p>
+                <p class="text-xs sm:text-sm text-[#57534e] mt-0.5">Pick a topic and layer, then select any state to inspect elected officials, counties, comments, and sites.</p>
               </div>
               <!-- Official CommunityOne LayerSwitch Pill (Slate green #354F52 active pill) -->
               <div role="group" aria-label="Show on the map" class="inline-flex flex-wrap items-center p-1 gap-1 rounded-full bg-[#eef1f5] border border-[#c9d1dc]">
                 ${[
                   { id: 'comments', label: 'Comments' },
                   { id: 'locations', label: topicObj.locLabel },
-                  { id: 'decisions', label: 'Decisions' }
+                  { id: 'decisions', label: 'Decisions' },
+                  { id: 'officials', label: 'Officials' }
                 ].map(opt => {
                   const on = layer === opt.id;
                   return `
@@ -6221,7 +6539,7 @@
               `}
             </div>
 
-            <!-- Layer-Specific Legend (Exact CommunityOne Stance / Locations / Decisions Palette) -->
+            <!-- Layer-Specific Legend (Exact CommunityOne Stance / Locations / Decisions / Officials Palette) -->
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534e] px-1">
               ${layer === 'comments' ? `
                 <div class="flex items-center gap-3 flex-wrap">
@@ -6237,12 +6555,18 @@
                   <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#52796F]"></span>15–39</span>
                   <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#354F52]"></span>40+</span>
                 </div>
+              ` : layer === 'officials' ? `
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span class="font-bold text-[#1c1917]">Elected officials tracked:</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#312e81] border border-[#0d9488]"></span>Full voting record &amp; video clips (AL, VA, GA, SC, AZ)</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#ede9fe] border border-[#c4b5fd]"></span>Archived rosters</span>
+                </div>
               ` : `
                 <div class="flex items-center gap-3 flex-wrap">
                   <span class="font-bold text-[#1c1917]">Official action:</span>
                   <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#15803D]"></span>Approved</span>
-                  <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#b45309]"></span>Split / deferred</span>
-                  <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#B91C1C]"></span>Rejected / tabled</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#b45309]"></span>Split / held</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#B91C1C]"></span>Rejected</span>
                 </div>
               `}
             </div>
@@ -6269,18 +6593,18 @@
                 }).join('')}
               </div>
             ` : `
-              <!-- NATIONAL VIEW: 51-State Interactive Stance & Locations Map -->
+              <!-- NATIONAL VIEW: 51-State Interactive Stance, Locations & Officials Map -->
               <div class="us-tile-grid pt-1" role="group" aria-label="United States ${state.mapTopic} map">
                 ${tiles}
               </div>
             `}
           </main>
 
-          <!-- Right Inspector Panel: Stance Breakdown, Resident Quote & Action Links -->
+          <!-- Right Inspector Panel: Officials Roster / Stance Breakdown, Resident Quote & Action Links -->
           <aside class="bg-white border border-[#e7e5e4] rounded-2xl p-5 space-y-4 sticky top-[78px]">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">${state.mapTopic} · ${layer === 'comments' ? 'Public comments' : layer === 'locations' ? topicObj.locLabel : 'Decisions'}</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">${layer === 'officials' ? 'Elected Officials Map' : state.mapTopic + ' · ' + (layer === 'comments' ? 'Public comments' : layer === 'locations' ? topicObj.locLabel : 'Decisions')}</div>
                 <h2 class="font-editorial font-bold text-2xl text-[#1c1917] mt-0.5 leading-tight">${inspectTitle}</h2>
               </div>
               <button type="button" onclick="state.followedStates['${activeCode}']=!state.followedStates['${activeCode}'];showToast(state.followedStates['${activeCode}']?'Following ${stateName} updates':'Unfollowed ${stateName}');renderAll()"
@@ -6289,24 +6613,49 @@
               </button>
             </div>
 
-            <!-- Public Speaker Stance Breakdown -->
-            <div class="p-3.5 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-2">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold text-[#1c1917]">Public speakers on record</span>
-                <span class="font-mono-civic font-bold text-[#354F52]">${inspectSites} ${topicObj.locUnit}</span>
+            ${layer === 'officials' ? `
+              <!-- Elected Officials on Record for Selected State -->
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-[#1c1917]">Officials on record (${displayOfficials.length})</span>
+                  <button type="button" onclick="state.view='reels';state.reelViewMode='navigator';state.reelMapGraphLens='officials';state.reelMapMeetingId='across';renderAll()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Voting network →</button>
+                </div>
+                ${displayOfficials.map(off => `
+                  <div class="p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-sm font-bold text-[#1c1917]">${off.name}</div>
+                        <div class="text-[11px] font-semibold text-[#0f766e]">${off.role} · ${off.body}</div>
+                      </div>
+                      <span class="text-[10px] font-mono-civic font-bold px-2 py-0.5 rounded-full bg-[#ede9fe] text-[#4c1d95] shrink-0">${off.place}</span>
+                    </div>
+                    <p class="text-xs text-[#44403c] leading-snug">${off.votes}</p>
+                    <div class="flex items-center gap-2 pt-1">
+                      <button type="button" onclick="state.view='reels';state.reelViewMode='navigator';state.reelMapGraphLens='officials';state.reelMapMeetingId='${MEETING_REEL_MAPS[off.townId] ? off.townId : 'across'}';renderAll()" class="min-h-[34px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-[11px] font-bold border-0 cursor-pointer">▶ Watch in Reels</button>
+                      <button type="button" onclick="openMeetingDetail('${off.postId}','timeline')" class="min-h-[34px] px-3 rounded-lg bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] text-[11px] font-bold text-[#1c1917] cursor-pointer">Meeting record</button>
+                    </div>
+                  </div>`).join('')}
               </div>
-              ${renderStanceBarHtml(inspectFor, inspectAgainst, inspectNoSide, 'h-2.5')}
-              <div class="grid grid-cols-3 gap-1.5 text-[11px] pt-0.5">
-                <div><span class="font-mono-civic font-bold text-[#15803D]">${inspectFor}</span> <span class="text-[#57534e]">For</span></div>
-                <div><span class="font-mono-civic font-bold text-[#B91C1C]">${inspectAgainst}</span> <span class="text-[#57534e]">Against</span></div>
-                <div><span class="font-mono-civic font-bold text-[#7E57C2]">${inspectNoSide}</span> <span class="text-[#57534e]">No side</span></div>
+            ` : `
+              <!-- Public Speaker Stance Breakdown -->
+              <div class="p-3.5 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-[#1c1917]">Public speakers on record</span>
+                  <span class="font-mono-civic font-bold text-[#354F52]">${inspectSites} ${topicObj.locUnit}</span>
+                </div>
+                ${renderStanceBarHtml(inspectFor, inspectAgainst, inspectNoSide, 'h-2.5')}
+                <div class="grid grid-cols-3 gap-1.5 text-[11px] pt-0.5">
+                  <div><span class="font-mono-civic font-bold text-[#15803D]">${inspectFor}</span> <span class="text-[#57534e]">For</span></div>
+                  <div><span class="font-mono-civic font-bold text-[#B91C1C]">${inspectAgainst}</span> <span class="text-[#57534e]">Against</span></div>
+                  <div><span class="font-mono-civic font-bold text-[#7E57C2]">${inspectNoSide}</span> <span class="text-[#57534e]">No side</span></div>
+                </div>
+                ${inspectDisagree ? `
+                  <div class="pt-1.5 mt-1 border-t border-[#e7e5e4] flex items-center gap-1.5 text-[11px] font-bold text-[#1c1917]">
+                    <span class="w-2.5 h-2.5 rounded-xs border-2 border-[#1c1917] shrink-0"></span>
+                    <span>Officials for, most public speakers against</span>
+                  </div>` : ''}
               </div>
-              ${inspectDisagree ? `
-                <div class="pt-1.5 mt-1 border-t border-[#e7e5e4] flex items-center gap-1.5 text-[11px] font-bold text-[#1c1917]">
-                  <span class="w-2.5 h-2.5 rounded-xs border-2 border-[#1c1917] shrink-0"></span>
-                  <span>Officials for, most public speakers against</span>
-                </div>` : ''}
-            </div>
+            `}
 
             <!-- Verified Speaker Quote Card (Matches StoryStatesMap QuoteCard) -->
             ${inspectQuote ? `
@@ -8177,13 +8526,38 @@
       }
       return;
     }
+    if (raw === 'officials') {
+      const m = MEETING_REEL_MAPS.goochland;
+      state.view = 'reels';
+      state.reelViewMode = 'navigator';
+      state.reelMapMeetingId = 'goochland';
+      state.reelMapGraphLens = 'officials';
+      state.reelMapMobilePane = 'officials';
+      state.reelMapCluster = 'all';
+      state.reelMapSelectedOfficialId = null;
+      state.reelMapStartMin = 14;
+      state.reelMapEndMin = m.totalMin;
+      state.reelMapSelectedClipId = 'gm-r6';
+      if (!isInit) renderAll();
+      return;
+    }
+    if (raw === 'maps-officials') {
+      state.view = 'maps';
+      state.mapLayer = 'officials';
+      state.mapState = 'VA';
+      state.mapDrilledState = null;
+      if (!isInit) renderAll();
+      return;
+    }
     if (raw === 'reels-map' || raw === 'topics' || raw === 'reels-2hr' || raw === '2hr') {
       const targetMap = (raw === 'reels-map' || raw === 'topics') ? 'across' : 'goochland';
       const m = MEETING_REEL_MAPS[targetMap];
       state.view = 'reels';
       state.reelViewMode = 'navigator';
       state.reelMapMeetingId = targetMap;
+      state.reelMapGraphLens = 'topics';
       state.reelMapCluster = 'all';
+      state.reelMapSelectedOfficialId = null;
       state.reelMapExpandedCluster = 'clashes';
       state.reelMapStartMin = m.isCrossMeeting ? 0 : 14;
       state.reelMapEndMin = m.totalMin;
