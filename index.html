@@ -2580,6 +2580,72 @@
   /* =========================
      APPLICATION STATE
   ========================= */
+  // All 68 official curated key topics from getcommunityone/open-navigator (dbt_project/seeds/curated_topics.csv)
+  const CURATED_KEY_TOPICS = ["Data centers", "Water fluoridation", "Short-term rentals", "Flock and license plate readers", "Guns", "Pickleball", "Violent crime", "Theft and break-ins", "Drugs and overdoses", "Traffic safety", "Police staffing", "Youth crime", "Domestic violence", "School safety", "Fire and EMS", "Parks funding", "Animal shelters", "Homelessness and shelters", "Immigration and sanctuary", "Bike lanes", "Duplexes and missing middle housing", "Road diets", "Backyard chickens", "Speed and red-light cameras", "Speed bumps", "Roundabouts", "Gas stations and travel centers", "Artificial turf fields", "Homeless encampments", "Solar farms", "Battery storage facilities", "Budget", "Debt and bonds", "Water, sewer and stormwater", "Alcohol licensing", "Parking", "Opioid settlement", "Zoning regulations", "Land use", "Development projects", "Downtown development", "Annexation process", "Cannabis regulation", "Business licensing", "Building setbacks", "Fencing issues", "Signage regulations", "Airport operations", "Events and celebrations", "Public art", "Sports facilities", "Swimming pools", "Local taxation", "Salary and compensation", "Waste management", "Affordable housing", "Tenant issues", "Public transit", "Sidewalk infrastructure", "Street lighting", "Tree management", "Climate sustainability", "Public libraries", "Children, youth and childcare", "Access to health care", "Jobs and workforce", "Entertainment", "Viral"];
+  const FEATURED_KEY_TOPICS = [
+    'Data centers',
+    'Flock and license plate readers',
+    'Short-term rentals',
+    'Water fluoridation',
+    'Guns',
+    'Pickleball',
+    'Duplexes and missing middle housing',
+    'Water, sewer and stormwater',
+    'Street lighting',
+    'Traffic safety'
+  ];
+  const TOPIC_ALIASES = {
+    'Flock cameras': 'Flock and license plate readers',
+    'Flock and license plate readers': 'Flock cameras',
+    'Street lights': 'Street lighting',
+    'Street lighting': 'Street lights',
+    'Housing & Zoning': 'Duplexes and missing middle housing',
+    'Duplexes and missing middle housing': 'Housing & Zoning',
+    'Water & Utilities': 'Water, sewer and stormwater',
+    'Water, sewer and stormwater': 'Water & Utilities'
+  };
+  function isTopicActive(topicName) {
+    if (state.followedTopics[topicName]) return true;
+    const alias = TOPIC_ALIASES[topicName];
+    return Boolean(alias && state.followedTopics[alias]);
+  }
+  function getActiveTopicList() {
+    const seen = new Set();
+    const out = [];
+    Object.keys(state.followedTopics).forEach(k => {
+      if (!state.followedTopics[k]) return;
+      // Prefer canonical curated display name when alias exists
+      const canon = CURATED_KEY_TOPICS.includes(k) ? k : (TOPIC_ALIASES[k] && CURATED_KEY_TOPICS.includes(TOPIC_ALIASES[k]) ? TOPIC_ALIASES[k] : k);
+      if (!seen.has(canon)) {
+        seen.add(canon);
+        out.push(canon);
+      }
+    });
+    return out;
+  }
+  function setTopicFilterQuery(val, inputId) {
+    state.topicFilterQuery = val || '';
+    const active = document.activeElement;
+    const pos = active && active.id === inputId ? active.selectionStart : null;
+    renderAll();
+    const el = document.getElementById(inputId);
+    if (el && pos !== null) {
+      el.focus();
+      try { el.setSelectionRange(pos, pos); } catch {}
+    }
+  }
+  function getVisibleKeyTopics() {
+    const q = (state.topicFilterQuery || '').trim().toLowerCase();
+    const followed = getActiveTopicList();
+    if (q) {
+      return CURATED_KEY_TOPICS.filter(t => t.toLowerCase().includes(q));
+    }
+    const base = state.showAllTopics ? CURATED_KEY_TOPICS : FEATURED_KEY_TOPICS;
+    // Pin any active topics to top so user never loses sight of what's On
+    const merged = [...followed, ...base.filter(t => !followed.includes(t))];
+    return merged;
+  }
+
   const state = {
     view: 'feed',            // 'feed' | 'reels' | 'town' | 'maps'
     viewport: 'desktop',     // 'desktop' | 'phone'
@@ -2637,6 +2703,8 @@
     postConversionDonate: null, // null on cold load; populated ONLY after subscribe / positive rating / conversion
     donateDismissed: false,    // persisted so dismissed donate prompts never nag
     tuneOpen: false,
+    topicFilterQuery: '',
+    showAllTopics: false,
     feedLimit: 4,
     weeklyEmail: '',
     weeklySubscribedTowns: {},
@@ -3611,8 +3679,11 @@
   }
 
   function toggleTopic(topic) {
-    const was = Boolean(state.followedTopics[topic]);
-    state.followedTopics[topic] = !was;
+    const was = isTopicActive(topic);
+    const next = !was;
+    state.followedTopics[topic] = next;
+    const alias = TOPIC_ALIASES[topic];
+    if (alias) state.followedTopics[alias] = next;
     triggerPop(`topic-${topic}`);
     showToast(was ? `Removed ${topic}` : `✓ Following ${topic} · ranked higher in Home & Reels`);
     savePersistedPrefs();
@@ -5997,8 +6068,8 @@
       { id: 'Public discussion', count: POSTS.filter(p => p.eyebrow).length },
       ...(savedCount > 0 ? [{ id: 'Saved', count: savedCount }] : [])
     ];
-    const topics = ['Data centers', 'Flock cameras', 'Street lights', 'Housing & Zoning', 'Water & Utilities'];
-    const followedTopicCount = topics.filter(t => state.followedTopics[t]).length;
+    const visibleKeyTopics = getVisibleKeyTopics();
+    const followedTopicCount = getActiveTopicList().length;
 
     let feedCardsHtml = '';
     if (isSearchMode) {
@@ -6055,7 +6126,7 @@
         </section>`;
     }
 
-    const followedTopicsList = topics.filter(t => state.followedTopics[t]);
+    const followedTopicsList = getActiveTopicList();
     const followedTownsList = Object.keys(state.followedTowns).filter(id => state.followedTowns[id] && TOWNS[id]);
     const suggestedTopic = getSuggestedTopicForTown(town.id);
 
@@ -6160,21 +6231,37 @@
               </div>
             </section>
 
-            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Feed topic filters</div>
-              <div class="space-y-2">
-                ${topics.map(t => {
-                  const on = Boolean(state.followedTopics[t]);
+            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Key topics (${CURATED_KEY_TOPICS.length})</span>
+                ${followedTopicCount ? `<span class="text-[10.5px] font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2 py-0.5 rounded-full">${followedTopicCount} on</span>` : ''}
+              </div>
+              <div class="relative">
+                <label for="rail-topic-filter" class="sr-only">Filter all ${CURATED_KEY_TOPICS.length} key topics</label>
+                <input id="rail-topic-filter" type="search" value="${(state.topicFilterQuery || '').replace(/"/g, '&quot;')}"
+                  oninput="setTopicFilterQuery(this.value, 'rail-topic-filter')"
+                  placeholder="Filter ${CURATED_KEY_TOPICS.length} key topics…"
+                  class="w-full h-[34px] px-2.5 rounded-lg bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0d9488] outline-none text-xs text-[#1c1917] placeholder:text-[#78716c]" />
+              </div>
+              <div class="space-y-1.5 max-h-[300px] overflow-y-auto pr-1">
+                ${visibleKeyTopics.length ? visibleKeyTopics.map(t => {
+                  const on = isTopicActive(t);
+                  const safeT = t.replace(/'/g, "\'");
                   return `
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-semibold text-[#1c1917] truncate">${t}</span>
-                      <button type="button" onclick="toggleTopic('${t}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition shrink-0 cursor-pointer ${on ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-[#f5f5f4] text-[#44403c] border-[#e7e5e4] hover:border-[#0d9488] hover:text-[#0f766e]'}">
+                    <div class="flex items-center justify-between gap-2 py-0.5">
+                      <span class="text-xs font-semibold text-[#1c1917] truncate" title="${t}">${t}</span>
+                      <button type="button" onclick="toggleTopic('${safeT}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition shrink-0 cursor-pointer ${on ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-[#f5f5f4] text-[#44403c] border-[#e7e5e4] hover:border-[#0d9488] hover:text-[#0f766e]'}">
                         ${on ? '✓ On' : '+ Add'}
                       </button>
                     </div>`;
-                }).join('')}
+                }).join('') : `<div class="text-xs text-[#78716c] py-2">No topics matching “${state.topicFilterQuery}”.</div>`}
               </div>
-              <p class="text-xs text-[#57534e] leading-relaxed">Selected topics rise alongside ${town.name} in Feed and Reels.</p>
+              ${!state.topicFilterQuery.trim() ? `
+                <button type="button" onclick="state.showAllTopics=!state.showAllTopics;renderAll()"
+                  class="w-full min-h-[34px] rounded-lg bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] text-xs font-bold text-[#0f766e] cursor-pointer transition">
+                  ${state.showAllTopics ? 'Show top key topics ▴' : `Show all ${CURATED_KEY_TOPICS.length} topics ▾`}
+                </button>` : ''}
+              <p class="text-[11.5px] text-[#57534e] leading-snug m-0">Selected topics rise alongside ${town.name} in Feed and Reels.</p>
             </section>
 
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2">
@@ -6301,12 +6388,25 @@
                       <span class="text-xs font-bold text-[#57534e]">Topics to rank higher in Home &amp; Reels</span>
                       <button type="button" onclick="state.tuneOpen=false;renderAll()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Done</button>
                     </div>
-                    <div class="flex flex-wrap gap-1.5">
-                      ${topics.map(t => {
-                        const on = Boolean(state.followedTopics[t]);
-                        return `<button type="button" onclick="toggleTopic('${t}')" class="min-h-[38px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">${on ? '✓ ' : '+ '}${t}</button>`;
+                    <div class="relative">
+                      <label for="inline-topic-filter" class="sr-only">Filter all ${CURATED_KEY_TOPICS.length} key topics</label>
+                      <input id="inline-topic-filter" type="search" value="${(state.topicFilterQuery || '').replace(/"/g, '&quot;')}"
+                        oninput="setTopicFilterQuery(this.value, 'inline-topic-filter')"
+                        placeholder="Filter all ${CURATED_KEY_TOPICS.length} key topics…"
+                        class="w-full h-[38px] px-3 rounded-lg bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0d9488] outline-none text-xs text-[#1c1917] placeholder:text-[#78716c]" />
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 max-h-[210px] overflow-y-auto pr-1">
+                      ${visibleKeyTopics.map(t => {
+                        const on = isTopicActive(t);
+                        const safeT = t.replace(/'/g, "\'");
+                        return `<button type="button" onclick="toggleTopic('${safeT}')" class="min-h-[38px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">${on ? '✓ ' : '+ '}${t}</button>`;
                       }).join('')}
                     </div>
+                    ${!state.topicFilterQuery.trim() ? `
+                      <button type="button" onclick="state.showAllTopics=!state.showAllTopics;renderAll()"
+                        class="w-full min-h-[36px] rounded-lg bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] text-xs font-bold text-[#0f766e] cursor-pointer transition">
+                        ${state.showAllTopics ? 'Show fewer topics ▴' : `Show all ${CURATED_KEY_TOPICS.length} topics ▾`}
+                      </button>` : ''}
                   </div>
                 ` : ''}
               `}
