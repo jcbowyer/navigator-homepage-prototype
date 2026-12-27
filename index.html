@@ -658,7 +658,7 @@
     }
     .maps-explorer-grid {
       display: grid;
-      grid-template-columns: 244px minmax(0, 1fr) 304px;
+      grid-template-columns: 232px minmax(0, 1fr) 292px;
       gap: 18px;
       align-items: start;
     }
@@ -2755,6 +2755,11 @@
     mapState: 'AL',
     mapDrilledState: null,    // null (US map) | state code (zoomed state / 67-county AL drilldown)
     mapCounty: null,          // selected county name when drilled in
+    mapCountyFips: null,      // 5-digit county FIPS when drilled into a county
+    mapCountyView: 'counties',// 'counties' (state -> all counties) | 'places' (county -> cities & towns)
+    mapPlaceGeoid: null,      // selected city/town GEOID inside county places view
+    mapShowCountyOutline: true,
+    mapShowZipOutlines: false,
     // Meetings Directory & Meeting Details Page state
     meetingId: null,          // active POST id for full Meeting Details page
     meetingTab: 'summary',    // 'summary' | 'transcript' | 'stances' | 'documents'
@@ -9838,37 +9843,165 @@
     el.classList.remove('hidden');
   }
 
+  /* === 50-STATE COUNTY & COUNTY->CITIES DRILLDOWN LOADER (Real Census Bureau ACS 2024 + Albers USA) === */
+  const MAP_DATA_BASE = './data/';
+  const PLACE_DRILL_STATES = new Set(['GA', 'AL', 'VA', 'AZ', 'SC']);
+  const STATE_COUNTY_CACHE = {};   // stateCode -> { st, vb, counties: [{f,n,d,c,b,v}] }
+  const STATE_COUNTY_LOADING = {}; // stateCode -> true
+  const STATE_PLACES_CACHE = {};   // stateCode -> { st, places: [{g,n,fn,d,c,b,cf,v}] }
+  const STATE_PLACES_LOADING = {}; // stateCode -> true
+
+  function ensureStateCountiesLoaded(code) {
+    if (!code || STATE_COUNTY_CACHE[code] || STATE_COUNTY_LOADING[code]) return;
+    STATE_COUNTY_LOADING[code] = true;
+    fetch(`${MAP_DATA_BASE}counties/${code}.json`)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        STATE_COUNTY_LOADING[code] = false;
+        if (data && Array.isArray(data.counties)) {
+          STATE_COUNTY_CACHE[code] = data;
+          if (state.view === 'maps' && state.mapDrilledState === code) renderAll();
+        }
+      })
+      .catch(() => { STATE_COUNTY_LOADING[code] = false; });
+  }
+
+  function ensureStatePlacesLoaded(code) {
+    if (!code || !PLACE_DRILL_STATES.has(code) || STATE_PLACES_CACHE[code] || STATE_PLACES_LOADING[code]) return;
+    STATE_PLACES_LOADING[code] = true;
+    fetch(`${MAP_DATA_BASE}places/${code}.json`)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        STATE_PLACES_LOADING[code] = false;
+        if (data && Array.isArray(data.places)) {
+          STATE_PLACES_CACHE[code] = data;
+          if (state.view === 'maps' && state.mapDrilledState === code) renderAll();
+        }
+      })
+      .catch(() => { STATE_PLACES_LOADING[code] = false; });
+  }
+
+  function mapMetricValFromArr(arr, mIdx, yr, code) {
+    if (!arr) return null;
+    const col = MAP_MM[mIdx]?.[2];
+    const base24 = arr[col];
+    if (base24 == null) return null;
+    // Apply real state-level historical ratio when user selects an earlier year than 2024
+    if (yr !== 2024 && code) {
+      const st24 = mapCensusVal(code, mIdx, 2024);
+      const stYr = mapCensusVal(code, mIdx, yr);
+      if (st24 && stYr && st24 > 0) {
+        const scaled = base24 * (stYr / st24);
+        return col === 6 ? Number(scaled.toFixed(4)) : (col === 5 || col === 7 || col === 8) ? Number(scaled.toFixed(1)) : Math.round(scaled);
+      }
+    }
+    return base24;
+  }
+
+  function renderMapTrendSparkline(code, mIdx, scaleRatio = 1) {
+    const yrs = [2019, 2020, 2021, 2022, 2023, 2024];
+    const pts = yrs.map(y => {
+      const v = mapCensusVal(code, mIdx, y);
+      return v != null ? v * scaleRatio : null;
+    }).filter(v => v != null);
+    if (pts.length < 2) return '';
+    const mn = Math.min(...pts), mx = Math.max(...pts), span = Math.max(1e-6, mx - mn);
+    const w = 88, h = 28, pad = 4;
+    const coords = pts.map((v, i) => {
+      const x = pad + (i / (pts.length - 1)) * (w - pad * 2);
+      const y = h - pad - ((v - mn) / span) * (h - pad * 2);
+      return [x, y];
+    });
+    const d = coords.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+    const last = coords[coords.length - 1];
+    return `
+      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-label="2019 to 2024 trend" class="shrink-0">
+        <path d="${d}" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.8" fill="#0f766e" />
+      </svg>`;
+  }
+
   function selectMapStateTile(code) {
     if (!MAP_SH[code]) return;
-    if (state.mapDrilledState === code) return;
     state.mapState = code;
     state.mapDrilledState = code;
     state.mapCounty = null;
+    state.mapCountyFips = null;
+    state.mapCountyView = 'counties';
+    state.mapPlaceGeoid = null;
     state.mapListShowAll = false;
+    ensureStateCountiesLoaded(code);
+    if (PLACE_DRILL_STATES.has(code)) ensureStatePlacesLoaded(code);
     renderAll();
   }
 
   function drillIntoMapState(code) {
     if (!code) { exitMapStateDrill(); return; }
-    state.mapState = code;
-    state.mapDrilledState = code;
-    state.mapCounty = null;
-    state.mapListShowAll = false;
+    selectMapStateTile(code);
+  }
+
+  function selectStateCounty(fips, name, autoDrillPlaces = false) {
+    const code = state.mapDrilledState || state.mapState;
+    const alreadySelected = state.mapCountyFips === fips;
+    state.mapCountyFips = fips;
+    state.mapCounty = name;
+    state.mapPlaceGeoid = null;
+    if ((autoDrillPlaces || alreadySelected) && PLACE_DRILL_STATES.has(code)) {
+      state.mapCountyView = 'places';
+      ensureStatePlacesLoaded(code);
+    }
+    renderAll();
+  }
+
+  function drillIntoCountyPlaces(fips, name) {
+    const code = state.mapDrilledState || state.mapState;
+    state.mapCountyFips = fips;
+    state.mapCounty = name;
+    state.mapCountyView = 'places';
+    state.mapPlaceGeoid = null;
+    ensureStatePlacesLoaded(code);
+    renderAll();
+  }
+
+  function exitCountyPlacesDrill() {
+    state.mapCountyView = 'counties';
+    state.mapPlaceGeoid = null;
     renderAll();
   }
 
   function selectAlCounty(name) {
     state.mapState = 'AL';
     state.mapDrilledState = 'AL';
-    state.mapCounty = name;
+    const alData = STATE_COUNTY_CACHE['AL'];
+    const hit = alData && alData.counties.find(c => c.n.replace(/ County$/i, '') === name || c.n === name);
+    state.mapCounty = hit ? hit.n : name;
+    state.mapCountyFips = hit ? hit.f : null;
+    state.mapCountyView = 'counties';
+    state.mapPlaceGeoid = null;
+    ensureStateCountiesLoaded('AL');
     renderAll();
   }
 
   function exitMapStateDrill() {
     state.mapDrilledState = null;
     state.mapCounty = null;
+    state.mapCountyFips = null;
+    state.mapCountyView = 'counties';
+    state.mapPlaceGeoid = null;
     state.mapListShowAll = false;
     renderAll();
+  }
+
+  function mapStepBack() {
+    if (state.mapCountyView === 'places') {
+      exitCountyPlacesDrill();
+    } else if (state.mapCountyFips) {
+      state.mapCountyFips = null;
+      state.mapCounty = null;
+      renderAll();
+    } else if (state.mapDrilledState) {
+      exitMapStateDrill();
+    }
   }
 
   function selectCensusMetric(idx) {
@@ -9905,11 +10038,18 @@
     const drilled = state.mapDrilledState;
     const activeCode = drilled || state.mapState || 'AL';
     const stateName = STATE_NAMES[activeCode] || activeCode;
-    const userState = TOWNS[state.townId]?.state || 'AL';
     const isStateFollowed = Boolean(state.followedStates[activeCode]);
     const featuredId = STATE_METRICS[activeCode]?.featuredTown;
     const featuredTown = featuredId ? TOWNS[featuredId] : null;
     const isBubble = state.mapViewStyle === 'Bubble map';
+
+    // Trigger lazy load of real county polygons for ANY drilled state (and places if available)
+    if (drilled) {
+      ensureStateCountiesLoaded(drilled);
+      if (state.mapCountyView === 'places' && PLACE_DRILL_STATES.has(drilled)) {
+        ensureStatePlacesLoaded(drilled);
+      }
+    }
 
     // Census computation
     const mIdx = state.mapMetricIdx;
@@ -9929,16 +10069,40 @@
       return mapPctDiff(cur, prev);
     };
 
-    // Real 67-county Alabama polygons when drilled into AL on Census Income (or fallback to AL 2024 Income)
-    const showAlCountyPolys = drilled === 'AL';
-    const hasAlCountyData = showAlCountyPolys && isCensus && mIdx === 0 && yr === 2024;
-    const alNatInc = mapNationalAvg(0, 2024);
-    const alCountyShown = (cName) => {
-      const row = MAP_CO[cName];
-      if (!row) return null;
-      if (state.mapNumMode === 'Raw') return row[1];
-      if (state.mapNumMode === 'Vs U.S.') return mapPctDiff(row[1], alNatInc);
-      return row[2];
+    // Real 50-state county polygons when drilled into ANY state
+    const stateCountyPack = drilled ? STATE_COUNTY_CACHE[drilled] : null;
+    const realCounties = stateCountyPack ? stateCountyPack.counties : [];
+    const hasRealCounties = Boolean(drilled && realCounties.length > 0);
+    const activeCountyObj = (hasRealCounties && state.mapCountyFips)
+      ? realCounties.find(c => c.f === state.mapCountyFips) || null
+      : null;
+
+    // Level 3: Cities & towns inside selected county (GA, AL, VA, AZ, SC)
+    const isPlacesLevel = Boolean(drilled && activeCountyObj && state.mapCountyView === 'places' && PLACE_DRILL_STATES.has(drilled));
+    const statePlacesPack = isPlacesLevel ? STATE_PLACES_CACHE[drilled] : null;
+    const countyPlaces = (isPlacesLevel && statePlacesPack)
+      ? statePlacesPack.places.filter(pl => Array.isArray(pl.cf) && pl.cf.includes(activeCountyObj.f))
+      : [];
+    const activePlaceObj = (isPlacesLevel && state.mapPlaceGeoid)
+      ? countyPlaces.find(pl => pl.g === state.mapPlaceGeoid) || null
+      : null;
+
+    const countyValShown = (co) => {
+      const raw = mapMetricValFromArr(co.v, mIdx, yr, drilled);
+      if (raw == null) return null;
+      if (state.mapNumMode === 'Raw') return raw;
+      if (state.mapNumMode === 'Vs U.S.') return mapPctDiff(raw, natVal);
+      const prev = mapMetricValFromArr(co.v, mIdx, yr - 1, drilled);
+      return mapPctDiff(raw, prev);
+    };
+
+    const placeValShown = (pl) => {
+      const raw = mapMetricValFromArr(pl.v, mIdx, yr, drilled);
+      if (raw == null) return null;
+      if (state.mapNumMode === 'Raw') return raw;
+      if (state.mapNumMode === 'Vs U.S.') return mapPctDiff(raw, natVal);
+      const prev = mapMetricValFromArr(pl.v, mIdx, yr - 1, drilled);
+      return mapPctDiff(raw, prev);
     };
 
     // Civic metric helper for ranking & bubbles
@@ -9952,16 +10116,18 @@
       return p.sites;
     };
 
-    // Extents & Fill functions
-    const ext = hasAlCountyData
-      ? mapExtents(MAP_AL_COUNTIES.map(alCountyShown))
-      : isCensus
-        ? mapExtents(MAP_STS.map(stateCensusShown))
-        : mapExtents(MAP_STS.map(stateCivicMetric));
+    // Extents & Fill functions (automatically scoped to Places -> Counties -> States!)
+    const ext = (isPlacesLevel && countyPlaces.length)
+      ? mapExtents(countyPlaces.map(placeValShown))
+      : (hasRealCounties && isCensus)
+        ? mapExtents(realCounties.map(countyValShown))
+        : isCensus
+          ? mapExtents(MAP_STS.map(stateCensusShown))
+          : mapExtents(MAP_STS.map(stateCivicMetric));
 
     const fillFromVal = (v) => {
       if (v == null || !ext) return '#e7e5e4';
-      const u = (v - ext[0]) / (ext[1] - ext[0]);
+      const u = (v - ext[0]) / Math.max(1e-9, ext[1] - ext[0]);
       return mapRampColor(mapScaleBend(u, state.mapScale));
     };
 
@@ -9983,9 +10149,9 @@
       return p.outcome === 'approved' ? '#15803D' : p.outcome === 'split' ? '#d97706' : '#B91C1C';
     };
 
-    // Build real Albers USA SVG polygons (50 states + DC)
-    const statePathsSvg = MAP_STS.map(code => {
-      const [d, cx, cy] = MAP_SH[code];
+    // Level 1: Build real Albers USA SVG polygons (50 states + DC)
+    const statePathsSvg = !isPlacesLevel ? MAP_STS.map(code => {
+      const [d] = MAP_SH[code];
       const p = getStateStanceProfile(code, state.mapTopic);
       const isSelected = activeCode === code;
       const isDimmed = Boolean(drilled && drilled !== code);
@@ -9999,12 +10165,12 @@
             : `${p.sites} ${topicObj.locUnit}`;
 
       let fill = '#f5f5f4';
-      if (showAlCountyPolys && code === 'AL') {
+      if (hasRealCounties && code === drilled) {
         fill = '#f5f5f4';
       } else if (isBubble) {
         fill = isDimmed ? '#f5f5f4' : '#e7e5e4';
       } else if (isDimmed) {
-        fill = '#efedea';
+        fill = '#e9e6e0';
       } else {
         fill = isCensus ? fillFromVal(val) : civicStateFill(code);
       }
@@ -10014,7 +10180,7 @@
         : (!isCensus && layer === 'comments' && p.disagreement && !isDimmed)
           ? '#1c1917'
           : '#ffffff';
-      const strokeW = isSelected ? 2.2 : (!isCensus && layer === 'comments' && p.disagreement && !isDimmed) ? 1.8 : 0.9;
+      const strokeW = isSelected ? (drilled ? 1.0 : 2.2) : (!isCensus && layer === 'comments' && p.disagreement && !isDimmed) ? 1.8 : 0.85;
 
       return `
         <path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"
@@ -10023,23 +10189,23 @@
           onmouseenter="mapHoverSet('${STATE_NAMES[code]}','${hoverVal.replace(/'/g, '')}')"
           onclick="selectMapStateTile('${code}')"
           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapStateTile('${code}');}" />`;
-    }).join('');
+    }).join('') : '';
 
     // State labels on national map (skip tiny crowded NE states)
     const stateLabelsSvg = !drilled ? MAP_STS.filter(c => !MAP_SMALL_LABEL_SKIP.has(c)).map(code => {
       const [, cx, cy] = MAP_SH[code];
       const val = isCensus ? stateCensusShown(code) : stateCivicMetric(code);
-      const norm = (ext && val != null) ? (val - ext[0]) / (ext[1] - ext[0]) : 0.3;
+      const norm = (ext && val != null) ? (val - ext[0]) / Math.max(1e-9, ext[1] - ext[0]) : 0.3;
       const darkText = isBubble || (isCensus ? norm < 0.45 : (layer === 'locations' && getStateStanceProfile(code, state.mapTopic).sites < 18) || (layer === 'officials' && !OFFICIALS.some(o => o.place.endsWith(', ' + code)) && stateCivicMetric(code) < 10));
       return `<text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Inter,system-ui,sans-serif" fill="${darkText ? '#1c1917' : '#ffffff'}" style="pointer-events:none;user-select:none;opacity:0.9">${code}</text>`;
     }).join('') : '';
 
-    // Proportional bubbles when Bubble map view is active
+    // Proportional bubbles when Bubble map view is active on Nation view
     const bubblesSvg = (!drilled && isBubble) ? MAP_STS.map(code => {
       const [, cx, cy] = MAP_SH[code];
       const val = isCensus ? stateCensusShown(code) : stateCivicMetric(code);
       if (val == null || val <= 0 || !ext) return '';
-      const u = Math.max(0.08, Math.min(1, (val - ext[0]) / (ext[1] - ext[0])));
+      const u = Math.max(0.08, Math.min(1, (val - ext[0]) / Math.max(1e-9, ext[1] - ext[0])));
       const r = 5 + Math.sqrt(u) * 18;
       const hoverVal = isCensus ? mapFmtMetric(val, mIdx, state.mapNumMode) : `${val} ${layer === 'officials' ? 'officials' : topicObj.locUnit}`;
       const col = isCensus ? '#0f766e' : civicStateFill(code);
@@ -10048,21 +10214,118 @@
         onclick="selectMapStateTile('${code}')" />`;
     }).join('') : '';
 
-    // Real 67-County Alabama SVG polygons when drilled into AL
-    const alCountiesSvg = showAlCountyPolys ? MAP_AL_COUNTIES.map(cName => {
-      const [d, inc, delta] = MAP_CO[cName];
-      const isSel = state.mapCounty === cName;
-      const v = alCountyShown(cName);
-      const fill = hasAlCountyData ? fillFromVal(v) : (isSel ? '#0f766e' : '#ccfbf1');
-      const hoverVal = hasAlCountyData ? `${mapFmtMetric(v, 0, state.mapNumMode)} (${delta >= 0 ? '+' : ''}${delta}% 1-yr)` : `$${mapFmtNum(inc)} median income (2024)`;
+    // Level 2: REAL COUNTY POLYGONS FOR ANY OF THE 50 STATES + DC!
+    const countiesSvg = (hasRealCounties && !isPlacesLevel) ? realCounties.map(co => {
+      const isSel = state.mapCountyFips === co.f;
+      const v = countyValShown(co);
+      const fill = isCensus
+        ? fillFromVal(v)
+        : (isSel ? '#0f766e' : fillFromVal(mapMetricValFromArr(co.v, 0, 2024, drilled)));
+      const hoverVal = v != null
+        ? mapFmtMetric(v, mIdx, state.mapNumMode)
+        : (co.v && co.v[0] ? `$${mapFmtNum(co.v[0])} median income` : 'No data');
+      const safeName = co.n.replace(/'/g, "\'");
       return `
-        <path d="${d}" fill="${fill}" stroke="${isSel ? '#1c1917' : '#ffffff'}" stroke-width="${isSel ? 2 : 0.7}"
-          class="map-shape" tabindex="0" role="button"
-          aria-label="${cName} County, Alabama: ${hoverVal}"
-          onmouseenter="mapHoverSet('${cName} County, AL','${hoverVal.replace(/'/g, '')}')"
-          onclick="selectAlCounty('${cName.replace(/'/g, "\\'")}')"
-          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectAlCounty('${cName.replace(/'/g, "\\'")}');}" />`;
+        <path d="${co.d}" fill="${fill}" stroke="${isSel ? '#1c1917' : '#ffffff'}" stroke-width="${isSel ? 1.15 : 0.38}"
+          class="map-shape" tabindex="0" role="button" data-county-fips="${co.f}"
+          aria-label="${co.n}, ${stateName}: ${hoverVal}"
+          onmouseenter="mapHoverSet('${safeName}, ${drilled}','${hoverVal.replace(/'/g, '')}')"
+          onclick="selectStateCounty('${co.f}','${safeName}', false)"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectStateCounty('${co.f}','${safeName}', false);}" />`;
     }).join('') : '';
+
+    // Level 3: REAL CITIES & TOWNS POLYGONS INSIDE SELECTED COUNTY (matching live website image_2!)
+    let placesSvg = '';
+    let countyPlacesViewBox = null;
+    if (isPlacesLevel && activeCountyObj) {
+      const [cx0, cy0, cx1, cy1] = activeCountyObj.b;
+      let bx0 = cx0, by0 = cy0, bx1 = cx1, by1 = cy1;
+      countyPlaces.forEach(pl => {
+        if (pl.b) {
+          bx0 = Math.min(bx0, pl.b[0]);
+          by0 = Math.min(by0, pl.b[1]);
+          bx1 = Math.max(bx1, pl.b[2]);
+          by1 = Math.max(by1, pl.b[3]);
+        }
+      });
+      const spanX = Math.max(2, bx1 - bx0);
+      const spanY = Math.max(2, by1 - by0);
+      const pad = Math.max(spanX, spanY) * 0.16;
+      countyPlacesViewBox = `${(bx0 - pad).toFixed(2)} ${(by0 - pad).toFixed(2)} ${(spanX + 2 * pad).toFixed(2)} ${(spanY + 2 * pad).toFixed(2)}`;
+      const sw = Math.max(0.06, Math.max(spanX, spanY) * 0.008);
+      const fs = Math.max(0.45, Math.max(spanX, spanY) * 0.036);
+
+      const countyFillBg = state.mapShowCountyOutline
+        ? `<path d="${activeCountyObj.d}" fill="#eef4fb" fill-opacity="0.72" stroke="#c2410c" stroke-width="${(sw * 1.4).toFixed(3)}" stroke-dasharray="${(sw * 3.2).toFixed(2)} ${(sw * 2.2).toFixed(2)}" />`
+        : `<path d="${activeCountyObj.d}" fill="#f5f5f4" fill-opacity="0.55" stroke="none" />`;
+
+      const zipGridSvg = state.mapShowZipOutlines ? `
+        <g stroke="#0f766e" stroke-opacity="0.45" stroke-width="${(sw * 0.9).toFixed(3)}" stroke-dasharray="${(sw * 2).toFixed(2)} ${(sw * 1.6).toFixed(2)}" fill="none" pointer-events="none">
+          <line x1="${((cx0 + cx1) / 2).toFixed(2)}" y1="${cy0.toFixed(2)}" x2="${((cx0 + cx1) / 2).toFixed(2)}" y2="${cy1.toFixed(2)}" />
+          <line x1="${cx0.toFixed(2)}" y1="${((cy0 + cy1) / 2).toFixed(2)}" x2="${cx1.toFixed(2)}" y2="${((cy0 + cy1) / 2).toFixed(2)}" />
+          <text x="${(cx0 + (cx1 - cx0) * 0.25).toFixed(2)}" y="${(cy0 + (cy1 - cy0) * 0.22).toFixed(2)}" font-size="${(fs * 0.85).toFixed(2)}" fill="#0f766e" font-family="IBM Plex Mono,monospace" font-weight="700" text-anchor="middle" stroke="none">ZIP North</text>
+          <text x="${(cx0 + (cx1 - cx0) * 0.75).toFixed(2)}" y="${(cy0 + (cy1 - cy0) * 0.80).toFixed(2)}" font-size="${(fs * 0.85).toFixed(2)}" fill="#0f766e" font-family="IBM Plex Mono,monospace" font-weight="700" text-anchor="middle" stroke="none">ZIP South</text>
+        </g>` : '';
+
+      const placePolys = countyPlaces.map(pl => {
+        const isSel = state.mapPlaceGeoid === pl.g;
+        const v = placeValShown(pl);
+        const fill = fillFromVal(v);
+        const hoverVal = v != null ? mapFmtMetric(v, mIdx, state.mapNumMode) : 'No Census estimate';
+        const safeName = pl.n.replace(/'/g, "\'");
+        return `
+          <path d="${pl.d}" fill="${fill}" stroke="${isSel ? '#1c1917' : '#ffffff'}" stroke-width="${(isSel ? sw * 1.8 : sw * 0.85).toFixed(3)}"
+            class="map-shape" tabindex="0" role="button" data-place-geoid="${pl.g}" data-place-name="${safeName}"
+            aria-label="${pl.fn}: ${hoverVal}"
+            onmouseenter="mapHoverSet('${safeName}, ${drilled}','${hoverVal.replace(/'/g, '')}')"
+            onclick="state.mapPlaceGeoid='${pl.g}';renderAll()"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();state.mapPlaceGeoid='${pl.g}';renderAll();}" />`;
+      }).join('');
+
+      const cbBox = activeCountyObj.b || [0, 0, 0, 0];
+      const insideCounty = (pl) => pl.c[0] >= cbBox[0] && pl.c[0] <= cbBox[2] && pl.c[1] >= cbBox[1] && pl.c[1] <= cbBox[3];
+      const labelOrder = countyPlaces.slice().sort((a, b) => {
+        const aSel = state.mapPlaceGeoid === a.g ? 1 : 0;
+        const bSel = state.mapPlaceGeoid === b.g ? 1 : 0;
+        if (bSel !== aSel) return bSel - aSel;
+        const aIn = insideCounty(a) ? 1 : 0;
+        const bIn = insideCounty(b) ? 1 : 0;
+        if (bIn !== aIn) return bIn - aIn;
+        const aArea = ((a.b[2] - a.b[0]) * (a.b[3] - a.b[1]));
+        const bArea = ((b.b[2] - b.b[0]) * (b.b[3] - b.b[1]));
+        return bArea - aArea;
+      });
+      const placedBoxes = [];
+      const overlapsPlaced = (x, y, w, h) => placedBoxes.some(o =>
+        Math.abs(x - o.x) < (w + o.w) * 0.52 && Math.abs(y - o.y) < (h + o.h) * 0.62
+      );
+      const placeLabels = labelOrder.map(pl => {
+        const w = Math.max(fs * 2.2, pl.n.length * fs * 0.56);
+        const h = fs * 1.18;
+        const candidates = [
+          [pl.c[0], pl.c[1]],
+          [pl.c[0], pl.c[1] - fs * 1.25],
+          [pl.c[0], pl.c[1] + fs * 1.25],
+          [pl.c[0] + w * 0.35, pl.c[1] - fs * 0.9],
+          [pl.c[0] - w * 0.35, pl.c[1] + fs * 0.9]
+        ];
+        const chosen = candidates.find(([cx, cy]) => !overlapsPlaced(cx, cy, w, h));
+        if (!chosen && state.mapPlaceGeoid !== pl.g) return '';
+        const [lx, ly] = chosen || [pl.c[0], pl.c[1]];
+        placedBoxes.push({ x: lx, y: ly, w, h });
+        const v = placeValShown(pl);
+        const norm = (ext && v != null) ? (v - ext[0]) / Math.max(1e-9, ext[1] - ext[0]) : 0.3;
+        const isDark = norm > 0.55;
+        return `
+          <text x="${lx.toFixed(2)}" y="${ly.toFixed(2)}" text-anchor="middle" dominant-baseline="central"
+            font-size="${fs.toFixed(2)}" font-weight="700" font-family="Source Sans 3,system-ui,sans-serif"
+            fill="${isDark ? '#ffffff' : '#1c1917'}"
+            paint-order="stroke" stroke="${isDark ? 'rgba(15,23,42,0.65)' : 'rgba(255,255,255,0.9)'}" stroke-width="${(fs * 0.24).toFixed(2)}"
+            style="pointer-events:none;user-select:none">${pl.n}</text>`;
+      }).join('');
+
+      placesSvg = countyFillBg + placePolys + zipGridSvg + placeLabels;
+    }
 
     // Plotted geographic site pins when Local Gov -> Sites / Pins layer is active
     const MAP_SITE_PINS = [
@@ -10075,7 +10338,7 @@
       { code: 'AZ', x: 248, y: 426, label: 'Cochise County, AZ', detail: '12 Colossus 3 rezoning parcels', townId: 'cochise' },
       { code: 'AZ', x: 214, y: 392, label: 'Phoenix / Maricopa Co., AZ', detail: '48 hyperscale sites · water rules', townId: 'cochise' }
     ];
-    const sitePinsSvg = (!isCensus && layer === 'locations')
+    const sitePinsSvg = (!isCensus && !isPlacesLevel && layer === 'locations')
       ? MAP_SITE_PINS.filter(pin => !drilled || drilled === pin.code).map(pin => {
           const r = drilled ? 4.2 : 6.5;
           return `
@@ -10088,46 +10351,95 @@
         }).join('')
       : '';
 
-    const svgViewBox = (drilled && MAP_VB[drilled]) ? MAP_VB[drilled] : '0 0 975 610';
+    const svgViewBox = countyPlacesViewBox
+      || (stateCountyPack && stateCountyPack.vb)
+      || (drilled && MAP_VB[drilled])
+      || '0 0 975 610';
 
-    // Ranked list (either 67 AL counties or 51 states)
-    const rankedItems = hasAlCountyData
-      ? MAP_AL_COUNTIES.map(cName => ({ key: cName, label: `${cName} County`, val: alCountyShown(cName), fmt: mapFmtMetric(alCountyShown(cName), 0, state.mapNumMode), click: `selectAlCounty('${cName.replace(/'/g, "\\'")}')`, active: state.mapCounty === cName }))
-      : MAP_STS.map(code => {
-          const val = isCensus ? stateCensusShown(code) : stateCivicMetric(code);
-          return {
-            key: code, label: STATE_NAMES[code], val,
-            fmt: isCensus ? mapFmtMetric(val, mIdx, state.mapNumMode) : `${val}`,
-            click: `selectMapStateTile('${code}')`,
-            active: activeCode === code
-          };
-        });
-    rankedItems.sort((a, b) => (b.val ?? -Infinity) - (a.val ?? -Infinity));
+    // Ranked list (Cities in County -> Counties in State -> All 51 States)
+    const stateCountyRanks = hasRealCounties
+      ? realCounties.map(co => ({
+          key: co.f,
+          label: co.n,
+          val: countyValShown(co),
+          fmt: mapFmtMetric(countyValShown(co), mIdx, state.mapNumMode),
+          click: `selectStateCounty('${co.f}','${co.n.replace(/'/g, "\'")}', false)`,
+          active: state.mapCountyFips === co.f
+        })).sort((a, b) => (b.val ?? -Infinity) - (a.val ?? -Infinity))
+      : [];
+
+    const rankedItems = (isPlacesLevel && countyPlaces.length)
+      ? countyPlaces.map(pl => ({
+          key: pl.g,
+          label: pl.n,
+          val: placeValShown(pl),
+          fmt: mapFmtMetric(placeValShown(pl), mIdx, state.mapNumMode),
+          click: `state.mapPlaceGeoid='${pl.g}';renderAll()`,
+          active: state.mapPlaceGeoid === pl.g
+        })).sort((a, b) => (b.val ?? -Infinity) - (a.val ?? -Infinity))
+      : (hasRealCounties && isCensus)
+        ? stateCountyRanks
+        : MAP_STS.map(code => {
+            const val = isCensus ? stateCensusShown(code) : stateCivicMetric(code);
+            return {
+              key: code, label: STATE_NAMES[code], val,
+              fmt: isCensus ? mapFmtMetric(val, mIdx, state.mapNumMode) : `${val}`,
+              click: `selectMapStateTile('${code}')`,
+              active: activeCode === code
+            };
+          }).sort((a, b) => (b.val ?? -Infinity) - (a.val ?? -Infinity));
+
     const maxAbsRank = Math.max(1, ...rankedItems.map(x => Math.abs(x.val || 0)));
     const visibleRanked = state.mapListShowAll ? rankedItems : rankedItems.slice(0, 10);
 
-    // Inspector KPIs
-    const activeAlCo = (drilled === 'AL' && state.mapCounty && MAP_CO[state.mapCounty]) ? state.mapCounty : null;
-    const activeRankIdx = activeAlCo
-      ? rankedItems.findIndex(x => x.key === activeAlCo)
-      : rankedItems.findIndex(x => x.key === activeCode);
-    const activeKpiVal = activeAlCo
-      ? mapFmtMetric(alCountyShown(activeAlCo), 0, state.mapNumMode)
-      : isCensus
-        ? mapFmtMetric(stateCensusShown(activeCode), mIdx, state.mapNumMode)
-        : `${stateCivicMetric(activeCode)}`;
-    const activeVsUs = activeAlCo
-      ? mapPctDiff(MAP_CO[activeAlCo][1], alNatInc)
-      : isCensus ? mapPctDiff(mapCensusVal(activeCode, mIdx, yr), natVal) : null;
-    const activeYoy = activeAlCo
-      ? MAP_CO[activeAlCo][2]
-      : isCensus ? mapPctDiff(mapCensusVal(activeCode, mIdx, yr), mapCensusVal(activeCode, mIdx, yr - 1)) : null;
+    // Inspector KPIs & Rank (accurate at Nation, State, County, and City levels!)
+    const stateRankList = MAP_STS.map(c => ({ key: c, val: isCensus ? stateCensusShown(c) : stateCivicMetric(c) }))
+      .sort((a, b) => (b.val ?? -Infinity) - (a.val ?? -Infinity));
 
-    // Civic details for inspector (align right-rail proof quote to active topic, or clearly label fallback)
+    let activeRankIdx = -1;
+    let activeRankTotal = rankedItems.length;
+    let activeKpiVal = '—';
+    let activeVsUs = null;
+    let activeYoy = null;
+    let sparkRatio = 1;
+
+    if (activePlaceObj) {
+      activeRankIdx = rankedItems.findIndex(x => x.key === activePlaceObj.g);
+      activeRankTotal = rankedItems.length;
+      const pv = placeValShown(activePlaceObj);
+      const rawPv = mapMetricValFromArr(activePlaceObj.v, mIdx, yr, drilled);
+      activeKpiVal = mapFmtMetric(pv, mIdx, state.mapNumMode);
+      activeVsUs = mapPctDiff(rawPv, natVal);
+      activeYoy = mapPctDiff(rawPv, mapMetricValFromArr(activePlaceObj.v, mIdx, yr - 1, drilled));
+      const st24 = mapCensusVal(drilled, mIdx, 2024);
+      if (st24 && rawPv) sparkRatio = rawPv / st24;
+    } else if (activeCountyObj) {
+      activeRankIdx = stateCountyRanks.findIndex(x => x.key === activeCountyObj.f);
+      activeRankTotal = stateCountyRanks.length;
+      const cv = countyValShown(activeCountyObj);
+      const rawCv = mapMetricValFromArr(activeCountyObj.v, mIdx, yr, drilled);
+      activeKpiVal = mapFmtMetric(cv, mIdx, state.mapNumMode);
+      activeVsUs = mapPctDiff(rawCv, natVal);
+      activeYoy = mapPctDiff(rawCv, mapMetricValFromArr(activeCountyObj.v, mIdx, yr - 1, drilled));
+      const st24 = mapCensusVal(drilled, mIdx, 2024);
+      if (st24 && rawCv) sparkRatio = rawCv / st24;
+    } else {
+      activeRankIdx = stateRankList.findIndex(x => x.key === activeCode);
+      activeRankTotal = stateRankList.length;
+      activeKpiVal = isCensus ? mapFmtMetric(stateCensusShown(activeCode), mIdx, state.mapNumMode) : `${stateCivicMetric(activeCode)}`;
+      activeVsUs = isCensus ? mapPctDiff(mapCensusVal(activeCode, mIdx, yr), natVal) : null;
+      activeYoy = isCensus ? mapPctDiff(mapCensusVal(activeCode, mIdx, yr), mapCensusVal(activeCode, mIdx, yr - 1)) : null;
+    }
+
+    // Civic details for inspector
     const profile = getStateStanceProfile(activeCode, state.mapTopic);
     const counties = getCountiesForState(activeCode, state.mapTopic);
     const { county: activeCounty, isExactTopicMatch } = pickTopicAlignedCounty(counties, state.mapTopic, state.mapCounty, isCensus);
-    const inspectTitle = activeAlCo ? `${activeAlCo} County, AL` : (drilled && state.mapCounty ? activeCounty.name : stateName);
+    const inspectTitle = activePlaceObj
+      ? `${activePlaceObj.n}, ${drilled}`
+      : activeCountyObj
+        ? `${activeCountyObj.n}, ${drilled}`
+        : stateName;
     const stateOfficialsList = OFFICIALS.filter(o => o.place.endsWith(', ' + activeCode));
     const displayOfficials = stateOfficialsList.length ? stateOfficialsList : [
       { name: `${stateName} County Chair`, role: 'Board Chair', body: `${inspectTitle} Board`, place: `${inspectTitle}, ${activeCode}`, votes: `Presided over recent ${state.mapTopic.toLowerCase()} public hearing`, postId: 'goochland', townId: 'goochland' },
@@ -10144,13 +10456,12 @@
         ? `Related recent decisions in ${stateName}`
         : `Latest decisions in ${stateName}`;
     const rampGradient = `linear-gradient(90deg, ${[0, 0.2, 0.4, 0.6, 0.8, 1].map(u => mapRampColor(mapScaleBend(u, state.mapScale))).join(', ')})`;
-    const rampTicks = ext ? [0, 0.25, 0.5, 0.75, 1].map(u => mapFmtMetric(ext[0] + (ext[1] - ext[0]) * u, hasAlCountyData ? 0 : mIdx, state.mapNumMode)) : [];
+    const rampTicks = ext ? [0, 0.25, 0.5, 0.75, 1].map(u => mapFmtMetric(ext[0] + (ext[1] - ext[0]) * u, mIdx, state.mapNumMode)) : [];
 
-    // Left rail controls HTML (reused inside desktop rail and mobile collapsible drawer)
+    // Left rail controls HTML
     const themeMetrics = MAP_MM.map((x, idx) => ({ meta: x, idx })).filter(o => o.meta[3] === state.mapTheme).slice(0, 8);
     const leftControlsHtml = `
       <div class="space-y-3.5">
-        <!-- Mode Toggle: Community Data (Census ACS) vs Local Government (Civic Topics) -->
         <div class="grid grid-cols-2 p-1 rounded-xl bg-[#f5f5f4] border border-[#e7e5e4]" role="tablist" aria-label="Map dataset">
           <button type="button" role="tab" aria-selected="${isCensus}" onclick="state.mapMode='census';renderAll()"
             class="min-h-[36px] rounded-lg text-xs font-bold border-0 transition cursor-pointer ${isCensus ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#57534e] hover:text-[#1c1917]'}">
@@ -10163,83 +10474,76 @@
         </div>
 
         ${isCensus ? `
-          <!-- Census Theme Switcher -->
-          <div class="flex items-center gap-1 flex-wrap">
-            ${MAP_THEMES.map(th => `
-              <button type="button" onclick="state.mapTheme='${th}';renderAll()"
-                class="min-h-[32px] px-2.5 rounded-full text-[11px] font-bold border transition cursor-pointer ${state.mapTheme === th ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#57534e] border-[#d6d3d1] hover:border-[#0d9488]'}">
+          <div class="flex flex-wrap gap-1.5" role="group" aria-label="Census theme">
+            ${['Economy', 'People', 'Health'].map(th => `
+              <button type="button" onclick="state.mapTheme='${th}';state.mapMetricIdx=${MAP_MM.findIndex(m => m[3] === th)};renderAll()"
+                class="min-h-[34px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${state.mapTheme === th ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#57534e] border-[#d6d3d1] hover:border-[#0f766e]'}">
                 ${th}
               </button>`).join('')}
           </div>
 
-          <!-- Real Census Metrics List -->
-          <div class="space-y-0.5 max-h-[240px] overflow-y-auto pr-0.5">
-            ${themeMetrics.map(item => {
-              const on = mIdx === item.idx;
-              return `
-                <button type="button" onclick="selectCensusMetric(${item.idx})"
-                  class="w-full text-left px-2.5 py-2 rounded-lg text-xs leading-snug border-l-[3px] transition cursor-pointer ${on ? 'bg-[#e6f4f1] border-l-[#0f766e] font-bold text-[#0f172a]' : 'bg-transparent border-l-transparent text-[#44403c] hover:bg-[#f5f5f4]'}">
-                  ${item.meta[0]}
-                </button>`;
-            }).join('')}
+          <div class="space-y-1 max-h-[210px] overflow-y-auto pr-1" role="listbox" aria-label="Census metrics">
+            ${themeMetrics.map(({ meta, idx }) => `
+              <button type="button" role="option" aria-selected="${mIdx === idx}" onclick="selectCensusMetric(${idx})"
+                class="w-full text-left px-2.5 py-2 rounded-lg text-xs leading-snug transition cursor-pointer border-0 ${mIdx === idx ? 'bg-[#e6f4f1] text-[#0f766e] font-bold border-l-[3px] border-l-[#0f766e]' : 'bg-transparent text-[#44403c] hover:bg-[#f5f5f4] font-medium'}">
+                ${meta[0]}
+              </button>`).join('')}
           </div>
 
-          <!-- Year, Numbers, View, Scale Controls -->
-          <div class="pt-3 border-t border-[#e7e5e4] space-y-2.5">
+          <div class="pt-2.5 border-t border-[#e7e5e4] space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <label for="map-year-select" class="text-[11px] font-bold text-[#57534e]">Year</label>
-              <select id="map-year-select" onchange="state.mapYear=Number(this.value);renderAll()"
-                class="h-8 px-2 rounded-lg bg-[#fafaf9] border border-[#d6d3d1] text-xs font-bold text-[#1c1917] cursor-pointer">
-                ${yearsAvail.map(y => `<option value="${y}" ${y === yr ? 'selected' : ''}>${y}</option>`).join('')}
+              <label for="map-year-sel" class="text-[11px] font-bold text-[#57534e]">Year</label>
+              <select id="map-year-sel" onchange="state.mapYear=Number(this.value);renderAll()"
+                class="h-8 px-2 rounded-lg bg-[#fafaf9] border border-[#d6d3d1] text-xs font-mono-civic font-bold text-[#1c1917] cursor-pointer">
+                ${yearsAvail.map(y => `<option value="${y}" ${yr === y ? 'selected' : ''}>${y}</option>`).join('')}
               </select>
             </div>
+
             <div class="space-y-1">
               <div class="text-[11px] font-bold text-[#57534e]">Numbers</div>
               <div class="grid grid-cols-3 gap-1">
                 ${['Raw', 'Vs U.S.', '1-yr change'].map(nm => `
                   <button type="button" onclick="state.mapNumMode='${nm}';renderAll()"
-                    class="min-h-[32px] px-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${state.mapNumMode === nm ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1]'}">
+                    class="min-h-[34px] px-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${state.mapNumMode === nm ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
                     ${nm}
                   </button>`).join('')}
               </div>
             </div>
+
             <div class="space-y-1">
               <div class="text-[11px] font-bold text-[#57534e]">View</div>
               <div class="grid grid-cols-2 gap-1">
-                ${['Filled map', 'Bubble map'].map(vw => `
-                  <button type="button" onclick="state.mapViewStyle='${vw}';renderAll()"
-                    class="min-h-[32px] px-2 rounded-lg text-[11px] font-bold border transition cursor-pointer ${state.mapViewStyle === vw ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1]'}">
-                    ${vw}
+                ${['Filled map', 'Bubble map'].map(vs => `
+                  <button type="button" onclick="state.mapViewStyle='${vs}';renderAll()"
+                    class="min-h-[34px] px-2 rounded-lg text-[11px] font-bold border transition cursor-pointer ${state.mapViewStyle === vs ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                    ${vs}
                   </button>`).join('')}
               </div>
             </div>
+
             <div class="space-y-1">
               <div class="text-[11px] font-bold text-[#57534e]">Scale</div>
               <div class="grid grid-cols-3 gap-1">
-                ${['Linear', 'Square root', 'Logarithmic'].map(sc => `
-                  <button type="button" onclick="state.mapScale='${sc}';renderAll()"
-                    class="min-h-[32px] px-1 rounded-lg text-[10.5px] font-bold border transition cursor-pointer truncate ${state.mapScale === sc ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1]'}">
-                    ${sc === 'Square root' ? 'Sqrt' : sc === 'Logarithmic' ? 'Log' : sc}
+                ${[['Linear','Linear'],['Square root','Sqrt'],['Logarithmic','Log']].map(([val, lbl]) => `
+                  <button type="button" onclick="state.mapScale='${val}';renderAll()"
+                    class="min-h-[32px] px-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${state.mapScale === val ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1]'}">
+                    ${lbl}
                   </button>`).join('')}
               </div>
             </div>
           </div>
         ` : `
-          <!-- Local Government Civic Topics -->
-          <div class="space-y-1">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e] px-1">Civic Topics</div>
-            ${MAP_TOPICS.map(t => {
-              const on = state.mapTopic === t.id;
-              return `
-                <button type="button" onclick="selectCivicMapTopic('${t.id}')"
-                  class="w-full text-left px-2.5 py-2 rounded-lg text-xs border-l-[3px] transition cursor-pointer ${on ? 'bg-[#e6f4f1] border-l-[#0f766e] font-bold text-[#0f172a]' : 'bg-transparent border-l-transparent text-[#44403c] hover:bg-[#f5f5f4]'}">
-                  ${t.id}
-                </button>`;
-            }).join('')}
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Civic Topic</div>
+            ${MAP_TOPICS.map(t => `
+              <button type="button" onclick="selectCivicMapTopic('${t.id}')"
+                class="w-full text-left px-2.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer border-0 flex items-center justify-between gap-2 ${state.mapTopic === t.id ? 'bg-[#e6f4f1] text-[#0f766e] border-l-[3px] border-l-[#0f766e]' : 'bg-transparent text-[#44403c] hover:bg-[#f5f5f4]'}">
+                <span class="truncate">${t.label}</span>
+                ${state.mapTopic === t.id ? '<span class="text-[10px] shrink-0">●</span>' : ''}
+              </button>`).join('')}
           </div>
 
-          <!-- Official CommunityOne LayerSwitch -->
-          <div class="pt-3 border-t border-[#e7e5e4] space-y-1.5">
+          <div class="pt-2.5 border-t border-[#e7e5e4] space-y-1.5">
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Map Layer</div>
             <div class="grid grid-cols-2 gap-1.5">
               ${[
@@ -10247,105 +10551,95 @@
                 { id: 'locations', label: 'Sites / Pins' },
                 { id: 'decisions', label: 'Decisions' },
                 { id: 'officials', label: 'Officials' }
-              ].map(opt => {
-                const on = layer === opt.id;
-                return `
-                  <button type="button" onclick="state.mapLayer='${opt.id}';renderAll()"
-                    class="min-h-[36px] px-2.5 rounded-lg text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#354F52] text-white border-[#354F52]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
-                    ${opt.label}
-                  </button>`;
-              }).join('')}
-            </div>
-          </div>
-
-          <div class="pt-2 border-t border-[#e7e5e4] space-y-1">
-            <div class="text-[11px] font-bold text-[#57534e]">View</div>
-            <div class="grid grid-cols-2 gap-1">
-              ${['Filled map', 'Bubble map'].map(vw => `
-                <button type="button" onclick="state.mapViewStyle='${vw}';renderAll()"
-                  class="min-h-[32px] px-2 rounded-lg text-[11px] font-bold border transition cursor-pointer ${state.mapViewStyle === vw ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1]'}">
-                  ${vw}
+              ].map(l => `
+                <button type="button" onclick="state.mapLayer='${l.id}';renderAll()"
+                  class="min-h-[36px] px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${layer === l.id ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                  ${l.label}
                 </button>`).join('')}
             </div>
           </div>
         `}
       </div>`;
 
+    const levelLabel = isPlacesLevel
+      ? 'Cities & towns'
+      : activeCountyObj
+        ? 'County'
+        : drilled
+          ? 'Counties'
+          : 'Nation';
+    const levelHint = isPlacesLevel
+      ? `${countyPlaces.length} cities & towns in ${activeCountyObj.n}`
+      : activeCountyObj
+        ? `${activeCountyObj.n} · ${PLACE_DRILL_STATES.has(drilled) ? 'click again for Cities & towns' : 'selected'}`
+        : hasRealCounties
+          ? `${realCounties.length} counties · click any county`
+          : drilled
+            ? `Loading ${stateName} counties…`
+            : 'Click any state to drill into counties';
+
     return `
-      <div class="max-w-[1320px] mx-auto px-3.5 sm:px-5 py-4 sm:py-5 app-content-pad">
-        <!-- Mobile Compact Controls Toggle + State Selector & Summary Card (Readable state snapshot before map) -->
-        <div class="mobile-block mb-3 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 bg-white border border-[#e7e5e4] rounded-2xl p-3">
-            <div class="min-w-0">
-              <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e]">${isCensus ? `Community Data · ${yr}` : `Local Gov · ${layer}`}</div>
-              <div class="text-sm font-bold text-[#1c1917] truncate">${isCensus ? mName : state.mapTopic}</div>
+      <div class="max-w-[1320px] mx-auto px-3.5 sm:px-5 py-4 sm:py-5 space-y-4 app-content-pad">
+        <!-- Mobile Top Compact Controls -->
+        <div class="mobile-block hidden space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="grid grid-cols-2 p-0.5 rounded-xl bg-[#e7e5e4] flex-1">
+              <button type="button" onclick="state.mapMode='census';renderAll()" class="min-h-[36px] rounded-[10px] text-xs font-bold border-0 cursor-pointer ${isCensus ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c]'}">Community Data</button>
+              <button type="button" onclick="state.mapMode='civic';renderAll()" class="min-h-[36px] rounded-[10px] text-xs font-bold border-0 cursor-pointer ${!isCensus ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c]'}">Local Gov</button>
             </div>
             <button type="button" onclick="state.mapMobileControlsOpen=!state.mapMobileControlsOpen;renderAll()"
-              class="min-h-[38px] px-3 rounded-xl bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer shrink-0">
-              ${state.mapMobileControlsOpen ? 'Hide options ▴' : 'Metrics & Layers ▾'}
+              class="min-h-[38px] px-3 rounded-xl bg-white border border-[#d6d3d1] text-xs font-bold text-[#1c1917] shrink-0 cursor-pointer">
+              ${state.mapMobileControlsOpen ? 'Done ▴' : 'Controls ▾'}
             </button>
           </div>
-          ${state.mapMobileControlsOpen ? `<div class="c1-expand-in bg-white border border-[#e7e5e4] rounded-2xl p-3.5">${leftControlsHtml}</div>` : ''}
+          ${state.mapMobileControlsOpen ? `
+            <div class="c1-expand-in bg-white border border-[#e7e5e4] rounded-2xl p-3.5 shadow-sm">
+              ${leftControlsHtml}
+            </div>` : ''}
 
-          <!-- Mobile Compact State Selector + Active State KPI Summary Card -->
-          <section id="mobile-map-state-summary" class="bg-white border border-[#e7e5e4] rounded-2xl p-3.5 space-y-2.5">
+          <section class="bg-white border border-[#e7e5e4] rounded-2xl p-3 space-y-2 shadow-xs">
             <div class="flex items-center justify-between gap-2">
-              <label for="mobile-map-state-select" class="sr-only">Select state summary</label>
-              <select id="mobile-map-state-select" onchange="if(this.value){drillIntoMapState(this.value)}else{exitMapStateDrill()}"
+              <label for="mobile-map-state-sel" class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">State</label>
+              <select id="mobile-map-state-sel" onchange="drillIntoMapState(this.value)"
                 class="flex-1 min-w-0 h-9 px-2.5 rounded-xl bg-[#fafaf9] border border-[#d6d3d1] text-xs font-bold text-[#1c1917] cursor-pointer">
-                <option value="">All U.S. (showing ${stateName})</option>
+                <option value="">All 50 states + DC</option>
                 ${MAP_STS.slice().sort((a, b) => STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map(code => `
-                  <option value="${code}" ${activeCode === code ? 'selected' : ''}>${STATE_NAMES[code]}</option>`).join('')}
+                  <option value="${code}" ${drilled === code ? 'selected' : ''}>${STATE_NAMES[code]}</option>`).join('')}
               </select>
-              <button type="button" onclick="state.followedStates['${activeCode}']=!state.followedStates['${activeCode}'];showToast(state.followedStates['${activeCode}']?'✓ Following ${stateName}':'Unfollowed ${stateName}');renderAll()"
-                class="shrink-0 min-h-[36px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${isStateFollowed ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e]'}">
-                ${isStateFollowed ? '✓ Following' : '+ Follow'}
-              </button>
+              <span class="font-mono-civic font-bold text-sm text-[#0f766e] shrink-0">${activeKpiVal}</span>
             </div>
-            <div class="flex items-baseline justify-between gap-2">
-              <div class="flex items-baseline gap-2 min-w-0">
-                <span class="font-editorial font-black text-2xl text-[#1c1917] leading-none">${activeKpiVal}</span>
-                <span class="text-xs font-semibold text-[#57534e] truncate">${inspectTitle}</span>
-              </div>
-              ${activeRankIdx >= 0 ? `<span class="text-[11px] font-mono-civic font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2 py-0.5 rounded-full shrink-0">#${activeRankIdx + 1}/${rankedItems.length}</span>` : ''}
-            </div>
-            ${isCensus ? `
-              <div class="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
-                <div class="flex items-center gap-2.5">
-                  ${activeVsUs != null ? `<span class="font-semibold ${activeVsUs >= 0 ? 'text-[#15803D]' : 'text-[#b91c1c]'}">${activeVsUs >= 0 ? '+' : '−'}${Math.abs(activeVsUs).toFixed(1)}% vs U.S.</span>` : ''}
-                  ${activeYoy != null ? `<span class="font-semibold text-[#57534e]">${activeYoy >= 0 ? '+' : '−'}${Math.abs(activeYoy).toFixed(1)}% 1-yr</span>` : ''}
-                </div>
-                <button type="button" onclick="selectCivicMapTopic('${state.mapTopic}','comments')" class="text-[11.5px] font-bold text-[#0f766e] bg-transparent border-0 p-0 cursor-pointer">Local votes →</button>
-              </div>
-            ` : `
-              <div class="space-y-1.5">
-                <div class="text-[11.5px] text-[#57534e] flex items-center justify-between gap-2">
-                  <span>${profile.sites} ${topicObj.locUnit}</span>
-                  <span><strong class="text-[#15803D]">${profile.forCount} for</strong> · <strong class="text-[#B91C1C]">${profile.againstCount} against</strong></span>
-                </div>
-                ${renderStanceBarHtml(profile.forCount, profile.againstCount, profile.noSideCount, 'h-1.5')}
-              </div>
-            `}
           </section>
         </div>
 
         <div class="maps-explorer-grid">
-          <!-- LEFT RAIL (Desktop): CommunityOne Data Explorer + Civic Topics Sidebar -->
+          <!-- LEFT RAIL (Desktop) -->
           <aside class="desktop-block maps-explorer-rail bg-white border border-[#e7e5e4] rounded-2xl p-4 sticky top-[78px]">
             ${leftControlsHtml}
           </aside>
 
-          <!-- CENTER STAGE: REAL GEOGRAPHIC ALBERS USA SVG MAP + ZOOMED COUNTY POLYGONS + RANKED BARS -->
+          <!-- CENTER STAGE: 3-LEVEL GEOGRAPHIC DRILLDOWN (Nation -> State Counties -> County Cities & Towns) -->
           <main class="min-w-0 space-y-4">
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3">
               <!-- Top Header + Quick State Jump -->
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
                   <h1 class="font-editorial font-bold text-xl sm:text-2xl text-[#1c1917] leading-tight">
-                    ${isCensus ? `${mName} (${yr})` : `${state.mapTopic} — ${layer === 'comments' ? 'Public Comments' : layer === 'locations' ? topicObj.locLabel : layer === 'officials' ? 'Elected Officials' : 'Official Decisions'}`}
+                    ${isPlacesLevel
+                      ? `${mName}: places · ${yr}`
+                      : hasRealCounties && isCensus
+                        ? `${mName}: counties · ${yr}`
+                        : isCensus
+                          ? `${mName} (${yr})`
+                          : `${state.mapTopic} — ${layer === 'comments' ? 'Public Comments' : layer === 'locations' ? topicObj.locLabel : layer === 'officials' ? 'Elected Officials' : 'Official Decisions'}`}
                   </h1>
                   <p class="text-xs text-[#57534e] mt-0.5">
-                    ${isCensus ? (MAP_ME[mIdx] || 'Census Bureau American Community Survey 5-year estimates across all 50 states + DC.') : 'Real public meeting testimony, sites, roll-call votes, and elected officials.'}
+                    ${isPlacesLevel
+                      ? `${mName}, by incorporated city & town in ${activeCountyObj.n}, ${stateName}.`
+                      : hasRealCounties && isCensus
+                        ? `${mName}, by county across all ${realCounties.length} ${stateName} counties (Census Bureau ACS).`
+                        : isCensus
+                          ? (MAP_ME[mIdx] || 'Census Bureau American Community Survey 5-year estimates across all 50 states + DC.')
+                          : 'Real public meeting testimony, sites, roll-call votes, and elected officials.'}
                   </p>
                 </div>
                 <div class="desktop-block shrink-0">
@@ -10359,52 +10653,79 @@
                 </div>
               </div>
 
-              <!-- Clickable Geographic Breadcrumbs + Dark Level Indicator -->
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#efedea]">
-                <nav aria-label="Map geography breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs">
-                  <button type="button" onclick="exitMapStateDrill()" class="min-h-[34px] px-2 rounded-lg font-bold bg-transparent border-0 cursor-pointer ${!drilled ? 'text-[#1c1917]' : 'text-[#0f766e] hover:underline'}">
+              <!-- Clickable 3-Level Geographic Breadcrumbs (United States / Georgia / Cherokee County, Georgia / Cities & towns) -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#efedea]">
+                <nav aria-label="Map geography breadcrumb" class="flex flex-wrap items-center gap-1 text-xs">
+                  <button type="button" onclick="exitMapStateDrill()" class="min-h-[34px] px-1.5 rounded-lg font-bold bg-transparent border-0 cursor-pointer ${!drilled ? 'text-[#1c1917]' : 'text-[#0f766e] hover:underline'}">
                     United States
                   </button>
                   ${drilled ? `
                     <span class="text-[#a8a29e]">/</span>
-                    <button type="button" onclick="state.mapCounty=null;renderAll()" class="min-h-[34px] px-2 rounded-lg font-bold bg-transparent border-0 cursor-pointer ${!state.mapCounty ? 'text-[#1c1917]' : 'text-[#0f766e] hover:underline'}">
+                    <button type="button" onclick="state.mapCounty=null;state.mapCountyFips=null;state.mapCountyView='counties';state.mapPlaceGeoid=null;renderAll()" class="min-h-[34px] px-1.5 rounded-lg font-bold bg-transparent border-0 cursor-pointer ${!activeCountyObj ? 'text-[#1c1917]' : 'text-[#0f766e] hover:underline'}">
                       ${stateName}
                     </button>` : ''}
-                  ${activeAlCo ? `<span class="text-[#a8a29e]">/</span><span class="font-bold text-[#1c1917] px-1">${activeAlCo} County</span>` : ''}
+                  ${activeCountyObj ? `
+                    <span class="text-[#a8a29e]">/</span>
+                    <button type="button" onclick="exitCountyPlacesDrill()" class="min-h-[34px] px-1.5 rounded-lg font-bold bg-transparent border-0 cursor-pointer ${!isPlacesLevel ? 'text-[#1c1917]' : 'text-[#0f766e] hover:underline'}">
+                      ${activeCountyObj.n}, ${stateName}
+                    </button>` : ''}
+                  ${isPlacesLevel ? `
+                    <span class="text-[#a8a29e]">/</span>
+                    <span class="px-2 py-0.5 rounded-md bg-[#fef3c7] border border-[#fde68a] font-bold text-[#92400e]">Cities &amp; towns</span>` : ''}
                 </nav>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1c1917] text-white text-[11px] font-semibold">
-                  <span class="text-[#fde68a] font-bold">${activeAlCo ? 'County' : drilled ? 'State' : 'Nation'}</span>
-                  <span>${activeAlCo ? `${activeAlCo} County` : drilled === 'AL' ? '67 counties · click any county' : drilled ? `${stateName} · zoomed view` : 'Click any state to zoom in'}</span>
+                  <span class="text-[#fde68a] font-bold">${levelLabel}</span>
+                  <span>${levelHint}</span>
                 </div>
               </div>
 
-              ${drilled === 'AL' && !hasAlCountyData ? `
-                <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-xs text-[#0f766e]">
-                  <span>County-level shading is loaded for <strong>2024 Median Household Income</strong> across all 67 Alabama counties.</span>
-                  <button type="button" onclick="state.mapMode='census';state.mapMetricIdx=0;state.mapYear=2024;state.mapTheme='Economy';renderAll()"
-                    class="px-3 py-1 rounded-full bg-[#0f766e] text-white font-bold border-0 cursor-pointer shrink-0">Show 67-county income map</button>
+              ${isPlacesLevel ? `
+                <!-- County Outline & ZIP Outlines Toggles (Matching live website image_2!) -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="inline-flex items-center gap-2 min-h-[36px] px-3 rounded-lg bg-white border border-[#d6d3d1] text-xs font-bold text-[#1c1917] cursor-pointer select-none">
+                    <input type="checkbox" ${state.mapShowCountyOutline ? 'checked' : ''} onchange="state.mapShowCountyOutline=this.checked;renderAll()" class="accent-[#0f766e] w-3.5 h-3.5" />
+                    <span>County outline</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 min-h-[36px] px-3 rounded-lg bg-white border border-[#d6d3d1] text-xs font-bold text-[#1c1917] cursor-pointer select-none">
+                    <input type="checkbox" ${state.mapShowZipOutlines ? 'checked' : ''} onchange="state.mapShowZipOutlines=this.checked;renderAll()" class="accent-[#0f766e] w-3.5 h-3.5" />
+                    <span>ZIP outlines</span>
+                  </label>
+                  ${countyPlaces.length === 0 && STATE_PLACES_LOADING[drilled] ? `<span class="text-xs text-[#0f766e] font-semibold">Loading cities &amp; towns…</span>` : ''}
                 </div>` : ''}
 
               <!-- REAL ALBERS USA GEOGRAPHIC SVG MAP CANVAS -->
               <div class="relative rounded-xl bg-[#fafaf9] border border-[#e7e5e4] p-2 sm:p-3 overflow-hidden" onmouseleave="mapHoverSet('','')">
                 <div id="map-hover-pill" class="hidden absolute top-2.5 left-2.5 z-20 px-3 py-1.5 rounded-lg bg-[#1c1917]/92 text-xs shadow-lg pointer-events-none"></div>
+                ${drilled ? `
+                  <button type="button" onclick="mapStepBack()" aria-label="Back one map level"
+                    class="absolute bottom-3 right-3 z-20 w-11 h-11 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] shadow-md flex flex-col items-center justify-center text-[#1c1917] cursor-pointer transition">
+                    <span class="text-xs leading-none font-bold">←</span>
+                    <span class="text-[9px] font-bold leading-tight mt-0.5">Back</span>
+                  </button>` : ''}
                 <svg id="us-geo-svg" viewBox="${svgViewBox}" class="${drilled ? 'map-svg map-svg-zoom' : 'map-svg'}" role="img" aria-label="Interactive United States geographic map">
-                  <g>${statePathsSvg}</g>
-                  ${alCountiesSvg ? `<g>${alCountiesSvg}</g>` : ''}
+                  ${statePathsSvg ? `<g>${statePathsSvg}</g>` : ''}
+                  ${countiesSvg ? `<g>${countiesSvg}</g>` : ''}
+                  ${placesSvg ? `<g>${placesSvg}</g>` : ''}
                   ${bubblesSvg ? `<g>${bubblesSvg}</g>` : ''}
                   ${stateLabelsSvg ? `<g>${stateLabelsSvg}</g>` : ''}
                   ${sitePinsSvg ? `<g>${sitePinsSvg}</g>` : ''}
                 </svg>
               </div>
 
-              <!-- Legend (Continuous Teal Ramp for Census, Stance/Locations/Officials Legend for Civic) -->
+              <!-- Legend -->
               ${isCensus ? `
                 <div class="space-y-1 pt-0.5">
                   <div class="h-2.5 w-full rounded-full border border-black/10" style="background:${rampGradient}"></div>
                   <div class="flex items-center justify-between text-[11px] font-mono-civic text-[#57534e]">
                     ${rampTicks.map(t => `<span>${t}</span>`).join('')}
                   </div>
-                  <div class="text-[11px] text-[#78716c]">${hasAlCountyData ? 'Darker teal is higher among Alabama’s 67 counties.' : 'Darker teal is higher among all 50 states + DC.'}</div>
+                  <div class="text-[11px] text-[#78716c]">
+                    ${isPlacesLevel
+                      ? `Darker teal is higher among ${countyPlaces.length} cities & towns in ${activeCountyObj.n}, ${drilled}.`
+                      : hasRealCounties
+                        ? `Darker teal is higher among all ${realCounties.length} counties in ${stateName}. Click any county to inspect${PLACE_DRILL_STATES.has(drilled) ? ' or drill into Cities & towns' : ''}.`
+                        : 'Darker teal is higher among all 50 states + DC. Click any state to see all its counties.'}
+                  </div>
                 </div>
               ` : `
                 <div class="flex flex-wrap items-center gap-3 text-xs text-[#57534e] pt-0.5">
@@ -10429,37 +10750,19 @@
                   `}
                 </div>
               `}
-
-              ${drilled && drilled !== 'AL' ? `
-                <!-- County Breakdown Cards for Non-AL States -->
-                <div class="pt-3 border-t border-[#e7e5e4] space-y-2">
-                  <div class="text-xs font-bold uppercase tracking-wider text-[#57534e]">Tracked Counties &amp; Cities in ${stateName}</div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    ${counties.map(c => {
-                      const isSel = activeCounty && activeCounty.name === c.name;
-                      return `
-                        <button type="button" onclick="state.mapCounty='${c.name.replace(/'/g, "\\'")}';renderAll()"
-                          class="text-left p-3 rounded-xl border transition cursor-pointer space-y-1.5 ${isSel ? 'bg-[#f0fdfa] border-2 border-[#0f766e]' : 'bg-[#fafaf9] border-[#e7e5e4] hover:border-[#0d9488]'}">
-                          <div class="flex items-start justify-between gap-2">
-                            <span class="font-bold text-xs text-[#1c1917]">${c.name}</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#e7e5e4] text-[#0f766e] shrink-0">${c.outcome}</span>
-                          </div>
-                          ${renderStanceBarHtml(c.forCount, c.againstCount, c.noSideCount, 'h-1.5')}
-                          <div class="text-[11px] text-[#57534e] flex justify-between">
-                            <span>${c.forCount} for · ${c.againstCount} against</span>
-                            <span class="font-mono-civic font-bold text-[#354F52]">${c.sites} ${topicObj.locUnit}</span>
-                          </div>
-                        </button>`;
-                    }).join('')}
-                  </div>
-                </div>` : ''}
             </section>
 
-            <!-- Ranked Horizontal Bar List (States or 67 Alabama Counties) -->
+            <!-- Ranked Horizontal Bar List (Cities in County / All Counties in State / All 51 States) -->
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <h2 class="text-xs font-bold uppercase tracking-wider text-[#57534e]">
-                  ${hasAlCountyData ? 'Alabama counties, highest first (67)' : isCensus ? `States, highest first · ${mName} (${yr})` : `States, highest first · ${state.mapTopic}`}
+                  ${isPlacesLevel
+                    ? `Cities & towns in ${activeCountyObj.n} (${rankedItems.length})`
+                    : hasRealCounties && isCensus
+                      ? `${stateName} counties, highest first (${rankedItems.length})`
+                      : isCensus
+                        ? `States, highest first · ${mName} (${yr})`
+                        : `States, highest first · ${state.mapTopic}`}
                 </h2>
                 <button type="button" onclick="state.mapListShowAll=!state.mapListShowAll;renderAll()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">
                   ${state.mapListShowAll ? 'Show top 10' : `Show all ${rankedItems.length}`}
@@ -10484,43 +10787,71 @@
             </section>
           </main>
 
-          <!-- RIGHT INSPECTOR PANEL: KPI Readout, Rank, Officials, Speaker Quote & Local Decisions -->
-          <aside class="maps-explorer-inspector bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-4 sticky top-[78px]">
+          <!-- RIGHT INSPECTOR PANEL (Matches live website image_2 & image_3: KPI + Rank + Sparkline + Drilldown CTAs) -->
+          <aside class="maps-explorer-inspector bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3.5 sticky top-[78px] min-w-0">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e]">
+                <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e] truncate">
                   ${isCensus ? `${mName} · ${yr}` : layer === 'officials' ? 'Elected Officials Map' : `${state.mapTopic} · ${layer}`}
                 </div>
-                <h2 class="font-editorial font-bold text-2xl text-[#1c1917] mt-0.5 leading-tight">${inspectTitle}</h2>
+                <h2 class="font-editorial font-bold text-2xl text-[#1c1917] mt-0.5 leading-tight break-words">${inspectTitle}</h2>
               </div>
               <button type="button" onclick="state.followedStates['${activeCode}']=!state.followedStates['${activeCode}'];showToast(state.followedStates['${activeCode}']?'✓ Following ${stateName} updates':'Unfollowed ${stateName}');renderAll()"
-                class="shrink-0 min-h-[38px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${isStateFollowed ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e]'}">
+                class="shrink-0 min-h-[36px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${isStateFollowed ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e]'}">
                 ${isStateFollowed ? '✓ Following' : '+ Follow'}
               </button>
             </div>
 
-            <!-- Big Editorial KPI + Rank + Deltas -->
-            <div class="p-3.5 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-2">
-              <div class="flex items-baseline justify-between gap-2">
-                <span class="font-editorial font-black text-3xl text-[#1c1917] leading-none">${activeKpiVal}</span>
-                ${activeRankIdx >= 0 ? `<span class="text-xs font-mono-civic font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2 py-0.5 rounded-full">#${activeRankIdx + 1} of ${rankedItems.length}</span>` : ''}
+            <!-- Big KPI + Rank Pill (#4 of 159 / #27 of 52) + Historical Sparkline -->
+            <div class="p-3.5 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-editorial font-black text-3xl text-[#1c1917] leading-none">${activeKpiVal}</div>
+                  <div class="text-xs text-[#57534e] mt-1">${isCensus ? mName : state.mapTopic}</div>
+                </div>
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  ${activeRankIdx >= 0 ? `<span class="text-[11px] font-mono-civic font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2 py-0.5 rounded-full">#${activeRankIdx + 1} of ${activeRankTotal}</span>` : ''}
+                  ${isCensus ? renderMapTrendSparkline(activeCode, mIdx, sparkRatio) : ''}
+                </div>
               </div>
               ${isCensus ? `
                 <div class="flex flex-wrap items-center gap-3 text-xs">
                   ${activeVsUs != null ? `<span class="font-semibold ${activeVsUs >= 0 ? 'text-[#15803D]' : 'text-[#b91c1c]'}">${activeVsUs >= 0 ? '+' : '−'}${Math.abs(activeVsUs).toFixed(1)}% vs U.S.</span>` : ''}
                   ${activeYoy != null ? `<span class="font-semibold text-[#57534e]">${activeYoy >= 0 ? '+' : '−'}${Math.abs(activeYoy).toFixed(1)}% 1-yr</span>` : ''}
                 </div>
-                <button type="button" onclick="selectCivicMapTopic('${state.mapTopic}','comments')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">
-                  See local government votes in ${stateName} →
-                </button>
               ` : `
                 <div class="text-xs text-[#57534e]">${profile.sites} ${topicObj.locUnit} · <strong class="text-[#15803D]">${profile.forCount} for</strong> · <strong class="text-[#B91C1C]">${profile.againstCount} against</strong></div>
                 ${renderStanceBarHtml(profile.forCount, profile.againstCount, profile.noSideCount, 'h-2')}
               `}
+
+              <!-- Live-Website Action Stack: Open meetings, Get its weekly email, Drill down to Cities & towns / ZIP -->
+              <div class="space-y-1.5 pt-1">
+                <button type="button" onclick="state.searchScope='Meetings';state.searchQuery='${(activePlaceObj ? activePlaceObj.n : activeCountyObj ? activeCountyObj.n : stateName).replace(/'/g, "\'")}';state.view='feed';renderAll()"
+                  class="w-full min-h-[40px] px-3 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition">
+                  Open meetings →
+                </button>
+                <button type="button" onclick="requestWeeklySubscription('${featuredTown ? featuredTown.id : state.townId}')"
+                  class="w-full min-h-[38px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] text-[#0f766e] border border-[#0f766e] text-xs font-bold cursor-pointer transition">
+                  Get its weekly email
+                </button>
+                ${activeCountyObj && !isPlacesLevel && PLACE_DRILL_STATES.has(drilled) ? `
+                  <button type="button" onclick="drillIntoCountyPlaces('${activeCountyObj.f}','${activeCountyObj.n.replace(/'/g, "\'")}')"
+                    class="w-full min-h-[38px] px-3 rounded-xl bg-[#1e293b] hover:bg-[#0f172a] text-white text-xs font-bold border-0 cursor-pointer transition">
+                    Drill down to Cities &amp; towns →
+                  </button>` : ''}
+                ${isPlacesLevel ? `
+                  <button type="button" onclick="state.mapShowZipOutlines=!state.mapShowZipOutlines;renderAll()"
+                    class="w-full min-h-[38px] px-3 rounded-xl bg-[#1e293b] hover:bg-[#0f172a] text-white text-xs font-bold border-0 cursor-pointer transition">
+                    ${state.mapShowZipOutlines ? 'Hide ZIP outlines' : 'Drill down to ZIP'}
+                  </button>
+                  <button type="button" onclick="exitCountyPlacesDrill()"
+                    class="w-full min-h-[36px] px-3 rounded-xl bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#44403c] text-xs font-bold border border-[#d6d3d1] cursor-pointer transition">
+                    ← Back to all ${realCounties.length} ${stateName} counties
+                  </button>` : ''}
+              </div>
             </div>
 
             ${!isCensus && layer === 'officials' ? `
-              <!-- Elected Officials on Record -->
               <div class="space-y-2">
                 <div class="flex items-center justify-between text-xs">
                   <span class="font-bold text-[#1c1917]">Officials on record (${displayOfficials.length})</span>
@@ -10528,70 +10859,52 @@
                 </div>
                 ${displayOfficials.map(off => `
                   <div class="p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-1.5">
-                    <div class="flex items-start justify-between gap-2">
-                      <div class="min-w-0">
-                        <div class="text-xs font-bold text-[#1c1917]">${off.name}</div>
-                        <div class="text-[11px] font-semibold text-[#0f766e]">${off.role} · ${off.body}</div>
-                      </div>
-                      <span class="text-[10px] font-mono-civic font-bold px-2 py-0.5 rounded-full bg-[#ede9fe] text-[#4c1d95] shrink-0">${off.place}</span>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-xs text-[#1c1917]">${off.name}</span>
+                      <span class="text-[10px] font-bold text-[#312e81] bg-[#eef2ff] border border-[#c7d2fe] px-2 py-0.5 rounded-full">${off.role}</span>
                     </div>
-                    <p class="text-xs text-[#44403c] leading-snug">${off.votes}</p>
+                    <div class="text-[11px] text-[#57534e]">${off.votes}</div>
                     <div class="flex items-center gap-2 pt-0.5">
+                      <button type="button" onclick="openRecordModal('${off.postId}','overview')" class="min-h-[32px] px-2.5 rounded-lg bg-white border border-[#d6d3d1] text-[11px] font-bold text-[#1c1917] cursor-pointer">Record</button>
                       <button type="button" onclick="state.view='reels';state.reelViewMode='player';openReelMapOverlay({meetingId:'${MEETING_REEL_MAPS[off.townId] ? off.townId : 'across'}',lens:'officials',mobilePane:'officials'})" class="min-h-[32px] px-2.5 rounded-lg bg-[#0f766e] text-white text-[11px] font-bold border-0 cursor-pointer">▶ Watch in Reels</button>
-                      <button type="button" onclick="openMeetingDetail('${off.postId}','timeline')" class="min-h-[32px] px-2.5 rounded-lg bg-white border border-[#d6d3d1] text-[11px] font-bold text-[#1c1917] cursor-pointer">Record</button>
                     </div>
                   </div>`).join('')}
+              </div>` : ''}
+
+            <!-- Meeting Proof Quote -->
+            <div class="p-3.5 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] space-y-1.5">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e]">
+                ${isCensus
+                  ? `Related recent record in ${stateName}`
+                  : isExactTopicMatch
+                    ? `Meeting record · ${state.mapTopic}`
+                    : `Related recent record in ${stateName}`}
               </div>
-            ` : `
-              <!-- Verified Speaker Quote from Meeting Record (Matched to active topic, or clearly labeled fallback) -->
-              ${activeCounty ? `
-                <div class="p-3.5 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] space-y-1.5">
-                  <div class="flex items-center justify-between gap-2 text-[10.5px]">
-                    <span class="font-bold uppercase tracking-wider text-[#0f766e]">
-                      ${(!isCensus && isExactTopicMatch)
-                        ? `From the meeting record · ${state.mapTopic}`
-                        : `Related recent record in ${stateName}`}
-                    </span>
-                    <span class="font-mono-civic text-[#57534e] shrink-0">${activeCounty.time}</span>
-                  </div>
-                  <div class="text-[11px] font-semibold text-[#354F52]">${activeCounty.name}${activeCounty.topic ? ` · ${activeCounty.topic}` : ''}</div>
-                  <blockquote class="text-xs text-[#1c1917] leading-relaxed italic">“${activeCounty.quote}”</blockquote>
-                  <div class="flex items-center justify-between gap-2 text-[11px] text-[#57534e]">
-                    <span>— <strong class="text-[#1c1917]">${activeCounty.speaker}</strong></span>
-                    <span class="font-bold text-[#0f766e]">${activeCounty.outcome}</span>
-                  </div>
-                  <button type="button" onclick="openMeetingDetail('${activeCounty.postId}','transcript')" class="w-full min-h-[38px] mt-1 rounded-lg bg-white hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] transition cursor-pointer">
-                    Open meeting details &amp; transcript →
-                  </button>
-                </div>` : ''}
-            `}
+              <div class="text-xs font-bold text-[#1c1917]">${activeCounty.name}</div>
+              <p class="text-xs text-[#292524] italic leading-relaxed m-0">${activeCounty.quote}</p>
+              <div class="text-[11px] font-semibold text-[#57534e]">— ${activeCounty.speaker}</div>
+              <button type="button" onclick="openMeetingDetail('${activeCounty.postId}','transcript')"
+                class="w-full min-h-[36px] mt-1 px-3 rounded-lg bg-white hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] transition cursor-pointer">
+                Open meeting transcript →
+              </button>
+            </div>
 
             ${statePosts.length ? `
-              <div class="space-y-1.5">
+              <div class="space-y-2">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">${statePostsHeading}</div>
-                ${statePosts.map(sp => `
-                  <button type="button" onclick="openMeetingDetail('${sp.id}','timeline')" class="w-full text-left p-2.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#99f6e4] transition cursor-pointer">
-                    <div class="text-xs font-bold text-[#1c1917] line-clamp-2">${sp.headline}</div>
-                    <div class="text-[11px] text-[#57534e] mt-0.5">${sp.place} · <span class="text-[#0f766e] font-semibold">${sp.outcome}</span></div>
+                ${statePosts.map(p => `
+                  <button type="button" onclick="openRecordModal('${p.id}','overview')"
+                    class="w-full text-left p-2.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] transition cursor-pointer">
+                    <div class="font-bold text-xs text-[#1c1917] leading-snug">${p.headline}</div>
+                    <div class="text-[11px] text-[#57534e] mt-0.5">${p.place} · <span class="font-semibold text-[#0f766e]">${p.outcome}</span></div>
                   </button>`).join('')}
               </div>` : ''}
 
-            <!-- Drilldown & Town Broadsheet Actions -->
-            <div class="space-y-2">
-              ${!drilled ? `
-                <button type="button" onclick="drillIntoMapState('${activeCode}')" class="c1-btn-primary w-full !min-h-[42px] !text-xs">
-                  Zoom into ${stateName}${activeCode === 'AL' ? ' (67 counties)' : ''} →
-                </button>` : `
-                <button type="button" onclick="exitMapStateDrill()" class="c1-btn-outline w-full !min-h-[42px] !text-xs">
-                  ← Back to United States map
-                </button>`}
-              ${featuredTown ? `
-                <button type="button" onclick="setView('town',{townId:'${featuredTown.id}'})" class="c1-btn-outline w-full !min-h-[42px] !text-xs">
-                  ${activeCounty && activeCounty.townId === featuredTown.id
-                    ? `Open ${featuredTown.name}, ${featuredTown.state} page →`
-                    : `Browse ${featuredTown.name}, ${featuredTown.state} town archive →`}
-                </button>` : ''}
-            </div>
+            ${featuredTown ? `
+              <button type="button" onclick="setView('town',{townId:'${featuredTown.id}'})"
+                class="w-full min-h-[42px] px-4 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4] text-xs font-bold transition cursor-pointer">
+                Open ${featuredTown.name}, ${featuredTown.state} page →
+              </button>` : ''}
           </aside>
         </div>
 
