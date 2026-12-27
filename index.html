@@ -1164,15 +1164,44 @@
           <form onsubmit="handleSearchSubmit(event)" id="desktop-search-form" class="c1-search-pill !h-[46px] !rounded-[12px] !bg-[#fafaf9] !border-[#e7e5e4]">
             <div class="c1-search-select-wrap !bg-[#f5f5f4]">
               <label for="desktop-search-type" class="sr-only">Search type</label>
-              <select id="desktop-search-type" onchange="handleSearchScopeChange(this.value)" class="c1-search-select">
+              <select id="desktop-search-type" onchange="handleSearchScopeChange(this.value)" class="c1-search-select max-w-[138px] truncate">
                 <option value="All">All</option>
-                <option value="Officials">Officials</option>
-                <option value="Meetings">Meetings</option>
-                <option value="Events">Events</option>
-                <option value="Decisions">Decisions</option>
-                <option value="Towns">Towns</option>
-                <option value="Topics">Topics</option>
-                <option value="Nonprofits">Nonprofits</option>
+                <optgroup label="Meetings &amp; Decisions">
+                  <option value="Decisions">Decisions</option>
+                  <option value="Meetings">Meetings</option>
+                  <option value="Videos">Videos</option>
+                  <option value="Meeting Documents">Meeting Documents</option>
+                  <option value="Events">Events</option>
+                </optgroup>
+                <optgroup label="Laws &amp; Policy">
+                  <option value="Legislation">Legislation</option>
+                  <option value="Bills">Bills</option>
+                  <option value="Topics">Topics</option>
+                  <option value="Questions">Questions</option>
+                </optgroup>
+                <optgroup label="Officials &amp; People">
+                  <option value="Officials">Officials</option>
+                  <option value="People">People</option>
+                  <option value="Places">Places</option>
+                </optgroup>
+                <optgroup label="Organizations">
+                  <option value="Organizations">Organizations (All)</option>
+                  <option value="Nonprofits">Nonprofits</option>
+                  <option value="Foundations">Foundations</option>
+                  <option value="Places of worship">Places of worship</option>
+                  <option value="Government bodies">Government bodies</option>
+                  <option value="Companies & businesses">Companies &amp; businesses</option>
+                  <option value="Healthcare">Healthcare</option>
+                  <option value="Schools & education">Schools &amp; education</option>
+                  <option value="Political groups">Political groups</option>
+                  <option value="Causes">Causes</option>
+                </optgroup>
+                <optgroup label="Grants &amp; News">
+                  <option value="Grants">Grants</option>
+                  <option value="Grant Opportunities">Grant Opportunities</option>
+                  <option value="News">News</option>
+                  <option value="Newsletters">Newsletters</option>
+                </optgroup>
               </select>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1c1917" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </div>
@@ -1185,22 +1214,22 @@
           </form>
 
           <!-- Search-by-Type & Suggested Searches Popover -->
-          <div id="search-hints-popover" class="hidden absolute left-0 right-0 top-[52px] bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.13)] p-4 z-40 space-y-3.5">
+          <div id="search-hints-popover" class="hidden absolute left-0 right-0 top-[52px] bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.13)] p-4 z-40 space-y-3.5 max-h-[72vh] overflow-y-auto">
             <div>
-              <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center justify-between mb-2">
                 <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#57534e]">Search by type</span>
                 <button type="button" onclick="handleSearchScopeChange('All')" class="text-[13px] font-bold text-[#0f766e] hover:text-[#115e59] hover:underline bg-transparent border-0 cursor-pointer">All</button>
               </div>
-              <div id="search-popover-types" class="flex flex-wrap gap-2"></div>
+              <div id="search-popover-types" class="space-y-2.5"></div>
             </div>
             <div class="pt-3 border-t border-[#e7e5e4]">
-              <div class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#57534e] mb-2.5">Suggested searches</div>
+              <div class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#57534e] mb-2">Suggested searches</div>
               <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="applyQuickSearch('Data centers','All')" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] transition cursor-pointer border-0">Data centers</button>
-                <button type="button" onclick="applyQuickSearch('Flock','All')" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] transition cursor-pointer border-0">Flock cameras</button>
+                <button type="button" onclick="applyQuickSearch('','Legislation')" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] transition cursor-pointer border-0">Local legislation</button>
+                <button type="button" onclick="applyQuickSearch('Flock','Bills')" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] transition cursor-pointer border-0">Camera bills</button>
                 <button type="button" onclick="applyQuickSearch('Hearing','Events')" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] transition cursor-pointer border-0">Public hearings</button>
-                <button type="button" onclick="applyQuickSearch('Lowe','Officials')" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] transition cursor-pointer border-0">Mayor Lowe</button>
-                <button type="button" onclick="applyQuickSearch('Water','Nonprofits')" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] transition cursor-pointer border-0">Water nonprofits</button>
+                <button type="button" onclick="applyQuickSearch('Water','Grants')" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] transition cursor-pointer border-0">Water grants</button>
               </div>
             </div>
           </div>
@@ -1245,15 +1274,44 @@
           <form onsubmit="handleSearchSubmit(event)" class="c1-search-pill !h-[44px] !rounded-[12px] !bg-[#fafaf9] !border-[#e7e5e4]">
             <div class="c1-search-select-wrap !bg-[#f5f5f4]">
               <label for="mobile-search-type" class="sr-only">Search type</label>
-              <select id="mobile-search-type" onchange="handleSearchScopeChange(this.value)" class="c1-search-select !text-xs !pl-3 !pr-6">
+              <select id="mobile-search-type" onchange="handleSearchScopeChange(this.value)" class="c1-search-select !text-xs !pl-3 !pr-6 max-w-[112px] truncate">
                 <option value="All">All</option>
-                <option value="Officials">Officials</option>
-                <option value="Meetings">Meetings</option>
-                <option value="Events">Events</option>
-                <option value="Decisions">Decisions</option>
-                <option value="Towns">Towns</option>
-                <option value="Topics">Topics</option>
-                <option value="Nonprofits">Nonprofits</option>
+                <optgroup label="Meetings &amp; Decisions">
+                  <option value="Decisions">Decisions</option>
+                  <option value="Meetings">Meetings</option>
+                  <option value="Videos">Videos</option>
+                  <option value="Meeting Documents">Meeting Documents</option>
+                  <option value="Events">Events</option>
+                </optgroup>
+                <optgroup label="Laws &amp; Policy">
+                  <option value="Legislation">Legislation</option>
+                  <option value="Bills">Bills</option>
+                  <option value="Topics">Topics</option>
+                  <option value="Questions">Questions</option>
+                </optgroup>
+                <optgroup label="Officials &amp; People">
+                  <option value="Officials">Officials</option>
+                  <option value="People">People</option>
+                  <option value="Places">Places</option>
+                </optgroup>
+                <optgroup label="Organizations">
+                  <option value="Organizations">Organizations (All)</option>
+                  <option value="Nonprofits">Nonprofits</option>
+                  <option value="Foundations">Foundations</option>
+                  <option value="Places of worship">Places of worship</option>
+                  <option value="Government bodies">Government bodies</option>
+                  <option value="Companies & businesses">Companies &amp; businesses</option>
+                  <option value="Healthcare">Healthcare</option>
+                  <option value="Schools & education">Schools &amp; education</option>
+                  <option value="Political groups">Political groups</option>
+                  <option value="Causes">Causes</option>
+                </optgroup>
+                <optgroup label="Grants &amp; News">
+                  <option value="Grants">Grants</option>
+                  <option value="Grant Opportunities">Grant Opportunities</option>
+                  <option value="News">News</option>
+                  <option value="Newsletters">Newsletters</option>
+                </optgroup>
               </select>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1c1917" stroke-width="2.4" class="pointer-events-none absolute right-1.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </div>
@@ -2182,15 +2240,116 @@
     { name: 'East Alabama Rural Utilities Coalition', place: 'Phenix City / Russell County, AL', ein: '63-2190441', revenue: '$780K', cause: 'Water Infrastructure & Street Lighting' }
   ];
 
+  // Production CommunityOne search datasets (matching web_app/src/lib/searchCategories.ts & resultGroups.ts)
+  const LEGISLATION_ITEMS = [
+    { id: 'leg-1', code: 'Ord. 2026-14', title: 'Data Center Buffer, Noise & Water Cooling Ordinance', place: 'Goochland County, VA', status: 'Pending Board Vote (3–2 PC)', date: 'May 2026', topic: 'Data centers', postId: 'p-goochland-dc', summary: 'Establishes a 1,000-ft residential setback, 55 dB overnight noise cap, and groundwater disclosure for M-2 industrial data center parcels.' },
+    { id: 'leg-2', code: 'Ord. 26-O-1182', title: 'Automated License Plate Reader (ALPR) 30-Day Retention & Audit Rule', place: 'Atlanta, GA', status: 'Adopted (15–0)', date: 'May 2026', topic: 'Flock cameras', postId: 'p-atlanta-alpr', summary: 'Caps camera plate-log retention at 30 days, bans third-party commercial data sharing, and mandates a public quarterly audit dashboard.' },
+    { id: 'leg-3', code: 'Res. 2026-089', title: 'Alabama Power Municipal LED Street-Light Conversion Agreement', place: 'Phenix City, AL', status: 'Adopted (5–0)', date: 'May 2026', topic: 'Street lights', postId: 'p-phenix-led', summary: 'Authorizes the Mayor and City Manager to execute a 10-year municipal roadway LED conversion and maintenance tariff.' },
+    { id: 'leg-4', code: 'Ord. RZ-2026-07', title: 'Benson Industrial Overlay & 20-Year Aquifer Reporting Condition', place: 'Cochise County, AZ', status: 'Recommended (7–2)', date: 'Apr 2026', topic: 'Data centers', postId: 'p-cochise-dc', summary: 'Rezones 1,100 acres near I-10 with mandatory closed-loop cooling certification and annual San Pedro basin groundwater monitoring.' },
+    { id: 'leg-5', code: 'Res. 2026-19', title: 'Municipal ALPR Camera Contract Oversight & Renewal Policy', place: 'Greer, SC', status: 'Defeated (4–3)', date: 'Apr 2026', topic: 'Flock cameras', postId: 'p-greer-flock', summary: 'Proposed moratorium on expanding automated plate-reader deployments pending independent privacy review.' }
+  ];
+
+  const BILLS_ITEMS = [
+    { id: 'bill-1', code: 'VA HB 1420', title: 'High-Load Data Center Utility Cost Allocation & Noise Standards Act', place: 'Virginia General Assembly', status: 'In Committee', date: '2026 Session', topic: 'Data centers', summary: 'Requires utilities to separate grid transmission upgrade costs for facilities exceeding 50 MW from residential ratepayer tariffs.' },
+    { id: 'bill-2', code: 'GA SB 318', title: 'Municipal Automated License Plate Reader Retention & Warrant Act', place: 'Georgia General Assembly', status: 'Passed Senate', date: '2026 Session', topic: 'Flock cameras', summary: 'Sets a statewide 45-day maximum retention window for non-hit ALPR records and prohibits out-of-state broker sales.' },
+    { id: 'bill-3', code: 'AZ HB 2614', title: 'Rural Groundwater Basin Industrial Disclosure & Metering Bill', place: 'Arizona Legislature', status: 'Engrossed', date: '2026 Session', topic: 'Water & Utilities', summary: 'Requires industrial users drawing over 250 acre-feet annually in rural basins to publish real-time aquifer draw reports.' },
+    { id: 'bill-4', code: 'AL SB 204', title: 'Municipal Utility Easement & Infrastructure Modernization Act', place: 'Alabama Legislature', status: 'Signed into Law', date: '2026 Session', topic: 'Street lights', summary: 'Streamlines joint municipal-utility agreements for LED street lighting and regional water main easements.' }
+  ];
+
+  const MEETING_DOCUMENTS_ITEMS = [
+    { id: 'mdoc-1', kind: 'Agenda Packet PDF', title: 'Phenix City Council Regular Meeting Agenda & LED Tariff Exhibit A', place: 'Phenix City, AL', date: 'May 19, 2026', pages: '42 pages', postId: 'p-phenix-led', topic: 'Street lights' },
+    { id: 'mdoc-2', kind: 'Staff Zoning Report', title: 'West Creek M-2 Data Center Acoustic Study & Parcel Map', place: 'Goochland County, VA', date: 'May 14, 2026', pages: '68 pages', postId: 'p-goochland-dc', topic: 'Data centers' },
+    { id: 'mdoc-3', kind: 'Approved Minutes', title: 'Atlanta City Council Public Safety Committee — ALPR Audit Inventory', place: 'Atlanta, GA', date: 'May 12, 2026', pages: '31 pages', postId: 'p-atlanta-alpr', topic: 'Flock cameras' },
+    { id: 'mdoc-4', kind: 'Hydrology Attachment', title: 'San Pedro Basin Closed-Loop Cooling & Well Impact Filing', place: 'Cochise County, AZ', date: 'Apr 28, 2026', pages: '94 pages', postId: 'p-cochise-dc', topic: 'Water & Utilities' }
+  ];
+
+  const PEOPLE_ITEMS = [
+    { id: 'per-1', name: 'Hannah Cole', role: 'Route 288 Homeowner & Speaker', place: 'Goochland County, VA', detail: 'Testified at 0:43:20 on overnight substation transformer hum & 55 dB residential limit.', postId: 'p-goochland-dc', topic: 'Data centers' },
+    { id: 'per-2', name: 'Carlos Mendoza', role: 'San Pedro Basin Well Owner', place: 'Cochise County, AZ', detail: 'Presented well-level logs on behalf of 40+ neighboring families at 0:44:15.', postId: 'p-cochise-dc', topic: 'Water & Utilities' },
+    { id: 'per-3', name: 'Maya Brooks', role: 'Privacy Coalition Organizer', place: 'Atlanta, GA', detail: 'Testified at 1:34:10 supporting the 30-day auto-delete rule and third-party sharing ban.', postId: 'p-atlanta-alpr', topic: 'Flock cameras' },
+    { id: 'per-4', name: 'David Alston', role: 'City Auditor', place: 'Atlanta, GA', detail: 'Presented inventory of 410 active plate-reader camera contracts totaling $1.8M/yr.', postId: 'p-atlanta-alpr', topic: 'Flock cameras' }
+  ];
+
+  const ORGANIZATIONS_ITEMS = [
+    ...NONPROFITS.map((n, i) => ({ id: `org-np-${i}`, name: n.name, subtype: 'Nonprofits', place: n.place, detail: `EIN ${n.ein} · ${n.revenue} · ${n.cause}` })),
+    { id: 'org-fn-1', name: 'Community Foundation of the Chattahoochee Valley', subtype: 'Foundations', place: 'Phenix City, AL / Columbus, GA', detail: 'Private & community grants · Civic infrastructure & housing' },
+    { id: 'org-fn-2', name: 'Virginia Piedmont Civic Trust Foundation', subtype: 'Foundations', place: 'Goochland / Central VA', detail: 'Private foundation · Land preservation & rural water studies' },
+    { id: 'org-ch-1', name: 'First Baptist Church of Phenix City', subtype: 'Places of worship', place: 'Phenix City, AL', detail: 'Community food pantry & warming center host' },
+    { id: 'org-ch-2', name: 'Ebenezer Community Fellowship', subtype: 'Places of worship', place: 'Atlanta, GA', detail: 'Neighborhood civic forum & voter registration host' },
+    { id: 'org-gov-1', name: 'Phenix City Council & Municipal Utilities', subtype: 'Government bodies', place: 'Phenix City, AL', detail: '5-member elected municipal governing body' },
+    { id: 'org-gov-2', name: 'Goochland County Planning Commission', subtype: 'Government bodies', place: 'Goochland County, VA', detail: 'County land-use & zoning advisory board' },
+    { id: 'org-co-1', name: 'Alabama Power Company', subtype: 'Companies & businesses', place: 'Alabama (Statewide)', detail: 'Regulated electric utility · Municipal LED roadway lighting contractor' },
+    { id: 'org-co-2', name: 'Flock Safety Inc.', subtype: 'Companies & businesses', place: 'Atlanta, GA (HQ)', detail: 'Automated license plate reader (ALPR) hardware & cloud vendor' },
+    { id: 'org-hc-1', name: 'East Alabama Health — Russell Clinic', subtype: 'Healthcare', place: 'Phenix City, AL', detail: 'Regional nonprofit community healthcare network' },
+    { id: 'org-ed-1', name: 'Phenix City Schools District', subtype: 'Schools & education', place: 'Phenix City, AL', detail: 'Public K–12 school district · Board meets 2nd Tuesdays' },
+    { id: 'org-pol-1', name: 'Piedmont Ratepayers & Property Owners PAC', subtype: 'Political groups', place: 'Central Virginia', detail: 'Registered local committee active on data center zoning filings' }
+  ];
+
+  const CAUSES_ITEMS = [
+    { id: 'cau-1', name: 'Aquifer & Rural Water Protection', place: 'Cochise County, AZ · Goochland, VA', count: '14 organizations · 9 hearings', topic: 'Water & Utilities' },
+    { id: 'cau-2', name: 'Digital Privacy & Camera Oversight', place: 'Atlanta, GA · Greer, SC', count: '11 organizations · 12 hearings', topic: 'Flock cameras' },
+    { id: 'cau-3', name: 'Data Center Siting & Grid Costs', place: 'Virginia · Arizona · Georgia', count: '18 organizations · 22 hearings', topic: 'Data centers' },
+    { id: 'cau-4', name: 'Affordable Housing & Transit Zoning', place: 'Atlanta, GA · Phenix City, AL', count: '24 organizations · 15 hearings', topic: 'Housing & Zoning' }
+  ];
+
+  const QUESTIONS_ITEMS = [
+    { id: 'q-1', question: 'Do data centers raise residential electricity or water bills in nearby counties?', place: 'Goochland, VA & Cochise, AZ', answers: '6 meeting clips · 2 bills', topic: 'Data centers', postId: 'p-goochland-dc' },
+    { id: 'q-2', question: 'How long can local police keep automated license plate camera logs?', place: 'Atlanta, GA & Greer, SC', answers: '5 meeting clips · 2 ordinances', topic: 'Flock cameras', postId: 'p-atlanta-alpr' },
+    { id: 'q-3', question: 'Who pays for municipal LED street-light upgrades and ongoing maintenance?', place: 'Phenix City, AL', answers: '3 meeting clips · 1 tariff PDF', topic: 'Street lights', postId: 'p-phenix-led' }
+  ];
+
+  const GRANTS_ITEMS = [
+    { id: 'gr-1', title: 'East Alabama Regional Water Main Modernization Grant', amount: '$2.4M', funder: 'ADEM Drinking Water State Revolving Fund', place: 'Phenix City, AL', year: '2026', topic: 'Water & Utilities' },
+    { id: 'gr-2', title: 'San Pedro Basin Aquifer Monitoring & Well Sensor Grant', amount: '$680K', funder: 'Arizona Water Infrastructure Finance Authority', place: 'Cochise County, AZ', year: '2026', topic: 'Water & Utilities' },
+    { id: 'gr-3', title: 'BeltLine Neighborhood Housing Preservation Award', amount: '$3.1M', funder: 'Georgia DCA Housing Trust Fund', place: 'Atlanta, GA', year: '2026', topic: 'Housing & Zoning' }
+  ];
+
+  const GRANT_OPPORTUNITIES_ITEMS = [
+    { id: 'gro-1', title: 'Rural Municipal Streetlight & Energy Efficiency Block Grant', amount: 'Up to $500K', deadline: 'Closes Jul 15, 2026', funder: 'U.S. Dept. of Energy', place: 'Eligible: Cities under 50k pop.', topic: 'Street lights' },
+    { id: 'gro-2', title: 'Community Groundwater & Rural Well Testing Initiative', amount: '$75K – $400K', deadline: 'Closes Aug 1, 2026', funder: 'EPA Water Quality Assistance', place: 'Eligible: Counties & nonprofits', topic: 'Water & Utilities' }
+  ];
+
+  const NEWS_ITEMS = [
+    { id: 'nw-1', title: 'Goochland Planning Commission splits 3–2 on 1,000-ft data center buffer', source: 'Central Virginia Civic Desk', place: 'Goochland County, VA', date: 'May 15, 2026', topic: 'Data centers', postId: 'p-goochland-dc' },
+    { id: 'nw-2', title: 'Atlanta approves 30-day cap and public audit for 410 plate-reader cameras', source: 'Atlanta Civic Ledger', place: 'Atlanta, GA', date: 'May 13, 2026', topic: 'Flock cameras', postId: 'p-atlanta-alpr' },
+    { id: 'nw-3', title: 'Phenix City signs off on citywide LED street-light conversion with Alabama Power', source: 'Chattahoochee Valley Record', place: 'Phenix City, AL', date: 'May 20, 2026', topic: 'Street lights', postId: 'p-phenix-led' }
+  ];
+
+  const NEWSLETTERS_ITEMS = [
+    { id: 'nl-1', title: 'Our Town Weekly — Phenix City, AL (LED Lights, Water Easement & May Docket)', place: 'Phenix City, AL', date: 'Sunday, May 24, 2026', townId: 'phenix', topic: 'Street lights' },
+    { id: 'nl-2', title: 'Our Town Weekly — Goochland County, VA (3–2 Data Center Buffer Split)', place: 'Goochland County, VA', date: 'Sunday, May 17, 2026', townId: 'goochland', topic: 'Data centers' },
+    { id: 'nl-3', title: 'Our Town Weekly — Atlanta, GA (15–0 Camera Oversight & BeltLine Housing)', place: 'Atlanta, GA', date: 'Sunday, May 17, 2026', townId: 'atlanta', topic: 'Flock cameras' }
+  ];
+
   const SEARCH_PLACEHOLDERS = {
-    All: 'Search meetings, officials, events, towns...',
-    Officials: 'Search officials',
-    Meetings: 'Search meetings',
-    Events: 'Search events',
-    Decisions: 'Search decisions',
-    Towns: 'Search towns',
-    Topics: 'Search topics',
-    Nonprofits: 'Search nonprofits'
+    All: 'Search meetings, legislation, officials, grants...',
+    Decisions: 'Search official decisions',
+    Meetings: 'Search public meetings',
+    Videos: 'Search meeting videos & transcripts',
+    'Meeting Documents': 'Search agendas, minutes & PDFs',
+    Events: 'Search upcoming hearings & events',
+    Legislation: 'Search local ordinances & resolutions',
+    Bills: 'Search state & federal bills',
+    Officials: 'Search elected & appointed officials',
+    People: 'Search speakers & residents',
+    Organizations: 'Search all organizations',
+    Nonprofits: 'Search nonprofits (IRS 990)',
+    Foundations: 'Search private & community foundations',
+    'Places of worship': 'Search places of worship',
+    'Government bodies': 'Search councils, boards & agencies',
+    'Companies & businesses': 'Search companies & contractors',
+    Healthcare: 'Search hospitals & clinics',
+    'Schools & education': 'Search school districts & schools',
+    'Political groups': 'Search committees & PACs',
+    Causes: 'Search civic causes',
+    Places: 'Search towns, counties & states',
+    Towns: 'Search towns, counties & states',
+    Topics: 'Search civic topics',
+    Questions: 'Search policy & community questions',
+    Grants: 'Search awarded grants',
+    'Grant Opportunities': 'Search open grant opportunities',
+    News: 'Search local government news',
+    Newsletters: 'Search Our Town Weekly editions'
   };
 
   const US_GRID = 'AK,0,0 ME,11,0 WI,6,1 VT,10,1 NH,11,1 WA,1,2 ID,2,2 MT,3,2 ND,4,2 MN,5,2 IL,6,2 MI,7,2 NY,9,2 MA,10,2 OR,1,3 NV,2,3 WY,3,3 SD,4,3 IA,5,3 IN,6,3 OH,7,3 PA,8,3 NJ,9,3 CT,10,3 RI,11,3 CA,1,4 UT,2,4 CO,3,4 NE,4,4 MO,5,4 KY,6,4 WV,7,4 VA,8,4 MD,9,4 DE,10,4 AZ,2,5 NM,3,5 KS,4,5 AR,5,5 TN,6,5 NC,7,5 SC,8,5 DC,9,5 OK,4,6 LA,5,6 MS,6,6 AL,7,6 GA,8,6 HI,0,7 TX,4,7 FL,9,7';
@@ -2540,21 +2699,47 @@
     renderAll();
   }
 
-  const SEARCH_TYPE_OPTIONS = ['Officials', 'Meetings', 'Events', 'Decisions', 'Towns', 'Topics', 'Nonprofits'];
+  const ORG_SUBTYPE_LABELS = [
+    'Nonprofits', 'Foundations', 'Places of worship', 'Government bodies',
+    'Companies & businesses', 'Healthcare', 'Schools & education', 'Political groups'
+  ];
+
+  const SEARCH_TYPE_GROUPS = [
+    { heading: 'Meetings & decisions', items: ['Decisions', 'Meetings', 'Videos', 'Meeting Documents', 'Events'] },
+    { heading: 'Laws & policy', items: ['Legislation', 'Bills', 'Topics', 'Questions'] },
+    { heading: 'Officials, people & places', items: ['Officials', 'People', 'Places'] },
+    { heading: 'Organizations & causes', items: ['Organizations', ...ORG_SUBTYPE_LABELS, 'Causes'] },
+    { heading: 'Grants & news', items: ['Grants', 'Grant Opportunities', 'News', 'Newsletters'] }
+  ];
+
+  const SEARCH_TYPE_OPTIONS = [
+    'Decisions', 'Meetings', 'Videos', 'Meeting Documents', 'Events',
+    'Legislation', 'Bills', 'Officials', 'People',
+    'Organizations', ...ORG_SUBTYPE_LABELS, 'Causes',
+    'Places', 'Topics', 'Questions',
+    'Grants', 'Grant Opportunities', 'News', 'Newsletters'
+  ];
 
   function renderSearchTypeChips() {
     const popTypes = document.getElementById('search-popover-types');
     if (popTypes) {
-      popTypes.innerHTML = SEARCH_TYPE_OPTIONS.map(tp => {
-        const active = state.searchScope === tp;
-        return `<button type="button" onclick="handleSearchScopeChange('${tp}')" class="text-[13px] font-bold px-3.5 py-1.5 rounded-full border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border-[#99f6e4]'}">${tp}</button>`;
-      }).join('');
+      popTypes.innerHTML = SEARCH_TYPE_GROUPS.map(g => `
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-[#78716c] mb-1">${g.heading}</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${g.items.map(tp => {
+              const active = state.searchScope === tp;
+              const isSub = ORG_SUBTYPE_LABELS.includes(tp);
+              return `<button type="button" onclick="handleSearchScopeChange('${tp.replace(/'/g, "\\'")}')" class="${isSub ? 'text-[11.5px] px-2.5 py-1' : 'text-[12px] px-3 py-1'} font-bold rounded-full border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : isSub ? 'bg-[#fafaf9] hover:bg-[#f0fdfa] text-[#44403c] border-[#e7e5e4] hover:border-[#99f6e4]' : 'bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border-[#99f6e4]'}">${tp}</button>`;
+            }).join('')}
+          </div>
+        </div>`).join('');
     }
     const mobChips = document.getElementById('mobile-search-chips');
     if (mobChips) {
       mobChips.innerHTML = ['All', ...SEARCH_TYPE_OPTIONS].map(tp => {
         const active = state.searchScope === tp;
-        return `<button type="button" onclick="handleSearchScopeChange('${tp}')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border transition ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4]'}">${tp}</button>`;
+        return `<button type="button" onclick="handleSearchScopeChange('${tp.replace(/'/g, "\\'")}')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border transition ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4]'}">${tp}</button>`;
       }).join('');
     }
   }
@@ -3944,28 +4129,65 @@
   function computeSearchMatches(rawQ) {
     const lq = rawQ.trim().toLowerCase();
     const hasQ = Boolean(lq);
-    const matches = (str) => !hasQ || str.toLowerCase().includes(lq);
+    const matches = (str) => !hasQ || String(str || '').toLowerCase().includes(lq);
 
     const officials = OFFICIALS.filter(o => matches([o.name, o.role, o.body, o.place, o.votes, o.topic].join(' ')));
     const events = EVENTS.filter(ev => matches([ev.title, ev.body, ev.place, ev.dateLabel, ev.venue, ev.kind, ev.categoryLabel, ev.topic, ev.agenda].join(' ')));
     const meetings = POSTS.filter(p => matches([p.body, p.place, p.topic, p.headline, p.summary, p.badge, p.source].join(' ')));
     const decisions = POSTS.filter(p => matches([p.outcome, p.headline, p.summary, p.body, p.place, p.topic, p.fiscalNote].join(' ')));
+    const videos = REELS.filter(r => matches([r.title, r.caption, r.body, r.place, r.topic, r.voteBadge].join(' ')));
+    const meetingDocs = MEETING_DOCUMENTS_ITEMS.filter(d => matches([d.title, d.kind, d.place, d.date, d.topic].join(' ')));
+    const legislation = LEGISLATION_ITEMS.filter(l => matches([l.code, l.title, l.place, l.status, l.topic, l.summary].join(' ')));
+    const bills = BILLS_ITEMS.filter(b => matches([b.code, b.title, b.place, b.status, b.topic, b.summary].join(' ')));
+    const people = PEOPLE_ITEMS.filter(p => matches([p.name, p.role, p.place, p.detail, p.topic].join(' ')));
+    const organizations = ORGANIZATIONS_ITEMS.filter(o => matches([o.name, o.subtype, o.place, o.detail].join(' ')));
+    const nonprofits = NONPROFITS.filter(n => matches([n.name, n.place, n.cause, n.ein].join(' ')));
+    const causes = CAUSES_ITEMS.filter(c => matches([c.name, c.place, c.topic, c.count].join(' ')));
     const towns = Object.values(TOWNS).filter(t => matches([t.name, t.state, t.stateName, t.zip, t.body, t.nextMeeting].join(' ')));
     const allTopics = ['Data centers', 'Flock cameras', 'Street lights', 'Housing & Zoning', 'Water & Utilities'];
     const topics = allTopics.filter(tp => matches(tp));
-    const nonprofits = NONPROFITS.filter(n => matches([n.name, n.place, n.cause, n.ein].join(' ')));
+    const questions = QUESTIONS_ITEMS.filter(q => matches([q.question, q.place, q.topic, q.answers].join(' ')));
+    const grants = GRANTS_ITEMS.filter(g => matches([g.title, g.funder, g.place, g.amount, g.topic].join(' ')));
+    const grantOpps = GRANT_OPPORTUNITIES_ITEMS.filter(g => matches([g.title, g.funder, g.place, g.amount, g.topic].join(' ')));
+    const news = NEWS_ITEMS.filter(n => matches([n.title, n.source, n.place, n.topic, n.date].join(' ')));
+    const newsletters = NEWSLETTERS_ITEMS.filter(n => matches([n.title, n.place, n.date, n.topic].join(' ')));
+
+    const orgSubtypeCounts = {};
+    ORG_SUBTYPE_LABELS.forEach(st => {
+      orgSubtypeCounts[st] = organizations.filter(o => o.subtype === st).length;
+    });
+
+    const totalAll = decisions.length + videos.length + meetingDocs.length + events.length
+      + legislation.length + bills.length + officials.length + people.length
+      + organizations.length + causes.length + towns.length + topics.length
+      + questions.length + grants.length + grantOpps.length + news.length + newsletters.length;
 
     return {
-      officials, events, meetings, decisions, towns, topics, nonprofits,
+      officials, events, meetings, decisions, videos, meetingDocs,
+      legislation, bills, people, organizations, nonprofits, causes,
+      towns, topics, questions, grants, grantOpps, news, newsletters,
       counts: {
-        All: officials.length + events.length + meetings.length + towns.length + topics.length + nonprofits.length,
-        Officials: officials.length,
-        Meetings: meetings.length,
-        Events: events.length,
+        All: totalAll,
         Decisions: decisions.length,
+        Meetings: meetings.length,
+        Videos: videos.length,
+        'Meeting Documents': meetingDocs.length,
+        Events: events.length,
+        Legislation: legislation.length,
+        Bills: bills.length,
+        Officials: officials.length,
+        People: people.length,
+        Organizations: organizations.length,
+        ...orgSubtypeCounts,
+        Causes: causes.length,
+        Places: towns.length,
         Towns: towns.length,
         Topics: topics.length,
-        Nonprofits: nonprofits.length
+        Questions: questions.length,
+        Grants: grants.length,
+        'Grant Opportunities': grantOpps.length,
+        News: news.length,
+        Newsletters: newsletters.length
       }
     };
   }
@@ -4100,12 +4322,156 @@
         </section>`;
     }
 
-    // 3. TOWNS
-    if ((sc === 'All' || sc === 'Towns') && res.towns.length) {
+    // 3. LEGISLATION (Local Ordinances & Resolutions)
+    if ((sc === 'All' || sc === 'Legislation') && res.legislation.length) {
+      const list = sc === 'All' ? res.legislation.slice(0, 3) : res.legislation;
+      html += `
+        <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Local Legislation (${res.legislation.length})</h3>
+              <div class="text-[11px] text-[#57534e]">Municipal ordinances, resolutions &amp; zoning rules</div>
+            </div>
+            ${sc === 'All' && res.legislation.length > 3 ? `<button type="button" onclick="handleSearchScopeChange('Legislation')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">View all (${res.legislation.length})</button>` : ''}
+          </div>
+          <div class="space-y-2">
+            ${list.map(l => `
+              <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono-civic text-[11px] font-bold px-2 py-0.5 rounded bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e]">${l.code}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#e7e5e4] text-[#44403c]">${l.status}</span>
+                  </div>
+                  <div class="font-bold text-sm text-[#1c1917] mt-1">${l.title}</div>
+                  <div class="text-xs text-[#57534e] mt-0.5">${l.place} · ${l.date} · ${l.topic}</div>
+                  <p class="text-xs text-[#44403c] mt-1 leading-relaxed">${l.summary}</p>
+                </div>
+                <button type="button" onclick="openRecordModal('${l.postId}','overview')" class="px-3 py-1.5 rounded-[10px] bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer shrink-0">Record</button>
+              </div>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    // 4. BILLS (State & Federal)
+    if ((sc === 'All' || sc === 'Bills') && res.bills.length) {
+      const list = sc === 'All' ? res.bills.slice(0, 3) : res.bills;
+      html += `
+        <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Bills (${res.bills.length})</h3>
+              <div class="text-[11px] text-[#57534e]">State &amp; federal legislation tracked across local issues</div>
+            </div>
+            ${sc === 'All' && res.bills.length > 3 ? `<button type="button" onclick="handleSearchScopeChange('Bills')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">View all (${res.bills.length})</button>` : ''}
+          </div>
+          <div class="space-y-2">
+            ${list.map(b => `
+              <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono-civic text-[11px] font-bold px-2 py-0.5 rounded bg-[#1c1917] text-white">${b.code}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#e7e5e4] text-[#0f766e]">${b.status}</span>
+                  </div>
+                  <div class="font-bold text-sm text-[#1c1917] mt-1">${b.title}</div>
+                  <div class="text-xs text-[#57534e] mt-0.5">${b.place} · ${b.date} · ${b.topic}</div>
+                  <p class="text-xs text-[#44403c] mt-1 leading-relaxed">${b.summary}</p>
+                </div>
+                <button type="button" onclick="showToast('Opened bill text for ${b.code}')" class="px-3 py-1.5 rounded-[10px] border border-[#d6d3d1] bg-white hover:border-[#0d9488] text-xs font-bold text-[#0f766e] cursor-pointer shrink-0">Bill text</button>
+              </div>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    // 5. VIDEOS & TRANSCRIPT CLIPS
+    if ((sc === 'All' || sc === 'Videos') && res.videos.length) {
+      const list = sc === 'All' ? res.videos.slice(0, 3) : res.videos;
+      html += `
+        <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Videos &amp; Transcripts (${res.videos.length})</h3>
+              <div class="text-[11px] text-[#57534e]">Timestamped meeting clips &amp; searchable spoken passages</div>
+            </div>
+            ${sc === 'All' && res.videos.length > 3 ? `<button type="button" onclick="handleSearchScopeChange('Videos')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">View all (${res.videos.length})</button>` : ''}
+          </div>
+          <div class="space-y-2">
+            ${list.map(r => {
+              const rIdx = Math.max(0, REELS.findIndex(x => x.id === r.id));
+              return `
+                <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="font-mono-civic text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#1c1917] text-[#5eead4]">▶ ${r.duration}</span>
+                      <span class="text-[11px] font-bold text-[#0f766e]">${r.voteBadge}</span>
+                    </div>
+                    <div class="font-bold text-sm text-[#1c1917] mt-0.5">${r.title}</div>
+                    <div class="text-xs text-[#57534e]">${r.body} · ${r.place} · ${r.topic}</div>
+                  </div>
+                  <button type="button" onclick="setView('reels',{reelIndex:${rIdx}})" class="px-3 py-1.5 rounded-[10px] bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer shrink-0">Watch clip</button>
+                </div>`;
+            }).join('')}
+          </div>
+        </section>`;
+    }
+
+    // 6. MEETING DOCUMENTS (Agendas, Minutes, Attachments)
+    if ((sc === 'All' || sc === 'Meeting Documents') && res.meetingDocs.length) {
+      const list = sc === 'All' ? res.meetingDocs.slice(0, 3) : res.meetingDocs;
+      html += `
+        <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Meeting Documents (${res.meetingDocs.length})</h3>
+              <div class="text-[11px] text-[#57534e]">Official agenda packets, minutes, staff reports &amp; exhibits</div>
+            </div>
+            ${sc === 'All' && res.meetingDocs.length > 3 ? `<button type="button" onclick="handleSearchScopeChange('Meeting Documents')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">View all (${res.meetingDocs.length})</button>` : ''}
+          </div>
+          <div class="space-y-2">
+            ${list.map(d => `
+              <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-white border border-[#e7e5e4] text-[#57534e]">${d.kind}</span>
+                    <span class="font-mono-civic text-[10.5px] text-[#78716c]">${d.pages}</span>
+                  </div>
+                  <div class="font-bold text-sm text-[#1c1917] mt-0.5">${d.title}</div>
+                  <div class="text-xs text-[#57534e]">${d.place} · ${d.date}</div>
+                </div>
+                <button type="button" onclick="openRecordModal('${d.postId}','transcript')" class="px-3 py-1.5 rounded-[10px] border border-[#d6d3d1] bg-white hover:border-[#0d9488] text-xs font-bold text-[#0f766e] cursor-pointer shrink-0">Open PDF</button>
+              </div>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    // 7. PEOPLE (Speakers & Public Participants)
+    if ((sc === 'All' || sc === 'People') && res.people.length) {
+      const list = sc === 'All' ? res.people.slice(0, 3) : res.people;
       html += `
         <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Towns &amp; Counties (${res.towns.length})</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">People &amp; Speakers (${res.people.length})</h3>
+            <span class="text-[11px] text-[#78716c]">Residents, staff &amp; public testimony</span>
+          </div>
+          <div class="space-y-2">
+            ${list.map(p => `
+              <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-[#1c1917]">${p.name} <span class="text-xs font-semibold text-[#57534e]">· ${p.role}</span></div>
+                  <div class="text-xs text-[#57534e]">${p.place}</div>
+                  <div class="text-xs text-[#44403c] mt-0.5">${p.detail}</div>
+                </div>
+                <button type="button" onclick="openRecordModal('${p.postId}','transcript')" class="px-3 py-1.5 rounded-[10px] border border-[#d6d3d1] bg-white hover:border-[#0d9488] text-xs font-bold text-[#0f766e] cursor-pointer shrink-0">Testimony</button>
+              </div>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    // 8. PLACES (Towns, Counties & States)
+    if ((sc === 'All' || sc === 'Places' || sc === 'Towns') && res.towns.length) {
+      html += `
+        <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Places &amp; Towns (${res.towns.length})</h3>
             <span class="text-[11px] text-[#78716c]">Broadsheets &amp; meeting archives</span>
           </div>
           <div class="space-y-2">
@@ -4120,8 +4486,8 @@
                     <div class="text-[11px] text-[#0f766e] font-semibold mt-0.5">Next: ${t.nextMeeting}</div>
                   </div>
                   <div class="flex flex-col gap-1 shrink-0">
-                    <button type="button" onclick="setView('town',{townId:'${t.id}'})" class="px-3 py-1.5 rounded-full bg-[#0f766e] text-white text-xs font-bold">Open town</button>
-                    <button type="button" onclick="state.followedTowns['${t.id}']=!state.followedTowns['${t.id}'];renderAll()" class="px-3 py-1 rounded-full border border-[#d6d3d1] bg-white text-[11px] font-bold text-[#44403c]">${fol ? '✓ Following' : '+ Follow'}</button>
+                    <button type="button" onclick="setView('town',{townId:'${t.id}'})" class="px-3 py-1.5 rounded-full bg-[#0f766e] text-white text-xs font-bold cursor-pointer border-0">Open town</button>
+                    <button type="button" onclick="state.followedTowns['${t.id}']=!state.followedTowns['${t.id}'];renderAll()" class="px-3 py-1 rounded-full border border-[#d6d3d1] bg-white text-[11px] font-bold text-[#44403c] cursor-pointer">${fol ? '✓ Following' : '+ Follow'}</button>
                   </div>
                 </div>`;
             }).join('')}
@@ -4129,13 +4495,13 @@
         </section>`;
     }
 
-    // 4. TOPICS
+    // 9. TOPICS
     if ((sc === 'All' || sc === 'Topics') && res.topics.length) {
       html += `
         <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Topics (${res.topics.length})</h3>
-            <span class="text-[11px] text-[#78716c]">Follow to tune Feed &amp; Reels</span>
+            <span class="text-[11px] text-[#78716c]">Follow to tune Home &amp; Reels</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             ${res.topics.map(tp => {
@@ -4148,34 +4514,178 @@
                     <div class="font-bold text-sm text-[#1c1917] truncate">${tp}</div>
                     <div class="text-[11px] text-[#57534e]">${pCount} decisions · ${rCount} Reels</div>
                   </div>
-                  <button type="button" onclick="toggleTopic('${tp}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition shrink-0 ${fol ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e]'}">${fol ? 'Following' : '+ Follow'}</button>
+                  <button type="button" onclick="toggleTopic('${tp}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition shrink-0 cursor-pointer ${fol ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e]'}">${fol ? 'Following' : '+ Follow'}</button>
                 </div>`;
             }).join('')}
           </div>
         </section>`;
     }
 
-    // 5. NONPROFITS
-    if ((sc === 'All' || sc === 'Nonprofits') && res.nonprofits.length) {
+    // 10. QUESTIONS (Policy & Community Questions)
+    if ((sc === 'All' || sc === 'Questions') && res.questions.length) {
       html += `
         <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Nonprofit Directory (${res.nonprofits.length} of 1.8M)</h3>
-            <span class="text-[11px] text-[#78716c]">IRS 990 verified</span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Questions (${res.questions.length})</h3>
+            <span class="text-[11px] text-[#78716c]">Answered from public records</span>
           </div>
           <div class="space-y-2">
-            ${res.nonprofits.map(n => `
+            ${res.questions.map(q => `
               <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                  <div class="font-bold text-sm text-[#1c1917]">${n.name}</div>
-                  <div class="text-xs text-[#57534e]">${n.place} · ${n.cause}</div>
-                  <div class="text-xs font-mono-civic text-[#78716c] mt-0.5">EIN ${n.ein} · Annual revenue ${n.revenue}</div>
+                  <div class="font-bold text-sm text-[#1c1917]">${q.question}</div>
+                  <div class="text-xs text-[#57534e] mt-0.5">${q.place} · ${q.answers}</div>
                 </div>
-                <button type="button" onclick="showToast('Opened IRS 990 profile for ${n.name.replace(/'/g, '')}')" class="px-3 py-1.5 rounded-full border border-[#d6d3d1] bg-white text-xs font-bold text-[#0f766e] hover:border-[#0f766e] shrink-0">990 Profile</button>
+                <button type="button" onclick="openRecordModal('${q.postId}','overview')" class="px-3 py-1.5 rounded-[10px] border border-[#d6d3d1] bg-white hover:border-[#0d9488] text-xs font-bold text-[#0f766e] cursor-pointer shrink-0">View answer</button>
               </div>`).join('')}
           </div>
         </section>`;
     }
+
+    // 11. ORGANIZATIONS & ALL 8 ORG SUBTYPES
+    const isOrgSubtypeScope = ORG_SUBTYPE_LABELS.includes(sc);
+    if ((sc === 'All' || sc === 'Organizations' || isOrgSubtypeScope) && res.organizations.length) {
+      const orgList = isOrgSubtypeScope
+        ? res.organizations.filter(o => o.subtype === sc)
+        : (sc === 'All' ? res.organizations.slice(0, 4) : res.organizations);
+      if (orgList.length) {
+        html += `
+          <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">${isOrgSubtypeScope ? sc : 'Organizations'} (${orgList.length}${sc === 'All' ? ` of ${res.organizations.length}` : ''})</h3>
+                <div class="text-[11px] text-[#78716c]">Nonprofits, foundations, worship, government, companies, health, schools &amp; political groups</div>
+              </div>
+              ${sc === 'All' && res.organizations.length > 4 ? `<button type="button" onclick="handleSearchScopeChange('Organizations')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">View all (${res.organizations.length})</button>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="handleSearchScopeChange('Organizations')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${sc === 'Organizations' ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#fafaf9] text-[#44403c] border-[#e7e5e4] hover:border-[#0d9488]'}">All (${res.organizations.length})</button>
+              ${ORG_SUBTYPE_LABELS.map(st => {
+                const cnt = res.counts[st] || 0;
+                const active = sc === st;
+                return `<button type="button" onclick="handleSearchScopeChange('${st.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#fafaf9] text-[#44403c] border-[#e7e5e4] hover:border-[#0d9488]'}">${st} (${cnt})</button>`;
+              }).join('')}
+            </div>
+            <div class="space-y-2">
+              ${orgList.map(o => `
+                <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="font-bold text-sm text-[#1c1917]">${o.name}</span>
+                      <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#e7e5e4] text-[#0f766e]">${o.subtype}</span>
+                    </div>
+                    <div class="text-xs text-[#57534e] mt-0.5">${o.place}</div>
+                    <div class="text-xs text-[#78716c] mt-0.5">${o.detail}</div>
+                  </div>
+                  <button type="button" onclick="showToast('Opened profile for ${o.name.replace(/'/g, '')}')" class="px-3 py-1.5 rounded-full border border-[#d6d3d1] bg-white text-xs font-bold text-[#0f766e] hover:border-[#0f766e] shrink-0 cursor-pointer">Profile</button>
+                </div>`).join('')}
+            </div>
+          </section>`;
+      }
+    }
+
+    // 12. CAUSES
+    if ((sc === 'All' || sc === 'Causes') && res.causes.length) {
+      html += `
+        <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Causes (${res.causes.length})</h3>
+            <span class="text-[11px] text-[#78716c]">Cross-organization civic issue areas</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${res.causes.map(c => `
+              <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] space-y-0.5">
+                <div class="font-bold text-sm text-[#1c1917]">${c.name}</div>
+                <div class="text-xs text-[#57534e]">${c.place}</div>
+                <div class="text-[11px] font-semibold text-[#0f766e]">${c.count}</div>
+              </div>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    // 13. GRANTS & GRANT OPPORTUNITIES
+    if ((sc === 'All' || sc === 'Grants') && res.grants.length) {
+      html += `
+        <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Grants (${res.grants.length})</h3>
+            <span class="text-[11px] text-[#78716c]">Awarded public &amp; foundation funding</span>
+          </div>
+          <div class="space-y-2">
+            ${res.grants.map(g => `
+              <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-[#1c1917]">${g.title}</div>
+                  <div class="text-xs text-[#57534e]">${g.funder} · ${g.place} · ${g.year}</div>
+                </div>
+                <span class="font-mono-civic text-xs font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] shrink-0">${g.amount}</span>
+              </div>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    if ((sc === 'All' || sc === 'Grant Opportunities') && res.grantOpps.length) {
+      html += `
+        <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Grant Opportunities (${res.grantOpps.length})</h3>
+            <span class="text-[11px] text-[#78716c]">Open funding cycles</span>
+          </div>
+          <div class="space-y-2">
+            ${res.grantOpps.map(g => `
+              <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-[#1c1917]">${g.title}</div>
+                  <div class="text-xs text-[#57534e]">${g.funder} · ${g.place}</div>
+                  <div class="text-[11px] font-bold text-[#0f766e] mt-0.5">${g.amount} · ${g.deadline}</div>
+                </div>
+                <button type="button" onclick="showToast('Opened grant solicitation details')" class="px-3 py-1.5 rounded-[10px] border border-[#d6d3d1] bg-white hover:border-[#0d9488] text-xs font-bold text-[#0f766e] cursor-pointer shrink-0">Details</button>
+              </div>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    // 14. NEWS & NEWSLETTERS
+    if ((sc === 'All' || sc === 'News') && res.news.length) {
+      html += `
+        <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Local Government News (${res.news.length})</h3>
+            <span class="text-[11px] text-[#78716c]">Verified local reporting</span>
+          </div>
+          <div class="space-y-2">
+            ${res.news.map(n => `
+              <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-[#1c1917]">${n.title}</div>
+                  <div class="text-xs text-[#57534e]">${n.source} · ${n.place} · ${n.date}</div>
+                </div>
+                <button type="button" onclick="openRecordModal('${n.postId}','overview')" class="px-3 py-1.5 rounded-[10px] border border-[#d6d3d1] bg-white hover:border-[#0d9488] text-xs font-bold text-[#0f766e] cursor-pointer shrink-0">Source</button>
+              </div>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    if ((sc === 'All' || sc === 'Newsletters') && res.newsletters.length) {
+      html += `
+        <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Newsletters (${res.newsletters.length})</h3>
+            <span class="text-[11px] text-[#78716c]">Our Town Weekly archives</span>
+          </div>
+          <div class="space-y-2">
+            ${res.newsletters.map(n => `
+              <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-[#1c1917]">${n.title}</div>
+                  <div class="text-xs text-[#57534e]">${n.place} · ${n.date}</div>
+                </div>
+                <button type="button" onclick="setView('town',{townId:'${n.townId}'})" class="px-3 py-1.5 rounded-[10px] border border-[#d6d3d1] bg-white hover:border-[#0d9488] text-xs font-bold text-[#0f766e] cursor-pointer shrink-0">Read edition</button>
+              </div>`).join('')}
+          </div>
+        </section>`;
+    }
+
     return html;
   }
 
@@ -4213,7 +4723,15 @@
     const visiblePosts = isSearchMode ? posts : posts.slice(0, state.feedLimit);
     const remainingCount = Math.max(0, posts.length - visiblePosts.length);
 
-    const scopes = ['All', 'Officials', 'Meetings', 'Events', 'Decisions', 'Towns', 'Topics', 'Nonprofits'];
+    const primaryScopes = [
+      'All', 'Decisions', 'Meetings', 'Videos', 'Meeting Documents', 'Events',
+      'Legislation', 'Bills', 'Officials', 'People', 'Organizations',
+      'Causes', 'Places', 'Topics', 'Questions', 'Grants', 'Grant Opportunities',
+      'News', 'Newsletters'
+    ];
+    const scopes = state.searchScope !== 'All'
+      ? ['All', state.searchScope, ...primaryScopes.filter(s => s !== 'All' && s !== state.searchScope)]
+      : primaryScopes;
     const filterTabs = [
       { id: 'For you', count: POSTS.length },
       { id: "What's New", count: POSTS.length },
@@ -4433,22 +4951,22 @@
                   </p>
                 </div>
                 ${isSearchMode
-                  ? `<button type="button" onclick="clearSearch()" class="min-h-[40px] text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer self-start sm:self-center">Back to Feed</button>`
+                  ? `<button type="button" onclick="clearSearch()" class="min-h-[40px] text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer self-start sm:self-center">Back to Home</button>`
                   : `<button type="button" onclick="${isWeeklySub ? "openAlertsModal('alerts')" : isTownFollowed ? 'focusWeeklySignup()' : `quickFollowTownAndTopic('${town.id}','${suggestedTopic}')`}" class="${state.recentPopKey === `follow-${town.id}` ? 'c1-pop' : ''} shrink-0 inline-flex items-center justify-center gap-1 whitespace-nowrap ${isTownFollowed ? 'px-3 sm:px-4 min-h-[40px] sm:min-h-[44px] rounded-[10px] bg-[#f0fdfa] border border-[#0f766e] text-[#0f766e] text-xs sm:text-sm font-bold cursor-pointer' : 'c1-btn-primary !min-h-[40px] sm:!min-h-[44px] !px-3 sm:!px-4 !text-xs sm:!text-sm'}">
                       ${isWeeklySub ? `✓ Weekly on` : isTownFollowed ? `✓ Following` : `+ Follow ${town.name}`}
                     </button>`}
               </div>
 
               ${isSearchMode ? `
-                <!-- Search-by-Type Pills with Live Result Counts -->
-                <div class="pt-0.5">
-                  <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Search by type">
-                    ${scopes.map(sc => {
+                <!-- Search-by-Type Scrollable Pill Rail with Live Result Counts -->
+                <div class="scroll-fade-wrap pt-0.5">
+                  <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6" role="tablist" aria-label="Search by type">
+                    ${scopes.filter(sc => sc === 'All' || sc === 'Legislation' || sc === state.searchScope || (searchRes.counts[sc] || 0) > 0).map(sc => {
                       const cnt = searchRes.counts[sc] || 0;
                       const active = state.searchScope === sc;
                       return `
-                        <button type="button" role="tab" aria-selected="${active}" onclick="handleSearchScopeChange('${sc}')"
-                          class="shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
+                        <button type="button" role="tab" aria-selected="${active}" onclick="handleSearchScopeChange('${sc.replace(/'/g, "\\'")}')"
+                          class="shrink-0 inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
                           <span>${sc}</span>
                           <span class="text-[10px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-white text-[#0f766e]'}">${cnt}</span>
                         </button>`;
