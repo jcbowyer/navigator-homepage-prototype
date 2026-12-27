@@ -2883,7 +2883,16 @@
     renderAll();
   }
 
+  function getKnownEmail() {
+    return (state.user?.email || state.weeklyEmail || '').trim();
+  }
+
   function expandWeeklyInline(variant = 'inline') {
+    const knownEmail = getKnownEmail();
+    if (knownEmail && !state.weeklySubscribedTowns[state.townId]) {
+      subscribeWeeklyTown(null, state.townId);
+      return;
+    }
     state.weeklyFormExpanded = true;
     renderAll();
     setTimeout(() => {
@@ -2902,7 +2911,7 @@
     const id = townId || state.townId;
     const town = TOWNS[id] || TOWNS[state.townId];
     const input = inputId ? document.getElementById(inputId) : null;
-    const rawEmail = (input ? input.value : state.weeklyEmail || state.user?.email || '').trim();
+    const rawEmail = (input ? input.value : getKnownEmail()).trim();
     if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
       showToast('Please enter a valid email address');
       if (input) input.focus();
@@ -2913,6 +2922,7 @@
     state.followedTowns[id] = true;
     state.alertPrefs.weeklyDigest = true;
     state.weeklyFormExpanded = false;
+    state.reelWeeklyOpen = false;
     state.contextPrompt = null;
     if (!state.donateDismissed) {
       state.postConversionDonate = {
@@ -2946,6 +2956,11 @@
   }
 
   function focusWeeklySignup() {
+    const knownEmail = getKnownEmail();
+    if (knownEmail && !state.weeklySubscribedTowns[state.townId]) {
+      subscribeWeeklyTown(null, state.townId);
+      return;
+    }
     state.weeklyFormExpanded = true;
     renderAll();
     setTimeout(() => {
@@ -2971,6 +2986,7 @@
 
   function renderWeeklySignupCard(town, variant = 'rail') {
     const isSub = Boolean(state.weeklySubscribedTowns[town.id]);
+    const knownEmail = getKnownEmail();
     const inputId = `weekly-email-${variant}-${town.id}`;
     const isInline = variant === 'inline';
     const isBroadsheet = variant === 'broadsheet';
@@ -2994,7 +3010,7 @@
           </div>
           <div class="font-editorial font-bold text-lg text-[#1c1917] leading-snug">Following ${town.name}, ${town.stateName}</div>
           <p class="text-xs text-[#44403c] leading-relaxed">
-            Sunday summary of ${town.body} votes${followedTopics.length ? ` + ${followedTopics.slice(0, 2).join(', ')}` : ''} → <strong class="text-[#1c1917]">${state.weeklyEmail}</strong>.
+            Sunday summary of ${town.body} votes${followedTopics.length ? ` + ${followedTopics.slice(0, 2).join(', ')}` : ''} → <strong class="text-[#1c1917]">${knownEmail || state.weeklyEmail}</strong>.
           </p>
           ${!state.donateDismissed && !(variant === 'rail' && state.postConversionDonate && state.postConversionDonate.source === 'weekly') ? `
             <div class="pt-2.5 mt-1 border-t border-[#99f6e4] space-y-2">
@@ -3018,6 +3034,48 @@
         </section>`;
     }
 
+    // Never re-collect an email when we already have one (signed-in account or previously saved email)
+    if (knownEmail) {
+      return `
+        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Enable ${town.name} Our Town Weekly">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#0f766e] bg-white px-2.5 py-0.5 rounded-full border border-[#99f6e4]">Our Town Weekly · Free</span>
+            <button type="button" onclick="openTownPicker()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Change town</button>
+          </div>
+          <div>
+            <h2 class="font-editorial font-bold ${isInline ? 'text-[18px] sm:text-xl' : 'text-[18px]'} text-[#1c1917] leading-tight">Get ${town.name} decisions every Sunday</h2>
+            <p class="text-xs text-[#44403c] mt-0.5 leading-snug">
+              Sends to <strong class="text-[#1c1917]">${knownEmail}</strong> — local votes, upcoming hearings &amp; topics.
+            </p>
+          </div>
+          <div class="space-y-2">
+            <button type="button" onclick="subscribeWeeklyTown(null,'${town.id}')" style="min-height:44px"
+              class="c1-btn-primary w-full !min-h-[44px] !px-4 !text-sm whitespace-nowrap">
+              Turn on ${town.name} Weekly
+            </button>
+            <div id="weekly-expand-${variant}" class="${isExpanded ? '' : 'hidden'} c1-expand-in pt-1.5 border-t border-[#99f6e4]/70 space-y-2">
+              <div class="text-[11px] font-semibold text-[#0f766e]">
+                Includes: ${town.body} votes${followedTopics.length ? ` · ${followedTopics.slice(0, 3).join(', ')}` : ''}
+              </div>
+              <div class="flex flex-wrap gap-3 text-[11px] text-[#44403c]">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" ${state.alertPrefs.splitVotes ? 'checked' : ''} onchange="state.alertPrefs.splitVotes=this.checked;savePersistedPrefs()" class="accent-[#0f766e] rounded" />
+                  <span>Split votes</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" ${state.alertPrefs.followedTopics ? 'checked' : ''} onchange="state.alertPrefs.followedTopics=this.checked;savePersistedPrefs()" class="accent-[#0f766e] rounded" />
+                  <span>Upcoming hearings</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-[11px] text-[#57534e]">
+            <span>One-click using your email on file.</span>
+            ${!isExpanded ? `<button type="button" onclick="state.weeklyFormExpanded=true;const p=document.getElementById('weekly-expand-${variant}');if(p)p.classList.remove('hidden');this.classList.add('hidden')" class="font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0">Options ▾</button>` : ''}
+          </div>
+        </section>`;
+    }
+
     return `
       <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Follow ${town.name} with Our Town Weekly">
         <div class="flex items-center justify-between gap-2">
@@ -3031,7 +3089,7 @@
         <form onsubmit="subscribeWeeklyTown(event,'${town.id}','${inputId}')" class="space-y-2">
           <div class="${isInline ? 'flex flex-col sm:flex-row gap-2 phone-stack' : 'space-y-2'}">
             <label for="${inputId}" class="sr-only">Your email address</label>
-            <input id="${inputId}" type="email" required value="${state.weeklyEmail || ''}"
+            <input id="${inputId}" type="email" required value=""
               placeholder="Enter email for ${town.name} weekly…"
               onfocus="if(!state.weeklyFormExpanded){state.weeklyFormExpanded=true;const p=document.getElementById('weekly-expand-${variant}');if(p)p.classList.remove('hidden');}"
               style="height:44px;min-height:44px"
@@ -3118,11 +3176,14 @@
       state.onboardStep = 2;
       showToast(`✓ Following ${t.name}, ${t.state}`);
       if (!state.weeklySubscribedTowns[id]) {
+        const knownEmail = getKnownEmail();
         triggerContextPrompt(
           'follow',
           `Following ${t.name}, ${t.state}`,
-          `Add your email to get Our Town Weekly — a free Sunday summary of ${t.body} votes & meetings.`,
-          'Follow my town — free',
+          knownEmail
+            ? `Turn on Our Town Weekly in 1 click — sends to ${knownEmail} every Sunday.`
+            : `Add your email once to get Our Town Weekly — a free Sunday summary of ${t.body} votes & meetings.`,
+          knownEmail ? `Turn on ${t.name} Weekly` : 'Follow my town — free',
           id
         );
       }
@@ -3141,11 +3202,14 @@
     showToast(was ? `Removed ${topic}` : `✓ Following ${topic} · ranked higher in Feed & Reels`);
     if (!was && !state.weeklySubscribedTowns[state.townId] && !state.user) {
       const t = TOWNS[state.townId];
+      const knownEmail = getKnownEmail();
       triggerContextPrompt(
         'topic',
         `Following ${topic}`,
-        `Get a free weekly email when ${t.name} or neighboring councils vote on ${topic}.`,
-        'Get weekly updates',
+        knownEmail
+          ? `Turn on ${t.name} Weekly in 1 click to get ${topic} votes sent to ${knownEmail}.`
+          : `Get a free weekly email when ${t.name} or neighboring councils vote on ${topic}.`,
+        knownEmail ? `Turn on ${t.name} Weekly` : 'Get weekly updates',
         state.townId
       );
     }
@@ -3191,6 +3255,10 @@
   function setPreviewAuthState(signedIn) {
     state.user = signedIn ? { ...DEMO_USER } : null;
     state.profileMenuOpen = false;
+    if (signedIn) {
+      state.reelWeeklyOpen = false;
+      state.contextPrompt = null;
+    }
     showToast(signedIn ? `Signed in as ${DEMO_USER.name} (${DEMO_USER.initials})` : 'Signed out · showing Login / Register');
     renderAll();
   }
@@ -3214,6 +3282,8 @@
   function signInWithProvider(provider = 'Google') {
     state.user = { ...DEMO_USER, provider };
     state.profileMenuOpen = false;
+    state.reelWeeklyOpen = false;
+    state.contextPrompt = null;
     closeAuthModal();
     showToast(`Signed in with ${provider} as ${state.user.name}`);
     renderAll();
@@ -4097,8 +4167,24 @@
     if (!state.contextPrompt || state.user) return '';
     const cp = state.contextPrompt;
     const targetTownId = cp.townId || state.townId;
+    const targetTown = TOWNS[targetTownId] || TOWNS[state.townId];
     const isWeeklySub = Boolean(state.weeklySubscribedTowns[targetTownId]);
+    const knownEmail = getKnownEmail();
     const showQuickEmail = !isWeeklySub && (cp.kind === 'follow' || cp.kind === 'topic' || cp.kind === 'reminder');
+
+    if (showQuickEmail && knownEmail) {
+      return `
+        <section id="context-register-banner" class="rounded-2xl p-4 bg-[#f0fdfa] border border-[#0d9488]/45 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 shadow-sm">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-[#0f766e]">✓ ${cp.title}</div>
+            <p class="text-xs text-[#44403c] mt-0.5 leading-snug">Sends to <strong class="text-[#1c1917]">${knownEmail}</strong> — no need to re-enter your email.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="subscribeWeeklyTown(null,'${targetTownId}')" class="c1-btn-primary !min-h-[40px] !px-4 !text-xs whitespace-nowrap">Turn on ${targetTown.name} Weekly</button>
+            <button type="button" onclick="dismissContextPrompt()" aria-label="Dismiss message" class="w-9 h-9 rounded-full hover:bg-[#ccfbf1] text-[#57534e] font-bold text-xs flex items-center justify-center bg-transparent border-0 cursor-pointer shrink-0">✕</button>
+          </div>
+        </section>`;
+    }
 
     if (showQuickEmail) {
       const inputId = `ctx-weekly-email-${targetTownId}`;
@@ -4113,7 +4199,7 @@
           </div>
           <form onsubmit="subscribeWeeklyTown(event,'${targetTownId}','${inputId}')" class="flex flex-col sm:flex-row gap-2.5 phone-stack">
             <label for="${inputId}" class="sr-only">Your email address</label>
-            <input id="${inputId}" type="email" required value="${state.weeklyEmail || ''}" placeholder="Your email address"
+            <input id="${inputId}" type="email" required value="" placeholder="Your email address"
               style="height:44px;min-height:44px"
               class="w-full sm:flex-1 sm:min-w-0 h-11 min-h-[44px] px-3.5 rounded-[10px] bg-white border border-[#99f6e4] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-[15px] text-[#0f172a]" />
             <button type="submit" style="min-height:44px" class="c1-btn-primary !min-h-[44px] !px-4 !text-sm whitespace-nowrap shrink-0">Get Our Town Weekly — free</button>
@@ -7001,8 +7087,8 @@
                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
                   </div>
 
-                  ${state.reelWeeklyOpen && reelTown ? `
-                    <!-- Inline Single-Field Weekly Digest Signup inside Reel Card -->
+                  ${state.reelWeeklyOpen && reelTown && !getKnownEmail() ? `
+                    <!-- Inline Single-Field Weekly Digest Signup inside Reel Card (only when no email on file) -->
                     <form onsubmit="subscribeWeeklyTown(event,'${reelTown.id}','reel-card-weekly-email');state.reelWeeklyOpen=false;" onpointerdown="event.stopPropagation()"
                       class="mt-2 p-2 rounded-xl bg-[#042f2e]/95 border border-[#5eead4]/50 backdrop-blur-md space-y-1.5">
                       <div class="flex items-center justify-between gap-2 text-[11px]">
@@ -7010,7 +7096,7 @@
                         <button type="button" onclick="state.reelWeeklyOpen=false;renderAll()" aria-label="Close weekly signup" class="text-white/70 hover:text-white bg-transparent border-0 text-xs font-bold cursor-pointer px-1">✕</button>
                       </div>
                       <div class="flex items-center gap-1.5">
-                        <input id="reel-card-weekly-email" type="email" required value="${state.weeklyEmail || state.user?.email || ''}"
+                        <input id="reel-card-weekly-email" type="email" required value=""
                           placeholder="you@email.com"
                           class="flex-1 min-w-0 h-9 px-2.5 rounded-lg bg-white text-[#1c1917] text-xs font-medium border-0 outline-none" />
                         <button type="submit" class="h-9 px-3 rounded-lg bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer shrink-0">Join</button>
@@ -7023,7 +7109,7 @@
                       <button type="button" onclick="toggleFollowTown('${reel.townId}')" aria-pressed="${isTownFollowed}" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer ${isTownFollowed ? 'bg-[#14b8a6] text-[#042f2e]' : 'bg-[#0f766e] text-white hover:bg-[#14b8a6] hover:text-[#042f2e]'}">
                         ${isTownFollowed ? '✓ ' + reelTown.name : '+ Follow ' + reelTown.name}
                       </button>
-                      <button type="button" onclick="state.reelWeeklyOpen=!state.reelWeeklyOpen;renderAll()" aria-expanded="${Boolean(state.reelWeeklyOpen)}"
+                      <button type="button" onclick="${state.weeklySubscribedTowns[reelTown.id] ? `unsubscribeWeeklyTown('${reelTown.id}')` : getKnownEmail() ? `subscribeWeeklyTown(null,'${reelTown.id}')` : 'state.reelWeeklyOpen=!state.reelWeeklyOpen;renderAll()'}" aria-expanded="${Boolean(state.reelWeeklyOpen && !getKnownEmail())}"
                         class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition cursor-pointer ${state.weeklySubscribedTowns[reelTown.id] ? 'bg-[#042f2e] text-[#5eead4] border-[#5eead4]/60' : 'bg-white/15 hover:bg-white/25 text-white border-white/25'}">
                         ${state.weeklySubscribedTowns[reelTown.id] ? '✓ Weekly' : '✉ Weekly'}
                       </button>` : ''}
@@ -7061,16 +7147,23 @@
                 <p class="text-sm text-[#d6d3d1] max-w-xs leading-relaxed">
                   ${state.reelTab === 'following' && list.length === 0
                     ? 'Follow topics like Data centers, Flock cameras, Housing & Zoning, or Water & Utilities to fill this queue.'
-                    : 'You watched all ' + REELS.length + ' clips in this queue. Get next Sunday’s decisions in your inbox — free, no account needed.'}
+                    : 'You watched all ' + REELS.length + ' clips in this queue. Get next Sunday’s decisions in your inbox — free.'}
                 </p>
-                ${!state.weeklySubscribedTowns[state.townId] ? `
+                ${!state.weeklySubscribedTowns[state.townId] ? (getKnownEmail() ? `
+                  <div class="w-full max-w-xs pt-1 space-y-1.5">
+                    <button type="button" onclick="subscribeWeeklyTown(null,'${state.townId}')" onpointerdown="event.stopPropagation()"
+                      class="w-full h-10 px-4 rounded-xl bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer">
+                      Turn on ${TOWNS[state.townId].name} Weekly
+                    </button>
+                    <div class="text-[11px] text-[#a8a29e]">Sends to ${getKnownEmail()}</div>
+                  </div>` : `
                   <form onsubmit="subscribeWeeklyTown(event,'${state.townId}','reel-end-weekly-email')" onpointerdown="event.stopPropagation()"
                     class="w-full max-w-xs flex items-center gap-1.5 pt-1">
-                    <input id="reel-end-weekly-email" type="email" required value="${state.weeklyEmail || state.user?.email || ''}"
+                    <input id="reel-end-weekly-email" type="email" required value=""
                       placeholder="Email for ${TOWNS[state.townId].name} Weekly"
                       class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-white text-[#1c1917] text-xs font-medium border-0 outline-none" />
                     <button type="submit" class="h-10 px-3.5 rounded-xl bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer shrink-0">Subscribe</button>
-                  </form>` : `
+                  </form>`) : `
                   <div class="text-xs font-bold text-[#5eead4]">✓ Subscribed to ${TOWNS[state.townId].name} Weekly</div>`}
                 <div class="flex flex-wrap justify-center gap-2 pt-2">
                   <button type="button" onclick="state.reelTab='for_you';state.reelIndex=0;state.mutedReelIds={};renderAll()" class="px-5 py-2.5 rounded-full bg-[#14b8a6] text-[#042f2e] text-sm font-bold cursor-pointer border-0">Watch all ${REELS.length} again</button>
@@ -7134,6 +7227,14 @@
                       <span>·</span>
                       <a href="${DONATE_URLS.every}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#5eead4] hover:underline">Every.org</a>
                     </div>` : ''}
+                ` : getKnownEmail() ? `
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-white truncate">✉ ${reelTown.name}, ${reelTown.state} Weekly</div>
+                      <div class="text-[10.5px] text-[#99f6e4] truncate">Sends to ${getKnownEmail()}</div>
+                    </div>
+                    <button type="button" onclick="subscribeWeeklyTown(null,'${reelTown.id}')" class="h-8 px-3 rounded-lg bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer shrink-0">Turn on</button>
+                  </div>
                 ` : `
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold text-white">✉ Get ${reelTown.name}, ${reelTown.state} Weekly</span>
@@ -7141,7 +7242,7 @@
                   </div>
                   <form onsubmit="subscribeWeeklyTown(event,'${reelTown.id}','reel-desktop-weekly-email')" class="flex items-center gap-1.5">
                     <label for="reel-desktop-weekly-email" class="sr-only">Email for ${reelTown.name} Weekly</label>
-                    <input id="reel-desktop-weekly-email" type="email" required value="${state.weeklyEmail || state.user?.email || ''}"
+                    <input id="reel-desktop-weekly-email" type="email" required value=""
                       placeholder="Email for Sunday digest…"
                       class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[#0c0a09] text-white placeholder-[#a8a29e] text-xs border border-white/15 focus:border-[#5eead4] outline-none" />
                     <button type="submit" class="h-8 px-3 rounded-lg bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer shrink-0">Subscribe</button>
