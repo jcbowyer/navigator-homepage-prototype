@@ -1750,6 +1750,14 @@
         { date: 'Dec 7, 2026', title: 'New rules for surveillance technology, Flock readers included', outcome: 'Approved 15–0', postId: 'atlanta' },
         { date: 'Dec 2, 2026', title: 'BeltLine transit corridor zoning incentive extension', outcome: 'Approved 12–3', postId: 'atlanta' }
       ]
+    },
+    stockbridge: {
+      id: 'stockbridge', name: 'Stockbridge', state: 'GA', stateName: 'Georgia', zip: '30281',
+      body: 'Henry County & City of Stockbridge', taxRate: 0.0089, avgHome: 295000,
+      nextMeeting: 'Tue, Jan 12 · 6:00 PM EST · Stockbridge City Hall & Henry County Admin',
+      docket: [
+        { date: 'Verified record', title: 'Rock Quarry (Rock Corey) Road widening notice to proceed issued', outcome: 'Approved', postId: 'stockbridge-road' }
+      ]
     }
   };
 
@@ -2175,6 +2183,48 @@
         { t: '31:22', speaker: 'Councilmember Dumas', text: 'Eighty percent of the installation cost is reimbursed by state pedestrian safety grant dollars.' },
         { t: '31:34', speaker: 'Mayor Danner', text: 'Seven yes, zero opposed. Motion carries unanimously.' }
       ]
+    },
+    {
+      id: 'stockbridge-road',
+      townId: 'stockbridge',
+      state: 'GA',
+      source: 'CommunityOne official record · Henry County, GA (video 0QaB-OjSEhk)',
+      sourceUrl: 'https://www.communityone.com/decisions/e1c8758f7f53a8e96d9d4df87c6c1dfe',
+      videoId: '0QaB-OjSEhk',
+      initials: 'SB',
+      body: 'Henry County & City of Stockbridge',
+      place: 'Stockbridge, GA',
+      when: 'Henry County record',
+      date: '2026-05-29',
+      outcome: 'Approved',
+      outcomeTone: 'approved',
+      yesVotes: 1,
+      noVotes: 0,
+      split: false,
+      eyebrow: null,
+      topic: 'Transportation',
+      headline: 'Rock Corey Road widening notice to proceed issued in Stockbridge',
+      summary: 'Henry County officials announced that notice to proceed was issued to the contractor for the Rock Corey Road widening project in Stockbridge, advancing a corridor design roughly 10 years in the making alongside Fairview Road widening and joint Stockbridge park boundary work.',
+      badge: 'Verified clip · 18:57',
+      watchTime: '18:57',
+      durationSec: 45,
+      reelIndex: 0,
+      fiscalNote: 'Multi-year Henry County roadway widening corridor serving Stockbridge and North Henry County commuters (source: communityone.com/decisions/e1c8758f7f53a8e96d9d4df87c6c1dfe).',
+      speakers: [
+        { name: 'Neat Robinson', vote: 'Sponsor / Update', role: 'District 2 Commissioner & Vice Chair' },
+        { name: 'Melissa R.', vote: 'Host', role: 'Henry County Communications Director' },
+        { name: 'Jonathan Penn', vote: 'Staff', role: 'Henry County Parks & Recreation' }
+      ],
+      chapters: [
+        { label: 'City of Stockbridge park collaboration', time: '10:07', pct: 15 },
+        { label: 'Fairview Road four-lane widening', time: '16:37', pct: 62 },
+        { label: 'Rock Corey Road notice to proceed', time: '18:57', pct: 88 }
+      ],
+      transcript: [
+        { t: '18:57', speaker: 'Henry County Official (video 0QaB-OjSEhk)', text: 'We just this week have issued the notice to proceed to the contractor for the Rock Corey Road widening in Stockbridge. And the design for that project actually started about 10 years ago.' },
+        { t: '16:37', speaker: 'Henry County Official', text: 'In North Henry County, the two largest projects are two sections where we will be widening Fairview Road to four lanes.' },
+        { t: '10:07', speaker: 'Henry County Official', text: 'In phase two we are collaborating with the City of Stockbridge to change the boundaries of the park so we can have additional space.' }
+      ]
     }
   ];
 
@@ -2374,7 +2424,8 @@
     'greer': 'street-cameras.webp',
     'greer-signals': 'bike-lanes.webp',
     'atlanta': 'city-hall.webp',
-    'atlanta-housing': 'housing.webp'
+    'atlanta-housing': 'housing.webp',
+    'stockbridge-road': 'streets-and-traffic.webp'
   };
 
   function getPostPhotoUrl(post) {
@@ -2387,6 +2438,7 @@
     'Data centers': STORY_PHOTO_BASE + 'data-centers.webp',
     'Flock cameras': STORY_PHOTO_BASE + 'street-cameras.webp',
     'Street lights': STORY_PHOTO_BASE + 'streets-and-traffic.webp',
+    'Transportation': STORY_PHOTO_BASE + 'streets-and-traffic.webp',
     'Housing & Zoning': STORY_PHOTO_BASE + 'housing.webp',
     'Water & Utilities': STORY_PHOTO_BASE + 'water-and-sewer.webp',
     'default': STORY_PHOTO_BASE + 'public-meeting.webp'
@@ -2681,6 +2733,7 @@
     savedPosts: {},
     reminders: {},
     feedFilter: 'For you',   // 'For you' | "What's New" | 'Split votes' | 'Public discussion' | 'Saved'
+    feedLocalOnly: false,    // when true, hide out-of-town posts in For you
     searchQuery: '',
     searchScope: 'All',      // 'All' | 'Officials' | 'Meetings' | 'Events' | 'Decisions' | 'Towns' | 'Topics' | 'Nonprofits'
     eventCategoryFilter: 'all', // 'all' | 'civic' | 'community'
@@ -3206,9 +3259,25 @@
       const raw = localStorage.getItem(PREFS_STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw);
-      if (saved.townId && TOWNS[saved.townId]) state.townId = saved.townId;
+      if (saved.customTowns && typeof saved.customTowns === 'object') {
+        Object.values(saved.customTowns).forEach(ct => {
+          if (ct && ct.id && !TOWNS[ct.id]) ensureTownLoaded(ct);
+        });
+      }
+      if (saved.townId) {
+        if (/^custom_stockbridge/i.test(saved.townId)) state.townId = 'stockbridge';
+        else if (TOWNS[saved.townId]) state.townId = saved.townId;
+      }
       if (typeof saved.townConfirmed === 'boolean') state.townConfirmed = saved.townConfirmed;
-      if (saved.followedTowns && typeof saved.followedTowns === 'object') state.followedTowns = saved.followedTowns;
+      if (saved.followedTowns && typeof saved.followedTowns === 'object') {
+        const cleaned = {};
+        Object.entries(saved.followedTowns).forEach(([k, v]) => {
+          if (!v) return;
+          if (/^custom_stockbridge/i.test(k)) cleaned.stockbridge = true;
+          else if (TOWNS[k]) cleaned[k] = true;
+        });
+        state.followedTowns = cleaned;
+      }
       if (saved.followedTopics && typeof saved.followedTopics === 'object') state.followedTopics = { ...state.followedTopics, ...saved.followedTopics };
       if (saved.savedPosts && typeof saved.savedPosts === 'object') state.savedPosts = saved.savedPosts;
       if (typeof saved.weeklyEmail === 'string') state.weeklyEmail = saved.weeklyEmail;
@@ -3224,9 +3293,16 @@
 
   function savePersistedPrefs() {
     try {
+      const customTowns = {};
+      Object.values(TOWNS).forEach(t => {
+        if (t && t.id && !['phenix','goochland','cochise','greer','atlanta','stockbridge'].includes(t.id)) {
+          customTowns[t.id] = { id: t.id, name: t.name, state: t.state, stateName: t.stateName, zip: t.zip, body: t.body };
+        }
+      });
       localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
         townId: state.townId,
         townConfirmed: state.townConfirmed,
+        customTowns,
         followedTowns: state.followedTowns,
         followedTopics: state.followedTopics,
         savedPosts: state.savedPosts,
@@ -5107,6 +5183,8 @@
   function getFilteredFeed() {
     const q = state.searchQuery.trim().toLowerCase();
     let list = POSTS.slice();
+    const activeTown = TOWNS[state.townId];
+    const activeState = activeTown && activeTown.state && activeTown.state !== 'US' ? activeTown.state : null;
 
     if (q) {
       list = list.filter(p => {
@@ -5117,10 +5195,16 @@
       });
     } else {
       if (state.feedFilter === 'For you') {
+        if (state.feedLocalOnly) {
+          list = list.filter(p => p.townId === state.townId || Boolean(state.followedTowns[p.townId]));
+        }
         list.sort((a, b) => {
-          const scoreA = (a.townId === state.townId ? 2 : 0) + (state.followedTopics[a.topic] ? 1 : 0);
-          const scoreB = (b.townId === state.townId ? 2 : 0) + (state.followedTopics[b.topic] ? 1 : 0);
-          return scoreB - scoreA || b.date.localeCompare(a.date);
+          const score = (p) =>
+            (p.townId === state.townId ? 10 : 0) +
+            (state.followedTowns[p.townId] ? 5 : 0) +
+            (activeState && p.state === activeState ? 3 : 0) +
+            (state.followedTopics[p.topic] ? 1 : 0);
+          return score(b) - score(a) || b.date.localeCompare(a.date);
         });
       } else if (state.feedFilter === "What's New") {
         list.sort((a, b) => b.date.localeCompare(a.date));
@@ -5166,9 +5250,19 @@
     const isSummaryOpen = Boolean(state.expandedSummaries[p.id]);
     const postTown = TOWNS[p.townId];
     const postTownName = postTown ? postTown.name : p.place.split(',')[0];
-    const isMyTown = state.townConfirmed && p.townId === state.townId;
+    const activeTown = TOWNS[state.townId];
+    const isMyTown = p.townId === state.townId;
+    const isSameState = Boolean(activeTown && activeTown.state && activeTown.state !== 'US' && p.state === activeTown.state && !isMyTown);
     const reasonText = !state.searchQuery && state.feedFilter === 'For you'
-      ? (isMyTown ? `In your town · <strong>${p.place}</strong>` : isTopicFollowed ? `Because you follow <strong>${p.topic}</strong>` : '')
+      ? (isMyTown
+          ? `In your town · <strong>${p.place}</strong>`
+          : isPostTownFollowed
+            ? `Because you follow <strong>${postTownName}</strong>`
+            : isSameState
+              ? `Nearby in <strong>${activeTown.stateName || activeTown.state}</strong>${isTopicFollowed ? ` · ${p.topic}` : ''}`
+              : isTopicFollowed
+                ? `Because you follow <strong>${p.topic}</strong> (outside ${activeTown ? activeTown.name : 'your town'})`
+                : `Recent nationwide record`)
       : '';
     const pct = getPostPct(p.id);
     const activeCaption = getCaptionForProgress(p.transcript, pct);
@@ -6092,7 +6186,61 @@
         }
       }
     } else {
+      const isForYou = state.feedFilter === 'For you';
+      const activeTopicsNow = getActiveTopicList();
+      const townLocalCount = POSTS.filter(p => p.townId === town.id).length;
+      const townDisplay = town.state && town.state !== 'US' ? `${town.name}, ${town.state}` : town.name;
+      const hasStateMatches = Boolean(town.state && town.state !== 'US' && POSTS.some(p => p.townId !== town.id && p.state === town.state));
+
+      if (isForYou && state.townConfirmed && townLocalCount === 0) {
+        const c1SearchUrl = `https://www.communityone.com/search?q=${encodeURIComponent(townDisplay)}`;
+        feedCardsHtml += `
+          <section id="local-coverage-card" class="bg-white border border-[#99f6e4] rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-[0_1px_2px_rgba(15,118,110,0.06)]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2.5 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span>
+                Local archive · ${townDisplay}
+              </span>
+              ${state.feedLocalOnly ? `<button type="button" onclick="state.feedLocalOnly=false;renderAll()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Show nearby &amp; topics →</button>` : ''}
+            </div>
+            <h2 class="font-editorial font-bold text-lg text-[#1c1917] leading-snug m-0">No recorded meetings loaded yet for ${townDisplay} in this prototype</h2>
+            <p class="text-xs sm:text-sm text-[#57534e] leading-relaxed m-0">
+              You’re following <strong>${townDisplay}</strong>. This interactive prototype includes sample meeting records for 6 communities.
+              ${hasStateMatches ? `Nearby <strong>${town.stateName || town.state}</strong> records` : 'Recent records'}${activeTopicsNow.length ? ` and your followed topics (<strong>${activeTopicsNow.slice(0, 3).join(', ')}</strong>)` : ''} are shown below.
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <a href="${c1SearchUrl}" target="_blank" rel="noopener noreferrer"
+                class="min-h-[42px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold inline-flex items-center justify-center no-underline transition">
+                Search ${town.name} on CommunityOne.com →
+              </a>
+              <button type="button" onclick="requestWeeklySubscription('${town.id}')"
+                class="min-h-[42px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
+                Notify me when ${town.name} posts
+              </button>
+            </div>
+          </section>`;
+      }
+
+      let insertedBeyondTownDivider = false;
       visiblePosts.forEach((p, idx) => {
+        const isLocalMatch = p.townId === town.id || Boolean(state.followedTowns[p.townId]);
+        if (isForYou && state.townConfirmed && !isLocalMatch && !insertedBeyondTownDivider) {
+          insertedBeyondTownDivider = true;
+          const dividerTitle = hasStateMatches
+            ? `Nearby in ${town.stateName || town.state}${activeTopicsNow.length ? ' & your followed topics' : ' & nationwide'}`
+            : activeTopicsNow.length
+              ? `From your followed topics (${activeTopicsNow.slice(0, 3).join(', ')})`
+              : `Recent decisions across the U.S.`;
+          feedCardsHtml += `
+            <div id="beyond-town-divider" class="flex flex-wrap items-center justify-between gap-2 px-1 pt-2 pb-0.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#57534e]">${dividerTitle}</div>
+              ${townLocalCount > 0 ? `
+                <button type="button" onclick="state.feedLocalOnly=!state.feedLocalOnly;renderAll()"
+                  class="min-h-[30px] px-2.5 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-[11px] font-bold text-[#0f766e] cursor-pointer transition">
+                  ${state.feedLocalOnly ? 'Showing local only · Show all' : `Only ${town.name} (${townLocalCount})`}
+                </button>` : ''}
+            </div>`;
+        }
         feedCardsHtml += renderPostCard(p);
         // Surface Our Town Weekly + Reels high on mobile right after Decision #1 (hide subscribe card once user searches/explores)
         if (idx === 0) {
@@ -6106,6 +6254,14 @@
           feedCardsHtml += renderFeedbackRatingWidget('feed');
         }
       });
+      if (isForYou && state.feedLocalOnly && visiblePosts.length > 0) {
+        feedCardsHtml += `
+          <div class="pt-1">
+            <button type="button" onclick="state.feedLocalOnly=false;renderAll()" class="w-full min-h-[44px] px-4 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-sm font-bold text-[#0f766e] transition cursor-pointer">
+              Show nearby ${town.stateName || town.state} &amp; followed-topic decisions too
+            </button>
+          </div>`;
+      }
       if (remainingCount > 0) {
         feedCardsHtml += `
           <div class="pt-1">
@@ -12191,6 +12347,14 @@
     { id: 'phoenix', name: 'Phoenix', state: 'AZ', stateName: 'Arizona', zip: '85003', body: 'Phoenix City Council' },
     { id: 'greenville', name: 'Greenville', state: 'SC', stateName: 'South Carolina', zip: '29601', body: 'Greenville City Council' },
     { id: 'savannah', name: 'Savannah', state: 'GA', stateName: 'Georgia', zip: '31401', body: 'Savannah City Council' },
+    { id: 'mcdonough', name: 'McDonough', state: 'GA', stateName: 'Georgia', zip: '30253', body: 'McDonough City Council & Henry County' },
+    { id: 'henry_county', name: 'Henry County', state: 'GA', stateName: 'Georgia', zip: '30253', body: 'Henry County Board of Commissioners' },
+    { id: 'canton', name: 'Canton', state: 'GA', stateName: 'Georgia', zip: '30114', body: 'Canton City Council & Cherokee County' },
+    { id: 'woodstock', name: 'Woodstock', state: 'GA', stateName: 'Georgia', zip: '30188', body: 'Woodstock City Council' },
+    { id: 'cherokee_county', name: 'Cherokee County', state: 'GA', stateName: 'Georgia', zip: '30114', body: 'Cherokee County Board of Commissioners' },
+    { id: 'decatur', name: 'Decatur', state: 'GA', stateName: 'Georgia', zip: '30030', body: 'Decatur City Commission' },
+    { id: 'marietta', name: 'Marietta', state: 'GA', stateName: 'Georgia', zip: '30060', body: 'Marietta City Council' },
+    { id: 'peachtree_city', name: 'Peachtree City', state: 'GA', stateName: 'Georgia', zip: '30269', body: 'Peachtree City Council' },
     { id: 'boise', name: 'Boise', state: 'ID', stateName: 'Idaho', zip: '83702', body: 'Boise City Council' },
     { id: 'desmoines', name: 'Des Moines', state: 'IA', stateName: 'Iowa', zip: '50309', body: 'Des Moines City Council' },
     { id: 'madison', name: 'Madison', state: 'WI', stateName: 'Wisconsin', zip: '53703', body: 'Madison Common Council' },
@@ -12347,6 +12511,9 @@
     if (!TOWNS[id]) return;
     state.townId = id;
     state.townConfirmed = true;
+    state.followedTowns[id] = true;
+    state.feedFilter = 'For you';
+    state.feedLocalOnly = false;
     state.reelIndex = 0;
     state.feedLimit = 4;
     state.onboardStep = 2;
@@ -12354,7 +12521,10 @@
     hideFeedTownDropdown();
     closeTownPicker();
     savePersistedPrefs();
-    showToast(`✓ Feed refreshed for ${TOWNS[id].name}, ${TOWNS[id].state}`);
+    const localCnt = POSTS.filter(p => p.townId === id).length;
+    showToast(localCnt
+      ? `✓ Following ${TOWNS[id].name}, ${TOWNS[id].state} — showing local records first`
+      : `✓ Following ${TOWNS[id].name} — showing nearby ${TOWNS[id].stateName || ''} & followed topics`);
     renderAll();
   }
   function useMyLocation() {
