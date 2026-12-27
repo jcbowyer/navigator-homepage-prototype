@@ -5088,16 +5088,103 @@
     return MEETING_OFFICIAL_NETWORKS[mapObj.id] || MEETING_OFFICIAL_NETWORKS.goochland;
   }
 
+  // Geographic City / County Boundary Shapes & Plotted Meeting Location Pins for the Reels Topic Map
+  const MEETING_GEO_MAPS = {
+    goochland: {
+      title: 'Goochland County, VA — Sites & Corridors',
+      subtitle: 'County boundary shape · James River (south) · I-64 & Route 288 tech corridor · Click any pin to watch its Reels.',
+      viewBox: '0 0 400 320',
+      boundaryPath: 'M 38 118 L 96 86 L 166 72 L 242 78 L 318 98 L 364 134 L 352 194 L 310 226 L 248 238 L 184 228 L 122 238 L 62 214 L 34 166 Z',
+      waterPath: 'M 26 208 Q 92 248, 162 236 T 292 238 T 378 198',
+      waterLabel: { x: 186, y: 256, text: 'James River' },
+      corridors: [
+        { d: 'M 42 132 Q 168 110, 358 148', label: 'I-64 Corridor', lx: 196, ly: 112, color: '#f59e0b' },
+        { d: 'M 294 82 L 320 224', label: 'Rt. 288', lx: 332, ly: 190, color: '#38bdf8' }
+      ],
+      zones: [
+        { d: 'M 260 112 L 336 122 L 330 168 L 254 158 Z', fill: 'rgba(244,63,94,0.16)', stroke: '#f43f5e', label: 'M-2 Zone' }
+      ],
+      places: [
+        { id: 'loc-westcreek', name: 'West Creek M-2 Zone', short: 'West Creek M-2', kind: 'Data center parcels', color: '#f43f5e', x: 294, y: 140, clipIds: ['gm-r2', 'gm-r6', 'gm-r8'], note: 'By-right M-2 industrial parcels where neighbors requested mandatory public hearings.' },
+        { id: 'loc-rt288', name: 'Route 288 Homes', short: 'Route 288 Homes', kind: 'Noise buffer zone', color: '#f59e0b', x: 314, y: 186, clipIds: ['gm-r3', 'gm-r4', 'gm-r7'], note: 'Six nearby families recorded overnight transformer hum & debated the 55 dB limit.' },
+        { id: 'loc-oilville', name: 'Oilville Rural Wells', short: 'Oilville Wells', kind: 'Groundwater area', color: '#38bdf8', x: 204, y: 152, clipIds: ['gm-r5', 'gm-r7'], note: 'Well owners challenged industrial water-cooling forecasts and asked for closed-loop rules.' },
+        { id: 'loc-courthouse', name: 'Goochland Courthouse', short: 'Courthouse', kind: '3–2 Vote chamber', color: '#10b981', x: 118, y: 188, clipIds: ['gm-r8', 'gm-r9'], note: 'Planning Commission held the final 3–2 roll-call vote on the 1,000-ft buffer plan.' },
+        { id: 'loc-i64', name: 'I-64 Substation Site', short: 'I-64 Substation', kind: '$4.2M tax corridor', color: '#2dd4bf', x: 148, y: 114, clipIds: ['gm-r2', 'gm-r3'], note: 'Projected $4.2M annual tax revenue tied to new high-voltage substation capacity.' }
+      ]
+    },
+    atlanta: {
+      title: 'City of Atlanta, GA — Camera & Zoning Locations',
+      subtitle: 'Atlanta municipal boundary shape · BeltLine loop & I-75/85 Connector · Click any pin to watch its Reels.',
+      viewBox: '0 0 400 320',
+      boundaryPath: 'M 158 46 L 236 52 L 284 82 L 314 134 L 298 192 L 266 254 L 214 278 L 154 264 L 116 218 L 94 156 L 118 96 Z',
+      waterPath: 'M 80 124 Q 112 88, 166 56',
+      waterLabel: { x: 86, y: 74, text: 'Chattahoochee' },
+      corridors: [
+        { d: 'M 196 48 L 204 166 L 212 276', label: 'I-75/85', lx: 222, ly: 248, color: '#f59e0b' },
+        { d: 'M 104 166 Q 204 158, 308 164', label: 'I-20', lx: 292, ly: 152, color: '#94a3b8' }
+      ],
+      zones: [
+        { d: 'M 158 124 A 48 48 0 1 0 250 124 A 48 48 0 1 0 158 124', fill: 'rgba(56,189,248,0.12)', stroke: '#38bdf8', label: 'BeltLine' }
+      ],
+      places: [
+        { id: 'loc-cityhall', name: 'Atlanta City Hall', short: 'City Hall', kind: '15–0 Vote chamber', color: '#10b981', x: 204, y: 174, clipIds: ['at-r3', 'at-r4'], note: 'Unanimous 15–0 vote adopting 30-day retention caps and public audit dashboards.' },
+        { id: 'loc-midtown', name: 'Midtown & Peachtree', short: 'Midtown', kind: '410 Camera grid', color: '#f59e0b', x: 214, y: 112, clipIds: ['at-r1', 'at-r3'], note: 'City Auditor inventory of 410 active plate-reader contracts totaling $1.8M/yr.' },
+        { id: 'loc-beltline', name: 'Eastside BeltLine', short: 'BeltLine', kind: 'Commuter corridor', color: '#38bdf8', x: 256, y: 158, clipIds: ['at-r1', 'at-r2'], note: 'Residents highlighted automated plate logs along commuter and trail crossings.' },
+        { id: 'loc-westside', name: 'Westside Neighborhoods', short: 'Westside', kind: 'Privacy oversight', color: '#f43f5e', x: 142, y: 168, clipIds: ['at-r2', 'at-r3'], note: 'Public testimony pushing for strict bans on third-party data broker sharing.' }
+      ]
+    },
+    cochise: {
+      title: 'Cochise County, AZ — Site & Aquifer Map',
+      subtitle: 'Cochise County boundary shape · San Pedro River Basin & I-10 corridor · Click any pin to watch its Reels.',
+      viewBox: '0 0 400 320',
+      boundaryPath: 'M 54 62 L 348 62 L 348 258 L 54 258 Z',
+      waterPath: 'M 134 256 Q 124 190, 118 134 T 106 62',
+      waterLabel: { x: 108, y: 246, text: 'San Pedro River' },
+      corridors: [
+        { d: 'M 54 114 Q 186 122, 348 92', label: 'I-10 Corridor', lx: 256, ly: 92, color: '#f59e0b' }
+      ],
+      zones: [
+        { d: 'M 156 106 L 234 106 L 234 166 L 156 166 Z', fill: 'rgba(244,63,94,0.16)', stroke: '#f43f5e', label: '1,100 ac' }
+      ],
+      places: [
+        { id: 'loc-benson', name: 'Benson / Colossus 3 Site', short: 'Colossus 3 Site', kind: '1,100-acre rezoning', color: '#f43f5e', x: 194, y: 136, clipIds: ['co-r1', 'co-r3'], note: 'Proposed 1,100-acre industrial rezoning with closed-loop cooling & 220 local jobs.' },
+        { id: 'loc-sanpedro', name: 'San Pedro Aquifer Basin', short: 'San Pedro Basin', kind: '40+ Well owners', color: '#38bdf8', x: 116, y: 162, clipIds: ['co-r2', 'co-r3'], note: 'Over 40 residents testified requesting an independent groundwater study before rezoning.' },
+        { id: 'loc-sierravista', name: 'Sierra Vista Wellfield', short: 'Sierra Vista', kind: 'Water monitoring', color: '#f59e0b', x: 112, y: 218, clipIds: ['co-r2', 'co-r4'], note: 'Proposed 20-year industrial groundwater disclosure monitoring zone.' },
+        { id: 'loc-bisbee', name: 'Bisbee County Chamber', short: 'Bisbee Chamber', kind: '7–2 Vote', color: '#10b981', x: 206, y: 226, clipIds: ['co-r3', 'co-r4'], note: 'Planning & Zoning Commission voted 7–2 to advance rezoning to County Supervisors.' }
+      ]
+    },
+    across: {
+      title: 'Across Meetings — Mapped Towns & Locations',
+      subtitle: 'Real U.S. geographic map · 5 tracked local government towns · Click any town pin to watch its Reels.',
+      isNational: true,
+      viewBox: '0 0 975 610',
+      places: [
+        { id: 'loc-us-phenix', name: 'Phenix City, AL', short: 'Phenix City', kind: 'LED Street Lights · 5–0', color: '#f59e0b', state: 'AL', x: 696, y: 422, clipIds: ['xm-r1'], note: 'LED roadway street-light contract passed 5–0 in 56 seconds.' },
+        { id: 'loc-us-goochland', name: 'Goochland County, VA', short: 'Goochland', kind: 'Data Centers · 3–2 Split', color: '#f43f5e', state: 'VA', x: 794, y: 318, clipIds: ['xm-r4'], note: '3–2 clash over 1,000-ft data-center buffer near Route 288 homes.' },
+        { id: 'loc-us-atlanta', name: 'Atlanta, GA', short: 'Atlanta', kind: 'Cameras 15–0 · Housing', color: '#10b981', state: 'GA', x: 734, y: 406, clipIds: ['xm-r5', 'xm-r6'], note: 'Unanimous 15–0 camera oversight rules + BeltLine transit housing vote.' },
+        { id: 'loc-us-greer', name: 'Greer, SC', short: 'Greer', kind: 'Flock Cameras · 4–3', color: '#38bdf8', state: 'SC', x: 768, y: 386, clipIds: ['xm-r2'], note: 'Plate-camera ban fell 1 vote short (4–3) after resident privacy debate.' },
+        { id: 'loc-us-cochise', name: 'Cochise County, AZ', short: 'Cochise', kind: 'Colossus 3 · 7–2', color: '#c084fc', state: 'AZ', x: 248, y: 426, clipIds: ['xm-r3'], note: '40+ San Pedro Basin well owners testified ahead of 7–2 rezoning vote.' }
+      ]
+    }
+  };
+
+  function getActiveGeoMap(mapObj) {
+    return MEETING_GEO_MAPS[mapObj.id] || MEETING_GEO_MAPS.goochland;
+  }
+
   function getFilteredMapClips(mapObj) {
     const q = (state.reelMapQuery || '').trim().toLowerCase();
     const sMin = Math.min(state.reelMapStartMin, state.reelMapEndMin);
     const eMin = Math.max(state.reelMapStartMin, state.reelMapEndMin);
     const net = getActiveOfficialNetwork(mapObj);
     const selOff = state.reelMapSelectedOfficialId ? net.officials.find(o => o.id === state.reelMapSelectedOfficialId) : null;
+    const geo = getActiveGeoMap(mapObj);
+    const selPlace = state.reelMapSelectedPlaceId ? geo.places.find(p => p.id === state.reelMapSelectedPlaceId) : null;
     return mapObj.clips.filter(c => {
       if (state.reelMapSkipProcedural && c.procedural) return false;
       if (state.reelMapCluster !== 'all' && c.cluster !== state.reelMapCluster) return false;
       if (selOff && selOff.clipIds && !selOff.clipIds.includes(c.id)) return false;
+      if (selPlace && selPlace.clipIds && !selPlace.clipIds.includes(c.id)) return false;
       if (c.endMin < sMin || c.startMin > eMin) return false;
       if (q) {
         const hay = `${c.title} ${c.caption} ${c.speaker} ${c.topic} ${c.voteBadge}`.toLowerCase();
@@ -5144,6 +5231,7 @@
     state.reelMapMeetingId = id;
     state.reelMapCluster = 'all';
     state.reelMapSelectedOfficialId = null;
+    state.reelMapSelectedPlaceId = null;
     state.reelMapExpandedCluster = 'clashes';
     state.reelMapStartMin = m.isCrossMeeting ? 0 : (state.reelMapSkipProcedural ? Math.min(14, Math.floor(m.totalMin * 0.12)) : 0);
     state.reelMapEndMin = m.totalMin;
@@ -5159,6 +5247,7 @@
     if (clusterId === 'all') {
       state.reelMapCluster = 'all';
       state.reelMapSelectedOfficialId = null;
+      state.reelMapSelectedPlaceId = null;
       const matched = getFilteredMapClips(m);
       if (matched.length) state.reelMapSelectedClipId = matched[0].id;
       renderAll();
@@ -5166,6 +5255,7 @@
     }
     state.reelMapCluster = clusterId;
     state.reelMapSelectedOfficialId = null;
+    state.reelMapSelectedPlaceId = null;
     state.reelMapExpandedCluster = clusterId;
     let matched = getFilteredMapClips(m);
     if (!matched.length) {
@@ -5205,12 +5295,55 @@
     renderAll();
   }
 
+  function clearPlaceOnMap() {
+    state.reelMapSelectedPlaceId = null;
+    renderAll();
+  }
+
+  function selectPlaceOnMap(placeId, returnToReels = true) {
+    const m = getActiveReelMap();
+    const geo = getActiveGeoMap(m);
+    const pl = geo.places.find(p => p.id === placeId);
+    if (!pl) return;
+    state.reelMapSelectedPlaceId = placeId;
+    state.reelMapSelectedOfficialId = null;
+    state.reelMapCluster = 'all';
+    state.reelMapQuery = '';
+    state.reelMapStartMin = m.isCrossMeeting ? 0 : (state.reelMapSkipProcedural ? Math.min(14, Math.floor(m.totalMin * 0.12)) : 0);
+    state.reelMapEndMin = m.totalMin;
+    let matched = getFilteredMapClips(m);
+    if (!matched.length && pl.clipIds && pl.clipIds.length) {
+      matched = m.clips.filter(c => pl.clipIds.includes(c.id));
+    }
+    if (matched.length) {
+      state.reelMapSelectedClipId = matched[0].id;
+    }
+    if (returnToReels && matched.length) {
+      const queue = matched.map(c => mapClipToReelObj(m, c));
+      state.reelQueueOverride = {
+        meetingId: m.id,
+        filterKind: 'place',
+        label: `📍 ${pl.short}`,
+        fullLabel: pl.name,
+        items: queue
+      };
+      state.reelIndex = 0;
+      state.reelPlaying = true;
+      state.reelProgress = 8;
+      state.reelMapOverlayOpen = false;
+      state.reelMapSweepPlaying = false;
+      showToast(`Filtered Reels: ${pl.name} (${queue.length} clip${queue.length === 1 ? '' : 's'})`);
+    }
+    renderAll();
+  }
+
   function selectOfficialOnMap(officialId, returnToReels = true) {
     const m = getActiveReelMap();
     const net = getActiveOfficialNetwork(m);
     const off = net.officials.find(o => o.id === officialId);
     if (!off) return;
     state.reelMapSelectedOfficialId = officialId;
+    state.reelMapSelectedPlaceId = null;
     state.reelMapCluster = 'all';
     state.reelMapQuery = '';
     state.reelMapStartMin = m.isCrossMeeting ? 0 : (state.reelMapSkipProcedural ? Math.min(14, Math.floor(m.totalMin * 0.12)) : 0);
@@ -5268,6 +5401,7 @@
     const m = getActiveReelMap();
     state.reelMapCluster = 'all';
     state.reelMapSelectedOfficialId = null;
+    state.reelMapSelectedPlaceId = null;
     state.reelMapQuery = '';
     state.reelMapStartMin = m.isCrossMeeting ? 0 : (state.reelMapSkipProcedural ? 14 : 0);
     state.reelMapEndMin = m.totalMin;
@@ -5375,9 +5509,99 @@
     state.reelQueueOverride = null;
     state.reelMapCluster = 'all';
     state.reelMapSelectedOfficialId = null;
+    state.reelMapSelectedPlaceId = null;
     state.reelIndex = 0;
     state.reelPlaying = true;
     renderAll();
+  }
+
+  function renderMeetingGeoMapSvg(mapObj, filteredClips) {
+    const geo = getActiveGeoMap(mapObj);
+    const selId = state.reelMapSelectedPlaceId;
+    const activeClipId = state.reelMapSelectedClipId;
+
+    if (geo.isNational) {
+      const statesSvg = Object.keys(MAP_SH).map(code => {
+        const hasPin = geo.places.some(p => p.state === code);
+        return `<path d="${MAP_SH[code][0]}" fill="${hasPin ? '#164e63' : '#1b2430'}" stroke="${hasPin ? '#5eead4' : '#2d3a49'}" stroke-width="${hasPin ? 1.5 : 0.8}" />`;
+      }).join('');
+
+      const pinsSvg = geo.places.map(pl => {
+        const isSel = selId === pl.id;
+        const count = (pl.clipIds || []).length;
+        return `
+          <g class="cursor-pointer" data-place-pin="${pl.id}" onclick="selectPlaceOnMap('${pl.id}', true)">
+            <circle cx="${pl.x}" cy="${pl.y}" r="${isSel ? 26 : 19}" fill="${pl.color}" fill-opacity="0.22" />
+            <circle cx="${pl.x}" cy="${pl.y}" r="${isSel ? 13 : 10}" fill="${pl.color}" stroke="#ffffff" stroke-width="2.5" />
+            <text x="${pl.x}" y="${pl.y + 4}" text-anchor="middle" fill="#090d12" font-size="11" font-weight="900">${count}</text>
+            <rect x="${pl.x - 58}" y="${pl.y + 15}" width="116" height="24" rx="12" fill="${isSel ? '#0f766e' : '#0b1017'}" stroke="${isSel ? '#5eead4' : pl.color}" stroke-width="1.6" />
+            <text x="${pl.x}" y="${pl.y + 31}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">${pl.short}</text>
+            <title>Watch ${count} Reel${count === 1 ? '' : 's'} from ${pl.name} (${pl.kind})</title>
+          </g>`;
+      }).join('');
+
+      return `
+        <svg viewBox="${geo.viewBox}" class="w-full h-[300px] sm:h-[330px] select-none" role="img" aria-label="${geo.title}">
+          <rect x="0" y="0" width="975" height="610" fill="#0f151c" rx="14" />
+          ${statesSvg}
+          ${pinsSvg}
+        </svg>`;
+    }
+
+    const corridorsSvg = (geo.corridors || []).map(c => `
+      <path d="${c.d}" fill="none" stroke="${c.color}" stroke-width="2.2" stroke-dasharray="5 4" stroke-opacity="0.65" />
+      <text x="${c.lx}" y="${c.ly}" text-anchor="middle" fill="${c.color}" font-size="8.5" font-weight="700" opacity="0.88">${c.label}</text>
+    `).join('');
+
+    const zonesSvg = (geo.zones || []).map(z => `
+      <path d="${z.d}" fill="${z.fill}" stroke="${z.stroke}" stroke-width="1.4" stroke-dasharray="4 3" />
+    `).join('');
+
+    const pinsSvg = geo.places.map(pl => {
+      const isSel = selId === pl.id;
+      const isActiveNow = pl.clipIds && pl.clipIds.includes(activeClipId);
+      const count = (pl.clipIds || []).length;
+      return `
+        <g class="cursor-pointer" data-place-pin="${pl.id}" onclick="selectPlaceOnMap('${pl.id}', true)">
+          ${isSel || isActiveNow ? `<circle cx="${pl.x}" cy="${pl.y}" r="18" fill="${pl.color}" fill-opacity="0.22" stroke="${pl.color}" stroke-width="1.2" stroke-dasharray="3 2" />` : ''}
+          <!-- Map Drop Pin Silhouette -->
+          <path d="M ${pl.x} ${pl.y + 4} C ${pl.x - 10} ${pl.y - 6}, ${pl.x - 11} ${pl.y - 18}, ${pl.x} ${pl.y - 22} C ${pl.x + 11} ${pl.y - 18}, ${pl.x + 10} ${pl.y - 6}, ${pl.x} ${pl.y + 4} Z"
+            fill="${pl.color}" stroke="${isSel ? '#ffffff' : '#0b1017'}" stroke-width="${isSel ? 2.2 : 1.5}" />
+          <circle cx="${pl.x}" cy="${pl.y - 12}" r="5.5" fill="#0b1017" />
+          <text x="${pl.x}" y="${pl.y - 9.2}" text-anchor="middle" fill="#ffffff" font-size="7.8" font-weight="800" font-family="'IBM Plex Mono', monospace">${count}</text>
+          <!-- Location Label Pill -->
+          <rect x="${pl.x - 46}" y="${pl.y + 6}" width="92" height="17" rx="8.5" fill="${isSel ? '#0f766e' : '#0c1219'}" stroke="${isSel ? '#5eead4' : pl.color}" stroke-width="1.1" />
+          <text x="${pl.x}" y="${pl.y + 17.5}" text-anchor="middle" fill="#f8fafc" font-size="8.2" font-weight="700">${pl.short}</text>
+          <title>Watch ${count} Reel${count === 1 ? '' : 's'} at ${pl.name} · ${pl.kind}</title>
+        </g>`;
+    }).join('');
+
+    return `
+      <svg viewBox="${geo.viewBox}" class="w-full h-[300px] sm:h-[330px] select-none" role="img" aria-label="${geo.title}">
+        <defs>
+          <radialGradient id="geoCityGlow" cx="50%" cy="50%" r="58%">
+            <stop offset="0%" stop-color="#1e2d3b" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#0f151c" stop-opacity="0.2" />
+          </radialGradient>
+          <pattern id="geoGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1e293b" stroke-width="0.6" />
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="400" height="320" fill="url(#geoGrid)" opacity="0.65" />
+        <rect x="0" y="0" width="400" height="320" fill="url(#geoCityGlow)" />
+        <!-- City / County Geographic Boundary Shape -->
+        <path d="${geo.boundaryPath}" fill="#172430" stroke="#5eead4" stroke-width="2" stroke-opacity="0.72" />
+        ${geo.waterPath ? `<path d="${geo.waterPath}" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-opacity="0.45" stroke-linecap="round" />` : ''}
+        ${geo.waterLabel ? `<text x="${geo.waterLabel.x}" y="${geo.waterLabel.y}" text-anchor="middle" fill="#7dd3fc" font-size="8" font-style="italic" opacity="0.75">${geo.waterLabel.text}</text>` : ''}
+        ${zonesSvg}
+        ${corridorsSvg}
+        <!-- Compass Indicator -->
+        <g transform="translate(368, 28)" opacity="0.65">
+          <circle cx="0" cy="0" r="11" fill="#0c1219" stroke="#334155" stroke-width="1" />
+          <text x="0" y="3.5" text-anchor="middle" fill="#5eead4" font-size="8.5" font-weight="800">N</text>
+        </g>
+        ${pinsSvg}
+      </svg>`;
   }
 
   function renderOfficialsNetworkSvg(mapObj, filteredClips) {
@@ -5863,8 +6087,12 @@
     const framingCluster = mapObj.clusters.find(c => c.id === (state.reelMapExpandedCluster || state.reelMapCluster)) || mapObj.clusters[0];
     const officialNet = getActiveOfficialNetwork(mapObj);
     const selectedOfficial = state.reelMapSelectedOfficialId ? officialNet.officials.find(o => o.id === state.reelMapSelectedOfficialId) : null;
+    const geoMap = getActiveGeoMap(mapObj);
+    const selectedPlace = state.reelMapSelectedPlaceId ? geoMap.places.find(p => p.id === state.reelMapSelectedPlaceId) : null;
     const isOfficialsLens = state.reelMapGraphLens === 'officials';
-    const mobPane = (state.reelMapMobilePane === 'topics' || state.reelMapMobilePane === 'officials') ? state.reelMapMobilePane : 'timeline';
+    const isPlacesLens = state.reelMapGraphLens === 'places';
+    const isTopicsLens = !isOfficialsLens && !isPlacesLens;
+    const mobPane = (state.reelMapMobilePane === 'topics' || state.reelMapMobilePane === 'officials' || state.reelMapMobilePane === 'places') ? state.reelMapMobilePane : 'timeline';
 
     return `
       <div id="reel-map-overlay" role="dialog" aria-modal="true" aria-label="Meeting & Topics Visual Map"
@@ -5894,13 +6122,17 @@
                 </select>
 
                 <div class="hidden md:inline-flex bg-[#090d12] border border-[#28323c] rounded-xl p-1" role="tablist" aria-label="Visual map lens">
-                  <button type="button" onclick="state.reelMapGraphLens='topics';renderAll()" role="tab" aria-selected="${!isOfficialsLens}"
-                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${!isOfficialsLens ? 'bg-[#334155] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
+                  <button type="button" onclick="state.reelMapGraphLens='topics';renderAll()" role="tab" aria-selected="${isTopicsLens}"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${isTopicsLens ? 'bg-[#334155] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
                     Topics &amp; Framing
                   </button>
                   <button type="button" onclick="state.reelMapGraphLens='officials';renderAll()" role="tab" aria-selected="${isOfficialsLens}"
                     class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${isOfficialsLens ? 'bg-[#9333ea] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
                     Officials &amp; Votes
+                  </button>
+                  <button type="button" onclick="state.reelMapGraphLens='places';renderAll()" role="tab" aria-selected="${isPlacesLens}"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer border-0 ${isPlacesLens ? 'bg-[#0f766e] text-white' : 'text-[#94a3b8] hover:text-white bg-transparent'}">
+                    City Map &amp; Locations
                   </button>
                 </div>
               </div>
@@ -5926,7 +6158,7 @@
                   placeholder="Jump by keyword or official (noise, water, Lassiter)…"
                   class="h-8 w-44 sm:w-64 shrink-0 rounded-lg bg-[#090d12] border border-[#2d3844] px-2.5 text-xs text-white placeholder:text-[#64748b] outline-none focus:border-[#5eead4]" />
                 <button type="button" onclick="setReelMapClusterFilter('all')"
-                  class="h-8 px-2.5 shrink-0 whitespace-nowrap rounded-lg text-[11px] font-bold border transition cursor-pointer ${state.reelMapCluster === 'all' ? 'bg-white text-[#0f172a] border-white' : 'bg-[#1a222b] text-[#cbd5e1] border-[#2d3844] hover:border-[#64748b]'}">
+                  class="h-8 px-2.5 shrink-0 whitespace-nowrap rounded-lg text-[11px] font-bold border transition cursor-pointer ${state.reelMapCluster === 'all' && !selectedOfficial && !selectedPlace ? 'bg-white text-[#0f172a] border-white' : 'bg-[#1a222b] text-[#cbd5e1] border-[#2d3844] hover:border-[#64748b]'}">
                   All (${mapObj.clips.filter(c => !state.reelMapSkipProcedural || !c.procedural).length})
                 </button>
                 ${mapObj.clusters.map(cl => {
@@ -5943,6 +6175,11 @@
                   <button type="button" onclick="clearOfficialOnMap()"
                     class="h-8 px-2.5 shrink-0 whitespace-nowrap rounded-lg text-[11px] font-bold bg-[#9333ea] text-white border border-[#e9d5ff]/50 inline-flex items-center gap-1.5 cursor-pointer">
                     <span>${selectedOfficial.short}</span><span>✕</span>
+                  </button>` : ''}
+                ${selectedPlace ? `
+                  <button type="button" onclick="clearPlaceOnMap()"
+                    class="h-8 px-2.5 shrink-0 whitespace-nowrap rounded-lg text-[11px] font-bold bg-[#0f766e] text-white border border-[#5eead4]/50 inline-flex items-center gap-1.5 cursor-pointer">
+                    <span>📍 ${selectedPlace.short}</span><span>✕</span>
                   </button>` : ''}
               </div>
 
@@ -5963,23 +6200,24 @@
               </div>
             </div>
 
-            <!-- Mobile-Only Overlay Pane Switcher -->
+            <!-- Mobile-Only Overlay Pane Switcher (Timeline | Topics | Officials | City Map) -->
             <div class="mobile-block pt-1">
-              <div class="grid grid-cols-3 gap-1.5">
+              <div class="grid grid-cols-4 gap-1">
                 ${[
                   { id: 'timeline', label: 'Timeline' },
                   { id: 'topics', label: 'Topics' },
-                  { id: 'officials', label: 'Officials' }
+                  { id: 'officials', label: 'Officials' },
+                  { id: 'places', label: 'City Map' }
                 ].map(tab => `
-                  <button type="button" onclick="state.reelMapMobilePane='${tab.id}';${tab.id === 'officials' ? "state.reelMapGraphLens='officials';" : tab.id === 'topics' ? "state.reelMapGraphLens='topics';" : ''}renderAll()"
-                    class="min-h-[34px] rounded-xl text-[11px] font-bold border transition cursor-pointer ${mobPane === tab.id ? 'bg-[#0f766e] text-white border-[#5eead4]/60' : 'bg-[#1a222b] text-[#cbd5e1] border-[#2d3844]'}">
+                  <button type="button" onclick="state.reelMapMobilePane='${tab.id}';${tab.id === 'officials' ? "state.reelMapGraphLens='officials';" : tab.id === 'topics' ? "state.reelMapGraphLens='topics';" : tab.id === 'places' ? "state.reelMapGraphLens='places';" : ''}renderAll()"
+                    class="min-h-[34px] px-1 rounded-xl text-[11px] font-bold border transition cursor-pointer truncate ${mobPane === tab.id ? 'bg-[#0f766e] text-white border-[#5eead4]/60' : 'bg-[#1a222b] text-[#cbd5e1] border-[#2d3844]'}">
                     ${tab.label}
                   </button>`).join('')}
               </div>
             </div>
           </div>
 
-          <!-- SCROLLABLE SPLIT MAP BODY: Timeline + Video Stems (Left) | Topics / Officials Network (Right) -->
+          <!-- SCROLLABLE SPLIT MAP BODY: Timeline + Video Stems (Left) | Topics / Officials / Geographic City Map (Right) -->
           <div class="flex-1 min-h-0 overflow-y-auto krono-dark-scroll">
             <div class="krono-split">
 
@@ -6077,9 +6315,10 @@
                                 const w = Math.max(7, pctInView(c.endMin) - l);
                                 const isSel = state.reelMapSelectedClipId === c.id;
                                 const matchesOff = !selectedOfficial || (selectedOfficial.clipIds && selectedOfficial.clipIds.includes(c.id));
+                                const matchesPl = !selectedPlace || (selectedPlace.clipIds && selectedPlace.clipIds.includes(c.id));
                                 return `
                                   <button type="button" onclick="jumpToMapReel('${c.id}', true)"
-                                    style="left:${l}%;width:${w}%;background:${cl.color};color:#090d12;opacity:${matchesOff ? 1 : 0.28}"
+                                    style="left:${l}%;width:${w}%;background:${cl.color};color:#090d12;opacity:${(matchesOff && matchesPl) ? 1 : 0.28}"
                                     title="Jump to Reel ${c.timeLabel}: ${c.title}"
                                     class="krono-bar-seg absolute top-0 bottom-0 rounded-md px-1.5 flex items-center gap-1 text-[10px] font-extrabold shadow cursor-pointer border ${isSel ? 'border-white ring-2 ring-white/70 z-20' : 'border-black/40 z-10'} overflow-hidden whitespace-nowrap">
                                     <span>▶</span>
@@ -6095,34 +6334,60 @@
                 </div>
               </div>
 
-              <!-- RIGHT: INTERACTIVE TOPICS BUBBLES OR OFFICIALS & VOTES COALITION NETWORK -->
-              <div class="${(mobPane !== 'topics' && mobPane !== 'officials') ? 'hidden md:flex' : 'flex'} flex-col bg-[#13191f] min-w-0">
-                <div class="px-4 py-2.5 border-b border-[#26313c] flex items-center justify-between gap-2">
+              <!-- RIGHT: INTERACTIVE TOPICS BUBBLES, OFFICIALS COALITION NETWORK, OR GEOGRAPHIC CITY MAP WITH PINS -->
+              <div class="${(mobPane !== 'topics' && mobPane !== 'officials' && mobPane !== 'places') ? 'hidden md:flex' : 'flex'} flex-col bg-[#13191f] min-w-0">
+                <div class="px-3.5 py-2.5 border-b border-[#26313c] flex items-center justify-between gap-2 flex-wrap">
                   <div class="inline-flex bg-[#0c1116] border border-[#28323c] rounded-lg p-0.5">
                     <button type="button" onclick="state.reelMapGraphLens='topics';renderAll()"
-                      class="px-2.5 py-1 rounded-md text-[11px] font-bold border-0 cursor-pointer transition ${!isOfficialsLens ? 'bg-[#0f766e] text-white' : 'bg-transparent text-[#94a3b8] hover:text-white'}">
+                      class="px-2.5 py-1 rounded-md text-[11px] font-bold border-0 cursor-pointer transition ${isTopicsLens ? 'bg-[#0f766e] text-white' : 'bg-transparent text-[#94a3b8] hover:text-white'}">
                       Topics
                     </button>
                     <button type="button" onclick="state.reelMapGraphLens='officials';renderAll()"
                       class="px-2.5 py-1 rounded-md text-[11px] font-bold border-0 cursor-pointer transition ${isOfficialsLens ? 'bg-[#9333ea] text-white' : 'bg-transparent text-[#94a3b8] hover:text-white'}">
                       Officials (${officialNet.officials.length})
                     </button>
+                    <button type="button" onclick="state.reelMapGraphLens='places';renderAll()"
+                      class="px-2.5 py-1 rounded-md text-[11px] font-bold border-0 cursor-pointer transition ${isPlacesLens ? 'bg-[#0284c7] text-white' : 'bg-transparent text-[#94a3b8] hover:text-white'}">
+                      📍 Places (${geoMap.places.length})
+                    </button>
                   </div>
-                  ${!isOfficialsLens && state.reelMapExpandedCluster ? `
+                  ${isTopicsLens && state.reelMapExpandedCluster ? `
                     <button type="button" onclick="state.reelMapExpandedCluster=null;renderAll()" class="text-[10.5px] font-bold text-[#cbd5e1] hover:text-white px-2 py-1 rounded-lg bg-[#1e2731] border border-[#334155] cursor-pointer">Zoom out</button>` : ''}
                   ${isOfficialsLens ? `
                     <div class="flex items-center gap-2 text-[10px] text-[#94a3b8]">
                       <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#10b981]"></span>Yes</span>
                       <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#f43f5e]"></span>No/Split</span>
                     </div>` : ''}
+                  ${isPlacesLens ? `
+                    <span class="text-[10px] font-mono-civic text-[#5eead4]">Click any pin → Reels</span>` : ''}
                 </div>
 
                 <div class="flex-1 flex items-center justify-center px-2 py-1">
-                  ${isOfficialsLens ? renderOfficialsNetworkSvg(mapObj, filteredClips) : renderReGraphSvg(mapObj, filteredClips)}
+                  ${isPlacesLens
+                    ? renderMeetingGeoMapSvg(mapObj, filteredClips)
+                    : isOfficialsLens
+                      ? renderOfficialsNetworkSvg(mapObj, filteredClips)
+                      : renderReGraphSvg(mapObj, filteredClips)}
                 </div>
 
-                <!-- Plain-English Framing OR Selected Official Card -->
-                ${isOfficialsLens ? `
+                <!-- Plain-English Framing OR Selected Official OR City Geographic Map Legend -->
+                ${isPlacesLens ? `
+                  <div class="px-4 py-2.5 border-t border-[#26313c] bg-[#161e27] space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#5eead4]">${geoMap.title}</span>
+                      <span class="text-[10px] font-mono-civic text-[#94a3b8]">${geoMap.places.length} pinned sites</span>
+                    </div>
+                    <p class="text-[11px] text-[#cbd5e1] leading-snug">${selectedPlace ? selectedPlace.note : geoMap.subtitle}</p>
+                    <div class="flex flex-wrap gap-1.5 pt-0.5">
+                      ${geoMap.places.map(pl => `
+                        <button type="button" onclick="selectPlaceOnMap('${pl.id}', true)"
+                          class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#0f151b] hover:bg-[#1e293b] text-[#e2e8f0] border border-[#334155] hover:border-[#5eead4] transition cursor-pointer inline-flex items-center gap-1">
+                          <span style="background:${pl.color}" class="w-1.5 h-1.5 rounded-full"></span>
+                          <span>${pl.short} (${(pl.clipIds || []).length})</span>
+                        </button>`).join('')}
+                    </div>
+                  </div>
+                ` : isOfficialsLens ? `
                   <div class="px-4 py-2.5 border-t border-[#26313c] bg-[#161e27] space-y-1.5">
                     ${selectedOfficial ? `
                       <div class="flex items-center justify-between gap-2">
@@ -6749,9 +7014,13 @@
                   <div class="text-[11px] text-[#94a3b8] truncate">Jump to any vote, topic, or official</div>
                 </div>
               </button>
-              <div class="flex items-center gap-1.5 shrink-0">
+              <div class="flex items-center gap-1 shrink-0">
                 ${isFilteredQueue ? `
                   <button type="button" onclick="clearReelQueueOverride()" class="px-2 py-1 rounded-lg bg-[#292524] hover:bg-[#3f3a36] text-[11px] font-bold text-[#e2e8f0] border border-white/10 cursor-pointer">All</button>` : ''}
+                <button type="button" onclick="openReelMapOverlay({lens:'places'})"
+                  class="px-2 py-1.5 rounded-lg bg-[#1e293b] hover:bg-[#334155] text-[11px] font-bold text-[#5eead4] border border-[#334155] transition cursor-pointer">
+                  📍 Places
+                </button>
                 <button type="button" onclick="openReelMapOverlay({lens:'officials'})"
                   class="px-2 py-1.5 rounded-lg bg-[#1e293b] hover:bg-[#334155] text-[11px] font-bold text-[#e2e8f0] border border-[#334155] transition cursor-pointer">
                   Officials
@@ -7421,6 +7690,30 @@
           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectAlCounty('${cName.replace(/'/g, "\\'")}');}" />`;
     }).join('') : '';
 
+    // Plotted geographic site pins when Local Gov -> Sites / Pins layer is active
+    const MAP_SITE_PINS = [
+      { code: 'VA', x: 794, y: 318, label: 'Goochland County, VA', detail: '19 data center parcels · 3–2 vote', townId: 'goochland' },
+      { code: 'VA', x: 808, y: 294, label: 'Loudoun County, VA', detail: '54 data center sites · noise rules', townId: 'goochland' },
+      { code: 'AL', x: 696, y: 422, label: 'Phenix City, AL', detail: '18 municipal sites · 5–0 vote', townId: 'phenix' },
+      { code: 'AL', x: 668, y: 404, label: 'Birmingham / Jefferson Co., AL', detail: '14 industrial substation sites', townId: 'phenix' },
+      { code: 'GA', x: 734, y: 406, label: 'Atlanta, GA', detail: '46 camera & corridor sites · 15–0', townId: 'atlanta' },
+      { code: 'SC', x: 768, y: 386, label: 'Greer, SC', detail: '24 Flock camera sites · 4–3 vote', townId: 'greer' },
+      { code: 'AZ', x: 248, y: 426, label: 'Cochise County, AZ', detail: '12 Colossus 3 rezoning parcels', townId: 'cochise' },
+      { code: 'AZ', x: 214, y: 392, label: 'Phoenix / Maricopa Co., AZ', detail: '48 hyperscale sites · water rules', townId: 'cochise' }
+    ];
+    const sitePinsSvg = (!isCensus && layer === 'locations')
+      ? MAP_SITE_PINS.filter(pin => !drilled || drilled === pin.code).map(pin => {
+          const r = drilled ? 4.2 : 6.5;
+          return `
+            <g class="map-shape cursor-pointer" data-us-site-pin="${pin.label}"
+              onmouseenter="mapHoverSet('${pin.label}','${pin.detail}')"
+              onclick="selectMapStateTile('${pin.code}')">
+              <circle cx="${pin.x}" cy="${pin.y}" r="${(r * 2.1).toFixed(1)}" fill="#f43f5e" fill-opacity="0.22" />
+              <circle cx="${pin.x}" cy="${pin.y}" r="${r}" fill="#e11d48" stroke="#ffffff" stroke-width="${drilled ? 1.2 : 1.8}" />
+            </g>`;
+        }).join('')
+      : '';
+
     const svgViewBox = (drilled && MAP_VB[drilled]) ? MAP_VB[drilled] : '0 0 975 610';
 
     // Ranked list (either 67 AL counties or 51 states)
@@ -7726,6 +8019,7 @@
                   ${alCountiesSvg ? `<g>${alCountiesSvg}</g>` : ''}
                   ${bubblesSvg ? `<g>${bubblesSvg}</g>` : ''}
                   ${stateLabelsSvg ? `<g>${stateLabelsSvg}</g>` : ''}
+                  ${sitePinsSvg ? `<g>${sitePinsSvg}</g>` : ''}
                 </svg>
               </div>
 
