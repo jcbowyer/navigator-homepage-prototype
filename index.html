@@ -6297,24 +6297,24 @@
                 </span>
               </div>
 
-              <!-- SINGLE UNIFIED VIEW NAVIGATION (Geographic Map | Officials | Topics | Mobile Timeline) -->
-              <div class="grid grid-cols-4 md:flex items-center gap-1.5 w-full md:w-auto" role="tablist" aria-label="Browse by Geographic Map, Officials, or Topics">
+              <!-- SINGLE UNIFIED VIEW NAVIGATION (Map | Officials | Topics | Mobile Timeline) -->
+              <div class="grid grid-cols-4 md:flex items-center gap-1.5 w-full md:w-auto" role="tablist" aria-label="Browse by Map, Officials, or Topics">
                 <button type="button" role="tab" aria-selected="${isPlacesLens}" data-lens-tab="places"
                   onclick="state.reelMapGraphLens='places';state.reelMapMobilePane='places';renderAll()"
-                  class="min-h-[36px] px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${isPlacesLens && mobPane !== 'timeline' ? 'bg-[#f59e0b] text-[#141413] border-[#fbbf24] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
-                  <span aria-hidden="true">📍</span>
-                  <span><span class="hidden md:inline">Geographic </span>Map</span>
+                  class="min-h-[36px] px-2 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${isPlacesLens && mobPane !== 'timeline' ? 'bg-[#f59e0b] text-[#141413] border-[#fbbf24] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>
+                  <span>Map</span>
                 </button>
                 <button type="button" role="tab" aria-selected="${isOfficialsLens}" data-lens-tab="officials"
                   onclick="state.reelMapGraphLens='officials';state.reelMapMobilePane='officials';renderAll()"
-                  class="min-h-[36px] px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${isOfficialsLens && mobPane !== 'timeline' ? 'bg-[#a855f7] text-white border-[#c084fc] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
-                  <span aria-hidden="true">👥</span>
+                  class="min-h-[36px] px-2 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${isOfficialsLens && mobPane !== 'timeline' ? 'bg-[#a855f7] text-white border-[#c084fc] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                   <span>Officials<span class="hidden md:inline"> (${officialNet.officials.length})</span></span>
                 </button>
                 <button type="button" role="tab" aria-selected="${isTopicsLens}" data-lens-tab="topics"
                   onclick="state.reelMapGraphLens='topics';state.reelMapMobilePane='topics';renderAll()"
-                  class="min-h-[36px] px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${isTopicsLens && mobPane !== 'timeline' ? 'bg-[#0f766e] text-white border-[#5eead4] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
-                  <span aria-hidden="true">🏷️</span>
+                  class="min-h-[36px] px-2 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${isTopicsLens && mobPane !== 'timeline' ? 'bg-[#0f766e] text-white border-[#5eead4] shadow' : 'bg-[#1c1b1a] text-[#e7e5e4] border-white/15 hover:border-white/35'}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>
                   <span>Topics</span>
                 </button>
                 <button type="button" role="tab" aria-selected="${mobPane === 'timeline'}" data-lens-tab="timeline"
@@ -6949,10 +6949,10 @@
                   ${list.map((_, i) => `<div class="h-0.5 flex-1 rounded-full transition-all ${i < safeIdx ? 'bg-[#5eead4]' : i === safeIdx ? 'bg-white' : 'bg-white/25'}"></div>`).join('')}
                 </div>` : ''}
               <div class="flex items-center justify-between gap-1.5 pointer-events-auto">
-                <button id="reel-hud-map-btn" type="button" onclick="openReelMapOverlay({lens:'places'})" aria-label="Open Geographic Map & locations (press M)"
-                  class="group flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#090d12]/85 hover:bg-[#f59e0b] hover:text-[#141413] backdrop-blur-md text-[#fde68a] text-[11px] font-bold border border-[#f59e0b]/45 hover:border-[#fde68a] shadow-md transition cursor-pointer shrink-0">
-                  <span aria-hidden="true">📍</span>
-                  <span>Geo Map</span>
+                <button id="reel-hud-map-btn" type="button" onclick="openReelMapOverlay({lens:'places'})" aria-label="Open Map & locations (press M)"
+                  class="group flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#090d12]/85 hover:bg-[#f59e0b] hover:text-[#141413] backdrop-blur-md text-[#fde68a] text-[11px] font-bold border border-[#f59e0b]/45 hover:border-[#fde68a] shadow-md transition cursor-pointer shrink-0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>
+                  <span>Map</span>
                 </button>
                 <div class="flex items-center justify-center gap-2 min-w-0">
                   ${isFilteredQueue ? `
@@ -6965,8 +6965,8 @@
                     <button type="button" onclick="state.reelTab='following';state.reelIndex=0;renderAll()" class="text-xs sm:text-[13px] font-bold pb-0.5 border-b-2 transition bg-transparent border-x-0 border-t-0 cursor-pointer whitespace-nowrap ${state.reelTab === 'following' ? 'text-white border-[#5eead4]' : 'text-[#a8a29e] border-transparent hover:text-white'}">Following (${followingCount})</button>`}
                 </div>
                 <button id="reel-hud-officials-btn" type="button" onclick="openReelMapOverlay({lens:'officials'})" aria-label="Filter Reels by Officials and how they voted"
-                  class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#090d12]/85 hover:bg-[#9333ea] backdrop-blur-md text-[#e9d5ff] hover:text-white text-[11px] font-bold border border-[#c084fc]/45 shadow-md transition cursor-pointer shrink-0">
-                  <span aria-hidden="true">👥</span>
+                  class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#090d12]/85 hover:bg-[#9333ea] backdrop-blur-md text-[#e9d5ff] hover:text-white text-[11px] font-bold border border-[#c084fc]/45 shadow-md transition cursor-pointer shrink-0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                   <span>Officials</span>
                 </button>
               </div>
@@ -7153,16 +7153,19 @@
               </div>
               <div class="grid grid-cols-3 gap-1.5">
                 <button type="button" onclick="openReelMapOverlay({lens:'places'})"
-                  class="min-h-[34px] px-2 rounded-lg bg-[#f59e0b]/20 hover:bg-[#f59e0b] text-[#fde68a] hover:text-[#141413] text-[11px] font-bold border border-[#f59e0b]/45 transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap">
-                  <span>📍</span><span>Geo Map</span>
+                  class="min-h-[34px] px-2 rounded-lg bg-[#f59e0b]/20 hover:bg-[#f59e0b] text-[#fde68a] hover:text-[#141413] text-[11px] font-bold border border-[#f59e0b]/45 transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>
+                  <span>Map</span>
                 </button>
                 <button type="button" onclick="openReelMapOverlay({lens:'officials'})"
-                  class="min-h-[34px] px-2 rounded-lg bg-[#9333ea]/25 hover:bg-[#9333ea] text-[#e9d5ff] hover:text-white text-[11px] font-bold border border-[#c084fc]/45 transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap">
-                  <span>👥</span><span>Officials</span>
+                  class="min-h-[34px] px-2 rounded-lg bg-[#9333ea]/25 hover:bg-[#9333ea] text-[#e9d5ff] hover:text-white text-[11px] font-bold border border-[#c084fc]/45 transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span>Officials</span>
                 </button>
                 <button type="button" onclick="openReelMapOverlay({lens:'topics'})"
-                  class="min-h-[34px] px-2 rounded-lg bg-[#0f766e]/30 hover:bg-[#0f766e] text-[#5eead4] hover:text-white text-[11px] font-bold border border-[#5eead4]/40 transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap">
-                  <span>🏷️</span><span>Topics</span>
+                  class="min-h-[34px] px-2 rounded-lg bg-[#0f766e]/30 hover:bg-[#0f766e] text-[#5eead4] hover:text-white text-[11px] font-bold border border-[#5eead4]/40 transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap">
+                  <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+                  <span>Topics</span>
                 </button>
               </div>
             </div>
