@@ -3,21 +3,52 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CommunityOne Navigator — Optimized Feed + Reels UX</title>
-  <meta name="description" content="UX-optimized CommunityOne Navigator prototype uniting Feed, Reels, Your Town broadsheet, and Maps explorer across desktop and mobile." />
+  <title>CommunityOne Navigator — Feed + Reels</title>
+  <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town broadsheet, and Maps explorer with official Brand Kit styling." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="./communityone_logo.svg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Merriweather:wght@700;800&family=Inter:wght@700&display=swap">
   <script src="./tailwindcss.min.js"></script>
   <style>
     :root {
-      --civic-bg: #f6f4ef;
-      --civic-surface: #ffffff;
+      /* Official CommunityOne Navigator Brand Kit tokens */
+      --teal: #0d9488;          /* header ring, active-link underline, avatar ring */
+      --teal-dark: #0f766e;     /* primary buttons, links, active text (AA on white) */
+      --teal-darker: #115e59;   /* hover */
+      --teal-100: #ccfbf1;
+      --teal-50: #f0fdfa;
+      --teal-tint: rgba(13, 148, 136, 0.08);
+      --teal-border: rgba(13, 148, 136, 0.35);
+      --ink: #1c1917;           /* header text, dark buttons */
+      --ink-hover: #292524;
+      --text: #0f172a;          /* body text */
+      --nav-text: #3f3f3a;
+      --text-secondary: #44403c;
+      --text-muted: #57534e;
+      --line: #e7e5e4;          /* borders, header rule */
+      --line-light: #f5f5f4;
+      --page: #fafaf9;          /* page background */
+      --surface: #ffffff;       /* header and cards */
+      --alert: #b91c1c;         /* notification count only */
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+      --font-card: 'Merriweather', Georgia, serif;
+      --font-tag: 'Inter', 'Source Sans 3', sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Backwards-compatible aliases */
+      --civic-bg: var(--page);
+      --civic-surface: var(--surface);
       --civic-paper: #faf7f0;
-      --civic-ink: #1c1917;
-      --civic-muted: #57534e;
+      --civic-ink: var(--ink);
+      --civic-muted: var(--text-muted);
       --civic-subtle: #78716c;
-      --civic-border: #e5e1d8;
-      --civic-teal: #0f766e;
-      --civic-teal-dark: #115e59;
-      --civic-teal-soft: #f0fdfa;
+      --civic-border: var(--line);
+      --civic-teal: var(--teal-dark);
+      --civic-teal-dark: var(--teal-darker);
+      --civic-teal-soft: var(--teal-50);
       --civic-rust: #7c2d12;
     }
 
@@ -26,21 +57,401 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--civic-bg);
-      color: var(--civic-ink);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--page);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
     .font-editorial {
-      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
-      letter-spacing: -0.015em;
+      font-family: var(--font-display);
+      letter-spacing: -0.01em;
+    }
+
+    .font-card-title {
+      font-family: var(--font-card);
+      font-weight: 700;
+    }
+
+    .font-card-tag {
+      font-family: var(--font-tag);
+      font-weight: 700;
     }
 
     .font-mono-civic {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
+
+    /* Official Brand Kit buttons (radius 10px, 14px, weight 700, min-height 40px) */
+    .c1-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--teal-dark);
+      color: #ffffff;
+      border: 1px solid var(--teal-dark);
+      transition: background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .c1-btn-primary:hover {
+      background: var(--teal-darker);
+      border-color: var(--teal-darker);
+    }
+
+    .c1-btn-signin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: 10px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--ink);
+      color: #ffffff;
+      border: 1px solid var(--ink);
+      transition: background 0.15s ease;
+      cursor: pointer;
+    }
+    .c1-btn-signin:hover {
+      background: var(--ink-hover);
+    }
+
+    .c1-btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+    .c1-btn-outline:hover {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      background: var(--teal-50);
+    }
+
+    /* Official Brand Kit Nav link (15px, weight 600, active #0f766e with 3px #0d9488 bottom underline) */
+    .c1-nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 16px 10px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--nav-text);
+      border-bottom: 3px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      background: transparent;
+      cursor: pointer;
+    }
+    .c1-nav-link:hover {
+      color: var(--ink);
+    }
+    .c1-nav-link.is-active {
+      color: var(--teal-dark);
+      border-bottom-color: var(--teal);
+    }
+
+    /* Search-by-Type pill bar matching reference screenshot */
+    .c1-search-pill {
+      display: flex;
+      align-items: center;
+      height: 42px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 1.5px solid #d6d3d1;
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .c1-search-pill:focus-within,
+    .c1-search-pill.is-focused {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.22);
+    }
+    .c1-search-select-wrap {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      background: #efede8;
+      border-right: 1px solid #d6d3d1;
+      flex-shrink: 0;
+    }
+    .c1-search-select-wrap:hover {
+      background: #e7e5e0;
+    }
+    .c1-search-select {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 100%;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 0 26px 0 14px;
+      border: 0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Brand Kit Outcome Chips & Decision Pips */
+    .story-card__tag {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: var(--font-tag);
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .story-card__tag--meeting { background: #0f766e; color: #fff; }
+    .story-card__tag--news { background: #fbbf24; color: #1c1917; }
+    .story-card__chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1c1917;
+      background: #e7e5e4;
+      white-space: nowrap;
+    }
+    .story-card__chip--approved { background: #bbf7d0; color: #14532d; }
+    .story-card__chip--held { background: #fde68a; color: #451a03; }
+    .story-card__chip--denied { background: #fecaca; color: #7f1d1d; }
+    .story-card__pips { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+    .story-card__pip { width: 9px; height: 9px; border-radius: 1px; background: #a8a29e; }
+    .story-card__pip--approved { background: #22c55e; }
+    .story-card__pip--held { background: #f59e0b; }
+    .story-card__pip--denied { background: #ef4444; }
+
+    /* Story card hover picture zoom & credit */
+    .story-stage__picture {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .story-stage:hover .story-stage__picture {
+      transform: scale(1.03);
+    }
+    .story-stage__scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      background: linear-gradient(to bottom, rgba(10, 20, 30, 0.72) 0%, rgba(10, 20, 30, 0.54) 48%, rgba(10, 20, 30, 0.86) 100%);
+    }
+    .story-stage:hover .story-stage__scrim {
+      opacity: 0.82;
+    }
+    .story-stage__credit {
+      position: absolute;
+      right: 10px;
+      top: 42px;
+      z-index: 15;
+      margin: 0;
+      font-size: 10px;
+      line-height: 1.2;
+      color: rgba(255, 255, 255, 0.78);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+    }
+    .story-stage__credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+    .story-stage__credit a:hover { color: #ffffff; }
+
+    /* Official Brand Kit Events List (Calendar Rows) */
+    .event-list {
+      --ev-concert-bg: #e6f4f1;
+      --ev-concert: #0f766e;
+      --ev-civic-bg: #e8edf4;
+      --ev-civic: #1e3a5f;
+      --ev-community-bg: #f3ebf5;
+      --ev-community: #6b3478;
+      --ev-festival-bg: #eff1e1;
+      --ev-festival: #55601c;
+      --ev-sports-bg: #fbf0db;
+      --ev-sports: #8a4f00;
+      --ev-event-bg: #eef1f0;
+      --ev-event: #374151;
+    }
+    .event-list__filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .event-list__pill {
+      padding: 5px 13px;
+      border: 1px solid #d5dcd9;
+      border-radius: 999px;
+      background: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+    }
+    .event-list__pill:hover { background: #f3f6f5; }
+    .event-list__pill[aria-pressed='true'] { border-color: #0f766e; background: #0f766e; color: #fff; }
+    .event-list__pill:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+    .event-list__count { margin-left: auto; font-size: 0.85rem; color: #4b5563; }
+    .event-list__rows { border-top: 2px solid #111827; list-style: none; margin: 0; padding: 0; }
+    .event-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid #e2e7e5;
+    }
+    .event-row__date {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 58px;
+      padding: 6px 0 5px;
+      border: 1px solid #dfe5e2;
+      border-top: 3px solid var(--ev-color, #0f766e);
+      border-radius: 6px;
+      background: #f8faf9;
+      line-height: 1.1;
+    }
+    .event-row__month,
+    .event-row__weekday {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .event-row__month { color: #0f766e; }
+    .event-row__weekday { color: #4b5563; }
+    .event-row__day {
+      margin: 2px 0;
+      font-family: var(--font-card);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #111827;
+    }
+    .event-row__body { flex: 1; min-width: 0; }
+    .event-row__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; }
+    .event-row__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--ev-bg);
+      color: var(--ev-color);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .event-row__time { font-size: 0.875rem; color: #4b5563; }
+    .event-row__title {
+      margin: 4px 0 2px;
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #111827;
+      overflow-wrap: anywhere;
+    }
+    .event-row__where { margin: 0; font-size: 0.875rem; color: #4b5563; }
+    .event-row__host { margin: 2px 0 0; font-size: 0.82rem; color: #57534e; }
+    .event-row__actions { flex: none; display: flex; flex-direction: column; gap: 8px; width: 8.75rem; }
+    .event-row__button {
+      display: block;
+      width: 100%;
+      padding: 7px 12px;
+      border: 1px solid #c9d2ce;
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      color: #111827;
+      cursor: pointer;
+    }
+    .event-row__button:hover { background: #f3f6f5; }
+    .event-row__button--primary { border-color: #0f766e; background: #0f766e; color: #fff; }
+    .event-row__button--primary:hover { background: #115e59; }
+    .event-row__calendar { position: relative; }
+    .event-row__menu {
+      position: absolute;
+      right: 0;
+      z-index: 20;
+      min-width: 13rem;
+      margin-top: 4px;
+      padding: 4px;
+      border: 1px solid #d5dcd9;
+      border-radius: 6px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    }
+    .event-row__menu button {
+      display: block;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 0.875rem;
+      text-align: left;
+      color: #111827;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+    .event-row__menu button:hover { background: #f3f6f5; }
+    .event-row[data-category='concert'] { --ev-bg: var(--ev-concert-bg); --ev-color: var(--ev-concert); }
+    .event-row[data-category='civic'] { --ev-bg: var(--ev-civic-bg); --ev-color: var(--ev-civic); }
+    .event-row[data-category='community'] { --ev-bg: var(--ev-community-bg); --ev-color: var(--ev-community); }
+    .event-row[data-category='festival'] { --ev-bg: var(--ev-festival-bg); --ev-color: var(--ev-festival); }
+    .event-row[data-category='sports'] { --ev-bg: var(--ev-sports-bg); --ev-color: var(--ev-sports); }
+    .event-row[data-category='event'] { --ev-bg: var(--ev-event-bg); --ev-color: var(--ev-event); }
+    @media (max-width: 560px) {
+      .event-row { flex-wrap: wrap; gap: 12px 14px; }
+      .event-row__body { flex-basis: calc(100% - 58px - 14px); }
+      .event-row__actions { flex-direction: row; width: auto; margin-left: calc(58px + 14px); flex: 1 1 100%; }
+      .event-row__actions > * { flex: 1; }
+      .event-row__menu { left: 0; right: auto; }
+    }
+    body.phone-preview .event-row { flex-wrap: wrap; gap: 12px 14px; }
+    body.phone-preview .event-row__body { flex-basis: calc(100% - 58px - 14px); }
+    body.phone-preview .event-row__actions { flex-direction: row; width: auto; margin-left: calc(58px + 14px); flex: 1 1 100%; }
+    body.phone-preview .event-row__actions > * { flex: 1; }
+    body.phone-preview .event-row__menu { left: 0; right: auto; }
 
     /* Hide scrollbar on horizontal strips while preserving scroll */
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -48,11 +459,11 @@
 
     /* Phone preview framing on wide desktop screens */
     body.phone-preview {
-      background: #e7e3da;
+      background: #e7e5e4;
     }
     .app-viewport {
       min-height: calc(100vh - 40px);
-      background: var(--civic-bg);
+      background: var(--page);
       transition: max-width 0.25s ease, box-shadow 0.25s ease, border-radius 0.25s ease;
     }
     body.phone-preview .app-viewport {
@@ -71,7 +482,11 @@
     }
     body.phone-preview #app-header {
       position: relative;
+      top: 0 !important;
       flex-shrink: 0;
+    }
+    body.phone-preview .phone-hide {
+      display: none !important;
     }
     body.phone-preview #view-root {
       flex: 1;
@@ -390,150 +805,166 @@
 </head>
 <body>
 
-  <!-- Slim Prototype Reviewer Bar (Desktop / Phone switcher + UX Changelog) -->
-  <div id="reviewer-bar" class="sticky top-0 z-50 bg-[#1c1917] text-[#f5f4ef] border-b border-[#292524] px-3 sm:px-5 h-10 flex items-center justify-between gap-3 text-xs">
+  <!-- Slim Prototype Reviewer Bar (Viewport + Auth State switcher + UX Changelog) -->
+  <div id="reviewer-bar" class="sticky top-0 z-50 bg-[#1c1917] text-[#fafaf9] border-b border-[#292524] px-3 sm:px-5 h-10 flex items-center justify-between gap-2 text-xs">
     <div class="flex items-center gap-2 min-w-0">
-      <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-[#0f766e] text-white font-bold text-[11px] shrink-0">N</span>
-      <span class="font-semibold truncate">Navigator UX v2</span>
-      <span class="hidden sm:inline text-[#a8a29e]">· Feed + Reels + Your Town + Maps</span>
+      <span class="inline-grid place-items-center w-5 h-5 rounded-full bg-white border-[1.5px] border-[#0d9488] text-[#0f766e] font-mono-civic font-extrabold text-[9px] shrink-0">C1</span>
+      <span class="font-semibold truncate">CommunityOne Navigator</span>
+      <span class="hidden lg:inline text-[#a8a29e]">· Official Brand Kit + Feed &amp; Reels</span>
     </div>
 
-    <div class="hidden md:flex items-center bg-[#292524] p-0.5 rounded-full border border-[#3f3a36]" role="group" aria-label="Viewport preview">
-      <button id="btn-vp-desktop" type="button" onclick="setViewport('desktop')" class="px-3 py-1 rounded-full font-semibold transition bg-[#0f766e] text-white">Desktop</button>
-      <button id="btn-vp-phone" type="button" onclick="setViewport('phone')" class="px-3 py-1 rounded-full font-semibold transition text-[#d6d3d1] hover:text-white">Phone (390px)</button>
+    <div class="flex items-center gap-2">
+      <div class="hidden md:flex items-center bg-[#292524] p-0.5 rounded-full border border-[#3f3a36]" role="group" aria-label="Viewport preview">
+        <button id="btn-vp-desktop" type="button" onclick="setViewport('desktop')" class="px-3 py-1 rounded-full font-semibold transition bg-[#0f766e] text-white">Desktop</button>
+        <button id="btn-vp-phone" type="button" onclick="setViewport('phone')" class="px-3 py-1 rounded-full font-semibold transition text-[#d6d3d1] hover:text-white">Phone (390px)</button>
+      </div>
+
+      <div class="hidden sm:flex items-center bg-[#292524] p-0.5 rounded-full border border-[#3f3a36]" role="group" aria-label="Preview account state">
+        <button id="btn-auth-guest" type="button" onclick="setPreviewAuthState(false)" class="px-2.5 py-1 rounded-full font-semibold transition text-[#d6d3d1] hover:text-white">Sign in / Register</button>
+        <button id="btn-auth-signedin" type="button" onclick="setPreviewAuthState(true)" class="px-2.5 py-1 rounded-full font-semibold transition bg-[#0f766e] text-white">Profile Badge</button>
+      </div>
     </div>
 
     <button type="button" onclick="openUxModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#292524] hover:bg-[#3f3a36] text-[#5eead4] font-semibold border border-[#3f3a36] transition shrink-0">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-      <span>UX Upgrades</span>
+      <span>UX Notes</span>
     </button>
   </div>
 
   <!-- Main Interactive App Viewport -->
   <div id="app-viewport" class="app-viewport">
 
-    <!-- Unified Sticky Top Header -->
-    <header id="app-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#e5e1d8]">
+    <!-- Unified Sticky Top Header (Official Brand Kit: white, 1px solid #e7e5e4, 1280px max-width, 5px 20px padding) -->
+    <header id="app-header" class="sticky top-10 z-30 bg-white border-b border-[#e7e5e4]">
       <!-- Desktop Header Row -->
-      <div class="desktop-only max-w-[1220px] mx-auto px-4 h-16 items-center justify-between gap-3">
-        <div class="flex items-center gap-4 min-w-0">
-          <button type="button" onclick="setView('feed')" class="font-editorial font-bold text-[18px] text-[#1c1917] tracking-tight whitespace-nowrap flex items-center gap-2 hover:text-[#0f766e] transition">
-            <span class="w-7 h-7 rounded-lg bg-[#0f766e] text-white flex items-center justify-center text-sm font-sans font-extrabold">C1</span>
-            <span>CommunityOne <span class="text-[#0f766e]">Navigator</span></span>
+      <div class="desktop-only max-w-[1280px] mx-auto px-5 py-[5px] min-h-[62px] items-center justify-between gap-4">
+        <div class="flex items-center gap-5 min-w-0">
+          <!-- Exact Brand Kit Logo Lockup -->
+          <button type="button" onclick="setView('feed')" aria-label="CommunityOne Navigator Home" style="display:flex;align-items:center;gap:10px;color:#1c1917;background:transparent;border:0;padding:0;cursor:pointer;flex-shrink:0">
+            <div aria-hidden="true" style="width:34px;height:34px;border-radius:50%;border:2px solid #0d9488;background:#ffffff;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:13px;color:#0f766e;flex-shrink:0">C1</div>
+            <div style="text-align:left">
+              <div style="font-family:'Playfair Display',Georgia,serif;font-size:18px;font-weight:700;line-height:1.05;letter-spacing:-0.02em;color:#1c1917">CommunityOne</div>
+              <div style="font-family:'Source Sans 3',system-ui,sans-serif;font-size:12px;font-weight:600;letter-spacing:0.02em;color:#57534e">Navigator</div>
+            </div>
           </button>
 
-          <!-- Primary Desktop Navigation (Replaces desktop bottom bar anti-pattern) -->
-          <nav aria-label="Primary navigation" class="flex items-center gap-0.5" id="desktop-nav"></nav>
+          <!-- Primary Desktop Navigation (15px, weight 600, active #0f766e + 3px #0d9488 underline) -->
+          <nav aria-label="Primary navigation" class="flex items-center gap-1" id="desktop-nav"></nav>
         </div>
 
-        <!-- Unified Smart Search with Type Selector -->
-        <div class="flex-1 min-w-[270px] max-w-[440px] relative">
-          <form onsubmit="handleSearchSubmit(event)" class="flex items-center bg-[#f4f3ef] border border-[#e2ded5] focus-within:border-[#0f766e] focus-within:bg-white rounded-full h-10 overflow-hidden transition">
-            <label for="desktop-search-type" class="sr-only">Search type</label>
-            <select id="desktop-search-type" onchange="handleSearchScopeChange(this.value)" class="h-full bg-[#e9e6de] hover:bg-[#e1ddd3] text-[#1c1917] text-xs font-bold pl-2.5 pr-1.5 border-r border-[#d6d1c7] outline-none cursor-pointer shrink-0">
-              <option value="All">All</option>
-              <option value="Officials">Officials</option>
-              <option value="Meetings">Meetings</option>
-              <option value="Events">Events</option>
-              <option value="Decisions">Decisions</option>
-              <option value="Towns">Towns</option>
-              <option value="Topics">Topics</option>
-              <option value="Nonprofits">Nonprofits</option>
-            </select>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#78716c" stroke-width="2" class="shrink-0 ml-2 mr-1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-            <label for="desktop-search" class="sr-only">Search meetings, decisions, officials, events, towns, topics, or nonprofits</label>
-            <input id="desktop-search" type="text" autocomplete="off" oninput="handleSearchInput(this.value)" onfocus="showSearchHints(true)" placeholder="Search meetings, officials, events..." class="w-full min-w-0 bg-transparent border-0 outline-none text-sm text-[#1c1917] placeholder:text-[#78716c] pr-1" />
-            <button id="desktop-search-clear" type="button" onclick="clearSearch()" aria-label="Clear search" class="hidden text-xs font-bold text-[#78716c] hover:text-[#1c1917] px-2.5 shrink-0">✕</button>
-          </form>
-          <!-- Instant Search-by-Type & Quick Hints Popover -->
-          <div id="search-hints-popover" class="hidden absolute left-0 right-0 top-12 bg-white border border-[#e5e1d8] rounded-xl shadow-xl p-3.5 z-40 space-y-3">
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[#78716c] mb-1.5">Search by type</div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="handleSearchScopeChange('Officials')" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] transition">Officials</button>
-                <button type="button" onclick="handleSearchScopeChange('Meetings')" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] transition">Meetings</button>
-                <button type="button" onclick="handleSearchScopeChange('Events')" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] transition">Events</button>
-                <button type="button" onclick="handleSearchScopeChange('Decisions')" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] transition">Decisions</button>
-                <button type="button" onclick="handleSearchScopeChange('Towns')" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] transition">Towns</button>
-                <button type="button" onclick="handleSearchScopeChange('Topics')" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] transition">Topics</button>
-                <button type="button" onclick="handleSearchScopeChange('Nonprofits')" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] transition">Nonprofits</button>
-              </div>
+        <!-- Unified Smart Search-by-Type Pill (Matches reference screenshot) -->
+        <div class="flex-1 min-w-[260px] max-w-[430px] relative">
+          <form onsubmit="handleSearchSubmit(event)" id="desktop-search-form" class="c1-search-pill">
+            <div class="c1-search-select-wrap">
+              <label for="desktop-search-type" class="sr-only">Search type</label>
+              <select id="desktop-search-type" onchange="handleSearchScopeChange(this.value)" class="c1-search-select">
+                <option value="All">All</option>
+                <option value="Officials">Officials</option>
+                <option value="Meetings">Meetings</option>
+                <option value="Events">Events</option>
+                <option value="Decisions">Decisions</option>
+                <option value="Towns">Towns</option>
+                <option value="Topics">Topics</option>
+                <option value="Nonprofits">Nonprofits</option>
+              </select>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1c1917" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </div>
-            <div class="pt-2 border-t border-[#efedea]">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[#78716c] mb-1.5">Trending searches</div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="applyQuickSearch('Data centers','All')" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#f4f3ef] hover:bg-[#e7e5e4] text-[#44403c] transition">Data centers</button>
-                <button type="button" onclick="applyQuickSearch('Flock','All')" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#f4f3ef] hover:bg-[#e7e5e4] text-[#44403c] transition">Flock cameras</button>
-                <button type="button" onclick="applyQuickSearch('Hearing','Events')" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#f4f3ef] hover:bg-[#e7e5e4] text-[#44403c] transition">Public hearings</button>
-                <button type="button" onclick="applyQuickSearch('Lowe','Officials')" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#f4f3ef] hover:bg-[#e7e5e4] text-[#44403c] transition">Mayor Lowe</button>
-                <button type="button" onclick="applyQuickSearch('Water','Nonprofits')" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#f4f3ef] hover:bg-[#e7e5e4] text-[#44403c] transition">Water nonprofits</button>
+            <label for="desktop-search" class="sr-only">Search meetings, decisions, officials, events, towns, topics, or nonprofits</label>
+            <input id="desktop-search" type="text" autocomplete="off" oninput="handleSearchInput(this.value)" onfocus="showSearchHints(true)" placeholder="Search meetings, officials, events..." class="w-full min-w-0 bg-transparent border-0 outline-none text-[14px] text-[#0f172a] placeholder:text-[#78716c] pl-3 pr-1" />
+            <button id="desktop-search-clear" type="button" onclick="clearSearch()" aria-label="Clear search" class="hidden text-xs font-bold text-[#78716c] hover:text-[#1c1917] px-1.5 shrink-0 cursor-pointer bg-transparent border-0">✕</button>
+            <button type="submit" aria-label="Run search" class="h-full px-3 flex items-center justify-center text-[#44403c] hover:text-[#0f766e] bg-transparent border-0 cursor-pointer shrink-0">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            </button>
+          </form>
+
+          <!-- Search-by-Type & Suggested Searches Popover (Exact layout matching reference screenshot) -->
+          <div id="search-hints-popover" class="hidden absolute left-0 right-0 top-[48px] bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.13)] p-4 z-40 space-y-3.5">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#57534e]">Search by type</span>
+                <button type="button" onclick="handleSearchScopeChange('All')" class="text-[13px] font-bold text-[#0f766e] hover:text-[#115e59] hover:underline bg-transparent border-0 cursor-pointer">All</button>
+              </div>
+              <div id="search-popover-types" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="pt-3 border-t border-[#e7e5e4]">
+              <div class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#57534e] mb-2.5">Suggested searches</div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="applyQuickSearch('Data centers','All')" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] transition cursor-pointer border-0">Data centers</button>
+                <button type="button" onclick="applyQuickSearch('Flock','All')" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] transition cursor-pointer border-0">Flock cameras</button>
+                <button type="button" onclick="applyQuickSearch('Hearing','Events')" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] transition cursor-pointer border-0">Public hearings</button>
+                <button type="button" onclick="applyQuickSearch('Lowe','Officials')" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] transition cursor-pointer border-0">Mayor Lowe</button>
+                <button type="button" onclick="applyQuickSearch('Water','Nonprofits')" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[#1c1917] transition cursor-pointer border-0">Water nonprofits</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Active Town Pill + Saved & Alerts Hub -->
+        <!-- Right Utility Cluster: Town + Saved/Alerts Hub + Login/Register or Profile Badge -->
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="openTownPicker()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#d6d3d1] hover:border-[#0f766e] bg-[#faf9f6] text-xs font-bold text-[#1c1917] whitespace-nowrap transition" title="Change your town">
+          <button type="button" onclick="openTownPicker()" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-[#fafaf9] text-xs font-bold text-[#1c1917] whitespace-nowrap transition cursor-pointer" title="Change your town">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
             <span id="header-town-label">Phenix City, AL</span>
-            <span class="text-[#78716c]">▾</span>
+            <span class="text-[#57534e]">▾</span>
           </button>
+
           <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved decisions and alerts" title="Saved & Alerts Hub"
-            class="relative w-9 h-9 rounded-full border border-[#d6d3d1] hover:border-[#0f766e] bg-[#faf9f6] flex items-center justify-center text-[#1c1917] hover:text-[#0f766e] transition">
+            class="relative w-9 h-9 rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-[#fafaf9] flex items-center justify-center text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
-            <span id="desktop-hub-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0f766e] text-white text-[10px] font-mono-civic font-bold flex items-center justify-center">0</span>
+            <span id="desktop-hub-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#b91c1c] text-white text-[10px] font-mono-civic font-bold flex items-center justify-center">0</span>
           </button>
+
+          <!-- Dynamic Login/Register OR Brand-Ringed Profile Badge -->
+          <div id="desktop-auth-slot" class="relative flex items-center gap-2"></div>
         </div>
       </div>
 
-      <!-- Mobile Header Row -->
-      <div class="mobile-only px-3 py-2.5 flex-col gap-2">
-        <div class="flex items-center justify-between gap-2 w-full">
-          <button type="button" onclick="setView('feed')" class="font-editorial font-bold text-[17px] text-[#1c1917] flex items-center gap-1.5 truncate">
-            <span class="w-6 h-6 rounded-md bg-[#0f766e] text-white flex items-center justify-center text-[11px] font-sans font-extrabold shrink-0">C1</span>
-            <span class="truncate">Navigator</span>
+      <!-- Mobile Header Row (Brand Kit: C1 ring alone on phone top bar) -->
+      <div class="mobile-only px-3 py-2 flex-col gap-2">
+        <div class="flex items-center justify-between gap-1.5 w-full">
+          <button type="button" onclick="setView('feed')" aria-label="CommunityOne Navigator Home" style="display:flex;align-items:center;gap:8px;background:transparent;border:0;padding:0;cursor:pointer;flex-shrink:0">
+            <div aria-hidden="true" style="width:34px;height:34px;border-radius:50%;border:2px solid #0d9488;background:#ffffff;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:13px;color:#0f766e;flex-shrink:0">C1</div>
           </button>
+
+          <button type="button" onclick="openTownPicker()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[12px] font-bold text-[#0f766e] max-w-[132px] min-w-0">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="shrink-0"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span id="mobile-town-label" class="truncate">Phenix City</span>
+          </button>
+
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="openTownPicker()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[12px] font-bold text-[#0f766e] max-w-[138px]">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="shrink-0"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-              <span id="mobile-town-label" class="truncate">Phenix City</span>
-            </button>
-            <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved and alerts" class="relative w-8 h-8 rounded-full bg-[#f4f3ef] border border-[#e5e1d8] flex items-center justify-center text-[#44403c]">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
-              <span id="mobile-hub-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#0f766e] text-white text-[9px] font-mono-civic font-bold flex items-center justify-center">0</span>
-            </button>
-            <button type="button" onclick="toggleMobileSearch()" aria-label="Toggle search" class="w-8 h-8 rounded-full bg-[#f4f3ef] border border-[#e5e1d8] flex items-center justify-center text-[#44403c]">
+            <button type="button" onclick="toggleMobileSearch()" aria-label="Toggle search" class="w-8 h-8 rounded-full bg-[#f5f5f4] border border-[#e7e5e4] flex items-center justify-center text-[#44403c]">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
             </button>
+            <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved and alerts" class="relative w-8 h-8 rounded-full bg-[#f5f5f4] border border-[#e7e5e4] flex items-center justify-center text-[#44403c]">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+              <span id="mobile-hub-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#b91c1c] text-white text-[9px] font-mono-civic font-bold flex items-center justify-center">0</span>
+            </button>
+            <!-- Mobile Sign-in OR #0d9488-Ringed Profile Badge -->
+            <div id="mobile-auth-slot" class="relative flex items-center"></div>
           </div>
         </div>
+
         <!-- Collapsible Mobile Search Input with Type Selector + Quick Chips -->
         <div id="mobile-search-bar" class="hidden w-full space-y-2">
-          <form onsubmit="handleSearchSubmit(event)" class="flex items-center bg-[#f4f3ef] border border-[#d6d3d1] focus-within:border-[#0f766e] focus-within:bg-white rounded-xl h-9 overflow-hidden">
-            <label for="mobile-search-type" class="sr-only">Search type</label>
-            <select id="mobile-search-type" onchange="handleSearchScopeChange(this.value)" class="h-full bg-[#e9e6de] text-[#1c1917] text-[11px] font-bold pl-2.5 pr-1.5 border-r border-[#d6d1c7] outline-none shrink-0">
-              <option value="All">All</option>
-              <option value="Officials">Officials</option>
-              <option value="Meetings">Meetings</option>
-              <option value="Events">Events</option>
-              <option value="Decisions">Decisions</option>
-              <option value="Towns">Towns</option>
-              <option value="Topics">Topics</option>
-              <option value="Nonprofits">Nonprofits</option>
-            </select>
-            <input id="mobile-search" type="search" oninput="handleSearchInput(this.value)" placeholder="Search meetings, officials, events..." class="w-full bg-transparent border-0 outline-none text-sm text-[#1c1917] px-2.5" />
-            <button id="mobile-search-clear" type="button" onclick="clearSearch()" class="hidden text-xs font-bold text-[#78716c] px-2">✕</button>
+          <form onsubmit="handleSearchSubmit(event)" class="c1-search-pill !h-10">
+            <div class="c1-search-select-wrap">
+              <label for="mobile-search-type" class="sr-only">Search type</label>
+              <select id="mobile-search-type" onchange="handleSearchScopeChange(this.value)" class="c1-search-select !text-xs !pl-3 !pr-6">
+                <option value="All">All</option>
+                <option value="Officials">Officials</option>
+                <option value="Meetings">Meetings</option>
+                <option value="Events">Events</option>
+                <option value="Decisions">Decisions</option>
+                <option value="Towns">Towns</option>
+                <option value="Topics">Topics</option>
+                <option value="Nonprofits">Nonprofits</option>
+              </select>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1c1917" stroke-width="2.4" class="pointer-events-none absolute right-1.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+            <input id="mobile-search" type="text" oninput="handleSearchInput(this.value)" placeholder="Search meetings, officials, events..." class="w-full min-w-0 bg-transparent border-0 outline-none text-sm text-[#0f172a] pl-2.5 pr-1" />
+            <button id="mobile-search-clear" type="button" onclick="clearSearch()" class="hidden text-xs font-bold text-[#78716c] px-1.5">✕</button>
+            <button type="submit" aria-label="Search" class="px-2.5 text-[#44403c]"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
           </form>
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            <button type="button" onclick="handleSearchScopeChange('Officials')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4]">Officials</button>
-            <button type="button" onclick="handleSearchScopeChange('Meetings')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4]">Meetings</button>
-            <button type="button" onclick="handleSearchScopeChange('Events')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4]">Events</button>
-            <button type="button" onclick="handleSearchScopeChange('Decisions')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4]">Decisions</button>
-            <button type="button" onclick="handleSearchScopeChange('Towns')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4]">Towns</button>
-            <button type="button" onclick="handleSearchScopeChange('Topics')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4]">Topics</button>
-            <button type="button" onclick="handleSearchScopeChange('Nonprofits')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4]">Nonprofits</button>
-          </div>
+          <div id="mobile-search-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
         </div>
       </div>
     </header>
@@ -542,7 +973,7 @@
     <div id="view-root"></div>
 
     <!-- Mobile Sticky Bottom Tab Navigation (Mobile / Phone Preview Only) -->
-    <nav id="mobile-bottom-nav" aria-label="Main mobile navigation" class="mobile-only fixed left-0 right-0 bottom-0 z-40 bg-white/95 backdrop-blur border-t border-[#e5e1d8] h-14 px-2 items-center justify-around shadow-[0_-2px_10px_rgba(0,0,0,0.04)]"></nav>
+    <nav id="mobile-bottom-nav" aria-label="Main mobile navigation" class="mobile-only fixed left-0 right-0 bottom-0 z-40 bg-white border-t border-[#e7e5e4] h-14 px-2 items-center justify-around shadow-[0_-2px_10px_rgba(0,0,0,0.04)]"></nav>
 
     <!-- Toast Notification (Never collides with bottom nav) -->
     <div id="toast-el" role="status" aria-live="polite" class="toast-pill hidden items-center gap-2.5 bg-[#1c1917] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-xl border border-[#3f3a36] max-w-[92%]">
@@ -663,10 +1094,74 @@
           <div class="font-bold text-[#1c1917]">7. Multi-Town Broadsheet With Real Council Docket</div>
           <p class="text-[#57534e] mt-1">Replaced grey placeholder bars in "Your Town" with clickable council actions, upcoming meeting reminders, and a live town switcher synced with Maps and Feed.</p>
         </div>
-        <div class="p-3.5 rounded-xl bg-[#faf9f6] border border-[#e5e1d8]">
+        <div class="p-3.5 rounded-xl bg-[#fafaf9] border border-[#e7e5e4]">
           <div class="font-bold text-[#1c1917]">8. Data-Driven Choropleth Maps Explorer</div>
           <p class="text-[#57534e] mt-1">Upgraded the flat grey 51-state tile grid into an active layer choropleth (Meetings, Data centers, Flock cameras) with activity legend and direct drill-through to town broadsheets and filtered feeds.</p>
         </div>
+        <div class="p-3.5 rounded-xl bg-[#f0fdfa] border border-[#ccfbf1]">
+          <div class="font-bold text-[#0f766e]">9. Official Brand Kit + Login/Register &amp; Profile Badge</div>
+          <p class="text-[#44403c] mt-1">Applied the official CommunityOne Navigator logo lockup, Google Fonts stack, exact color tokens, Search-by-Type focus ring &amp; popover, Brand Kit topic illustrations with CC0 credit, calendar-row Events, nonprofit footer with EIN, and Sign In / Register + #0d9488-ringed Profile Badge.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Sign In / Register (Official Brand Kit styling) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeAuthModal()">
+    <div class="w-full max-w-[440px] bg-white rounded-2xl shadow-2xl border border-[#e7e5e4] overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 pt-5 pb-4 border-b border-[#e7e5e4] flex items-center justify-between gap-3 bg-[#fafaf9]">
+        <div style="display:flex;align-items:center;gap:10px;color:#1c1917">
+          <div aria-hidden="true" style="width:34px;height:34px;border-radius:50%;border:2px solid #0d9488;background:#ffffff;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:13px;color:#0f766e;flex-shrink:0">C1</div>
+          <div>
+            <div style="font-family:'Playfair Display',Georgia,serif;font-size:18px;font-weight:700;line-height:1.05;letter-spacing:-0.02em;color:#1c1917">CommunityOne</div>
+            <div style="font-family:'Source Sans 3',system-ui,sans-serif;font-size:12px;font-weight:600;letter-spacing:0.02em;color:#57534e">Navigator</div>
+          </div>
+        </div>
+        <button type="button" onclick="closeAuthModal()" aria-label="Close sign in dialog" class="w-8 h-8 rounded-full hover:bg-[#e7e5e4] flex items-center justify-center text-[#57534e] font-bold bg-transparent border-0 cursor-pointer">✕</button>
+      </div>
+      <!-- Auth Tabs -->
+      <div class="px-6 pt-2 border-b border-[#e7e5e4] flex gap-6 bg-white">
+        <button id="auth-tab-login" type="button" onclick="setAuthTab('login')" class="pb-2.5 text-[15px] font-semibold border-b-[3px] border-[#0d9488] text-[#0f766e] bg-transparent cursor-pointer">Sign in</button>
+        <button id="auth-tab-register" type="button" onclick="setAuthTab('register')" class="pb-2.5 text-[15px] font-semibold border-b-[3px] border-transparent text-[#57534e] hover:text-[#1c1917] bg-transparent cursor-pointer">Create account</button>
+      </div>
+      <div id="auth-modal-body" class="p-6 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Our Mission & Impact (Exact Official Brand Kit Copy) -->
+  <div id="mission-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeMissionModal()">
+    <div class="w-full max-w-[760px] bg-[#fafaf9] rounded-2xl shadow-2xl border border-[#e7e5e4] overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 bg-white border-b border-[#e7e5e4] flex items-center justify-between">
+        <div style="display:flex;align-items:center;gap:10px;color:#1c1917">
+          <div aria-hidden="true" style="width:30px;height:30px;border-radius:50%;border:2px solid #0d9488;background:#ffffff;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:11px;color:#0f766e;flex-shrink:0">C1</div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#57534e]">About CommunityOne Navigator</span>
+        </div>
+        <button type="button" onclick="closeMissionModal()" aria-label="Close mission dialog" class="w-8 h-8 rounded-full hover:bg-[#f5f5f4] flex items-center justify-center text-[#57534e] font-bold bg-transparent border-0 cursor-pointer">✕</button>
+      </div>
+      <div class="p-6 sm:p-8 overflow-y-auto space-y-6">
+        <!-- Our Impact (centred, Playfair Display 800, teal pill button) -->
+        <div class="text-center max-w-xl mx-auto space-y-3">
+          <h2 class="font-editorial font-extrabold text-3xl sm:text-4xl text-[#1c1917]">Our Impact</h2>
+          <p class="text-[15px] sm:text-base text-[#44403c] leading-relaxed">One platform connecting residents, leaders, and funders to what's really happening on the ground.</p>
+          <div class="pt-1">
+            <button type="button" onclick="showToast('CommunityOne Strategic Plan PDF opened')" class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-bold transition cursor-pointer border-0">View Our Strategic Plan</button>
+          </div>
+        </div>
+
+        <!-- Our Mission Card (white, 1px #e7e5e4, radius 18px, max-width 720px) -->
+        <div class="max-w-[720px] mx-auto bg-white border border-[#e7e5e4] rounded-[18px] p-6 sm:p-8 space-y-4">
+          <div class="space-y-1">
+            <h3 class="font-editorial font-bold text-2xl text-[#1c1917]">Our Mission</h3>
+            <p class="text-sm font-bold text-[#0f766e]">CommunityOne: One Map for Every Community</p>
+          </div>
+          <p class="text-[15px] text-[#0f172a] leading-relaxed">Every person deserves to find the help they need and have a voice in the decisions that shape their lives. But public resources are scattered, gaps go unseen, and communities are left navigating alone.</p>
+          <p class="text-[15px] text-[#0f172a] leading-relaxed">CommunityOne changes that. One platform connects residents, leaders, and funders to what's really happening on the ground — so every community can be seen.</p>
+          <div class="pt-2">
+            <button type="button" onclick="closeMissionModal()" class="c1-btn-signin">Start Exploring →</button>
+          </div>
+        </div>
+
+        <p class="text-center text-xs text-[#57534e] max-w-xl mx-auto">For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.</p>
       </div>
     </div>
   </div>
@@ -1322,14 +1817,36 @@
     { name: 'Councilmember A. Farokhi', role: 'District 2', body: 'Atlanta City Council', place: 'Atlanta, GA', townId: 'atlanta', votes: 'Co-sponsored BeltLine missing-middle duplex overlay (12–3)', topic: 'Housing & Zoning', postId: 'atlanta-housing' }
   ];
 
+  const TOPIC_PHOTOS = {
+    'Data centers': 'https://media.githubusercontent.com/media/getcommunityone/open-navigator/main/web_app/public/story-photos/data-centers-400.webp',
+    'Flock cameras': 'https://media.githubusercontent.com/media/getcommunityone/open-navigator/main/web_app/public/story-photos/street-cameras-400.webp',
+    'Street lights': 'https://media.githubusercontent.com/media/getcommunityone/open-navigator/main/web_app/public/story-photos/streets-and-traffic-400.webp',
+    'Housing & Zoning': 'https://media.githubusercontent.com/media/getcommunityone/open-navigator/main/web_app/public/story-photos/housing-400.webp',
+    'Water & Utilities': 'https://media.githubusercontent.com/media/getcommunityone/open-navigator/main/web_app/public/story-photos/water-and-sewer-400.webp',
+    'default': 'https://media.githubusercontent.com/media/getcommunityone/open-navigator/main/web_app/public/story-photos/public-meeting-400.webp'
+  };
+
+  function getTopicPhoto(topic) {
+    return TOPIC_PHOTOS[topic] || TOPIC_PHOTOS.default;
+  }
+
+  const DEMO_USER = {
+    name: 'Jordan Rivera',
+    shortName: 'Jordan R.',
+    initials: 'JR',
+    email: 'jordan.rivera@communityone.org',
+    role: 'Resident Member',
+    joined: 'Joined 2026'
+  };
+
   const EVENTS = [
-    { id: 'evt-phenix-council', townId: 'phenix', title: 'Phenix City Council Regular Session & Public Comment', body: 'Phenix City Council', place: 'Phenix City, AL', dateLabel: 'Tue, Jan 5 · 6:00 PM CST', venue: 'Council Chambers, 1111 Broad St', kind: 'Council Meeting', publicComment: true, topic: 'Street lights', agenda: 'LED installation rollout schedule & US-80 water main contractor bids.' },
-    { id: 'evt-goochland-hearing', townId: 'goochland', title: 'Public Hearing: Data Center Zoning & Route 288 Noise Rules', body: 'Goochland Board of Supervisors', place: 'Goochland County, VA', dateLabel: 'Thu, Jan 7 · 7:00 PM EST', venue: 'County Admin Bldg, 1800 Sandy Hook Rd', kind: 'Public Hearing', publicComment: true, topic: 'Data centers', agenda: 'Final vote on Planning Commission 3–2 data center overlay recommendation and acoustic setbacks.' },
-    { id: 'evt-cochise-supervisors', townId: 'cochise', title: 'SpaceX Colossus 3 Rezoning — Board of Supervisors Hearing', body: 'Cochise County Supervisors', place: 'Cochise County, AZ', dateLabel: 'Wed, Jan 13 · 4:00 PM MST', venue: 'Bisbee Hearing Room & Livestream', kind: 'Zoning Hearing', publicComment: true, topic: 'Data centers', agenda: 'Final county rezoning vote following 7–2 commission approval; water mitigation conditions on docket.' },
-    { id: 'evt-greer-council', townId: 'greer', title: 'Greer City Council Workshop: Flock Camera Audit Policy', body: 'Greer City Council', place: 'Greer, SC', dateLabel: 'Tue, Jan 12 · 6:30 PM EST', venue: 'Greer City Hall, 301 E Poinsett St', kind: 'Work Session', publicComment: true, topic: 'Flock cameras', agenda: 'Draft retention policy and quarterly usage reporting after 4–3 vote keeping LPR cameras.' },
-    { id: 'evt-atlanta-council', townId: 'atlanta', title: 'Atlanta City Council — Surveillance Oversight Implementation', body: 'Atlanta City Council', place: 'Atlanta, GA', dateLabel: 'Mon, Jan 4 · 1:00 PM EST', venue: 'City Hall Council Chambers', kind: 'Council Meeting', publicComment: true, topic: 'Flock cameras', agenda: 'First agency inventory review under new 15–0 surveillance technology ordinance.' },
-    { id: 'evt-atlanta-townhall', townId: 'atlanta', title: 'BeltLine Missing-Middle Housing Community Town Hall', body: 'Atlanta Dept. of City Planning', place: 'Atlanta, GA', dateLabel: 'Sat, Jan 16 · 10:30 AM EST', venue: 'West End Library Auditorium', kind: 'Town Hall', publicComment: true, topic: 'Housing & Zoning', agenda: 'Walkthrough of new duplex/cottage permits and anti-displacement tax relief enrollment.' },
-    { id: 'evt-cochise-water', townId: 'cochise', title: 'San Pedro Basin Groundwater & Well Owners Forum', body: 'Cochise Water Advisory Committee', place: 'Cochise County, AZ', dateLabel: 'Thu, Jan 21 · 5:30 PM MST', venue: 'Sierra Vista Community Center', kind: 'Community Forum', publicComment: true, topic: 'Water & Utilities', agenda: 'Public Q&A on aquifer draw modeling and reviving the tabled 5–4 disclosure rule.' }
+    { id: 'evt-atlanta-council', townId: 'atlanta', month: 'Jan', day: '04', weekday: 'Mon', isoDate: '2027-01-04', timeLabel: '1:00 PM EST', category: 'civic', categoryLabel: 'Civic', title: 'Atlanta City Council — Surveillance Oversight Implementation', body: 'Atlanta City Council', place: 'Atlanta, GA', dateLabel: 'Mon, Jan 4 · 1:00 PM EST', venue: 'City Hall Council Chambers', kind: 'Council Meeting', publicComment: true, topic: 'Flock cameras', agenda: 'First agency inventory review under new 15–0 surveillance technology ordinance.' },
+    { id: 'evt-phenix-council', townId: 'phenix', month: 'Jan', day: '05', weekday: 'Tue', isoDate: '2027-01-05', timeLabel: '6:00 PM CST', category: 'civic', categoryLabel: 'Civic', title: 'Phenix City Council Regular Session & Public Comment', body: 'Phenix City Council', place: 'Phenix City, AL', dateLabel: 'Tue, Jan 5 · 6:00 PM CST', venue: 'Council Chambers, 1111 Broad St', kind: 'Council Meeting', publicComment: true, topic: 'Street lights', agenda: 'LED installation rollout schedule & US-80 water main contractor bids.' },
+    { id: 'evt-goochland-hearing', townId: 'goochland', month: 'Jan', day: '07', weekday: 'Thu', isoDate: '2027-01-07', timeLabel: '7:00 PM EST', category: 'civic', categoryLabel: 'Civic', title: 'Public Hearing: Data Center Zoning & Route 288 Noise Rules', body: 'Goochland Board of Supervisors', place: 'Goochland County, VA', dateLabel: 'Thu, Jan 7 · 7:00 PM EST', venue: 'County Admin Bldg, 1800 Sandy Hook Rd', kind: 'Public Hearing', publicComment: true, topic: 'Data centers', agenda: 'Final vote on Planning Commission 3–2 data center overlay recommendation and acoustic setbacks.' },
+    { id: 'evt-greer-council', townId: 'greer', month: 'Jan', day: '12', weekday: 'Tue', isoDate: '2027-01-12', timeLabel: '6:30 PM EST', category: 'civic', categoryLabel: 'Civic', title: 'Greer City Council Workshop: Flock Camera Audit Policy', body: 'Greer City Council', place: 'Greer, SC', dateLabel: 'Tue, Jan 12 · 6:30 PM EST', venue: 'Greer City Hall, 301 E Poinsett St', kind: 'Work Session', publicComment: true, topic: 'Flock cameras', agenda: 'Draft retention policy and quarterly usage reporting after 4–3 vote keeping LPR cameras.' },
+    { id: 'evt-cochise-supervisors', townId: 'cochise', month: 'Jan', day: '13', weekday: 'Wed', isoDate: '2027-01-13', timeLabel: '4:00 PM MST', category: 'civic', categoryLabel: 'Civic', title: 'SpaceX Colossus 3 Rezoning — Board of Supervisors Hearing', body: 'Cochise County Supervisors', place: 'Cochise County, AZ', dateLabel: 'Wed, Jan 13 · 4:00 PM MST', venue: 'Bisbee Hearing Room & Livestream', kind: 'Zoning Hearing', publicComment: true, topic: 'Data centers', agenda: 'Final county rezoning vote following 7–2 commission approval; water mitigation conditions on docket.' },
+    { id: 'evt-atlanta-townhall', townId: 'atlanta', month: 'Jan', day: '16', weekday: 'Sat', isoDate: '2027-01-16', timeLabel: '10:30 AM EST', category: 'community', categoryLabel: 'Community', title: 'BeltLine Missing-Middle Housing Community Town Hall', body: 'Atlanta Dept. of City Planning', place: 'Atlanta, GA', dateLabel: 'Sat, Jan 16 · 10:30 AM EST', venue: 'West End Library Auditorium', kind: 'Town Hall', publicComment: true, topic: 'Housing & Zoning', agenda: 'Walkthrough of new duplex/cottage permits and anti-displacement tax relief enrollment.' },
+    { id: 'evt-cochise-water', townId: 'cochise', month: 'Jan', day: '21', weekday: 'Thu', isoDate: '2027-01-21', timeLabel: '5:30 PM MST', category: 'community', categoryLabel: 'Community', title: 'San Pedro Basin Groundwater & Well Owners Forum', body: 'Cochise Water Advisory Committee', place: 'Cochise County, AZ', dateLabel: 'Thu, Jan 21 · 5:30 PM MST', venue: 'Sierra Vista Community Center', kind: 'Community Forum', publicComment: true, topic: 'Water & Utilities', agenda: 'Public Q&A on aquifer draw modeling and reviving the tabled 5–4 disclosure rule.' }
   ];
 
   const NONPROFITS = [
@@ -1343,13 +1860,13 @@
 
   const SEARCH_PLACEHOLDERS = {
     All: 'Search meetings, officials, events, towns...',
-    Officials: 'Search officials by name, body, or vote...',
-    Meetings: 'Search recorded meetings, clips, transcripts...',
-    Events: 'Search upcoming hearings, town halls, dates...',
-    Decisions: 'Search votes, approvals, split decisions...',
-    Towns: 'Search towns, counties, ZIP codes...',
-    Topics: 'Search civic topics (data centers, Flock, housing)...',
-    Nonprofits: 'Search 1.8M nonprofits by name, cause, or EIN...'
+    Officials: 'Search officials',
+    Meetings: 'Search meetings',
+    Events: 'Search events',
+    Decisions: 'Search decisions',
+    Towns: 'Search towns',
+    Topics: 'Search topics',
+    Nonprofits: 'Search nonprofits'
   };
 
   const US_GRID = 'AK,0,0 ME,11,0 WI,6,1 VT,10,1 NH,11,1 WA,1,2 ID,2,2 MT,3,2 ND,4,2 MN,5,2 IL,6,2 MI,7,2 NY,9,2 MA,10,2 OR,1,3 NV,2,3 WY,3,3 SD,4,3 IA,5,3 IN,6,3 OH,7,3 PA,8,3 NJ,9,3 CT,10,3 RI,11,3 CA,1,4 UT,2,4 CO,3,4 NE,4,4 MO,5,4 KY,6,4 WV,7,4 VA,8,4 MD,9,4 DE,10,4 AZ,2,5 NM,3,5 KS,4,5 AR,5,5 TN,6,5 NC,7,5 SC,8,5 DC,9,5 OK,4,6 LA,5,6 MS,6,6 AL,7,6 GA,8,6 HI,0,7 TX,4,7 FL,9,7';
@@ -1362,21 +1879,21 @@
     AZ: { Meetings: 274, 'Data centers': 47, 'Flock cameras': 41, featuredTown: 'cochise', topTopic: 'Data centers' },
     SC: { Meetings: 196, 'Data centers': 14, 'Flock cameras': 38, featuredTown: 'greer', topTopic: 'Flock cameras' },
     GA: { Meetings: 382, 'Data centers': 61, 'Flock cameras': 74, featuredTown: 'atlanta', topTopic: 'Flock cameras' },
-    TX: { Meetings: 612, 'Data centers': 76, 'Flock cameras': 92, topTopic: 'Data centers' },
-    CA: { Meetings: 740, 'Data centers': 54, 'Flock cameras': 115, topTopic: 'Flock cameras' },
-    OH: { Meetings: 310, 'Data centers': 48, 'Flock cameras': 39, topTopic: 'Data centers' },
-    NC: { Meetings: 295, 'Data centers': 28, 'Flock cameras': 44, topTopic: 'Zoning' },
-    FL: { Meetings: 488, 'Data centers': 22, 'Flock cameras': 81, topTopic: 'Flock cameras' },
-    NY: { Meetings: 430, 'Data centers': 19, 'Flock cameras': 31, topTopic: 'Street lights' },
-    IL: { Meetings: 356, 'Data centers': 34, 'Flock cameras': 64, topTopic: 'Flock cameras' },
-    PA: { Meetings: 324, 'Data centers': 27, 'Flock cameras': 33, topTopic: 'Data centers' },
-    WA: { Meetings: 245, 'Data centers': 31, 'Flock cameras': 26, topTopic: 'Data centers' },
-    OR: { Meetings: 184, 'Data centers': 29, 'Flock cameras': 14, topTopic: 'Data centers' },
-    CO: { Meetings: 215, 'Data centers': 18, 'Flock cameras': 48, topTopic: 'Flock cameras' },
-    TN: { Meetings: 230, 'Data centers': 21, 'Flock cameras': 37, topTopic: 'Data centers' },
-    MI: { Meetings: 260, 'Data centers': 15, 'Flock cameras': 42, topTopic: 'Flock cameras' },
-    IN: { Meetings: 198, 'Data centers': 24, 'Flock cameras': 35, topTopic: 'Data centers' },
-    MA: { Meetings: 270, 'Data centers': 11, 'Flock cameras': 29, topTopic: 'Zoning' }
+    TX: { Meetings: 612, 'Data centers': 76, 'Flock cameras': 92, featuredTown: null, topTopic: 'Data centers' },
+    CA: { Meetings: 740, 'Data centers': 54, 'Flock cameras': 115, featuredTown: null, topTopic: 'Flock cameras' },
+    OH: { Meetings: 310, 'Data centers': 48, 'Flock cameras': 39, featuredTown: null, topTopic: 'Data centers' },
+    NC: { Meetings: 295, 'Data centers': 28, 'Flock cameras': 44, featuredTown: null, topTopic: 'Zoning' },
+    FL: { Meetings: 488, 'Data centers': 22, 'Flock cameras': 81, featuredTown: null, topTopic: 'Flock cameras' },
+    NY: { Meetings: 430, 'Data centers': 19, 'Flock cameras': 31, featuredTown: null, topTopic: 'Street lights' },
+    IL: { Meetings: 356, 'Data centers': 34, 'Flock cameras': 64, featuredTown: null, topTopic: 'Flock cameras' },
+    PA: { Meetings: 324, 'Data centers': 27, 'Flock cameras': 33, featuredTown: null, topTopic: 'Data centers' },
+    WA: { Meetings: 245, 'Data centers': 31, 'Flock cameras': 26, featuredTown: null, topTopic: 'Data centers' },
+    OR: { Meetings: 184, 'Data centers': 29, 'Flock cameras': 14, featuredTown: null, topTopic: 'Data centers' },
+    CO: { Meetings: 215, 'Data centers': 18, 'Flock cameras': 48, featuredTown: null, topTopic: 'Flock cameras' },
+    TN: { Meetings: 230, 'Data centers': 21, 'Flock cameras': 37, featuredTown: null, topTopic: 'Data centers' },
+    MI: { Meetings: 260, 'Data centers': 15, 'Flock cameras': 42, featuredTown: null, topTopic: 'Flock cameras' },
+    IN: { Meetings: 198, 'Data centers': 24, 'Flock cameras': 35, featuredTown: null, topTopic: 'Data centers' },
+    MA: { Meetings: 270, 'Data centers': 11, 'Flock cameras': 29, featuredTown: null, topTopic: 'Zoning' }
   };
 
   function getStateMetric(code, layer) {
@@ -1394,6 +1911,9 @@
   const state = {
     view: 'feed',            // 'feed' | 'reels' | 'town' | 'maps'
     viewport: 'desktop',     // 'desktop' | 'phone'
+    user: null,              // null (signed out) | { name, shortName, initials, email, role, joined }
+    authTab: 'login',        // 'login' | 'register'
+    profileMenuOpen: false,
     townId: 'phenix',
     followedTopics: { 'Data centers': true, 'Flock cameras': false, 'Street lights': false, 'Housing & Zoning': false, 'Water & Utilities': false },
     followedTowns: { phenix: true },
@@ -1402,7 +1922,9 @@
     reminders: { phenix: true },
     feedFilter: 'For you',   // 'For you' | "What's New" | 'Contested' | 'Raised Eyebrows' | 'Saved'
     searchQuery: '',
-    searchScope: 'All',      // 'All' | 'Meetings' | 'Decisions' | 'Officials' | 'Towns' | 'Topics' | 'Nonprofits'
+    searchScope: 'All',      // 'All' | 'Officials' | 'Meetings' | 'Events' | 'Decisions' | 'Towns' | 'Topics' | 'Nonprofits'
+    eventCategoryFilter: 'all', // 'all' | 'civic' | 'community'
+    openCalendarMenuId: null,
     playingPostId: '',
     playTick: 0,
     muted: false,
@@ -1578,6 +2100,25 @@
     renderAll();
   }
 
+  const SEARCH_TYPE_OPTIONS = ['Officials', 'Meetings', 'Events', 'Decisions', 'Towns', 'Topics', 'Nonprofits'];
+
+  function renderSearchTypeChips() {
+    const popTypes = document.getElementById('search-popover-types');
+    if (popTypes) {
+      popTypes.innerHTML = SEARCH_TYPE_OPTIONS.map(tp => {
+        const active = state.searchScope === tp;
+        return `<button type="button" onclick="handleSearchScopeChange('${tp}')" class="text-[13px] font-bold px-3.5 py-1.5 rounded-full border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border-[#99f6e4]'}">${tp}</button>`;
+      }).join('');
+    }
+    const mobChips = document.getElementById('mobile-search-chips');
+    if (mobChips) {
+      mobChips.innerHTML = ['All', ...SEARCH_TYPE_OPTIONS].map(tp => {
+        const active = state.searchScope === tp;
+        return `<button type="button" onclick="handleSearchScopeChange('${tp}')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border transition ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4]'}">${tp}</button>`;
+      }).join('');
+    }
+  }
+
   function syncSearchInputs() {
     const d = document.getElementById('desktop-search');
     const m = document.getElementById('mobile-search');
@@ -1599,21 +2140,37 @@
     const mc = document.getElementById('mobile-search-clear');
     if (dc) dc.classList.toggle('hidden', !activeSearch);
     if (mc) mc.classList.toggle('hidden', !activeSearch);
+    renderSearchTypeChips();
   }
 
   function showSearchHints(show) {
     const pop = document.getElementById('search-hints-popover');
+    const form = document.getElementById('desktop-search-form');
     if (!pop) return;
-    if (show && !state.searchQuery) pop.classList.remove('hidden');
-    else pop.classList.add('hidden');
+    if (show && !state.searchQuery) {
+      renderSearchTypeChips();
+      pop.classList.remove('hidden');
+      if (form) form.classList.add('is-focused');
+    } else {
+      pop.classList.add('hidden');
+      if (form) form.classList.remove('is-focused');
+    }
   }
 
   document.addEventListener('click', (e) => {
     const pop = document.getElementById('search-hints-popover');
-    const inp = document.getElementById('desktop-search');
-    const sel = document.getElementById('desktop-search-type');
-    if (pop && !pop.contains(e.target) && e.target !== inp && e.target !== sel) {
+    const form = document.getElementById('desktop-search-form');
+    if (pop && form && !pop.contains(e.target) && !form.contains(e.target)) {
       pop.classList.add('hidden');
+      form.classList.remove('is-focused');
+    }
+    if (state.profileMenuOpen && !e.target.closest('#desktop-auth-slot') && !e.target.closest('#mobile-auth-slot')) {
+      state.profileMenuOpen = false;
+      renderAuthControls();
+    }
+    if (state.openCalendarMenuId && !e.target.closest('.event-row__calendar')) {
+      state.openCalendarMenuId = null;
+      renderAll();
     }
   });
 
@@ -1661,6 +2218,7 @@
     state.mobileSearchOpen = !state.mobileSearchOpen;
     const bar = document.getElementById('mobile-search-bar');
     bar.classList.toggle('hidden', !state.mobileSearchOpen);
+    renderSearchTypeChips();
     if (state.mobileSearchOpen) {
       setTimeout(() => document.getElementById('mobile-search')?.focus(), 50);
     }
@@ -1693,6 +2251,279 @@
   }
 
   /* =========================
+     AUTH (LOGIN / REGISTER) & PROFILE BADGE
+  ========================= */
+  function setPreviewAuthState(signedIn) {
+    state.user = signedIn ? { ...DEMO_USER } : null;
+    state.profileMenuOpen = false;
+    showToast(signedIn ? `Signed in as ${DEMO_USER.name} (${DEMO_USER.initials})` : 'Signed out · showing Login / Register');
+    renderAll();
+  }
+
+  function toggleProfileMenu(e) {
+    if (e) e.stopPropagation();
+    state.profileMenuOpen = !state.profileMenuOpen;
+    renderAuthControls();
+  }
+
+  function openAuthModal(tab = 'login') {
+    state.authTab = tab;
+    state.profileMenuOpen = false;
+    document.getElementById('auth-modal').classList.remove('hidden');
+    renderAuthModal();
+  }
+
+  function closeAuthModal() {
+    document.getElementById('auth-modal').classList.add('hidden');
+  }
+
+  function setAuthTab(tab) {
+    state.authTab = tab;
+    renderAuthModal();
+  }
+
+  function signInDemoUser() {
+    state.user = { ...DEMO_USER };
+    state.profileMenuOpen = false;
+    closeAuthModal();
+    showToast(`Welcome back, ${state.user.name}`);
+    renderAll();
+  }
+
+  function signOutUser() {
+    state.user = null;
+    state.profileMenuOpen = false;
+    showToast('Signed out of CommunityOne Navigator');
+    renderAll();
+  }
+
+  function handleAuthSubmit(e) {
+    e.preventDefault();
+    if (state.authTab === 'register') {
+      const nameInput = document.getElementById('auth-reg-name')?.value.trim() || 'Alex Morgan';
+      const emailInput = document.getElementById('auth-reg-email')?.value.trim() || 'alex.morgan@example.org';
+      const townSel = document.getElementById('auth-reg-town')?.value;
+      const parts = nameInput.split(/\s+/).filter(Boolean);
+      const initials = ((parts[0]?.[0] || 'A') + (parts[1]?.[0] || parts[0]?.[1] || 'M')).toUpperCase();
+      const shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+      state.user = { name: nameInput, shortName, initials, email: emailInput, role: 'Resident Member', joined: 'Joined today' };
+      if (townSel && TOWNS[townSel]) {
+        state.townId = townSel;
+        state.followedTowns[townSel] = true;
+      }
+      closeAuthModal();
+      showToast(`Account created · Welcome, ${state.user.name}`);
+      renderAll();
+    } else {
+      const emailInput = document.getElementById('auth-login-email')?.value.trim() || DEMO_USER.email;
+      const prefix = emailInput.split('@')[0].replace(/[._-]+/g, ' ').trim();
+      const words = prefix.split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1));
+      const fullName = words.length >= 2 ? words.slice(0, 2).join(' ') : DEMO_USER.name;
+      const parts = fullName.split(/\s+/);
+      const initials = ((parts[0]?.[0] || 'J') + (parts[1]?.[0] || 'R')).toUpperCase();
+      const shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+      state.user = { name: fullName, shortName, initials, email: emailInput, role: 'Resident Member', joined: 'Member since 2026' };
+      closeAuthModal();
+      showToast(`Signed in as ${state.user.name}`);
+      renderAll();
+    }
+  }
+
+  function renderAuthModal() {
+    const lTab = document.getElementById('auth-tab-login');
+    const rTab = document.getElementById('auth-tab-register');
+    if (lTab && rTab) {
+      lTab.className = `pb-2.5 text-[15px] font-semibold border-b-[3px] transition bg-transparent cursor-pointer ${state.authTab === 'login' ? 'border-[#0d9488] text-[#0f766e]' : 'border-transparent text-[#57534e] hover:text-[#1c1917]'}`;
+      rTab.className = `pb-2.5 text-[15px] font-semibold border-b-[3px] transition bg-transparent cursor-pointer ${state.authTab === 'register' ? 'border-[#0d9488] text-[#0f766e]' : 'border-transparent text-[#57534e] hover:text-[#1c1917]'}`;
+    }
+    const body = document.getElementById('auth-modal-body');
+    if (!body) return;
+
+    if (state.authTab === 'login') {
+      body.innerHTML = `
+        <div class="space-y-1">
+          <h2 class="font-editorial font-bold text-2xl text-[#1c1917]">Sign in to Navigator</h2>
+          <p class="text-sm text-[#57534e]">Sync your town, saved council votes, and meeting reminders across devices.</p>
+        </div>
+
+        <button type="button" onclick="signInDemoUser()" class="w-full p-3 rounded-[10px] bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#0d9488]/40 flex items-center gap-3 text-left transition cursor-pointer">
+          <span style="width:36px;height:36px;border-radius:50%;border:2px solid #0d9488;background:#ffffff;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:#0f766e;flex-shrink:0">JR</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold text-[#1c1917]">Continue as Jordan Rivera (Demo)</div>
+            <div class="text-xs text-[#0f766e]">1-click preview of signed-in Profile Badge</div>
+          </div>
+          <span class="text-[#0f766e] font-bold text-sm">→</span>
+        </button>
+
+        <div class="relative flex items-center py-1">
+          <div class="flex-1 border-t border-[#e7e5e4]"></div>
+          <span class="px-3 text-xs font-semibold text-[#78716c]">or sign in with email</span>
+          <div class="flex-1 border-t border-[#e7e5e4]"></div>
+        </div>
+
+        <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+          <div>
+            <label for="auth-login-email" class="block text-xs font-bold text-[#44403c] mb-1">Email address</label>
+            <input id="auth-login-email" type="email" required value="jordan.rivera@communityone.org" class="w-full h-10 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="auth-login-pass" class="text-xs font-bold text-[#44403c]">Password</label>
+              <button type="button" onclick="showToast('Password reset link sent')" class="text-xs font-semibold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Forgot password?</button>
+            </div>
+            <input id="auth-login-pass" type="password" required value="••••••••••••" class="w-full h-10 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
+          </div>
+          <button type="submit" class="c1-btn-signin w-full">Sign in</button>
+        </form>
+
+        <button type="button" onclick="signInDemoUser()" class="c1-btn-outline w-full">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.24-.92 2.29-1.97 2.99v2.48h3.18c1.86-1.71 2.7-4.23 2.7-7.22 0-.42-.04-.84-.1-1.23z"/><path fill="#34A853" d="M12.17 22c2.66 0 4.89-.88 6.52-2.39l-3.18-2.48c-.88.59-2.01.95-3.34.95-2.57 0-4.74-1.73-5.52-4.07H3.37v2.56A9.99 9.99 0 0012.17 22z"/><path fill="#FBBC05" d="M6.65 14.01a5.98 5.98 0 010-3.82V7.63H3.37a9.99 9.99 0 000 8.94l3.28-2.56z"/><path fill="#EA4335" d="M12.17 6.12c1.45 0 2.74.5 3.76 1.47l2.82-2.82C17.05 3.19 14.82 2.2 12.17 2.2a9.99 9.99 0 00-8.8 5.43l3.28 2.56c.78-2.34 2.95-4.07 5.52-4.07z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <p class="text-xs text-center text-[#57534e]">New to CommunityOne Navigator? <button type="button" onclick="setAuthTab('register')" class="font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Create a free account</button></p>`;
+    } else {
+      body.innerHTML = `
+        <div class="space-y-1">
+          <h2 class="font-editorial font-bold text-2xl text-[#1c1917]">Create your free account</h2>
+          <p class="text-sm text-[#57534e]">Follow local councils, save decisions, and get split-vote alerts — always free from our 501(c)(3) nonprofit.</p>
+        </div>
+
+        <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+          <div>
+            <label for="auth-reg-name" class="block text-xs font-bold text-[#44403c] mb-1">Full name</label>
+            <input id="auth-reg-name" type="text" required placeholder="e.g. Jordan Rivera" class="w-full h-10 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
+          </div>
+          <div>
+            <label for="auth-reg-email" class="block text-xs font-bold text-[#44403c] mb-1">Email address</label>
+            <input id="auth-reg-email" type="email" required placeholder="you@example.org" class="w-full h-10 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
+          </div>
+          <div>
+            <label for="auth-reg-town" class="block text-xs font-bold text-[#44403c] mb-1">Your town</label>
+            <select id="auth-reg-town" class="w-full h-10 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] outline-none text-sm text-[#0f172a] bg-white">
+              ${Object.values(TOWNS).map(t => `<option value="${t.id}" ${t.id === state.townId ? 'selected' : ''}>${t.name}, ${t.state} (${t.zip})</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label for="auth-reg-pass" class="block text-xs font-bold text-[#44403c] mb-1">Password</label>
+            <input id="auth-reg-pass" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full h-10 px-3 rounded-[10px] border border-[#d6d3d1] focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 outline-none text-sm text-[#0f172a]" />
+          </div>
+          <button type="submit" class="c1-btn-primary w-full">Create free account</button>
+        </form>
+
+        <p class="text-[11px] text-[#57534e] leading-relaxed">CommunityOne is a 501(c)(3) nonprofit (EIN 42-2467803). We never sell resident data.</p>
+        <p class="text-xs text-center text-[#57534e]">Already have an account? <button type="button" onclick="setAuthTab('login')" class="font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Sign in</button></p>`;
+    }
+  }
+
+  function renderProfileMenuHtml() {
+    if (!state.user || !state.profileMenuOpen) return '';
+    const town = TOWNS[state.townId];
+    const savedCount = Object.values(state.savedPosts).filter(Boolean).length;
+    const topicCount = Object.values(state.followedTopics).filter(Boolean).length;
+    const remCount = Object.values(state.reminders).filter(Boolean).length;
+    return `
+      <div class="absolute right-0 top-12 w-72 bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.14)] overflow-hidden z-50 text-left">
+        <div class="p-4 bg-[#fafaf9] border-b border-[#e7e5e4] flex items-center gap-3">
+          <div style="width:40px;height:40px;border-radius:50%;border:2px solid #0d9488;background:#f0fdfa;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:13px;color:#0f766e;flex-shrink:0">${state.user.initials}</div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm text-[#1c1917] truncate">${state.user.name}</div>
+            <div class="text-xs text-[#57534e] truncate">${state.user.email}</div>
+            <div class="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-[#0f766e]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span>
+              <span>${town.name}, ${town.state} · ${state.user.role}</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 divide-x divide-[#e7e5e4] border-b border-[#e7e5e4] text-center py-2.5 bg-white">
+          <button type="button" onclick="state.profileMenuOpen=false;openAlertsModal('saved')" class="hover:bg-[#fafaf9] py-0.5 bg-transparent border-0 cursor-pointer">
+            <div class="font-mono-civic font-bold text-sm text-[#1c1917]">${savedCount}</div>
+            <div class="text-[10px] font-semibold text-[#57534e]">Saved</div>
+          </button>
+          <button type="button" onclick="state.profileMenuOpen=false;state.onboardingDismissed=false;setView('feed')" class="hover:bg-[#fafaf9] py-0.5 bg-transparent border-0 cursor-pointer">
+            <div class="font-mono-civic font-bold text-sm text-[#1c1917]">${topicCount}</div>
+            <div class="text-[10px] font-semibold text-[#57534e]">Topics</div>
+          </button>
+          <button type="button" onclick="state.profileMenuOpen=false;openAlertsModal('alerts')" class="hover:bg-[#fafaf9] py-0.5 bg-transparent border-0 cursor-pointer">
+            <div class="font-mono-civic font-bold text-sm text-[#1c1917]">${remCount}</div>
+            <div class="text-[10px] font-semibold text-[#57534e]">Alerts</div>
+          </button>
+        </div>
+        <div class="p-1.5 space-y-0.5 text-sm">
+          <button type="button" onclick="state.profileMenuOpen=false;openAlertsModal('saved')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
+            <span>Saved Decisions &amp; Alerts</span><span class="text-xs text-[#0f766e] font-bold">→</span>
+          </button>
+          <button type="button" onclick="state.profileMenuOpen=false;openTownPicker()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
+            <span>Change my town</span><span class="text-xs text-[#57534e]">${town.state}</span>
+          </button>
+          <button type="button" onclick="state.profileMenuOpen=false;openAuthModal('register')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] bg-transparent border-0 cursor-pointer">Register another account</button>
+          <div class="my-1 border-t border-[#e7e5e4]"></div>
+          <button type="button" onclick="signOutUser()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#fef2f2] font-bold text-[#b91c1c] bg-transparent border-0 cursor-pointer">Sign out</button>
+        </div>
+      </div>`;
+  }
+
+  function renderAuthControls() {
+    const dSlot = document.getElementById('desktop-auth-slot');
+    const mSlot = document.getElementById('mobile-auth-slot');
+    const gBtn = document.getElementById('btn-auth-guest');
+    const sBtn = document.getElementById('btn-auth-signedin');
+
+    if (gBtn && sBtn) {
+      if (state.user) {
+        sBtn.className = 'px-2.5 py-1 rounded-full font-semibold transition bg-[#0f766e] text-white';
+        gBtn.className = 'px-2.5 py-1 rounded-full font-semibold transition text-[#d6d3d1] hover:text-white';
+      } else {
+        gBtn.className = 'px-2.5 py-1 rounded-full font-semibold transition bg-[#0f766e] text-white';
+        sBtn.className = 'px-2.5 py-1 rounded-full font-semibold transition text-[#d6d3d1] hover:text-white';
+      }
+    }
+
+    if (dSlot) {
+      if (state.user) {
+        dSlot.innerHTML = `
+          <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-label="Account profile menu for ${state.user.name}"
+            class="inline-flex items-center gap-2 pl-1 pr-2.5 h-10 rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-white transition cursor-pointer">
+            <span style="width:32px;height:32px;border-radius:50%;border:2px solid #0d9488;background:#f0fdfa;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:#0f766e;flex-shrink:0">${state.user.initials}</span>
+            <span class="text-[13px] font-bold text-[#1c1917] max-w-[92px] truncate">${state.user.shortName}</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#57534e" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          ${renderProfileMenuHtml()}`;
+      } else {
+        dSlot.innerHTML = `
+          <button type="button" onclick="openAuthModal('register')" class="c1-btn-outline !min-h-[38px] !px-3 !text-[13px]">Register</button>
+          <button type="button" onclick="openAuthModal('login')" class="c1-btn-signin !min-h-[38px] !px-3.5 !text-[13px]">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
+            <span>Sign in</span>
+          </button>`;
+      }
+    }
+
+    if (mSlot) {
+      if (state.user) {
+        mSlot.innerHTML = `
+          <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-label="Account profile for ${state.user.name}"
+            style="width:34px;height:34px;border-radius:50%;border:2px solid #0d9488;background:#f0fdfa;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:11px;color:#0f766e;cursor:pointer;flex-shrink:0">
+            ${state.user.initials}
+          </button>
+          ${renderProfileMenuHtml()}`;
+      } else {
+        mSlot.innerHTML = `
+          <button type="button" onclick="openAuthModal('login')" class="inline-flex items-center gap-1 h-8 px-2.5 rounded-[10px] bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer whitespace-nowrap">
+            Sign in
+          </button>`;
+      }
+    }
+  }
+
+  function openMissionModal() {
+    document.getElementById('mission-modal')?.classList.remove('hidden');
+  }
+  function closeMissionModal() {
+    document.getElementById('mission-modal')?.classList.add('hidden');
+  }
+
+  /* =========================
      NAVIGATION RENDERING
   ========================= */
   const NAV_ITEMS = [
@@ -1715,16 +2546,18 @@
       b.classList.toggle('hidden', hubCount === 0);
     });
 
+    renderAuthControls();
+    renderSearchTypeChips();
+
     const dNav = document.getElementById('desktop-nav');
     dNav.innerHTML = NAV_ITEMS.map(item => {
       const active = state.view === item.id;
       const badge = item.badgeFn ? item.badgeFn() : '';
       return `
         <button type="button" onclick="setView('${item.id}')" aria-current="${active ? 'page' : 'false'}"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-bold transition ${active ? 'bg-[#f0fdfa] text-[#0f766e]' : 'text-[#57534e] hover:bg-[#f5f4ef] hover:text-[#1c1917]'}">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.icon}</svg>
+          class="c1-nav-link ${active ? 'is-active' : ''}">
           <span>${item.label}</span>
-          ${badge ? `<span class="text-[11px] font-mono-civic px-1.5 py-0.2 rounded-full ${active ? 'bg-[#0f766e] text-white' : 'bg-[#e7e5e4] text-[#44403c]'}">${badge}</span>` : ''}
+          ${badge ? `<span class="text-[11px] font-mono-civic px-1.5 py-0.2 rounded-full ${active ? 'bg-[#0f766e] text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${badge}</span>` : ''}
         </button>`;
     }).join('');
 
@@ -1734,8 +2567,8 @@
       const badge = item.badgeFn ? item.badgeFn() : '';
       return `
         <button type="button" onclick="setView('${item.id}')" aria-current="${active ? 'page' : 'false'}"
-          class="flex-1 flex flex-col items-center justify-center gap-0.5 h-full text-[11px] font-bold transition relative ${active ? 'text-[#0f766e]' : 'text-[#57534e]'}">
-          ${active ? '<span class="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-[#0f766e]"></span>' : ''}
+          class="flex-1 flex flex-col items-center justify-center gap-0.5 h-full text-[11px] font-bold transition relative bg-transparent border-0 cursor-pointer ${active ? 'text-[#0f766e]' : 'text-[#57534e]'}">
+          ${active ? '<span class="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-full bg-[#0d9488]"></span>' : ''}
           <span class="relative">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? '2.2' : '1.8'}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.icon}</svg>
             ${badge ? `<span class="absolute -top-1.5 -right-3 text-[9px] font-mono-civic font-bold px-1 rounded-full ${active ? 'bg-[#0f766e] text-white' : 'bg-[#1c1917] text-white'}">${badge}</span>` : ''}
@@ -1780,20 +2613,24 @@
   }
 
   function renderVoteBar(p) {
-    const total = p.yesVotes + p.noVotes || 1;
-    const yesPct = Math.round((p.yesVotes / total) * 100);
-    const chipStyles = p.outcomeTone === 'approved'
-      ? 'bg-[#dcfce7] text-[#166534] border-[#bbf7d0]'
+    const chipClass = p.outcomeTone === 'approved'
+      ? 'story-card__chip--approved'
       : p.outcomeTone === 'split'
-      ? 'bg-[#fef3c7] text-[#92400e] border-[#fde68a]'
-      : 'bg-[#fee2e2] text-[#991b1b] border-[#fecaca]';
+      ? 'story-card__chip--held'
+      : 'story-card__chip--denied';
+
+    const yesCount = Math.min(p.yesVotes, 9);
+    const noCount = Math.min(p.noVotes, 9);
+    const yesPipClass = p.outcomeTone === 'split' ? 'story-card__pip--held' : 'story-card__pip--approved';
+    let pipsHtml = '';
+    for (let i = 0; i < yesCount; i++) pipsHtml += `<span class="story-card__pip ${yesPipClass}"></span>`;
+    for (let i = 0; i < noCount; i++) pipsHtml += `<span class="story-card__pip story-card__pip--denied"></span>`;
 
     return `
-      <div class="flex flex-col items-end gap-1 shrink-0">
-        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap ${chipStyles}">${p.outcome}</span>
-        <div class="w-20 h-1.5 rounded-full bg-[#e7e5e4] overflow-hidden flex" title="${p.yesVotes} yes · ${p.noVotes} no">
-          <div style="width:${yesPct}%" class="${p.outcomeTone === 'rejected' ? 'bg-[#d97706]' : 'bg-[#0f766e]'} h-full"></div>
-          <div style="width:${100 - yesPct}%" class="bg-[#dc2626] h-full"></div>
+      <div class="flex flex-col items-end gap-1.5 shrink-0">
+        <span class="story-card__chip ${chipClass}">${p.outcome}</span>
+        <div class="story-card__pips" title="${p.yesVotes} yes · ${p.noVotes} no" aria-label="${p.yesVotes} yes, ${p.noVotes} no">
+          ${pipsHtml}
         </div>
       </div>`;
   }
@@ -1808,6 +2645,7 @@
       : '';
     const pct = getPostPct(p.id);
     const activeCaption = getCaptionForProgress(p.transcript, pct);
+    const photoUrl = getTopicPhoto(p.topic);
 
     return `
       <div class="feed-swipe-wrap" data-swipe-post="${p.id}">
@@ -1817,52 +2655,69 @@
           <span class="text-[11px] font-bold leading-tight">${isSaved ? 'Remove Save' : 'Save Decision'}</span>
         </div>
 
-      <article class="feed-swipe-card bg-white border border-[#e5e1d8] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(28,25,23,0.04)] hover:border-[#d6d1c7] transition"
+      <article class="feed-swipe-card bg-white border border-[#e7e5e4] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(28,25,23,0.04)] hover:border-[#d6d3d1] transition"
         onpointerdown="feedCardPointerDown(event,'${p.id}')" onpointermove="feedCardPointerMove(event)" onpointerup="feedCardPointerUp(event)" onpointercancel="feedCardPointerCancel(event)">
-        ${reasonText ? `<div class="px-4 sm:px-5 pt-3 pb-0 text-xs text-[#57534e] flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#0f766e]"></span><span>${reasonText}</span></div>` : ''}
+        ${reasonText ? `<div class="px-4 sm:px-5 pt-3 pb-0 text-xs text-[#57534e] flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span><span>${reasonText}</span></div>` : ''}
 
-        <!-- Card Header -->
-        <div class="px-4 sm:px-5 pt-3.5 pb-2.5 flex items-center gap-3">
-          <button type="button" onclick="setView('town',{townId:'${p.townId}'})" class="w-10 h-10 rounded-xl bg-[#f0fdfa] border border-[#ccfbf1] text-[#0f766e] font-extrabold text-sm flex items-center justify-center shrink-0 hover:bg-[#ccfbf1] transition" title="Open ${p.place} broadsheet">${p.initials}</button>
-          <div class="min-w-0 flex-1">
-            <button type="button" onclick="setView('town',{townId:'${p.townId}'})" class="font-bold text-[15px] text-[#1c1917] hover:text-[#0f766e] text-left truncate block max-w-full">${p.body}</button>
-            <div class="text-xs text-[#57534e] truncate">${p.place} · ${p.when}</div>
+        <!-- Brand Kit Kicker Row ("Public meeting" tag + subject) & Header -->
+        <div class="px-4 sm:px-5 pt-3.5 pb-2.5 flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="story-card__tag story-card__tag--meeting">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z"/></svg>
+                <span>Public meeting</span>
+              </span>
+              <span class="font-card-tag text-[11px] uppercase tracking-[0.08em] text-[#57534e]">${p.topic}</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="setView('town',{townId:'${p.townId}'})" class="w-8 h-8 rounded-full bg-[#f0fdfa] border border-[#0d9488]/40 text-[#0f766e] font-mono-civic font-bold text-xs flex items-center justify-center shrink-0 hover:bg-[#ccfbf1] transition cursor-pointer" title="Open ${p.place} broadsheet">${p.initials}</button>
+              <div class="min-w-0">
+                <button type="button" onclick="setView('town',{townId:'${p.townId}'})" class="font-bold text-[14.5px] text-[#1c1917] hover:text-[#0f766e] text-left truncate block max-w-full bg-transparent border-0 p-0 cursor-pointer">${p.body}</button>
+                <div class="text-xs text-[#57534e] truncate">${p.place} · ${p.when}</div>
+              </div>
+            </div>
           </div>
           ${renderVoteBar(p)}
         </div>
 
-        <!-- Headline & Summary -->
+        <!-- Headline (Merriweather 700 per Brand Kit) & Summary -->
         <div class="px-4 sm:px-5 pb-3.5">
-          <h2 class="font-editorial font-bold text-[19px] sm:text-[20px] leading-snug text-[#1c1917]">${p.headline}</h2>
+          <h2 class="font-card-title text-[18px] sm:text-[19px] leading-snug text-[#1c1917]">${p.headline}</h2>
           <p class="mt-1.5 text-[14.5px] leading-relaxed text-[#44403c]">${p.summary}</p>
 
           ${p.eyebrow && (state.feedFilter === 'Raised Eyebrows' || state.feedFilter === 'Contested') ? `
-            <div class="mt-2.5 px-3 py-2 rounded-xl bg-[#fffbeb] border border-[#fde68a] text-xs text-[#92400e] flex items-start gap-2">
+            <div class="mt-2.5 px-3 py-2 rounded-xl bg-[#fffbeb] border border-[#fde68a] text-xs text-[#451a03] flex items-start gap-2">
               <span class="font-bold shrink-0">Why it stood out:</span>
               <span>${p.eyebrow}</span>
             </div>` : ''}
 
           <div class="flex flex-wrap items-center gap-2 mt-3">
-            <button type="button" onclick="toggleTopic('${p.topic}')" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border transition ${isTopicFollowed ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
+            <button type="button" onclick="toggleTopic('${p.topic}')" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border transition cursor-pointer ${isTopicFollowed ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
               <span>${p.topic}</span>
               <span>${isTopicFollowed ? '✓' : '+'}</span>
             </button>
-            <span class="text-xs text-[#78716c]">Source: ${p.source}</span>
+            <span class="text-xs text-[#57534e]">Source: ${p.source}</span>
           </div>
         </div>
 
-        <!-- Interactive Civic Meeting Video Stage with Real Timeline Scrubbing & Chapters -->
-        <div class="relative aspect-video civic-video-bg overflow-hidden select-none">
+        <!-- Interactive Civic Meeting Video Stage with Official Brand Kit Topic Illustration & CC0 Credit -->
+        <div class="story-stage relative aspect-video bg-[#0a141e] overflow-hidden select-none">
+          <img class="story-stage__picture" src="${photoUrl}" alt="" loading="lazy" />
+          <div class="story-stage__scrim" aria-hidden="true"></div>
+
+          <!-- Mandatory Brand Kit AI Illustration Credit -->
+          <p class="story-stage__credit">AI illustration, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">CC0</a>, via Google Gemini</p>
+
           <!-- Top Broadcast Overlay + Mute & Speed Controls -->
           <div class="absolute top-2.5 left-3 right-3 flex items-center justify-between gap-2 z-20">
-            <span class="inline-flex items-center gap-1.5 bg-black/65 backdrop-blur-sm text-white text-[11px] font-mono-civic px-2.5 py-1 rounded-md border border-white/10 pointer-events-none">
-              <span class="w-2 h-2 rounded-full ${isPlaying ? 'bg-[#10b981]' : 'bg-[#a8a29e]'}"></span>
+            <span class="inline-flex items-center gap-1.5 bg-black/70 backdrop-blur-sm text-white text-[11px] font-mono-civic px-2.5 py-1 rounded-md border border-white/15 pointer-events-none">
+              <span class="w-2 h-2 rounded-full ${isPlaying ? 'bg-[#22c55e]' : 'bg-[#a8a29e]'}"></span>
               <span>${p.badge}</span>
             </span>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="event.stopPropagation();cyclePlaybackSpeed()" title="Change playback speed" class="px-2 py-0.5 rounded bg-black/65 hover:bg-black/85 border border-white/15 text-[11px] font-mono-civic font-bold text-[#5eead4] transition">${state.playbackSpeed}×</button>
-              <button type="button" onclick="event.stopPropagation();toggleGlobalMute()" aria-label="${state.muted ? 'Unmute' : 'Mute'}" title="${state.muted ? 'Unmute' : 'Mute'}" class="px-2 py-0.5 rounded bg-black/65 hover:bg-black/85 border border-white/15 text-[11px] font-bold text-white transition">${state.muted ? '🔇' : '🔊'}</button>
-              <div class="hidden sm:flex items-end gap-0.5 h-5 px-2 py-1 rounded bg-black/55 ${isPlaying && !state.muted ? '' : 'wave-paused'}" aria-hidden="true">
+              <button type="button" onclick="event.stopPropagation();cyclePlaybackSpeed()" title="Change playback speed" class="px-2 py-0.5 rounded bg-black/70 hover:bg-black/90 border border-white/15 text-[11px] font-mono-civic font-bold text-[#5eead4] transition cursor-pointer">${state.playbackSpeed}×</button>
+              <button type="button" onclick="event.stopPropagation();toggleGlobalMute()" aria-label="${state.muted ? 'Unmute' : 'Mute'}" title="${state.muted ? 'Unmute' : 'Mute'}" class="px-2 py-0.5 rounded bg-black/70 hover:bg-black/90 border border-white/15 text-[11px] font-bold text-white transition cursor-pointer">${state.muted ? '🔇' : '🔊'}</button>
+              <div class="hidden sm:flex items-end gap-0.5 h-5 px-2 py-1 rounded bg-black/60 ${isPlaying && !state.muted ? '' : 'wave-paused'}" aria-hidden="true">
                 <span class="wave-bar h-full" style="animation-delay:0s"></span>
                 <span class="wave-bar h-full" style="animation-delay:.18s"></span>
                 <span class="wave-bar h-full" style="animation-delay:.36s"></span>
@@ -1872,27 +2727,27 @@
 
           <!-- Center Play / Chamber Stage -->
           <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" aria-label="${isPlaying ? 'Pause' : 'Play'} meeting video for ${p.headline}"
-            class="absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-1.5 pb-12 cursor-pointer group bg-transparent border-0">
-            <span class="w-13 h-13 p-3.5 rounded-full bg-black/50 group-hover:bg-[#0f766e]/90 border-2 border-white/90 flex items-center justify-center transition transform group-hover:scale-105 shadow-lg">
+            class="absolute inset-0 z-10 w-full h-full flex flex-col items-center justify-center gap-1.5 pb-12 cursor-pointer group bg-transparent border-0">
+            <span class="w-13 h-13 p-3.5 rounded-full bg-black/55 group-hover:bg-[#0f766e]/95 border-2 border-white/90 flex items-center justify-center transition transform group-hover:scale-105 shadow-lg">
               ${isPlaying
                 ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
                 : '<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>'}
             </span>
-            <span class="text-[11px] font-semibold text-white/85 bg-black/45 px-2.5 py-0.5 rounded-full">
+            <span class="text-[11px] font-semibold text-white/95 bg-black/55 px-2.5 py-0.5 rounded-full">
               ${isPlaying ? `Playing ${state.playbackSpeed}× · ${activeCaption.speaker}` : `Play clip (${p.watchTime})`}
             </span>
           </button>
 
           <!-- Live Rolling Caption + Scrubbable Timeline + Clickable Chapters -->
           <div class="absolute left-3 right-3 bottom-2 z-20 space-y-1.5">
-            <div id="feed-caption-${p.id}" class="bg-black/78 backdrop-blur-sm text-[#f5f5f4] text-xs leading-snug px-2.5 py-1.5 rounded-lg border border-white/10 line-clamp-2 pointer-events-none">
+            <div id="feed-caption-${p.id}" class="bg-black/80 backdrop-blur-sm text-[#f5f5f4] text-xs leading-snug px-2.5 py-1.5 rounded-lg border border-white/15 line-clamp-2 pointer-events-none">
               <span class="font-mono-civic text-[#5eead4] mr-1">${activeCaption.t}</span>
               <span class="font-bold text-white">${activeCaption.speaker}:</span> ${activeCaption.text}
             </div>
             <!-- Interactive Scrub Bar -->
             <div class="relative h-4 flex items-center">
-              <div class="w-full h-1.5 bg-white/25 rounded-full overflow-hidden pointer-events-none">
-                <div id="feed-bar-${p.id}" class="h-full bg-[#14b8a6] rounded-full transition-all duration-150" style="width:${pct}%"></div>
+              <div class="w-full h-1.5 bg-white/30 rounded-full overflow-hidden pointer-events-none">
+                <div id="feed-bar-${p.id}" class="h-full bg-[#0d9488] rounded-full transition-all duration-150" style="width:${pct}%"></div>
               </div>
               <input type="range" min="0" max="100" value="${pct}" aria-label="Scrub meeting timeline"
                 oninput="scrubPostVideo('${p.id}',this.value)"
@@ -1902,7 +2757,7 @@
             <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
               ${p.chapters.map(ch => `
                 <button type="button" onclick="jumpPostChapter('${p.id}',${ch.pct},'${ch.label.replace(/'/g, "\\'")}','${ch.time}')"
-                  class="shrink-0 text-[10px] font-mono-civic px-2 py-0.5 rounded bg-black/65 hover:bg-[#0f766e] text-white/90 border border-white/15 transition">
+                  class="shrink-0 text-[10px] font-mono-civic px-2 py-0.5 rounded bg-black/70 hover:bg-[#0f766e] text-white/95 border border-white/15 transition cursor-pointer">
                   ${ch.time} ${ch.label}
                 </button>`).join('')}
             </div>
@@ -1910,17 +2765,17 @@
         </div>
 
         <!-- Card Action Bar -->
-        <div class="px-2.5 py-2 border-t border-[#efedea] flex items-center gap-1">
-          <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" class="flex-1 py-2 px-2 rounded-lg text-xs sm:text-[13px] font-bold ${isPlaying ? 'text-[#0f766e] bg-[#f0fdfa]' : 'text-[#44403c] hover:bg-[#f5f4ef]'} transition flex items-center justify-center gap-1.5">
+        <div class="px-2.5 py-2 border-t border-[#e7e5e4] flex items-center gap-1">
+          <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" class="flex-1 py-2 px-2 rounded-[10px] text-xs sm:text-[13px] font-bold border-0 cursor-pointer ${isPlaying ? 'text-[#0f766e] bg-[#f0fdfa]' : 'text-[#44403c] bg-transparent hover:bg-[#f5f5f4]'} transition flex items-center justify-center gap-1.5">
             <span>${isPlaying ? 'Pause' : 'Watch ' + p.watchTime}</span>
           </button>
-          <button type="button" onclick="openRecordModal('${p.id}','overview')" class="flex-1 py-2 px-2 rounded-lg text-xs sm:text-[13px] font-bold text-[#44403c] hover:bg-[#f5f4ef] transition flex items-center justify-center gap-1.5">
+          <button type="button" onclick="openRecordModal('${p.id}','overview')" class="flex-1 py-2 px-2 rounded-[10px] text-xs sm:text-[13px] font-bold text-[#44403c] bg-transparent border-0 hover:bg-[#f5f5f4] transition flex items-center justify-center gap-1.5 cursor-pointer">
             <span>Decision record</span>
           </button>
-          <button type="button" onclick="toggleSavePost('${p.id}')" aria-label="Save decision" class="py-2 px-2.5 rounded-lg text-xs sm:text-[13px] font-bold ${isSaved ? 'text-[#0f766e] bg-[#f0fdfa]' : 'text-[#57534e] hover:bg-[#f5f4ef]'} transition">
+          <button type="button" onclick="toggleSavePost('${p.id}')" aria-label="Save decision" class="py-2 px-2.5 rounded-[10px] text-xs sm:text-[13px] font-bold border-0 cursor-pointer ${isSaved ? 'text-[#0f766e] bg-[#f0fdfa]' : 'text-[#57534e] bg-transparent hover:bg-[#f5f5f4]'} transition">
             ${isSaved ? 'Saved ★' : 'Save'}
           </button>
-          <button type="button" onclick="showToast('Shareable decision link copied')" aria-label="Share" class="py-2 px-2.5 rounded-lg text-xs sm:text-[13px] font-bold text-[#57534e] hover:bg-[#f5f4ef] transition">
+          <button type="button" onclick="showToast('Shareable decision link copied')" aria-label="Share" class="py-2 px-2.5 rounded-[10px] text-xs sm:text-[13px] font-bold text-[#57534e] bg-transparent border-0 hover:bg-[#f5f5f4] transition cursor-pointer">
             Share
           </button>
         </div>
@@ -1984,13 +2839,13 @@
   function renderInlineMobileReelsShelf(startIdx = 0, count = 8, kicker = 'Reels · Swipe for key votes', heading = 'Watch 12 civic clips fast') {
     const slice = REELS.slice(startIdx, startIdx + count);
     return `
-      <section class="inline-mobile-modules hidden bg-white border border-[#e5e1d8] rounded-2xl p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
+      <section class="inline-mobile-modules hidden bg-white border border-[#e7e5e4] rounded-2xl p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
         <div class="flex items-center justify-between mb-3 gap-2">
           <div>
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">${kicker}</div>
             <div class="font-editorial font-bold text-lg text-[#1c1917] leading-tight">${heading}</div>
           </div>
-          <button type="button" onclick="setView('reels',{reelIndex:${startIdx}})" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0">See all (${REELS.length}) →</button>
+          <button type="button" onclick="setView('reels',{reelIndex:${startIdx}})" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer">See all (${REELS.length}) →</button>
         </div>
         <div onscroll="updateMobileShelfDots(this)" class="reels-snap-rail flex gap-2.5 overflow-x-auto no-scrollbar pb-1.5 pr-4">
           ${slice.map((r, offset) => {
@@ -1999,7 +2854,7 @@
               <button type="button" onclick="setView('reels',{reelIndex:${globalIdx}})" class="reels-snap-card w-[142px] aspect-[9/15] shrink-0 rounded-xl ${r.mood || 'civic-video-bg'} relative overflow-hidden text-left p-2.5 flex flex-col justify-between border border-white/10 shadow-sm group">
                 <div class="flex items-center justify-between w-full gap-1">
                   <span class="font-mono-civic text-[10px] font-bold bg-black/65 text-white px-1.5 py-0.5 rounded">${r.duration}</span>
-                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${r.tone === 'rejected' ? 'bg-[#991b1b]/85 text-white' : r.tone === 'split' ? 'bg-[#b45309]/85 text-white' : 'bg-[#0f766e]/85 text-white'} truncate max-w-[82px]">${r.voteBadge}</span>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${r.tone === 'rejected' ? 'bg-[#fecaca] text-[#7f1d1d]' : r.tone === 'split' ? 'bg-[#fde68a] text-[#451a03]' : 'bg-[#bbf7d0] text-[#14532d]'} truncate max-w-[82px]">${r.voteBadge}</span>
                 </div>
                 <div class="self-center my-auto w-8 h-8 rounded-full bg-black/35 group-hover:bg-[#0f766e] border border-white/40 flex items-center justify-center transition">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
@@ -2019,7 +2874,7 @@
               <span class="w-1.5 h-1.5 rounded-full bg-[#d6d3d1] transition-all"></span>
               <span class="w-1.5 h-1.5 rounded-full bg-[#d6d3d1] transition-all"></span>
             </div>
-            <span class="text-[11px] text-[#78716c] font-semibold">← Swipe cards · Tap to play</span>
+            <span class="text-[11px] text-[#57534e] font-semibold">← Swipe cards · Tap to play</span>
           </div>` : ''}
       </section>`;
   }
@@ -2029,17 +2884,17 @@
     return `
       <div class="inline-mobile-modules hidden grid grid-cols-1 gap-3">
         ${renderInlineMobileReelsShelf(6, 6, 'More Reels · Housing, Water & Safety', 'Fresh from county hearings')}
-        <section class="rounded-2xl p-4 bg-[#f0fdfa] border border-[#99f6e4] flex items-center justify-between gap-3">
+        <section class="rounded-2xl p-4 bg-[#f0fdfa] border border-[#ccfbf1] flex items-center justify-between gap-3">
           <div>
             <div class="font-editorial font-bold text-lg text-[#1c1917]">Where your taxes go</div>
             <div class="text-xs text-[#44403c] mt-0.5">See your ${town.name} tax breakdown in 90 seconds.</div>
           </div>
-          <button type="button" onclick="openTaxModal()" class="px-3.5 py-2 rounded-full bg-[#0f766e] text-white text-xs font-bold whitespace-nowrap shrink-0">Calculate</button>
+          <button type="button" onclick="openTaxModal()" class="c1-btn-primary !min-h-[36px] !px-3.5 !text-xs whitespace-nowrap shrink-0">Calculate</button>
         </section>
-        <button type="button" onclick="setView('maps')" class="w-full rounded-2xl p-3.5 bg-white border border-[#e5e1d8] flex items-center justify-between text-left hover:border-[#0f766e] transition">
+        <button type="button" onclick="setView('maps')" class="w-full rounded-2xl p-3.5 bg-white border border-[#e7e5e4] flex items-center justify-between text-left hover:border-[#0d9488] transition">
           <div>
             <div class="font-bold text-sm text-[#1c1917]">Explore national Maps</div>
-            <div class="text-xs text-[#57534e]">Meetings, data centers & Flock cameras by state</div>
+            <div class="text-xs text-[#57534e]">Meetings, data centers &amp; Flock cameras by state</div>
           </div>
           <span class="text-[#0f766e] font-bold text-base">→</span>
         </button>
@@ -2052,7 +2907,7 @@
     const matches = (str) => !hasQ || str.toLowerCase().includes(lq);
 
     const officials = OFFICIALS.filter(o => matches([o.name, o.role, o.body, o.place, o.votes, o.topic].join(' ')));
-    const events = EVENTS.filter(ev => matches([ev.title, ev.body, ev.place, ev.dateLabel, ev.venue, ev.kind, ev.topic, ev.agenda].join(' ')));
+    const events = EVENTS.filter(ev => matches([ev.title, ev.body, ev.place, ev.dateLabel, ev.venue, ev.kind, ev.categoryLabel, ev.topic, ev.agenda].join(' ')));
     const meetings = POSTS.filter(p => matches([p.body, p.place, p.topic, p.headline, p.summary, p.badge, p.source].join(' ')));
     const decisions = POSTS.filter(p => matches([p.outcome, p.headline, p.summary, p.body, p.place, p.topic, p.fiscalNote].join(' ')));
     const towns = Object.values(TOWNS).filter(t => matches([t.name, t.state, t.stateName, t.zip, t.body, t.nextMeeting].join(' ')));
@@ -2075,6 +2930,19 @@
     };
   }
 
+  function toggleEventCalendarMenu(eventId, e) {
+    if (e) e.stopPropagation();
+    state.openCalendarMenuId = state.openCalendarMenuId === eventId ? null : eventId;
+    renderAll();
+  }
+
+  function addEventReminder(eventId, label) {
+    state.reminders[eventId] = !state.reminders[eventId];
+    state.openCalendarMenuId = null;
+    showToast(state.reminders[eventId] ? `Reminder set for ${label}` : 'Reminder removed');
+    renderAll();
+  }
+
   function renderTypedSearchSections(res) {
     const sc = state.searchScope;
     let html = '';
@@ -2083,73 +2951,101 @@
     if ((sc === 'All' || sc === 'Officials') && res.officials.length) {
       const list = sc === 'All' ? res.officials.slice(0, 4) : res.officials;
       html += `
-        <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
+        <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Officials (${res.officials.length})</h3>
-              <div class="text-[11px] text-[#78716c]">Council &amp; commission members with verified roll-call votes</div>
+              <div class="text-[11px] text-[#57534e]">Council &amp; commission members with verified roll-call votes</div>
             </div>
-            ${sc === 'All' && res.officials.length > 4 ? `<button type="button" onclick="handleSearchScopeChange('Officials')" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0">View all (${res.officials.length})</button>` : ''}
+            ${sc === 'All' && res.officials.length > 4 ? `<button type="button" onclick="handleSearchScopeChange('Officials')" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer">View all (${res.officials.length})</button>` : ''}
           </div>
           <div class="space-y-2">
             ${list.map(o => `
-              <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] flex items-center justify-between gap-3">
+              <div class="p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] flex items-center justify-between gap-3">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-bold text-sm text-[#1c1917]">${o.name}</span>
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#e5e1d8] text-[#57534e]">${o.role}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#e7e5e4] text-[#57534e]">${o.role}</span>
                   </div>
                   <div class="text-xs text-[#57534e] mt-0.5">${o.body} · ${o.place}</div>
                   <div class="text-xs text-[#0f766e] font-semibold mt-1">${o.votes}</div>
                 </div>
                 <div class="flex flex-col gap-1 shrink-0">
-                  <button type="button" onclick="openRecordModal('${o.postId}','overview')" class="px-3 py-1.5 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold transition">Vote record</button>
-                  <button type="button" onclick="setView('town',{townId:'${o.townId}'})" class="px-3 py-1 rounded-full border border-[#d6d3d1] bg-white hover:border-[#0f766e] text-[11px] font-bold text-[#44403c] transition">Town</button>
+                  <button type="button" onclick="openRecordModal('${o.postId}','overview')" class="px-3 py-1.5 rounded-[10px] bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 transition cursor-pointer">Vote record</button>
+                  <button type="button" onclick="setView('town',{townId:'${o.townId}'})" class="px-3 py-1 rounded-[10px] border border-[#e7e5e4] bg-white hover:border-[#0d9488] text-[11px] font-bold text-[#44403c] transition cursor-pointer">Town</button>
                 </div>
               </div>`).join('')}
           </div>
         </section>`;
     }
 
-    // 2. UPCOMING EVENTS & HEARINGS
+    // 2. UPCOMING EVENTS & HEARINGS (Exact Brand Kit .event-list / .event-row calendar rows)
     if ((sc === 'All' || sc === 'Events') && res.events.length) {
-      const list = sc === 'All' ? res.events.slice(0, 3) : res.events;
+      const catFilter = sc === 'Events' ? state.eventCategoryFilter : 'all';
+      const filteredEvents = res.events.filter(ev => catFilter === 'all' || ev.category === catFilter);
+      const list = sc === 'All' ? filteredEvents.slice(0, 3) : filteredEvents;
+      const presentCats = Array.from(new Set(res.events.map(ev => ev.category)));
+
       html += `
-        <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
+        <section class="event-list bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
             <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Upcoming Events &amp; Hearings (${res.events.length})</h3>
-              <div class="text-[11px] text-[#78716c]">Public comment sessions, council meetings &amp; town halls</div>
+              <h3 class="font-editorial font-bold text-xl text-[#1c1917]">Upcoming Events</h3>
+              <div class="text-xs text-[#57534e]">Public meetings, hearings &amp; community forums</div>
             </div>
-            ${sc === 'All' && res.events.length > 3 ? `<button type="button" onclick="handleSearchScopeChange('Events')" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0">View all (${res.events.length})</button>` : ''}
+            ${sc === 'All' && res.events.length > 3 ? `<button type="button" onclick="handleSearchScopeChange('Events')" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer">View all (${res.events.length}) →</button>` : ''}
           </div>
-          <div class="space-y-2.5">
+
+          <div class="event-list__filters" role="group" aria-label="Filter events by kind">
+            <button type="button" class="event-list__pill" aria-pressed="${catFilter === 'all'}" onclick="state.eventCategoryFilter='all';renderAll()">All events</button>
+            ${presentCats.map(cat => {
+              const label = cat === 'civic' ? 'Civic' : cat === 'community' ? 'Community' : 'Event';
+              return `<button type="button" class="event-list__pill" aria-pressed="${catFilter === cat}" onclick="state.eventCategoryFilter='${cat}';renderAll()">${label}</button>`;
+            }).join('')}
+            <span class="event-list__count">Showing ${list.length} event${list.length === 1 ? '' : 's'}</span>
+          </div>
+
+          <ul class="event-list__rows">
             ${list.map(ev => {
               const rem = Boolean(state.reminders[ev.id] || state.reminders[ev.townId]);
+              const menuOpen = state.openCalendarMenuId === ev.id;
+              const badgeIcon = ev.category === 'civic'
+                ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>'
+                : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>';
               return `
-                <div class="p-3.5 rounded-xl bg-[#faf9f6] border border-[#efedea] space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                        <span class="font-mono-civic text-[#0f766e]">${ev.dateLabel}</span>
-                        <span class="px-2 py-0.5 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e]">${ev.kind}</span>
-                        ${ev.publicComment ? '<span class="px-2 py-0.5 rounded-full bg-[#fef3c7] text-[#92400e]">Public comment open</span>' : ''}
-                      </div>
-                      <div class="font-editorial font-bold text-base text-[#1c1917] leading-snug mt-1">${ev.title}</div>
-                      <div class="text-xs text-[#57534e] mt-0.5">${ev.place} · ${ev.venue}</div>
-                      <p class="text-xs text-[#44403c] mt-1 leading-relaxed">${ev.agenda}</p>
+                <li class="event-row" data-category="${ev.category}">
+                  <time class="event-row__date" datetime="${ev.isoDate}">
+                    <span class="event-row__month">${ev.month}</span>
+                    <span class="event-row__day">${ev.day}</span>
+                    <span class="event-row__weekday">${ev.weekday}</span>
+                  </time>
+                  <div class="event-row__body">
+                    <p class="event-row__meta">
+                      <span class="event-row__badge">${badgeIcon}<span>${ev.categoryLabel}</span></span>
+                      <span class="event-row__time">${ev.timeLabel} · ${ev.kind}</span>
+                    </p>
+                    <h4 class="event-row__title">${ev.title}</h4>
+                    <p class="event-row__where">${ev.venue} · ${ev.place}</p>
+                    <p class="event-row__host">${ev.body} — ${ev.agenda}</p>
+                  </div>
+                  <div class="event-row__actions">
+                    <button type="button" onclick="setView('town',{townId:'${ev.townId}'})" class="event-row__button event-row__button--primary">Town docket</button>
+                    <div class="event-row__calendar">
+                      <button type="button" onclick="toggleEventCalendarMenu('${ev.id}',event)" aria-expanded="${menuOpen}" class="event-row__button">
+                        ${rem ? '✓ In Calendar ▾' : '+ Calendar'}
+                      </button>
+                      ${menuOpen ? `
+                        <div class="event-row__menu" role="menu">
+                          <button type="button" onclick="addEventReminder('${ev.id}','${ev.dateLabel}')">${rem ? 'Remove Navigator reminder' : 'Set Navigator reminder'}</button>
+                          <button type="button" onclick="state.openCalendarMenuId=null;showToast('Added to Google Calendar');renderAll()">Google Calendar ↗</button>
+                          <button type="button" onclick="state.openCalendarMenuId=null;showToast('Downloaded .ics calendar file');renderAll()">Download .ics file</button>
+                        </div>` : ''}
                     </div>
                   </div>
-                  <div class="flex flex-wrap items-center gap-2 pt-0.5">
-                    <button type="button" onclick="state.reminders['${ev.id}']=!state.reminders['${ev.id}'];showToast(state.reminders['${ev.id}']?'Reminder set for ${ev.dateLabel}':'Reminder removed');renderAll()"
-                      class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${rem ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#1c1917] border-[#d6d3d1] hover:border-[#0f766e]'}">
-                      ${rem ? '✓ Reminder set' : '+ Remind me'}
-                    </button>
-                    <button type="button" onclick="setView('town',{townId:'${ev.townId}'})" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-[#d6d3d1] text-[#44403c] hover:border-[#0f766e] transition">Town broadsheet</button>
-                  </div>
-                </div>`;
+                </li>`;
             }).join('')}
-          </div>
+          </ul>
+          <p class="mt-3 text-xs text-[#57534e]">Source: Official municipal &amp; county meeting calendars · Verified today. <strong>A listing is not an endorsement.</strong></p>
         </section>`;
     }
 
@@ -2286,28 +3182,34 @@
     }
 
     return `
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-5 py-5 app-content-pad">
+      <div class="bg-[#f0fdfa] border-b border-[#ccfbf1]">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[#0f766e]">Nonprofit, nonpartisan navigator for your local government</span>
+          <button type="button" onclick="openMissionModal()" class="hidden sm:inline phone-hide font-semibold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">Our mission →</button>
+        </div>
+      </div>
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-5 py-5 app-content-pad">
         <div class="feed-grid">
 
           <!-- LEFT RAIL (Desktop): Town Context + Topic Follows + Saved -->
-          <aside class="feed-rail-left sticky top-20 space-y-4">
-            <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-3">
+          <aside class="feed-rail-left sticky top-[116px] space-y-4">
+            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Your town</span>
-                <button type="button" onclick="openTownPicker()" class="text-xs font-bold text-[#0f766e] hover:underline">Change</button>
+                <button type="button" onclick="openTownPicker()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Change</button>
               </div>
-              <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea]">
+              <div class="p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4]">
                 <div class="font-editorial font-bold text-lg text-[#1c1917] leading-tight">${town.name}, ${town.state}</div>
                 <div class="text-xs text-[#57534e] mt-0.5">${town.body}</div>
-                <button type="button" onclick="setView('town')" class="mt-2.5 text-xs font-bold text-[#0f766e] hover:underline flex items-center gap-1">Open town broadsheet →</button>
+                <button type="button" onclick="setView('town')" class="mt-2.5 text-xs font-bold text-[#0f766e] hover:underline flex items-center gap-1 bg-transparent border-0 p-0 cursor-pointer">Open town broadsheet →</button>
               </div>
-              <button type="button" onclick="useMyLocation()" class="w-full py-2 px-3 rounded-xl border border-[#d6d3d1] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] flex items-center justify-center gap-1.5 transition">
+              <button type="button" onclick="useMyLocation()" class="w-full py-2 px-3 rounded-[10px] border border-[#e7e5e4] hover:border-[#0d9488] bg-white text-xs font-bold text-[#1c1917] flex items-center justify-center gap-1.5 transition cursor-pointer">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
                 <span>Use my location</span>
               </button>
             </section>
 
-            <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-3">
+            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
               <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Topics you follow</div>
               <div class="space-y-2">
                 ${topics.map(t => {
@@ -2315,26 +3217,26 @@
                   return `
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-xs font-semibold text-[#1c1917] truncate">${t}</span>
-                      <button type="button" onclick="toggleTopic('${t}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition shrink-0 ${on ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
+                      <button type="button" onclick="toggleTopic('${t}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition shrink-0 cursor-pointer ${on ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
                         ${on ? 'Following' : '+ Follow'}
                       </button>
                     </div>`;
                 }).join('')}
               </div>
-              <p class="text-xs text-[#78716c] leading-relaxed">Followed topics rise to the top of your Feed and populate your Reels Following queue.</p>
+              <p class="text-xs text-[#57534e] leading-relaxed">Followed topics rise to the top of your Feed and populate your Reels Following queue.</p>
             </section>
 
-            <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-2.5">
+            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
               <div class="flex items-center justify-between">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Saved &amp; Alerts Hub</div>
-                <button type="button" onclick="openAlertsModal('saved')" class="text-xs font-bold text-[#0f766e] hover:underline">Open</button>
+                <button type="button" onclick="openAlertsModal('saved')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Open</button>
               </div>
-              <div class="text-xs text-[#78716c]">
+              <div class="text-xs text-[#57534e]">
                 ${savedCount} saved · ${Object.values(state.reminders).filter(Boolean).length} meeting reminder${Object.values(state.reminders).filter(Boolean).length === 1 ? '' : 's'}
               </div>
               <div class="flex gap-1.5">
-                <button type="button" onclick="openAlertsModal('saved')" class="flex-1 py-1.5 rounded-lg bg-[#faf9f6] hover:bg-[#f0fdfa] border border-[#e5e1d8] text-xs font-bold text-[#1c1917] transition">Saved (${savedCount})</button>
-                <button type="button" onclick="openAlertsModal('alerts')" class="flex-1 py-1.5 rounded-lg bg-[#faf9f6] hover:bg-[#f0fdfa] border border-[#e5e1d8] text-xs font-bold text-[#0f766e] transition">Alerts</button>
+                <button type="button" onclick="openAlertsModal('saved')" class="flex-1 py-1.5 rounded-[10px] bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] text-xs font-bold text-[#1c1917] transition cursor-pointer">Saved (${savedCount})</button>
+                <button type="button" onclick="openAlertsModal('alerts')" class="flex-1 py-1.5 rounded-[10px] bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] text-xs font-bold text-[#0f766e] transition cursor-pointer">Alerts</button>
               </div>
             </section>
           </aside>
@@ -2343,13 +3245,13 @@
           <main class="min-w-0 space-y-4">
             ${!state.onboardingDismissed && !isSearchMode ? `
               <!-- 10-Second Non-Blocking Personalize Card -->
-              <section id="onboarding-card" class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#f0fdfa] via-white to-[#faf7f0] border border-[#99f6e4] shadow-[0_2px_10px_rgba(15,118,110,0.06)] space-y-3">
+              <section id="onboarding-card" class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#f0fdfa] via-white to-[#fafaf9] border border-[#99f6e4] shadow-[0_2px_10px_rgba(15,118,110,0.06)] space-y-3">
                 <div class="flex items-start justify-between gap-3">
                   <div>
                     <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">10-second setup · Make Navigator yours</div>
                     <div class="font-editorial font-bold text-lg sm:text-xl text-[#1c1917] leading-snug mt-0.5">Pick your town &amp; 2 topics to tune Feed and Reels</div>
                   </div>
-                  <button type="button" onclick="state.onboardingDismissed=true;renderAll()" aria-label="Dismiss setup card" class="text-xs font-bold text-[#78716c] hover:text-[#1c1917] px-2 py-1 rounded-lg hover:bg-black/5">Skip</button>
+                  <button type="button" onclick="state.onboardingDismissed=true;renderAll()" aria-label="Dismiss setup card" class="text-xs font-bold text-[#57534e] hover:text-[#1c1917] px-2 py-1 rounded-lg hover:bg-black/5 bg-transparent border-0 cursor-pointer">Skip</button>
                 </div>
 
                 <!-- Step 1: Town Quick Chips -->
@@ -2358,7 +3260,7 @@
                   <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                     ${Object.values(TOWNS).map(t => `
                       <button type="button" onclick="state.townId='${t.id}';state.followedTowns['${t.id}']=true;renderAll()"
-                        class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border transition ${t.id === state.townId ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                        class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${t.id === state.townId ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
                         ${t.id === state.townId ? '📍 ' : ''}${t.name}, ${t.state}
                       </button>`).join('')}
                   </div>
@@ -2370,20 +3272,20 @@
                   <div class="flex flex-wrap gap-1.5">
                     ${topics.map(t => {
                       const on = Boolean(state.followedTopics[t]);
-                      return `<button type="button" onclick="toggleTopic('${t}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">${on ? '✓ ' : '+ '}${t}</button>`;
+                      return `<button type="button" onclick="toggleTopic('${t}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">${on ? '✓ ' : '+ '}${t}</button>`;
                     }).join('')}
                   </div>
                 </div>
 
                 <div class="flex items-center justify-between gap-2 pt-1">
-                  <button type="button" onclick="openAlertsModal('alerts')" class="text-xs font-bold text-[#0f766e] hover:underline">Manage civic alerts</button>
-                  <button type="button" onclick="completeOnboarding()" class="px-4 py-1.5 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold shadow-sm transition">Build my Feed &amp; Reels ✓</button>
+                  <button type="button" onclick="openAlertsModal('alerts')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Manage civic alerts</button>
+                  <button type="button" onclick="completeOnboarding()" class="c1-btn-primary !min-h-[36px] !px-4 !text-xs">Build my Feed &amp; Reels ✓</button>
                 </div>
               </section>
             ` : ''}
 
             <!-- Feed Hero + Filter / Search-by-Type Card -->
-            <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 sm:p-5 space-y-3">
+            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3">
               <div class="flex items-start justify-between gap-3">
                 <div>
                   <h1 class="font-editorial font-bold text-[23px] sm:text-[26px] leading-tight text-[#1c1917]">
@@ -2392,21 +3294,21 @@
                   <p class="text-xs sm:text-sm text-[#57534e] mt-1">
                     ${isSearchMode
                       ? `Filtering by <strong>${state.searchScope}</strong> · switch types below or refine in the search bar.`
-                      : 'Verified roll-call votes and clips from official public meetings.'}
+                      : 'Nonprofit, nonpartisan navigator for your local government — verified roll-call votes and public meeting clips.'}
                   </p>
                 </div>
                 ${isSearchMode
-                  ? `<button type="button" onclick="clearSearch()" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0">Back to Feed</button>`
-                  : (state.onboardingDismissed ? `<button type="button" onclick="state.onboardingDismissed=false;renderAll()" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0">Personalize</button>` : '')}
+                  ? `<button type="button" onclick="clearSearch()" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer">Back to Feed</button>`
+                  : (state.onboardingDismissed ? `<button type="button" onclick="state.onboardingDismissed=false;renderAll()" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer">Personalize</button>` : '')}
               </div>
 
               ${!isSearchMode ? `
                 <!-- Mobile Compact Topic Follow Strip -->
                 <div class="mobile-only items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#78716c] shrink-0 mr-1">Topics:</span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e] shrink-0 mr-1">Topics:</span>
                   ${topics.map(t => {
                     const on = Boolean(state.followedTopics[t]);
-                    return `<button type="button" onclick="toggleTopic('${t}')" class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#faf9f6] text-[#44403c] border-[#d6d3d1]'}">${on ? '✓ ' : '+ '}${t}</button>`;
+                    return `<button type="button" onclick="toggleTopic('${t}')" class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#fafaf9] text-[#44403c] border-[#d6d3d1]'}">${on ? '✓ ' : '+ '}${t}</button>`;
                   }).join('')}
                 </div>` : ''}
 
@@ -2419,9 +3321,9 @@
                       const active = state.searchScope === sc;
                       return `
                         <button type="button" role="tab" aria-selected="${active}" onclick="handleSearchScopeChange('${sc}')"
-                          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#1c1917]'}">
+                          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
                           <span>${sc}</span>
-                          <span class="text-[10px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f4f3ef] text-[#57534e]'}">${cnt}</span>
+                          <span class="text-[10px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-white text-[#0f766e]'}">${cnt}</span>
                         </button>`;
                     }).join('')}
                   </div>
@@ -2433,15 +3335,15 @@
                     const active = state.feedFilter === tab.id;
                     return `
                       <button type="button" role="tab" aria-selected="${active}" onclick="state.feedFilter='${tab.id.replace(/'/g, "\\'")}';renderAll()"
-                        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-bold border transition ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
                         <span>${tab.id}</span>
-                        <span class="text-[11px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f4f3ef] text-[#57534e]'}">${tab.count}</span>
+                        <span class="text-[11px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${tab.count}</span>
                       </button>`;
                   }).join('')}
                 </div>
-                <div class="mobile-only items-center justify-between text-[11px] text-[#78716c] pt-0.5">
+                <div class="mobile-only items-center justify-between text-[11px] text-[#57534e] pt-0.5">
                   <span>Tip: Swipe any card right to save ★</span>
-                  <button type="button" onclick="setView('reels')" class="font-bold text-[#0f766e]">Open ${REELS.length} Reels →</button>
+                  <button type="button" onclick="setView('reels')" class="font-bold text-[#0f766e] bg-transparent border-0">Open ${REELS.length} Reels →</button>
                 </div>
               `}
             </section>
@@ -2450,18 +3352,21 @@
             <div class="space-y-4">
               ${feedCardsHtml}
             </div>
+
+            <!-- Official Brand Kit Neutrality Line -->
+            <p class="text-xs text-[#57534e] text-center px-3 py-2">For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.</p>
           </main>
 
           <!-- RIGHT RAIL (Desktop): 4-Clip Reels Showcase + Tax Calculator + Maps Card -->
-          <aside class="feed-rail-right sticky top-20 space-y-4">
-            <section class="bg-white border border-[#e5e1d8] rounded-2xl p-4 space-y-3">
+          <aside class="feed-rail-right sticky top-[116px] space-y-4">
+            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
               <div class="flex items-baseline justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels · ${REELS.length} Civic Clips</span>
-                <button type="button" onclick="setView('reels')" class="text-xs font-bold text-[#0f766e] hover:underline">See all (${REELS.length})</button>
+                <button type="button" onclick="setView('reels')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">See all (${REELS.length})</button>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 ${REELS.slice(0, 4).map((r, idx) => `
-                  <button type="button" onclick="setView('reels',{reelIndex:${idx}})" class="relative aspect-[9/14] rounded-xl ${r.mood || 'civic-video-bg'} overflow-hidden text-left p-2 flex flex-col justify-between group border border-white/10">
+                  <button type="button" onclick="setView('reels',{reelIndex:${idx}})" class="relative aspect-[9/14] rounded-xl ${r.mood || 'civic-video-bg'} overflow-hidden text-left p-2 flex flex-col justify-between group border border-white/10 cursor-pointer">
                     <div class="flex items-center justify-between w-full">
                       <span class="font-mono-civic text-[10px] font-bold bg-black/65 text-white px-1.5 py-0.5 rounded">${r.duration}</span>
                       <span class="w-5 h-5 rounded-full bg-white/15 group-hover:bg-[#0f766e] flex items-center justify-center transition">
@@ -2474,33 +3379,34 @@
                     </div>
                   </button>`).join('')}
               </div>
-              <button type="button" onclick="setView('reels',{reelIndex:4})" class="w-full py-2 px-3 rounded-xl bg-[#faf9f6] hover:bg-[#f0fdfa] border border-[#e5e1d8] text-xs font-bold text-[#0f766e] transition flex items-center justify-between">
+              <button type="button" onclick="setView('reels',{reelIndex:4})" class="w-full py-2 px-3 rounded-[10px] bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] text-xs font-bold text-[#0f766e] transition flex items-center justify-between cursor-pointer">
                 <span>+8 more · Greer 4–3 Flock vote</span>
                 <span>▶</span>
               </button>
             </section>
 
-            <section class="rounded-2xl p-4 bg-[#f0fdfa] border border-[#99f6e4] space-y-2.5">
+            <section class="rounded-2xl p-4 bg-[#f0fdfa] border border-[#ccfbf1] space-y-2.5">
               <div class="font-editorial font-bold text-xl text-[#1c1917] leading-tight">Where your taxes go</div>
               <p class="text-xs leading-relaxed text-[#44403c]">See what you pay in ${town.name} local taxes and what each dollar funds. Interactive 90-second estimate.</p>
-              <button type="button" onclick="openTaxModal()" class="px-4 py-2 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold transition">See my tax bill</button>
+              <button type="button" onclick="openTaxModal()" class="c1-btn-primary !min-h-[38px] !text-xs">See my tax bill</button>
             </section>
 
-            <button type="button" onclick="setView('maps')" class="w-full bg-white border border-[#e5e1d8] hover:border-[#0f766e] rounded-2xl p-4 text-left space-y-2 transition group">
+            <button type="button" onclick="setView('maps')" class="w-full bg-white border border-[#e7e5e4] hover:border-[#0d9488] rounded-2xl p-4 text-left space-y-2 transition group cursor-pointer">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Explore Maps</span>
                 <span class="text-[#0f766e] font-bold group-hover:translate-x-0.5 transition">→</span>
               </div>
-              <div class="font-bold text-sm text-[#1c1917]">Track data centers & Flock cameras nationwide</div>
+              <div class="font-bold text-sm text-[#1c1917]">Track data centers &amp; Flock cameras nationwide</div>
               <div class="flex items-center gap-1.5 pt-1">
                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#f0fdfa] text-[#0f766e]">VA · 89 sites</span>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#f4f3ef] text-[#44403c]">GA · 74 LPRs</span>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#f4f3ef] text-[#44403c]">AZ · 47</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#f5f5f4] text-[#44403c]">GA · 74 LPRs</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#f5f5f4] text-[#44403c]">AZ · 47</span>
               </div>
             </button>
           </aside>
         </div>
-      </div>`;
+      </div>
+      ${renderBrandFooter()}`;
   }
 
   /* =========================
@@ -3045,7 +3951,8 @@
             </div>
           </aside>
         </div>
-      </div>`;
+      </div>
+      <div class="desktop-block">${renderBrandFooter()}</div>`;
   }
 
   /* =========================
@@ -3169,8 +4076,10 @@
               </section>
             </aside>
           </div>
+          <p class="text-xs text-[#57534e] text-center mt-8 pt-4 border-t border-[#e2dccd]">For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.</p>
         </div>
-      </div>`;
+      </div>
+      ${renderBrandFooter()}`;
   }
 
   /* =========================
@@ -3299,7 +4208,8 @@
             `}
           </aside>
         </div>
-      </div>`;
+      </div>
+      ${renderBrandFooter()}`;
   }
 
   /* =========================
@@ -3648,6 +4558,38 @@
   }
 
   /* =========================
+     OFFICIAL BRAND KIT FOOTER (Every page)
+  ========================= */
+  function renderBrandFooter() {
+    return `
+      <footer style="background:#ffffff;border-top:1px solid #e7e5e4;margin-top:24px">
+        <div class="max-w-[1280px] mx-auto px-5 py-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <button type="button" onclick="showToast('Chat & Contact · support@getcommunityone.org')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Chat &amp; Contact</button>
+              <button type="button" onclick="openMissionModal()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Our mission</button>
+              <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
+              <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
+              <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
+            </nav>
+
+            <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
+              <a href="https://www.instagram.com/getcommunityone/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;color:#57534e"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4H7.6m9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10m0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></a>
+              <a href="https://www.facebook.com/getcommunityone" target="_blank" rel="noopener noreferrer" aria-label="Facebook" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;color:#57534e"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></a>
+              <a href="https://x.com/getcommunityone/" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;color:#57534e"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg></a>
+              <a href="https://www.linkedin.com/company/getcommunityone" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;color:#57534e"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/></svg></a>
+              <a href="https://www.youtube.com/@getcommunityone" target="_blank" rel="noopener noreferrer" aria-label="YouTube" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;color:#57534e"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.75 15.5v-7l6.5 3.5-6.5 3.5z"/></svg></a>
+              <a href="https://discord.gg/uH6Dytek" target="_blank" rel="noopener noreferrer" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;color:#57534e"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.8 19.8 0 0 0-4.885-1.515.07.07 0 0 0-.074.035c-.21.375-.444.864-.608 1.25a18.3 18.3 0 0 0-5.487 0 12.6 12.6 0 0 0-.617-1.25.07.07 0 0 0-.074-.035A19.7 19.7 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.08.08 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.07.07 0 0 0 .084-.027 14 14 0 0 0 1.226-1.994.07.07 0 0 0-.041-.098 13.1 13.1 0 0 1-1.872-.892.07.07 0 0 1-.007-.117c.126-.094.252-.192.372-.291a.07.07 0 0 1 .076-.01 14.1 14.1 0 0 0 12.076 0 .07.07 0 0 1 .077.01c.12.099.246.198.373.292a.07.07 0 0 1-.006.117 12.3 12.3 0 0 1-1.873.891.07.07 0 0 0-.041.099 14.2 14.2 0 0 0 1.226 1.993.07.07 0 0 0 .084.028 19.8 19.8 0 0 0 6.002-3.03.07.07 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a>
+            </nav>
+          </div>
+          <p style="font-size:12.5px;color:#78716c;margin:0">
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama
+          </p>
+        </div>
+      </footer>`;
+  }
+
+  /* =========================
      KEYBOARD SHORTCUTS (Reels & Modals)
   ========================= */
   document.addEventListener('keydown', (e) => {
@@ -3657,7 +4599,13 @@
       closeTownPicker();
       closeAlertsModal();
       closeUxModal();
+      closeAuthModal();
+      closeMissionModal();
       showSearchHints(false);
+      if (state.profileMenuOpen) {
+        state.profileMenuOpen = false;
+        renderAuthControls();
+      }
       return;
     }
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
