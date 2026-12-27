@@ -488,6 +488,14 @@
     body.phone-preview .phone-hide {
       display: none !important;
     }
+    body.phone-preview #record-modal,
+    body.phone-preview #tax-modal,
+    body.phone-preview #town-modal,
+    body.phone-preview #alerts-modal,
+    body.phone-preview #auth-modal,
+    body.phone-preview #mission-modal {
+      position: absolute !important;
+    }
     body.phone-preview #view-root {
       flex: 1;
       min-height: 0;
@@ -820,7 +828,7 @@
       </div>
 
       <div class="hidden sm:flex items-center bg-[#292524] p-0.5 rounded-full border border-[#3f3a36]" role="group" aria-label="Preview account state">
-        <button id="btn-auth-guest" type="button" onclick="setPreviewAuthState(false)" class="px-2.5 py-1 rounded-full font-semibold transition text-[#d6d3d1] hover:text-white">Sign in / Register</button>
+        <button id="btn-auth-guest" type="button" onclick="setPreviewAuthState(false)" class="px-2.5 py-1 rounded-full font-semibold transition text-[#d6d3d1] hover:text-white">Signed out</button>
         <button id="btn-auth-signedin" type="button" onclick="setPreviewAuthState(true)" class="px-2.5 py-1 rounded-full font-semibold transition bg-[#0f766e] text-white">Profile Badge</button>
       </div>
     </div>
@@ -980,8 +988,6 @@
       <span id="toast-msg" class="truncate"></span>
       <button id="toast-undo" type="button" class="hidden text-[#5eead4] font-bold hover:underline shrink-0">Undo</button>
     </div>
-
-  </div>
 
   <!-- Slide-Over Modal: Decision Record & Synced Transcript -->
   <div id="record-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex justify-end" onclick="if(event.target===this) closeRecordModal()">
@@ -1165,6 +1171,8 @@
       </div>
     </div>
   </div>
+
+  </div><!-- /#app-viewport -->
 
 <script>
   /* =========================
@@ -1916,11 +1924,11 @@
     profileMenuOpen: false,
     townId: 'phenix',
     followedTopics: { 'Data centers': true, 'Flock cameras': false, 'Street lights': false, 'Housing & Zoning': false, 'Water & Utilities': false },
-    followedTowns: { phenix: true },
+    followedTowns: {},
     followedStates: {},
     savedPosts: {},
     reminders: { phenix: true },
-    feedFilter: 'For you',   // 'For you' | "What's New" | 'Contested' | 'Raised Eyebrows' | 'Saved'
+    feedFilter: 'For you',   // 'For you' | "What's New" | 'Split votes' | 'Public discussion' | 'Saved'
     searchQuery: '',
     searchScope: 'All',      // 'All' | 'Officials' | 'Meetings' | 'Events' | 'Decisions' | 'Towns' | 'Topics' | 'Nonprofits'
     eventCategoryFilter: 'all', // 'all' | 'civic' | 'community'
@@ -1931,7 +1939,10 @@
     playbackSpeed: 1,        // 1 | 1.5 | 2
     postProgress: {},        // postId -> 0..100
     reelProgress: 18,        // 0..100
-    onboardingDismissed: false,
+    onboardingDismissed: true,
+    tuneOpen: false,
+    contextPrompt: null,     // { kind, title, body, cta } shown contextually to guests after save/follow/remind
+    authContextMsg: '',
     // Reels state
     reelTab: 'for_you',      // 'for_you' | 'following'
     reelIndex: 0,
@@ -2224,6 +2235,43 @@
     }
   }
 
+  function triggerContextPrompt(kind, title, body, cta) {
+    if (state.user) return;
+    state.contextPrompt = { kind, title, body, cta };
+  }
+
+  function dismissContextPrompt() {
+    state.contextPrompt = null;
+    renderAll();
+  }
+
+  function openContextualRegister() {
+    const p = state.contextPrompt;
+    state.authContextMsg = p ? p.body : 'Sync your town, saved council votes, and meeting reminders across devices.';
+    state.contextPrompt = null;
+    openAuthModal('register');
+  }
+
+  function toggleFollowTown(townId) {
+    const id = townId || state.townId;
+    const t = TOWNS[id];
+    if (!t) return;
+    const was = Boolean(state.followedTowns[id]);
+    state.followedTowns[id] = !was;
+    if (!was) {
+      showToast(`Following ${t.name}, ${t.state}`);
+      triggerContextPrompt(
+        'follow',
+        `Following ${t.name}, ${t.state}`,
+        `Get free email alerts whenever ${t.body} posts a new vote or meeting clip.`,
+        'Get meeting updates'
+      );
+    } else {
+      showToast(`Unfollowed ${t.name}`);
+    }
+    renderAll();
+  }
+
   function toggleTopic(topic) {
     const was = Boolean(state.followedTopics[topic]);
     state.followedTopics[topic] = !was;
@@ -2234,7 +2282,17 @@
   function toggleSavePost(id) {
     const was = Boolean(state.savedPosts[id]);
     state.savedPosts[id] = !was;
-    showToast(was ? 'Removed from saved decisions' : 'Saved to your decisions');
+    if (!was) {
+      showToast('Saved to your decisions');
+      triggerContextPrompt(
+        'save',
+        'Decision saved to this browser',
+        'Create a free account to keep your saved decisions and sync them across devices.',
+        'Save to free account'
+      );
+    } else {
+      showToast('Removed from saved decisions');
+    }
     renderAll();
   }
 
@@ -2338,12 +2396,14 @@
     }
     const body = document.getElementById('auth-modal-body');
     if (!body) return;
+    const town = TOWNS[state.townId];
+    const benefitMsg = state.authContextMsg || `Sync ${town.name} updates, saved council votes, and meeting reminders across devices.`;
 
     if (state.authTab === 'login') {
       body.innerHTML = `
         <div class="space-y-1">
           <h2 class="font-editorial font-bold text-2xl text-[#1c1917]">Sign in to Navigator</h2>
-          <p class="text-sm text-[#57534e]">Sync your town, saved council votes, and meeting reminders across devices.</p>
+          <p class="text-sm text-[#57534e]">${benefitMsg}</p>
         </div>
 
         <button type="button" onclick="signInDemoUser()" class="w-full p-3 rounded-[10px] bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#0d9488]/40 flex items-center gap-3 text-left transition cursor-pointer">
@@ -2386,7 +2446,7 @@
       body.innerHTML = `
         <div class="space-y-1">
           <h2 class="font-editorial font-bold text-2xl text-[#1c1917]">Create your free account</h2>
-          <p class="text-sm text-[#57534e]">Follow local councils, save decisions, and get split-vote alerts — always free from our 501(c)(3) nonprofit.</p>
+          <p class="text-sm text-[#57534e]">${benefitMsg}</p>
         </div>
 
         <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
@@ -2440,7 +2500,7 @@
             <div class="font-mono-civic font-bold text-sm text-[#1c1917]">${savedCount}</div>
             <div class="text-[10px] font-semibold text-[#57534e]">Saved</div>
           </button>
-          <button type="button" onclick="state.profileMenuOpen=false;state.onboardingDismissed=false;setView('feed')" class="hover:bg-[#fafaf9] py-0.5 bg-transparent border-0 cursor-pointer">
+          <button type="button" onclick="state.profileMenuOpen=false;state.tuneOpen=true;setView('feed')" class="hover:bg-[#fafaf9] py-0.5 bg-transparent border-0 cursor-pointer">
             <div class="font-mono-civic font-bold text-sm text-[#1c1917]">${topicCount}</div>
             <div class="text-[10px] font-semibold text-[#57534e]">Topics</div>
           </button>
@@ -2456,7 +2516,7 @@
           <button type="button" onclick="state.profileMenuOpen=false;openTownPicker()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>Change my town</span><span class="text-xs text-[#57534e]">${town.state}</span>
           </button>
-          <button type="button" onclick="state.profileMenuOpen=false;openAuthModal('register')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] bg-transparent border-0 cursor-pointer">Register another account</button>
+          <button type="button" onclick="state.profileMenuOpen=false;openAuthModal('register')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] bg-transparent border-0 cursor-pointer">Create another account</button>
           <div class="my-1 border-t border-[#e7e5e4]"></div>
           <button type="button" onclick="signOutUser()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#fef2f2] font-bold text-[#b91c1c] bg-transparent border-0 cursor-pointer">Sign out</button>
         </div>
@@ -2491,8 +2551,7 @@
           ${renderProfileMenuHtml()}`;
       } else {
         dSlot.innerHTML = `
-          <button type="button" onclick="openAuthModal('register')" class="c1-btn-outline !min-h-[38px] !px-3 !text-[13px]">Register</button>
-          <button type="button" onclick="openAuthModal('login')" class="c1-btn-signin !min-h-[38px] !px-3.5 !text-[13px]">
+          <button type="button" onclick="state.authContextMsg='';openAuthModal('login')" class="c1-btn-signin !min-h-[38px] !px-4 !text-[13.5px]">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
             <span>Sign in</span>
           </button>`;
@@ -2509,7 +2568,7 @@
           ${renderProfileMenuHtml()}`;
       } else {
         mSlot.innerHTML = `
-          <button type="button" onclick="openAuthModal('login')" class="inline-flex items-center gap-1 h-8 px-2.5 rounded-[10px] bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer whitespace-nowrap">
+          <button type="button" onclick="state.authContextMsg='';openAuthModal('login')" class="inline-flex items-center gap-1 h-8 px-2.5 rounded-[10px] bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer whitespace-nowrap">
             Sign in
           </button>`;
       }
@@ -2601,9 +2660,9 @@
         });
       } else if (state.feedFilter === "What's New") {
         list.sort((a, b) => b.date.localeCompare(a.date));
-      } else if (state.feedFilter === 'Contested') {
+      } else if (state.feedFilter === 'Split votes') {
         list = list.filter(p => p.split);
-      } else if (state.feedFilter === 'Raised Eyebrows') {
+      } else if (state.feedFilter === 'Public discussion') {
         list = list.filter(p => Boolean(p.eyebrow));
       } else if (state.feedFilter === 'Saved') {
         list = list.filter(p => Boolean(state.savedPosts[p.id]));
@@ -2685,9 +2744,9 @@
           <h2 class="font-card-title text-[18px] sm:text-[19px] leading-snug text-[#1c1917]">${p.headline}</h2>
           <p class="mt-1.5 text-[14.5px] leading-relaxed text-[#44403c]">${p.summary}</p>
 
-          ${p.eyebrow && (state.feedFilter === 'Raised Eyebrows' || state.feedFilter === 'Contested') ? `
-            <div class="mt-2.5 px-3 py-2 rounded-xl bg-[#fffbeb] border border-[#fde68a] text-xs text-[#451a03] flex items-start gap-2">
-              <span class="font-bold shrink-0">Why it stood out:</span>
+          ${p.eyebrow && (state.feedFilter === 'Public discussion' || state.feedFilter === 'Split votes') ? `
+            <div class="mt-2.5 px-3 py-2 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] text-xs text-[#44403c] flex items-start gap-2">
+              <span class="font-bold text-[#1c1917] shrink-0">Meeting record note:</span>
               <span>${p.eyebrow}</span>
             </div>` : ''}
 
@@ -2836,8 +2895,9 @@
     });
   }
 
-  function renderInlineMobileReelsShelf(startIdx = 0, count = 8, kicker = 'Reels · Swipe for key votes', heading = 'Watch 12 civic clips fast') {
-    const slice = REELS.slice(startIdx, startIdx + count);
+  function renderInlineMobileReelsShelf(startIdx = 0, count = 8, kicker = 'Reels · Swipe for key votes', heading = 'Watch local meeting clips') {
+    const ordered = getPrioritizedReels();
+    const slice = ordered.slice(startIdx, startIdx + count);
     return `
       <section class="inline-mobile-modules hidden bg-white border border-[#e7e5e4] rounded-2xl p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
         <div class="flex items-center justify-between mb-3 gap-2">
@@ -2845,7 +2905,7 @@
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">${kicker}</div>
             <div class="font-editorial font-bold text-lg text-[#1c1917] leading-tight">${heading}</div>
           </div>
-          <button type="button" onclick="setView('reels',{reelIndex:${startIdx}})" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer">See all (${REELS.length}) →</button>
+          <button type="button" onclick="setView('reels',{reelIndex:${startIdx}})" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer">See all (${ordered.length}) →</button>
         </div>
         <div onscroll="updateMobileShelfDots(this)" class="reels-snap-rail flex gap-2.5 overflow-x-auto no-scrollbar pb-1.5 pr-4">
           ${slice.map((r, offset) => {
@@ -2937,9 +2997,20 @@
   }
 
   function addEventReminder(eventId, label) {
-    state.reminders[eventId] = !state.reminders[eventId];
+    const was = Boolean(state.reminders[eventId]);
+    state.reminders[eventId] = !was;
     state.openCalendarMenuId = null;
-    showToast(state.reminders[eventId] ? `Reminder set for ${label}` : 'Reminder removed');
+    if (!was) {
+      showToast(`Reminder set for ${label}`);
+      triggerContextPrompt(
+        'reminder',
+        `Reminder set for ${label}`,
+        'Create a free account to receive email & calendar reminders before public hearings begin.',
+        'Enable email reminders'
+      );
+    } else {
+      showToast('Reminder removed');
+    }
     renderAll();
   }
 
@@ -3128,8 +3199,25 @@
     return html;
   }
 
+  function renderContextPromptBanner() {
+    if (!state.contextPrompt || state.user) return '';
+    const cp = state.contextPrompt;
+    return `
+      <section id="context-register-banner" class="rounded-2xl px-4 py-3 bg-[#f0fdfa] border border-[#0d9488]/40 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 shadow-sm">
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-bold text-[#0f766e]">${cp.title}</div>
+          <p class="text-xs text-[#44403c] mt-0.5 leading-snug">${cp.body}</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="openContextualRegister()" class="c1-btn-primary !min-h-[34px] !px-3.5 !text-xs whitespace-nowrap">${cp.cta}</button>
+          <button type="button" onclick="dismissContextPrompt()" aria-label="Dismiss message" class="w-7 h-7 rounded-full hover:bg-[#ccfbf1] text-[#57534e] font-bold text-xs flex items-center justify-center bg-transparent border-0 cursor-pointer">✕</button>
+        </div>
+      </section>`;
+  }
+
   function renderFeedView() {
     const town = TOWNS[state.townId];
+    const isTownFollowed = Boolean(state.followedTowns[town.id]);
     const savedCount = Object.values(state.savedPosts).filter(Boolean).length;
     const q = state.searchQuery.trim();
     const isSearchMode = Boolean(q) || state.searchScope !== 'All';
@@ -3137,16 +3225,18 @@
     const posts = isSearchMode
       ? (state.searchScope === 'Decisions' ? searchRes.decisions : searchRes.meetings)
       : getFilteredFeed();
+    const prioritizedReels = getPrioritizedReels();
 
     const scopes = ['All', 'Officials', 'Meetings', 'Events', 'Decisions', 'Towns', 'Topics', 'Nonprofits'];
     const filterTabs = [
       { id: 'For you', count: POSTS.length },
       { id: "What's New", count: POSTS.length },
-      { id: 'Contested', count: POSTS.filter(p => p.split).length },
-      { id: 'Raised Eyebrows', count: POSTS.filter(p => p.eyebrow).length },
+      { id: 'Split votes', count: POSTS.filter(p => p.split).length },
+      { id: 'Public discussion', count: POSTS.filter(p => p.eyebrow).length },
       ...(savedCount > 0 ? [{ id: 'Saved', count: savedCount }] : [])
     ];
     const topics = ['Data centers', 'Flock cameras', 'Street lights', 'Housing & Zoning', 'Water & Utilities'];
+    const followedTopicCount = topics.filter(t => state.followedTopics[t]).length;
 
     let feedCardsHtml = '';
     if (isSearchMode) {
@@ -3164,14 +3254,14 @@
     } else {
       posts.forEach((p, idx) => {
         feedCardsHtml += renderPostCard(p);
-        if (idx === 0) feedCardsHtml += renderInlineMobileReelsShelf(0, 8);
+        if (idx === 0) feedCardsHtml += renderInlineMobileReelsShelf(0, 8, `Reels · ${town.name} & top votes`, 'Watch local meeting clips');
         if (idx === 2) feedCardsHtml += renderInlineMobilePromo();
       });
     }
 
     if (!feedCardsHtml) {
       feedCardsHtml = `
-        <section class="bg-white border border-[#e5e1d8] rounded-2xl p-8 text-center space-y-2.5">
+        <section class="bg-white border border-[#e7e5e4] rounded-2xl p-8 text-center space-y-2.5">
           <div class="font-editorial font-bold text-xl text-[#1c1917]">No matching ${state.searchScope === 'All' ? 'items' : state.searchScope.toLowerCase()} for “${q}”</div>
           <p class="text-sm text-[#57534e]">Try switching the search type to <strong>All</strong>, or search for "Data centers", "Flock", "Hearing", "Lowe", or "Water".</p>
           <div class="flex flex-wrap justify-center gap-2 pt-1">
@@ -3188,7 +3278,7 @@
           <button type="button" onclick="openMissionModal()" class="hidden sm:inline phone-hide font-semibold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">Our mission →</button>
         </div>
       </div>
-      <div class="max-w-[1280px] mx-auto px-4 sm:px-5 py-5 app-content-pad">
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-5 py-4 sm:py-5 app-content-pad">
         <div class="feed-grid">
 
           <!-- LEFT RAIL (Desktop): Town Context + Topic Follows + Saved -->
@@ -3203,9 +3293,8 @@
                 <div class="text-xs text-[#57534e] mt-0.5">${town.body}</div>
                 <button type="button" onclick="setView('town')" class="mt-2.5 text-xs font-bold text-[#0f766e] hover:underline flex items-center gap-1 bg-transparent border-0 p-0 cursor-pointer">Open town broadsheet →</button>
               </div>
-              <button type="button" onclick="useMyLocation()" class="w-full py-2 px-3 rounded-[10px] border border-[#e7e5e4] hover:border-[#0d9488] bg-white text-xs font-bold text-[#1c1917] flex items-center justify-center gap-1.5 transition cursor-pointer">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
-                <span>Use my location</span>
+              <button type="button" onclick="toggleFollowTown('${town.id}')" class="w-full ${isTownFollowed ? 'c1-btn-outline !min-h-[38px] !text-xs !border-[#0f766e] !text-[#0f766e]' : 'c1-btn-primary !min-h-[38px] !text-xs'}">
+                ${isTownFollowed ? `✓ Following ${town.name}` : `+ Follow ${town.name}`}
               </button>
             </section>
 
@@ -3217,13 +3306,13 @@
                   return `
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-xs font-semibold text-[#1c1917] truncate">${t}</span>
-                      <button type="button" onclick="toggleTopic('${t}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition shrink-0 cursor-pointer ${on ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
+                      <button type="button" onclick="toggleTopic('${t}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition shrink-0 cursor-pointer ${on ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#f5f5f4] text-[#44403c] border-[#e7e5e4] hover:border-[#0d9488] hover:text-[#0f766e]'}">
                         ${on ? 'Following' : '+ Follow'}
                       </button>
                     </div>`;
                 }).join('')}
               </div>
-              <p class="text-xs text-[#57534e] leading-relaxed">Followed topics rise to the top of your Feed and populate your Reels Following queue.</p>
+              <p class="text-xs text-[#57534e] leading-relaxed">Followed topics rise alongside ${town.name} in Feed and Reels.</p>
             </section>
 
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
@@ -3242,86 +3331,35 @@
           </aside>
 
           <!-- CENTER MAIN FEED -->
-          <main class="min-w-0 space-y-4">
-            ${!state.onboardingDismissed && !isSearchMode ? `
-              <!-- 10-Second Non-Blocking Personalize Card -->
-              <section id="onboarding-card" class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#f0fdfa] via-white to-[#fafaf9] border border-[#99f6e4] shadow-[0_2px_10px_rgba(15,118,110,0.06)] space-y-3">
-                <div class="flex items-start justify-between gap-3">
-                  <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">10-second setup · Make Navigator yours</div>
-                    <div class="font-editorial font-bold text-lg sm:text-xl text-[#1c1917] leading-snug mt-0.5">Pick your town &amp; 2 topics to tune Feed and Reels</div>
-                  </div>
-                  <button type="button" onclick="state.onboardingDismissed=true;renderAll()" aria-label="Dismiss setup card" class="text-xs font-bold text-[#57534e] hover:text-[#1c1917] px-2 py-1 rounded-lg hover:bg-black/5 bg-transparent border-0 cursor-pointer">Skip</button>
-                </div>
+          <main class="min-w-0 space-y-3.5">
+            ${renderContextPromptBanner()}
 
-                <!-- Step 1: Town Quick Chips -->
-                <div class="space-y-1.5">
-                  <div class="text-[11px] font-bold text-[#57534e]">1. Your town</div>
-                  <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                    ${Object.values(TOWNS).map(t => `
-                      <button type="button" onclick="state.townId='${t.id}';state.followedTowns['${t.id}']=true;renderAll()"
-                        class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${t.id === state.townId ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
-                        ${t.id === state.townId ? '📍 ' : ''}${t.name}, ${t.state}
-                      </button>`).join('')}
-                  </div>
-                </div>
-
-                <!-- Step 2: Topic Chips -->
-                <div class="space-y-1.5">
-                  <div class="text-[11px] font-bold text-[#57534e]">2. Topics that matter to you</div>
-                  <div class="flex flex-wrap gap-1.5">
-                    ${topics.map(t => {
-                      const on = Boolean(state.followedTopics[t]);
-                      return `<button type="button" onclick="toggleTopic('${t}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">${on ? '✓ ' : '+ '}${t}</button>`;
-                    }).join('')}
-                  </div>
-                </div>
-
-                <div class="flex items-center justify-between gap-2 pt-1">
-                  <button type="button" onclick="openAlertsModal('alerts')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Manage civic alerts</button>
-                  <button type="button" onclick="completeOnboarding()" class="c1-btn-primary !min-h-[36px] !px-4 !text-xs">Build my Feed &amp; Reels ✓</button>
-                </div>
-              </section>
-            ` : ''}
-
-            <!-- Feed Hero + Filter / Search-by-Type Card -->
-            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <h1 class="font-editorial font-bold text-[23px] sm:text-[26px] leading-tight text-[#1c1917]">
-                    ${isSearchMode ? (q ? `Search: “${q}”` : `Browse ${state.searchScope}`) : 'What is your local government deciding?'}
+            <!-- Compact Feed Header: Primary CTA (Follow Town) + Neutral Filters + Optional Inline Tune -->
+            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2.5 flex-wrap">
+                <div class="min-w-0">
+                  <h1 class="font-editorial font-bold text-[20px] sm:text-[24px] leading-tight text-[#1c1917]">
+                    ${isSearchMode ? (q ? `Search: “${q}”` : `Browse ${state.searchScope}`) : `Local decisions for ${town.name}`}
                   </h1>
-                  <p class="text-xs sm:text-sm text-[#57534e] mt-1">
-                    ${isSearchMode
-                      ? `Filtering by <strong>${state.searchScope}</strong> · switch types below or refine in the search bar.`
-                      : 'A nonprofit, nonpartisan navigator for your local government.'}
-                  </p>
+                  ${isSearchMode ? `<p class="text-xs text-[#57534e] mt-0.5">Filtering by <strong>${state.searchScope}</strong> · switch types below or refine above.</p>` : ''}
                 </div>
                 ${isSearchMode
                   ? `<button type="button" onclick="clearSearch()" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer">Back to Feed</button>`
-                  : (state.onboardingDismissed ? `<button type="button" onclick="state.onboardingDismissed=false;renderAll()" class="text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer">Personalize</button>` : '')}
+                  : `<button type="button" onclick="toggleFollowTown('${town.id}')" class="shrink-0 ${isTownFollowed ? 'inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[10px] bg-[#f0fdfa] border border-[#0f766e] text-[#0f766e] text-xs font-bold cursor-pointer' : 'c1-btn-primary !min-h-[36px] !px-3.5 !text-xs'}">
+                      ${isTownFollowed ? `✓ Following ${town.name}` : `+ Follow ${town.name}`}
+                    </button>`}
               </div>
-
-              ${!isSearchMode ? `
-                <!-- Mobile Compact Topic Follow Strip -->
-                <div class="mobile-only items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e] shrink-0 mr-1">Topics:</span>
-                  ${topics.map(t => {
-                    const on = Boolean(state.followedTopics[t]);
-                    return `<button type="button" onclick="toggleTopic('${t}')" class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#fafaf9] text-[#44403c] border-[#d6d3d1]'}">${on ? '✓ ' : '+ '}${t}</button>`;
-                  }).join('')}
-                </div>` : ''}
 
               ${isSearchMode ? `
                 <!-- Search-by-Type Pills with Live Result Counts -->
-                <div class="pt-0.5 space-y-2">
+                <div class="pt-0.5">
                   <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Search by type">
                     ${scopes.map(sc => {
                       const cnt = searchRes.counts[sc] || 0;
                       const active = state.searchScope === sc;
                       return `
                         <button type="button" role="tab" aria-selected="${active}" onclick="handleSearchScopeChange('${sc}')"
-                          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
+                          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
                           <span>${sc}</span>
                           <span class="text-[10px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-white text-[#0f766e]'}">${cnt}</span>
                         </button>`;
@@ -3329,26 +3367,55 @@
                   </div>
                 </div>
               ` : `
-                <!-- Feed Lens Filter Tabs -->
-                <div class="flex flex-wrap items-center gap-1.5 pt-0.5" role="tablist" aria-label="Feed filter">
+                <!-- Neutral Feed Filter Tabs + Optional Compact Tune Drawer Toggle -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="Feed filter">
                   ${filterTabs.map(tab => {
                     const active = state.feedFilter === tab.id;
                     return `
                       <button type="button" role="tab" aria-selected="${active}" onclick="state.feedFilter='${tab.id.replace(/'/g, "\\'")}';renderAll()"
-                        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
                         <span>${tab.id}</span>
-                        <span class="text-[11px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${tab.count}</span>
+                        <span class="text-[10px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${tab.count}</span>
                       </button>`;
                   }).join('')}
+                  <button type="button" onclick="state.tuneOpen=!state.tuneOpen;renderAll()" aria-expanded="${state.tuneOpen}"
+                    class="shrink-0 ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${state.tuneOpen ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0d9488]' : 'bg-[#fafaf9] text-[#57534e] border-[#e7e5e4] hover:border-[#0d9488]'}">
+                    <span>Tune (${followedTopicCount})</span>
+                    <span>${state.tuneOpen ? '▴' : '▾'}</span>
+                  </button>
                 </div>
-                <div class="mobile-only items-center justify-between text-[11px] text-[#57534e] pt-0.5">
-                  <span>Tip: Swipe any card right to save ★</span>
-                  <button type="button" onclick="setView('reels')" class="font-bold text-[#0f766e] bg-transparent border-0">Open ${REELS.length} Reels →</button>
-                </div>
+
+                ${state.tuneOpen ? `
+                  <!-- Optional Compact Personalization Tray (Collapsed by default so first decision shows immediately) -->
+                  <div class="pt-2.5 border-t border-[#e7e5e4] space-y-2.5">
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between text-[11px] font-bold text-[#57534e]">
+                        <span>Switch town</span>
+                        <button type="button" onclick="useMyLocation()" class="text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Use my location</button>
+                      </div>
+                      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        ${Object.values(TOWNS).map(t => `
+                          <button type="button" onclick="selectTown('${t.id}')"
+                            class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${t.id === state.townId ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                            ${t.name}, ${t.state}
+                          </button>`).join('')}
+                      </div>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="text-[11px] font-bold text-[#57534e]">Topics to prioritize</div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${topics.map(t => {
+                          const on = Boolean(state.followedTopics[t]);
+                          return `<button type="button" onclick="toggleTopic('${t}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">${on ? '✓ ' : '+ '}${t}</button>`;
+                        }).join('')}
+                      </div>
+                    </div>
+                  </div>
+                ` : ''}
               `}
             </section>
 
-            <!-- Feed Cards -->
+            <!-- Feed Cards (Immediately visible above the fold on both Desktop and 390px Phone) -->
             <div class="space-y-4">
               ${feedCardsHtml}
             </div>
@@ -3357,15 +3424,15 @@
             <p class="text-xs text-[#57534e] text-center px-3 py-2">For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.</p>
           </main>
 
-          <!-- RIGHT RAIL (Desktop): 4-Clip Reels Showcase + Tax Calculator + Maps Card -->
+          <!-- RIGHT RAIL (Desktop): Local-First 4-Clip Reels Showcase + Tax Calculator + Maps Card -->
           <aside class="feed-rail-right sticky top-[116px] space-y-4">
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
               <div class="flex items-baseline justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels · ${REELS.length} Civic Clips</span>
-                <button type="button" onclick="setView('reels')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">See all (${REELS.length})</button>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels · ${town.name} First</span>
+                <button type="button" onclick="setView('reels',{reelIndex:0})" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">See all (${prioritizedReels.length})</button>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                ${REELS.slice(0, 4).map((r, idx) => `
+                ${prioritizedReels.slice(0, 4).map((r, idx) => `
                   <button type="button" onclick="setView('reels',{reelIndex:${idx}})" class="relative aspect-[9/14] rounded-xl ${r.mood || 'civic-video-bg'} overflow-hidden text-left p-2 flex flex-col justify-between group border border-white/10 cursor-pointer">
                     <div class="flex items-center justify-between w-full">
                       <span class="font-mono-civic text-[10px] font-bold bg-black/65 text-white px-1.5 py-0.5 rounded">${r.duration}</span>
@@ -3374,13 +3441,13 @@
                       </span>
                     </div>
                     <div>
-                      <div class="text-[9px] font-bold text-[#5eead4] uppercase tracking-wide truncate">${r.voteBadge}</div>
+                      <div class="text-[9px] font-bold text-[#5eead4] uppercase tracking-wide truncate">${r.place.split(',')[0]} · ${r.voteBadge}</div>
                       <div class="text-[11px] font-bold text-white leading-snug line-clamp-3 mt-0.5">${r.title}</div>
                     </div>
                   </button>`).join('')}
               </div>
               <button type="button" onclick="setView('reels',{reelIndex:4})" class="w-full py-2 px-3 rounded-[10px] bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] text-xs font-bold text-[#0f766e] transition flex items-center justify-between cursor-pointer">
-                <span>+8 more · Greer 4–3 Flock vote</span>
+                <span>Watch all ${prioritizedReels.length} local &amp; regional clips</span>
                 <span>▶</span>
               </button>
             </section>
@@ -3410,12 +3477,26 @@
   }
 
   /* =========================
-     VIEW 2: REELS (60fps Real-Time Swipe Physics)
+     VIEW 2: REELS (60fps Real-Time Swipe Physics · Local Town Prioritized First)
   ========================= */
+  function getPrioritizedReels() {
+    return REELS
+      .filter(r => !state.mutedReelIds[r.id])
+      .map((r, origIdx) => {
+        const score =
+          (r.townId === state.townId ? 4 : 0) +
+          (state.followedTopics[r.topic] ? 2 : 0) +
+          (state.followedTowns[r.townId] ? 1 : 0);
+        return { r, origIdx, score };
+      })
+      .sort((a, b) => b.score - a.score || a.origIdx - b.origIdx)
+      .map(x => x.r);
+  }
+
   function getActiveReelsList() {
-    let list = REELS.filter(r => !state.mutedReelIds[r.id]);
+    let list = getPrioritizedReels();
     if (state.reelTab === 'following') {
-      list = list.filter(r => state.followedTopics[r.topic] || state.followedTowns[r.townId]);
+      list = list.filter(r => r.townId === state.townId || state.followedTopics[r.topic] || state.followedTowns[r.townId]);
     }
     return list;
   }
@@ -3739,7 +3820,7 @@
     const isFollowed = reel ? Boolean(state.followedTopics[reel.topic]) : false;
     const isSaved = post ? Boolean(state.savedPosts[post.id]) : false;
     const captionLine = reel ? reel.captions[state.playTick % reel.captions.length] : '';
-    const followingCount = REELS.filter(r => !state.mutedReelIds[r.id] && (state.followedTopics[r.topic] || state.followedTowns[r.townId])).length;
+    const followingCount = REELS.filter(r => !state.mutedReelIds[r.id] && (r.townId === state.townId || state.followedTopics[r.topic] || state.followedTowns[r.townId])).length;
 
     return `
       <div class="reels-stage-wrap bg-[#141210] min-h-[calc(100vh-104px)] pt-6 px-4 pb-0 flex flex-col justify-between app-content-pad">
@@ -3974,10 +4055,12 @@
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4">
             <span class="text-xs font-bold uppercase tracking-wider text-[#78716c] shrink-0">Switch edition:</span>
             ${Object.values(TOWNS).map(t => `
-              <button type="button" onclick="state.townId='${t.id}';renderAll()" class="shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition ${t.id === town.id ? 'bg-[#1c1917] text-[#faf7f0] border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d0c4] hover:border-[#1c1917]'}">
+              <button type="button" onclick="state.townId='${t.id}';state.reelIndex=0;renderAll()" class="shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition ${t.id === town.id ? 'bg-[#1c1917] text-[#faf7f0] border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d0c4] hover:border-[#1c1917]'}">
                 ${t.name}, ${t.state}
               </button>`).join('')}
           </div>
+
+          ${state.contextPrompt && !state.user ? `<div class="mb-4">${renderContextPromptBanner()}</div>` : ''}
 
           <!-- Newspaper Masthead -->
           <header class="text-center border-b-[3px] border-double border-[#1c1917] pb-3.5">
@@ -3986,8 +4069,8 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#1c1917] pt-2.5 mt-3 text-xs sm:text-sm font-semibold text-[#44403c]">
               <span>${town.name}, ${town.stateName}</span>
               <span>${town.body}</span>
-              <button type="button" onclick="state.followedTowns['${town.id}']=!state.followedTowns['${town.id}'];showToast(state.followedTowns['${town.id}']?'Following ${town.name}':'Unfollowed ${town.name}');renderAll()"
-                class="px-3.5 py-1 rounded-full text-xs font-bold border border-[#0f766e] transition ${isFollowed ? 'bg-white text-[#0f766e]' : 'bg-[#0f766e] text-white'}">
+              <button type="button" onclick="toggleFollowTown('${town.id}')"
+                class="px-3.5 py-1 rounded-full text-xs font-bold border border-[#0f766e] transition cursor-pointer ${isFollowed ? 'bg-white text-[#0f766e]' : 'bg-[#0f766e] text-white'}">
                 ${isFollowed ? '✓ Following ' + town.name : '+ Follow ' + town.name}
               </button>
             </div>
@@ -4031,7 +4114,7 @@
               <div class="flex flex-wrap gap-3 pt-2 border-t border-[#e2dccd]">
                 <button type="button" onclick="openRecordModal('${leadPost.id}','overview')" class="px-4 py-2 rounded-full bg-[#7c2d12] hover:bg-[#5c200b] text-white text-xs font-bold transition">Read decision record</button>
                 <button type="button" onclick="openRecordModal('${leadPost.id}','transcript')" class="px-4 py-2 rounded-full border border-[#7c2d12] text-[#7c2d12] hover:bg-[#7c2d12]/5 text-xs font-bold transition">Read transcript at ${leadPost.watchTime}</button>
-                <button type="button" onclick="setView('reels',{reelIndex:${leadPost.reelIndex}})" class="px-4 py-2 rounded-full border border-[#d6cfc0] bg-white text-[#1c1917] text-xs font-bold hover:border-[#0f766e] transition">Watch as Reel ▶</button>
+                <button type="button" onclick="setView('reels',{reelIndex:0})" class="px-4 py-2 rounded-full border border-[#d6cfc0] bg-white text-[#1c1917] text-xs font-bold hover:border-[#0f766e] transition">Watch as Reel ▶</button>
               </div>
             </article>
 
@@ -4042,7 +4125,7 @@
                 <div class="text-[11px] font-bold uppercase tracking-widest text-[#57534e]">The official vote</div>
                 <div class="font-editorial font-black text-4xl mt-1 text-[#1c1917]">${leadPost.yesVotes}–${leadPost.noVotes}</div>
                 <div class="text-sm font-semibold text-[#1c1917] mt-1">${leadPost.outcome}</div>
-                <p class="text-xs text-[#57534e] mt-1 leading-relaxed">${leadPost.split ? 'Contested split decision among voting members.' : 'Unanimous vote with zero opposing ballots.'}</p>
+                <p class="text-xs text-[#57534e] mt-1 leading-relaxed">${leadPost.split ? 'Divided vote among voting members.' : 'Unanimous vote with zero opposing ballots.'}</p>
                 <button type="button" onclick="openRecordModal('${leadPost.id}','overview')" class="mt-2.5 text-xs font-bold text-[#7c2d12] hover:underline">See who voted how →</button>
               </section>
 
@@ -4053,7 +4136,7 @@
                 <button type="button" onclick="openTaxModal()" class="px-4 py-2 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold transition">See my tax bill</button>
               </section>
 
-              <!-- Real Structured Council Docket (Replaces grey placeholder bars!) -->
+              <!-- Real Structured Council Docket -->
               <section class="space-y-2.5">
                 <div class="text-[11px] font-bold uppercase tracking-widest border-b border-[#1c1917] pb-1.5">More from ${town.body}</div>
                 <div class="divide-y divide-[#e2dccd]">
@@ -4069,8 +4152,8 @@
               <section class="p-4 rounded-xl bg-white border border-[#e2dccd] space-y-2">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Next public meeting</div>
                 <div class="text-xs font-bold text-[#1c1917]">${town.nextMeeting}</div>
-                <button type="button" onclick="state.reminders['${town.id}']=!state.reminders['${town.id}'];showToast(state.reminders['${town.id}']?'Reminder set for next meeting':'Reminder removed');renderAll()"
-                  class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${isReminded ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#faf7f0] text-[#1c1917] border-[#d6cfc0] hover:border-[#0f766e]'}">
+                <button type="button" onclick="addEventReminder('${town.id}','${town.name} meeting')"
+                  class="px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${isReminded ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#faf7f0] text-[#1c1917] border-[#d6cfc0] hover:border-[#0f766e]'}">
                   ${isReminded ? '✓ Reminder set' : '+ Remind me'}
                 </button>
               </section>
@@ -4437,14 +4520,14 @@
   }
   function selectTown(id) {
     state.townId = id;
-    state.followedTowns[id] = true;
+    state.reelIndex = 0;
     closeTownPicker();
-    showToast(`Your town set to ${TOWNS[id].name}, ${TOWNS[id].state}`);
+    showToast(`Showing local decisions & Reels for ${TOWNS[id].name}, ${TOWNS[id].state}`);
     renderAll();
   }
   function useMyLocation() {
     state.townId = 'phenix';
-    state.followedTowns.phenix = true;
+    state.reelIndex = 0;
     closeTownPicker();
     showToast('Location matched: Phenix City, AL (36867)');
     renderAll();
@@ -4505,13 +4588,13 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="closeAlertsModal();openRecordModal('${p.id}','overview')" class="px-3 py-1 rounded-full bg-[#0f766e] text-white text-xs font-bold">Decision record</button>
-            <button type="button" onclick="closeAlertsModal();setView('reels',{reelIndex:${p.reelIndex}})" class="px-3 py-1 rounded-full bg-white border border-[#d6d3d1] text-[#1c1917] text-xs font-bold">Watch Reel ▶</button>
+            <button type="button" onclick="closeAlertsModal();setView('reels',{reelIndex:0})" class="px-3 py-1 rounded-full bg-white border border-[#d6d3d1] text-[#1c1917] text-xs font-bold">Watch Reel ▶</button>
           </div>
         </div>`).join('');
     } else {
       const prefs = [
-        { key: 'splitVotes', label: 'Split votes in my town', desc: 'Instant alert when local council or commission votes are contested (e.g. 3–2, 4–3).' },
-        { key: 'raisedEyebrows', label: 'Raised Eyebrows flags', desc: 'Alert when contracts pass with zero public comment or major pushback.' },
+        { key: 'splitVotes', label: 'Split votes in my town', desc: 'Alert when local council or commission votes are divided (e.g. 3–2, 4–3).' },
+        { key: 'raisedEyebrows', label: 'Public discussion notes', desc: 'Alert when agenda items pass without discussion or draw extended public comment.' },
         { key: 'followedTopics', label: 'Followed topic updates', desc: 'New meetings matching Data centers, Flock cameras, Housing, or Water.' },
         { key: 'weeklyDigest', label: 'Sunday civic broadsheet', desc: 'One-page weekly summary of your town’s decisions.' }
       ];
