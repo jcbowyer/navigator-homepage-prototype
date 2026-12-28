@@ -2853,6 +2853,7 @@
     backyardTract: null,     // { geoid, tractName, county, state, areaHint, saved, source } — NEVER stores street address
     backyardLookupPending: null,
     backyardLookupBusy: false,
+    backyardLocationBusy: false,
     backyardLookupError: '',
     backyardEditing: false,
     reelIndex: 0,
@@ -7424,9 +7425,9 @@
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 class="font-editorial font-bold text-xl text-[#1c1917] m-0">My backyard (Census tract)</h2>
-              <p class="text-xs sm:text-sm text-[#57534e] mt-0.5 m-0">See Reels &amp; local decisions touching the same Census tract as your home. <strong>We never store your home address</strong> — we convert it once to your Census tract ID and discard the street address.</p>
+              <p class="text-xs sm:text-sm text-[#57534e] mt-0.5 m-0">See Reels touching the same Census tract as your home. <strong>We never store your location or home address</strong> — we look up your Census tract ID once and discard the coordinates or street address immediately.</p>
             </div>
-            <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4] shrink-0">🔒 Address never stored</span>
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4] shrink-0">🔒 Location &amp; address never stored</span>
           </div>
           ${renderBackyardSetupPanel('light')}
         </section>
@@ -7545,6 +7546,107 @@
     });
   }
 
+  function queryUsCensusCoordinatesJsonp(lat, lon) {
+    return new Promise((resolve) => {
+      if (typeof lat !== 'number' || typeof lon !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lon)) {
+        resolve(null);
+        return;
+      }
+      const cbName = '__c1CensusCoordsCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+      const script = document.createElement('script');
+      let done = false;
+      const cleanup = () => {
+        if (done) return;
+        done = true;
+        try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+      const timer = setTimeout(() => { cleanup(); resolve(null); }, 6500);
+      window[cbName] = (data) => {
+        clearTimeout(timer);
+        cleanup();
+        try {
+          const geos = data && data.result && data.result.geographies;
+          const tract = geos && (geos['Census Tracts']?.[0] || geos['2020 Census Tracts']?.[0]);
+          const countyObj = geos && geos['Counties']?.[0];
+          const stateObj = geos && geos['States']?.[0];
+          const placeObj = geos && (geos['Incorporated Places']?.[0] || geos['Census Designated Places']?.[0]);
+          if (tract && tract.GEOID) {
+            const geoid = String(tract.GEOID);
+            const proto = PROTOTYPE_CENSUS_TRACTS.find(x => x.geoid === geoid);
+            resolve({
+              geoid,
+              tractName: (proto && proto.tractName) || tract.NAME || (`Census Tract ${tract.BASENAME || tract.TRACT || ''}`),
+              county: (proto && proto.county) || (countyObj && countyObj.NAME) || '',
+              state: (proto && proto.state) || (stateObj && (stateObj.STUSAB || stateObj.NAME)) || '',
+              areaHint: (proto && proto.areaHint) || (placeObj ? `${placeObj.NAME} · U.S. Census Geocoder` : 'Verified via U.S. Census Geocoder'),
+              townId: (proto && proto.townId) || '',
+              source: 'census-location'
+            });
+            return;
+          }
+        } catch (_) {}
+        resolve(null);
+      };
+      script.onerror = () => { clearTimeout(timer); cleanup(); resolve(null); };
+      script.src = 'https://geocoding.geo.census.gov/geocoder/geographies/coordinates?x='
+        + encodeURIComponent(lon)
+        + '&y=' + encodeURIComponent(lat)
+        + '&benchmark=Public_AR_Current&vintage=Current_Current&format=jsonp&callback=' + cbName;
+      document.head.appendChild(script);
+    });
+  }
+
+  function lookupBackyardByLocation() {
+    if (state.backyardLookupBusy) return;
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      state.backyardLookupError = 'Location lookup is not supported in this browser. Enter a street address below or pick a sample tract.';
+      renderAll();
+      return;
+    }
+
+    state.backyardLookupBusy = true;
+    state.backyardLocationBusy = true;
+    state.backyardLookupError = '';
+    state.backyardLookupPending = null;
+    renderAll();
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        // Privacy guardrail: keep coordinates strictly in local scope for one-time Census lookup — never write to state or localStorage
+        const lat = pos && pos.coords ? pos.coords.latitude : NaN;
+        const lon = pos && pos.coords ? pos.coords.longitude : NaN;
+        const found = await queryUsCensusCoordinatesJsonp(lat, lon);
+        state.backyardLookupBusy = false;
+        state.backyardLocationBusy = false;
+        if (found) {
+          state.backyardLookupPending = found;
+          state.backyardLookupError = '';
+          showToast(`Found ${found.tractName} · location discarded`);
+        } else {
+          state.backyardLookupError = 'Could not match your current location to a U.S. Census tract (you may be outside the U.S. or the Census service timed out). Enter an address below or try a sample tract.';
+        }
+        renderAll();
+      },
+      (err) => {
+        state.backyardLookupBusy = false;
+        state.backyardLocationBusy = false;
+        const code = err && err.code;
+        if (code === 1) {
+          state.backyardLookupError = 'Location permission was denied. Allow location access in your browser, or enter an address below instead.';
+        } else if (code === 2) {
+          state.backyardLookupError = 'Your device could not determine your location right now. Enter an address below or pick a sample tract.';
+        } else if (code === 3) {
+          state.backyardLookupError = 'Location lookup timed out. Try again or enter an address below.';
+        } else {
+          state.backyardLookupError = 'Could not read your location. Enter an address below or try a sample tract.';
+        }
+        renderAll();
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+    );
+  }
+
   async function lookupBackyardCensusTract(inputId) {
     const inp = document.getElementById(inputId);
     const rawAddr = inp ? inp.value.trim() : '';
@@ -7557,6 +7659,7 @@
     }
 
     state.backyardLookupBusy = true;
+    state.backyardLocationBusy = false;
     state.backyardLookupError = '';
     state.backyardLookupPending = null;
     renderAll();
@@ -7601,6 +7704,7 @@
     }
 
     state.backyardLookupBusy = false;
+    state.backyardLocationBusy = false;
     if (found) {
       state.backyardLookupPending = found;
       state.backyardLookupError = '';
@@ -7616,6 +7720,7 @@
     if (!t) return;
     state.backyardLookupError = '';
     state.backyardLookupBusy = false;
+    state.backyardLocationBusy = false;
     state.backyardLookupPending = {
       geoid: t.geoid,
       tractName: t.tractName,
@@ -7648,7 +7753,7 @@
     state.reelQueueOverride = null;
     savePersistedPrefs();
     showToast(shouldSave
-      ? `Saved ${state.backyardTract.tractName} (address not stored)`
+      ? `Saved ${state.backyardTract.tractName} (only tract ID stored)`
       : `Using ${state.backyardTract.tractName} for this visit only`);
     renderAll();
   }
@@ -7672,10 +7777,14 @@
   function renderBackyardSetupPanel(theme = 'dark') {
     const isDark = theme === 'dark';
     const inputId = isDark ? 'reel-backyard-address-input' : 'following-backyard-address-input';
+    const locBtnId = isDark ? 'reel-backyard-location-btn' : 'following-backyard-location-btn';
     const pending = state.backyardLookupPending;
     const savedTract = state.backyardTract;
     const pendingClips = pending ? getBackyardReelsForGeoid(pending.geoid).length : 0;
     const savedClips = savedTract ? getBackyardReelsForGeoid(savedTract.geoid).length : 0;
+    const discardedLabel = pending && pending.source === 'census-location'
+      ? 'Your exact location was discarded and is not stored.'
+      : 'Your street address was discarded and is not stored.';
 
     // On light What you follow page, when already set & not editing, show clean saved summary
     if (!isDark && savedTract && !state.backyardEditing && !pending) {
@@ -7700,7 +7809,7 @@
     return `
       <div class="${isDark ? 'space-y-3 text-left w-full max-w-[340px]' : 'space-y-3'}">
         ${pending ? `
-          <!-- Step 2: Explicit Save / Session-Only Choice AFTER Street Address Has Already Been Discarded -->
+          <!-- Step 2: Explicit Save / Session-Only Choice AFTER Location or Street Address Has Already Been Discarded -->
           <div id="backyard-confirm-card" class="rounded-xl p-3.5 space-y-2.5 ${isDark ? 'bg-[#042f2e]/90 border border-[#5eead4]/50' : 'bg-[#f0fdfa] border border-[#99f6e4]'}">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[10.5px] font-bold uppercase tracking-wider ${isDark ? 'text-[#5eead4]' : 'text-[#0f766e]'}">✓ Census tract found</span>
@@ -7709,7 +7818,7 @@
             <div>
               <div class="font-bold text-[15px] ${isDark ? 'text-white' : 'text-[#1c1917]'}">${pending.tractName}${pending.county ? ' · ' + pending.county : ''}${pending.state ? ', ' + pending.state : ''}</div>
               <div class="text-xs ${isDark ? 'text-[#ccfbf1]' : 'text-[#44403c]'} mt-0.5">
-                ${pendingClips > 0 ? `${pendingClips} clip${pendingClips === 1 ? '' : 's'} in this Census tract.` : '0 clips in this Census tract yet (real count).'} Your street address was discarded and is not stored.
+                ${pendingClips > 0 ? `${pendingClips} clip${pendingClips === 1 ? '' : 's'} in this Census tract.` : '0 clips in this Census tract yet (real count).'} ${discardedLabel}
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-0.5">
@@ -7725,20 +7834,29 @@
           </div>
         ` : ''}
 
-        <!-- Step 1: One-Time Privacy-First Address Lookup -->
+        <!-- Step 1A: One-Tap Current Location Lookup (Coordinates Used Once via U.S. Census Geocoder & Immediately Discarded) -->
+        <button id="${locBtnId}" type="button" onclick="lookupBackyardByLocation()" ${state.backyardLookupBusy ? 'disabled' : ''}
+          class="w-full min-h-[44px] px-3.5 rounded-xl text-[13.5px] font-bold flex items-center justify-center gap-2 transition cursor-pointer ${isDark ? 'bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] border-0 shadow-md' : 'bg-[#0f766e] hover:bg-[#115e59] text-white border-0'} ${state.backyardLookupBusy ? 'opacity-70 cursor-wait' : ''}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
+            <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/>
+          </svg>
+          <span>${state.backyardLocationBusy ? 'Finding your Census tract…' : 'Use my location'}</span>
+        </button>
+
+        <!-- Step 1B: One-Time Privacy-First Address Lookup -->
         <form onsubmit="event.preventDefault();lookupBackyardCensusTract('${inputId}')" class="flex items-center gap-2">
-          <label for="${inputId}" class="sr-only">Enter home address to look up Census tract (never stored)</label>
+          <label for="${inputId}" class="sr-only">Or enter home address to look up Census tract (never stored)</label>
           <input id="${inputId}" type="text" autocomplete="off"
-            placeholder="Street address, city, state or ZIP…"
+            placeholder="Or enter street address, ZIP…"
             ${isDark ? 'style="background:rgba(255,255,255,0.12);color:#ffffff"' : ''}
             class="flex-1 min-w-0 min-h-[42px] px-3 rounded-xl text-[14px] outline-none border ${isDark ? 'border-white/25 focus:border-[#5eead4] placeholder:text-[#a8a29e]' : 'bg-[#fafaf9] focus:bg-white border-[#d6d3d1] focus:border-[#0d9488] text-[#1c1917] placeholder:text-[#78716c]'}" />
           <button type="submit" ${state.backyardLookupBusy ? 'disabled' : ''}
-            class="min-h-[42px] px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer shrink-0 whitespace-nowrap">
-            ${state.backyardLookupBusy ? 'Looking up…' : 'Find tract'}
+            class="min-h-[42px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer shrink-0 whitespace-nowrap ${isDark ? 'bg-white/12 hover:bg-white/22 text-white border-white/25' : 'bg-white hover:bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]'}">
+            ${state.backyardLookupBusy && !state.backyardLocationBusy ? 'Looking up…' : 'Find tract'}
           </button>
         </form>
 
-        ${state.backyardLookupError ? `<div class="text-xs ${isDark ? 'text-[#fca5a5]' : 'text-[#b91c1c]'}">${state.backyardLookupError}</div>` : ''}
+        ${state.backyardLookupError ? `<div id="backyard-lookup-error" class="text-xs leading-snug ${isDark ? 'text-[#fca5a5]' : 'text-[#b91c1c]'}">${state.backyardLookupError}</div>` : ''}
 
         <div class="space-y-1.5">
           <div class="text-[10.5px] font-bold uppercase tracking-wider ${isDark ? 'text-[#a8a29e]' : 'text-[#78716c]'}">Or try a sample Census tract</div>
@@ -10424,19 +10542,19 @@
             ` : ''}
 
             ${showBackyardSetup ? `
-              <!-- Privacy-First My backyard Census Tract Lookup Inside Reels (Never Stores Home Address) -->
+              <!-- Privacy-First My backyard Census Tract Lookup Inside Reels (Never Stores Location or Home Address) -->
               <div id="backyard-setup-panel"
                 onpointerdown="event.stopPropagation()" onpointermove="event.stopPropagation()" onpointerup="event.stopPropagation()" onwheel="event.stopPropagation()"
-                class="absolute inset-0 z-20 bg-gradient-to-b from-[#0c1414] via-[#0c0a09] to-[#0c0a09] pt-16 px-5 pb-6 overflow-y-auto flex flex-col items-center justify-center select-text">
-                <div class="w-full max-w-[340px] space-y-3">
+                class="absolute inset-0 z-20 bg-gradient-to-b from-[#0c1414] via-[#0c0a09] to-[#0c0a09] pt-16 px-5 pb-6 overflow-y-auto flex flex-col items-center select-text">
+                <div class="w-full max-w-[340px] space-y-3 my-auto">
                   <div class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#0f766e]/30 border border-[#5eead4]/40 text-[#5eead4]">
                     <span>🔒</span>
-                    <span>Home address is never stored</span>
+                    <span>Location &amp; address are never stored</span>
                   </div>
                   <div>
                     <h2 class="font-editorial font-bold text-2xl text-white leading-tight m-0">My backyard</h2>
                     <p class="text-xs text-[#d6d3d1] mt-1 leading-relaxed m-0">
-                      See clips touching the same <strong>Census tract</strong> as your home. We look up your tract once and discard your street address immediately — save the tract ID only if you want.
+                      See clips in your <strong>Census tract</strong>. Use your location or enter an address once — we discard it immediately and save only the tract ID if you choose to.
                     </p>
                   </div>
                   ${renderBackyardSetupPanel('dark')}
