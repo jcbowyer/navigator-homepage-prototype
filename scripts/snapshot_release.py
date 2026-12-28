@@ -23,26 +23,42 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v1.6"
+LATEST_VERSION = "v1.7"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v1.6",
+        "tag": "v1.7",
         "sha": None,
         "date": "2026-12-28",
         "badge": "Latest",
-        "title": "Anonymous Home: National 'What People Are Talking About' Hub (Zero Random Towns)",
+        "title": "Clean Old-Style Link Cards on Signed-Out Home (What People Say + Reels)",
         "summary": (
-            "Removed random small-town decision cards (like Goochland County) from the signed-out "
-            "Home page. Anonymous visitors now see the search & Weekly email banner followed straight "
-            "away by 'What people are talking about nationally' with a direct link to 'What people "
-            "say at meetings', real verified entity bars, and national topic jump links."
+            "Replaced the heavy inline chart on signed-out Home with clean, old-version style "
+            "left-teal-bordered link cards for 'What people say at meetings' (National) and "
+            "'Watch Reels from local meetings', plus compact Maps and Sample Weekly links — zero "
+            "random towns and everything fits cleanly above the fold on desktop and mobile."
+        ),
+        "highlights": [
+            "Classic old-version link card for National 'What people say at meetings →'",
+            "Matching link card for 'Watch Reels from local meetings →' (13 clips)",
+            "Both primary links fit above the fold on 1440px, 390px, and 360px",
+        ],
+    },
+    {
+        "tag": "v1.6",
+        "sha": "9a47dae",
+        "date": "2026-12-28",
+        "badge": None,
+        "title": "Anonymous Home: Inline National 'What People Are Talking About' Hub",
+        "summary": (
+            "Removed random small-town decision cards (like Goochland County) from signed-out Home "
+            "and added an inline national entity-bar preview linking into 'What people say at meetings'."
         ),
         "highlights": [
             "Zero random town cards or events on signed-out Home",
-            "Prominent 'What people say at meetings →' link + clickable Google/Microsoft/Amazon/Meta/Flock bars",
-            "Signed-in Home still shows each person's own town feed, Reels, and Weekly controls",
+            "Inline Google/Microsoft/Amazon/Meta/Flock bar preview & topic links",
+            "Signed-in Home preserved with user's own town feed, Reels, and Weekly controls",
         ],
     },
     {
