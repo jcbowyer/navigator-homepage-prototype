@@ -2276,9 +2276,19 @@
     }
   ];
 
+  // Verified U.S. Census Tract GEOIDs (from U.S. Census / Data Commons) for My backyard privacy-first lookup
+  const PROTOTYPE_CENSUS_TRACTS = [
+    { geoid: '51075400300', tractName: 'Census Tract 4003', county: 'Goochland County', state: 'VA', townId: 'goochland', zips: ['23063', '23102', '23160'], sampleAddress: '2938 River Rd W, Goochland, VA 23063', areaHint: 'West Creek / Route 288' },
+    { geoid: '01113030300', tractName: 'Census Tract 303', county: 'Russell County', state: 'AL', townId: 'phenix', zips: ['36867', '36869'], sampleAddress: '601 12th St, Phenix City, AL 36867', areaHint: 'Phenix City / US-80' },
+    { geoid: '13121005200', tractName: 'Census Tract 52', county: 'Fulton County', state: 'GA', townId: 'atlanta', zips: ['30312', '30316', '30308'], sampleAddress: '675 Ponce de Leon Ave NE, Atlanta, GA 30308', areaHint: 'Eastside BeltLine / Atlanta' },
+    { geoid: '13121003500', tractName: 'Census Tract 35', county: 'Fulton County', state: 'GA', townId: 'atlanta', zips: ['30303', '30313'], sampleAddress: '55 Trinity Ave SW, Atlanta, GA 30303', areaHint: 'Downtown Atlanta' },
+    { geoid: '04003000302', tractName: 'Census Tract 3.02', county: 'Cochise County', state: 'AZ', townId: 'cochise', zips: ['85602'], sampleAddress: '120 W 6th St, Benson, AZ 85602', areaHint: 'Benson / San Pedro Basin' },
+    { geoid: '45045002503', tractName: 'Census Tract 25.03', county: 'Greenville County', state: 'SC', townId: 'greer', zips: ['29650', '29651'], sampleAddress: '301 E Poinsett St, Greer, SC 29651', areaHint: 'Downtown Greer / Trade St' }
+  ];
+
   const REELS = [
     {
-      id: 'reel-phenix-1', postId: 'phenix', topic: 'Street lights', townId: 'phenix',
+      id: 'reel-phenix-1', postId: 'phenix', topic: 'Street lights', townId: 'phenix', censusTracts: ['01113030300'],
       photo: 'streets-and-traffic.webp',
       mood: 'reel-mood-teal', voteBadge: 'Approved 5–0', tone: 'approved',
       body: 'Phenix City Council', place: 'Phenix City, AL',
@@ -2292,7 +2302,7 @@
       ]
     },
     {
-      id: 'reel-phenix-2', postId: 'phenix', topic: 'Street lights', townId: 'phenix',
+      id: 'reel-phenix-2', postId: 'phenix', topic: 'Street lights', townId: 'phenix', censusTracts: ['01113030300'],
       photo: 'public-meeting.webp',
       mood: 'reel-mood-amber', voteBadge: '0 discussion · 5–0', tone: 'split',
       body: 'Phenix City Council', place: 'Phenix City, AL',
@@ -2306,7 +2316,7 @@
       ]
     },
     {
-      id: 'reel-goochland', postId: 'goochland', topic: 'Data centers', townId: 'goochland',
+      id: 'reel-goochland', postId: 'goochland', topic: 'Data centers', townId: 'goochland', censusTracts: ['51075400300'],
       photo: 'data-centers.webp',
       mood: 'reel-mood-crimson', voteBadge: 'Split 3–2', tone: 'split',
       body: 'Goochland Planning Commission', place: 'Goochland County, VA',
@@ -2320,7 +2330,7 @@
       ]
     },
     {
-      id: 'reel-cochise', postId: 'cochise', topic: 'Data centers', townId: 'cochise',
+      id: 'reel-cochise', postId: 'cochise', topic: 'Data centers', townId: 'cochise', censusTracts: ['04003000302'],
       photo: 'zoning-and-land-use.webp',
       mood: 'reel-mood-bronze', voteBadge: 'Approved 7–2', tone: 'approved',
       body: 'Cochise Planning & Zoning', place: 'Cochise County, AZ',
@@ -2334,7 +2344,7 @@
       ]
     },
     {
-      id: 'reel-greer', postId: 'greer', topic: 'Flock cameras', townId: 'greer',
+      id: 'reel-greer', postId: 'greer', topic: 'Flock cameras', townId: 'greer', censusTracts: ['45045002503'],
       photo: 'street-cameras.webp',
       mood: 'reel-mood-crimson', voteBadge: 'Ban rejected 4–3', tone: 'rejected',
       body: 'Greer City Council', place: 'Greer, SC',
@@ -2348,7 +2358,7 @@
       ]
     },
     {
-      id: 'reel-atlanta', postId: 'atlanta', topic: 'Flock cameras', townId: 'atlanta',
+      id: 'reel-atlanta', postId: 'atlanta', topic: 'Flock cameras', townId: 'atlanta', censusTracts: ['13121005200', '13121003500'],
       photo: 'city-hall.webp',
       mood: 'reel-mood-slate', voteBadge: 'Unanimous 15–0', tone: 'approved',
       body: 'Atlanta City Council', place: 'Atlanta, GA',
@@ -2362,7 +2372,7 @@
       ]
     },
     {
-      id: 'reel-goochland-hum', postId: 'goochland-hum', topic: 'Data centers', townId: 'goochland',
+      id: 'reel-goochland-hum', postId: 'goochland-hum', topic: 'Data centers', townId: 'goochland', censusTracts: ['51075400300'],
       photo: 'solar-and-energy.webp',
       mood: 'reel-mood-amber', voteBadge: 'Deferred 4–1', tone: 'split',
       body: 'Goochland County Board', place: 'Goochland County, VA',
@@ -2376,7 +2386,7 @@
       ]
     },
     {
-      id: 'reel-cochise-water', postId: 'cochise-water', topic: 'Water & Utilities', townId: 'cochise',
+      id: 'reel-cochise-water', postId: 'cochise-water', topic: 'Water & Utilities', townId: 'cochise', censusTracts: ['04003000302'],
       photo: 'water-and-sewer.webp',
       mood: 'reel-mood-slate', voteBadge: 'Tabled 5–4', tone: 'rejected',
       body: 'Cochise County Supervisors', place: 'Cochise County, AZ',
@@ -2390,7 +2400,7 @@
       ]
     },
     {
-      id: 'reel-atlanta-housing', postId: 'atlanta-housing', topic: 'Housing & Zoning', townId: 'atlanta',
+      id: 'reel-atlanta-housing', postId: 'atlanta-housing', topic: 'Housing & Zoning', townId: 'atlanta', censusTracts: ['13121005200'],
       photo: 'housing.webp',
       mood: 'reel-mood-forest', voteBadge: 'Approved 12–3', tone: 'approved',
       body: 'Atlanta City Council', place: 'Atlanta, GA',
@@ -2404,7 +2414,7 @@
       ]
     },
     {
-      id: 'reel-phenix-water', postId: 'phenix-water', topic: 'Water & Utilities', townId: 'phenix',
+      id: 'reel-phenix-water', postId: 'phenix-water', topic: 'Water & Utilities', townId: 'phenix', censusTracts: ['01113030300'],
       photo: 'construction.webp',
       mood: 'reel-mood-teal', voteBadge: 'Approved 5–0', tone: 'approved',
       body: 'Phenix City Council', place: 'Phenix City, AL',
@@ -2418,7 +2428,7 @@
       ]
     },
     {
-      id: 'reel-greer-signals', postId: 'greer-signals', topic: 'Street lights', townId: 'greer',
+      id: 'reel-greer-signals', postId: 'greer-signals', topic: 'Street lights', townId: 'greer', censusTracts: ['45045002503'],
       photo: 'bike-lanes.webp',
       mood: 'reel-mood-forest', voteBadge: 'Approved 7–0', tone: 'approved',
       body: 'Greer City Council', place: 'Greer, SC',
@@ -2432,7 +2442,7 @@
       ]
     },
     {
-      id: 'reel-atlanta-retention', postId: 'atlanta', topic: 'Flock cameras', townId: 'atlanta',
+      id: 'reel-atlanta-retention', postId: 'atlanta', topic: 'Flock cameras', townId: 'atlanta', censusTracts: ['13121005200', '13121003500'],
       photo: 'public-safety.webp',
       mood: 'reel-mood-bronze', voteBadge: '30-day cap', tone: 'approved',
       body: 'Atlanta Public Safety Committee', place: 'Atlanta, GA',
@@ -2839,7 +2849,12 @@
     reelMapMobilePane: 'places',    // 'places' | 'officials' | 'topics' | 'timeline' inside Map Overlay
     reelMapSweepPlaying: false,
     reelQueueOverride: null,   // null (default global REELS) or array of mapped Reel objects from 2-hr navigator
-    reelTab: 'national',     // 'following' | 'national'
+    reelTab: 'national',     // 'backyard' | 'following' | 'national'
+    backyardTract: null,     // { geoid, tractName, county, state, areaHint, saved, source } — NEVER stores street address
+    backyardLookupPending: null,
+    backyardLookupBusy: false,
+    backyardLookupError: '',
+    backyardEditing: false,
     reelIndex: 0,
     reelSearchQuery: '',
     reelSearchOpen: false,
@@ -3083,7 +3098,7 @@
     if (v === 'reels') {
       state.reelViewMode = 'player';
       state.reelMapOverlayOpen = Boolean(opts.openMap);
-      if (opts.reelTab === 'following' || opts.reelTab === 'national') {
+      if (opts.reelTab === 'backyard' || opts.reelTab === 'following' || opts.reelTab === 'national') {
         state.reelTab = opts.reelTab;
       } else if (opts.reelIndex !== undefined) {
         state.reelTab = 'national';
@@ -3506,8 +3521,21 @@
       if (saved.feedFilter === 'Following' || saved.feedFilter === 'National' || saved.feedFilter === 'Split votes' || saved.feedFilter === 'Public discussion' || saved.feedFilter === 'Saved') {
         state.feedFilter = saved.feedFilter;
       }
-      if (saved.reelTab === 'following' || saved.reelTab === 'national') {
+      if (saved.reelTab === 'backyard' || saved.reelTab === 'following' || saved.reelTab === 'national') {
         state.reelTab = saved.reelTab;
+      }
+      if (saved.backyardTract && typeof saved.backyardTract === 'object' && saved.backyardTract.geoid) {
+        // Privacy guardrail: only ever hydrate non-address Census tract metadata
+        state.backyardTract = {
+          geoid: String(saved.backyardTract.geoid),
+          tractName: String(saved.backyardTract.tractName || ''),
+          county: String(saved.backyardTract.county || ''),
+          state: String(saved.backyardTract.state || ''),
+          areaHint: String(saved.backyardTract.areaHint || ''),
+          townId: saved.backyardTract.townId || '',
+          source: saved.backyardTract.source || 'census',
+          saved: true
+        };
       }
     } catch (_) {}
   }
@@ -3520,6 +3548,18 @@
           customTowns[t.id] = { id: t.id, name: t.name, state: t.state, stateName: t.stateName, zip: t.zip, body: t.body, kind: t.kind, countyId: t.countyId };
         }
       });
+      const safeTract = (state.backyardTract && state.backyardTract.saved && state.backyardTract.geoid)
+        ? {
+            geoid: String(state.backyardTract.geoid),
+            tractName: String(state.backyardTract.tractName || ''),
+            county: String(state.backyardTract.county || ''),
+            state: String(state.backyardTract.state || ''),
+            areaHint: String(state.backyardTract.areaHint || ''),
+            townId: state.backyardTract.townId || '',
+            source: state.backyardTract.source || 'census',
+            saved: true
+          }
+        : null;
       localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
         townId: state.townId,
         townConfirmed: state.townConfirmed,
@@ -3538,7 +3578,8 @@
         donateDismissed: state.donateDismissed,
         alertPrefs: state.alertPrefs,
         feedFilter: state.feedFilter,
-        reelTab: state.reelTab
+        reelTab: state.reelTab,
+        backyardTract: safeTract
       }));
     } catch (_) {}
   }
@@ -7378,6 +7419,18 @@
             <div class="text-xs text-[#57534e]">No officials followed yet.</div>`}
         </section>
 
+        <!-- SECTION 3B: MY BACKYARD (PRIVACY-FIRST CENSUS TRACT LOOKUP — NEVER STORES HOME ADDRESS) -->
+        <section id="following-backyard-section" class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="font-editorial font-bold text-xl text-[#1c1917] m-0">My backyard (Census tract)</h2>
+              <p class="text-xs sm:text-sm text-[#57534e] mt-0.5 m-0">See Reels &amp; local decisions touching the same Census tract as your home. <strong>We never store your home address</strong> — we convert it once to your Census tract ID and discard the street address.</p>
+            </div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4] shrink-0">🔒 Address never stored</span>
+          </div>
+          ${renderBackyardSetupPanel('light')}
+        </section>
+
         <!-- SECTION 4: SAME RULE ACROSS FEED, REELS & EMAIL ALERTS (Rule 8) -->
         <section id="following-rule-preview" class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -7397,7 +7450,7 @@
               <div class="text-xs text-[#57534e] mt-0.5">${feedTier1} in topics · ${feedTier2} in places (90d) &amp; officials</div>
             </button>
             <button type="button" onclick="savePersistedPrefs();setView('reels',{reelTab:'following',reelIndex:0})" class="text-left p-3.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] cursor-pointer transition">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels · Following</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels · My towns</div>
               <div class="font-editorial font-black text-2xl text-[#0f766e] mt-0.5">${reelMatches.length} clip${reelMatches.length === 1 ? '' : 's'}</div>
               <div class="text-xs text-[#57534e] mt-0.5">Ordered by the same Follow Rule</div>
             </button>
@@ -7413,7 +7466,304 @@
   }
 
   /* =========================
-     VIEW 2: REELS (60fps Real-Time Swipe Physics · Following vs National)
+     MY BACKYARD (PRIVACY-FIRST CENSUS TRACT LOOKUP — ADDRESS NEVER STORED)
+  ========================= */
+  function getBackyardReelsForGeoid(geoid) {
+    if (!geoid) return [];
+    return REELS
+      .filter(r => !state.mutedReelIds[r.id] && Array.isArray(r.censusTracts) && r.censusTracts.includes(String(geoid)))
+      .map((item, idx) => ({ item, idx, date: getItemDate(item) }))
+      .sort((a, b) => b.date.localeCompare(a.date) || a.idx - b.idx)
+      .map(x => x.item);
+  }
+
+  function getBackyardReels() {
+    if (!state.backyardTract || !state.backyardTract.geoid) return [];
+    return getBackyardReelsForGeoid(state.backyardTract.geoid);
+  }
+
+  function matchPrototypeCensusTract(rawInput) {
+    const q = String(rawInput || '').trim().toLowerCase();
+    if (!q) return null;
+    const digits = q.replace(/\D/g, '');
+    // Direct 11-digit Census Tract GEOID match
+    const byGeoid = PROTOTYPE_CENSUS_TRACTS.find(t => t.geoid === digits);
+    if (byGeoid) return byGeoid;
+    // Match ZIP, tract number, county, town, or corridor keywords
+    return PROTOTYPE_CENSUS_TRACTS.find(t => {
+      if (t.zips.some(z => q.includes(z))) return true;
+      const numOnly = t.tractName.toLowerCase().replace('census ', '');
+      if (q.includes(numOnly)) return true;
+      const hay = [t.tractName, t.county, t.state, t.areaHint, t.sampleAddress, TOWNS[t.townId]?.name || ''].join(' ').toLowerCase();
+      return q.split(/[\s,]+/).filter(tok => tok.length >= 3).some(tok =>
+        (t.county.toLowerCase().includes(tok) || (TOWNS[t.townId]?.name || '').toLowerCase().includes(tok) || t.areaHint.toLowerCase().includes(tok))
+      ) && (hay.includes(q.split(',')[0].trim()) || t.zips.some(z => q.includes(z)) || /\b(goochland|phenix|atlanta|beltline|benson|cochise|greer|west creek|ponce|river rd|poinsett)\b/.test(q));
+    }) || null;
+  }
+
+  function queryUsCensusGeocoderJsonp(address) {
+    return new Promise((resolve) => {
+      const cbName = '__c1CensusCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      let done = false;
+      const script = document.createElement('script');
+      const cleanup = () => {
+        if (done) return;
+        done = true;
+        try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+      const timer = setTimeout(() => { cleanup(); resolve(null); }, 4500);
+      window[cbName] = (data) => {
+        clearTimeout(timer);
+        cleanup();
+        try {
+          const match = data && data.result && data.result.addressMatches && data.result.addressMatches[0];
+          const geos = match && match.geographies;
+          const tract = geos && (geos['Census Tracts']?.[0] || geos['2020 Census Tracts']?.[0]);
+          const countyObj = geos && geos['Counties']?.[0];
+          const stateObj = geos && geos['States']?.[0];
+          if (tract && tract.GEOID) {
+            resolve({
+              geoid: String(tract.GEOID),
+              tractName: tract.NAME || (`Census Tract ${tract.TRACT || ''}`),
+              county: (countyObj && countyObj.NAME) || '',
+              state: (stateObj && (stateObj.STUSAB || stateObj.NAME)) || '',
+              areaHint: 'Verified via U.S. Census Geocoder',
+              townId: '',
+              source: 'census'
+            });
+            return;
+          }
+        } catch (_) {}
+        resolve(null);
+      };
+      script.onerror = () => { clearTimeout(timer); cleanup(); resolve(null); };
+      script.src = 'https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?address='
+        + encodeURIComponent(address)
+        + '&benchmark=Public_AR_Current&vintage=Current_Current&format=jsonp&callback=' + cbName;
+      document.head.appendChild(script);
+    });
+  }
+
+  async function lookupBackyardCensusTract(inputId) {
+    const inp = document.getElementById(inputId);
+    const rawAddr = inp ? inp.value.trim() : '';
+    // Privacy guardrail: wipe the street address from the DOM immediately — never keep it in state or localStorage
+    if (inp) inp.value = '';
+    if (!rawAddr) {
+      state.backyardLookupError = 'Enter a street address, ZIP, or 11-digit Census tract GEOID to look up your tract.';
+      renderAll();
+      return;
+    }
+
+    state.backyardLookupBusy = true;
+    state.backyardLookupError = '';
+    state.backyardLookupPending = null;
+    renderAll();
+
+    // 1. Check direct prototype tract / ZIP / corridor match first for instant offline-safe lookup
+    const protoMatch = matchPrototypeCensusTract(rawAddr);
+    let found = null;
+
+    // 2. If it looks like a full street address (contains street number + street name), try live U.S. Census Bureau Geocoder
+    const looksLikeStreet = /\d+\s+[a-z]/i.test(rawAddr);
+    if (looksLikeStreet && !protoMatch) {
+      found = await queryUsCensusGeocoderJsonp(rawAddr);
+    }
+
+    if (!found && protoMatch) {
+      found = {
+        geoid: protoMatch.geoid,
+        tractName: protoMatch.tractName,
+        county: protoMatch.county,
+        state: protoMatch.state,
+        areaHint: protoMatch.areaHint,
+        townId: protoMatch.townId,
+        source: 'prototype'
+      };
+    }
+
+    // 3. Direct 11-digit Census tract GEOID typed manually (any US tract)
+    if (!found) {
+      const digits = rawAddr.replace(/\D/g, '');
+      if (digits.length === 11) {
+        const tractNum = (parseInt(digits.slice(5, 9), 10) + (digits.slice(9) !== '00' ? '.' + digits.slice(9) : ''));
+        found = {
+          geoid: digits,
+          tractName: `Census Tract ${tractNum}`,
+          county: `FIPS ${digits.slice(0, 5)}`,
+          state: '',
+          areaHint: 'Entered Census tract GEOID',
+          townId: '',
+          source: 'manual'
+        };
+      }
+    }
+
+    state.backyardLookupBusy = false;
+    if (found) {
+      state.backyardLookupPending = found;
+      state.backyardLookupError = '';
+      showToast(`Found ${found.tractName} · street address discarded`);
+    } else {
+      state.backyardLookupError = 'Could not match that address to a Census tract right now. Enter a full street address with city & state (e.g. "2938 River Rd W, Goochland, VA 23063"), a 11-digit Census tract GEOID, or tap a sample neighborhood below.';
+    }
+    renderAll();
+  }
+
+  function selectPrototypeBackyardTract(geoid) {
+    const t = PROTOTYPE_CENSUS_TRACTS.find(x => x.geoid === geoid);
+    if (!t) return;
+    state.backyardLookupError = '';
+    state.backyardLookupBusy = false;
+    state.backyardLookupPending = {
+      geoid: t.geoid,
+      tractName: t.tractName,
+      county: t.county,
+      state: t.state,
+      areaHint: t.areaHint,
+      townId: t.townId,
+      source: 'prototype'
+    };
+    renderAll();
+  }
+
+  function confirmBackyardTract(shouldSave) {
+    const p = state.backyardLookupPending;
+    if (!p || !p.geoid) return;
+    state.backyardTract = {
+      geoid: String(p.geoid),
+      tractName: String(p.tractName),
+      county: String(p.county || ''),
+      state: String(p.state || ''),
+      areaHint: String(p.areaHint || ''),
+      townId: p.townId || '',
+      source: p.source || 'census',
+      saved: Boolean(shouldSave)
+    };
+    state.backyardLookupPending = null;
+    state.backyardEditing = false;
+    state.backyardLookupError = '';
+    state.reelIndex = 0;
+    state.reelQueueOverride = null;
+    savePersistedPrefs();
+    showToast(shouldSave
+      ? `Saved ${state.backyardTract.tractName} (address not stored)`
+      : `Using ${state.backyardTract.tractName} for this visit only`);
+    renderAll();
+  }
+
+  function openBackyardTractEditor() {
+    state.backyardEditing = true;
+    state.backyardLookupError = '';
+    renderAll();
+  }
+
+  function clearBackyardTract() {
+    state.backyardTract = null;
+    state.backyardLookupPending = null;
+    state.backyardEditing = false;
+    state.backyardLookupError = '';
+    savePersistedPrefs();
+    showToast('Census tract removed');
+    renderAll();
+  }
+
+  function renderBackyardSetupPanel(theme = 'dark') {
+    const isDark = theme === 'dark';
+    const inputId = isDark ? 'reel-backyard-address-input' : 'following-backyard-address-input';
+    const pending = state.backyardLookupPending;
+    const savedTract = state.backyardTract;
+    const pendingClips = pending ? getBackyardReelsForGeoid(pending.geoid).length : 0;
+    const savedClips = savedTract ? getBackyardReelsForGeoid(savedTract.geoid).length : 0;
+
+    // On light What you follow page, when already set & not editing, show clean saved summary
+    if (!isDark && savedTract && !state.backyardEditing && !pending) {
+      return `
+        <div class="p-3.5 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] flex flex-wrap items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-[15px] text-[#1c1917]">${savedTract.tractName}</span>
+              <span class="font-mono-civic text-[10.5px] px-1.5 py-0.5 rounded bg-white border border-[#99f6e4] text-[#0f766e]">GEOID ${savedTract.geoid}</span>
+              <span class="text-[11px] font-bold text-[#0f766e]">${savedTract.saved ? '· Saved' : '· This visit only'}</span>
+            </div>
+            <div class="text-xs text-[#57534e] mt-0.5">${[savedTract.county, savedTract.state, savedTract.areaHint].filter(Boolean).join(' · ')} · ${savedClips} matching Reel${savedClips === 1 ? '' : 's'}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" onclick="setView('reels',{reelTab:'backyard',reelIndex:0})" class="min-h-[38px] px-3 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">Open in Reels →</button>
+            <button type="button" onclick="openBackyardTractEditor()" class="min-h-[38px] px-3 rounded-xl bg-white hover:bg-[#fafaf9] border border-[#d6d3d1] text-xs font-bold text-[#1c1917] cursor-pointer">Change</button>
+            <button type="button" onclick="clearBackyardTract()" class="min-h-[38px] px-3 rounded-xl bg-white hover:bg-[#fef2f2] border border-[#d6d3d1] text-xs font-bold text-[#b91c1c] cursor-pointer">Remove</button>
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div class="${isDark ? 'space-y-3 text-left w-full max-w-[340px]' : 'space-y-3'}">
+        ${pending ? `
+          <!-- Step 2: Explicit Save / Session-Only Choice AFTER Street Address Has Already Been Discarded -->
+          <div id="backyard-confirm-card" class="rounded-xl p-3.5 space-y-2.5 ${isDark ? 'bg-[#042f2e]/90 border border-[#5eead4]/50' : 'bg-[#f0fdfa] border border-[#99f6e4]'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-bold uppercase tracking-wider ${isDark ? 'text-[#5eead4]' : 'text-[#0f766e]'}">✓ Census tract found</span>
+              <span class="font-mono-civic text-[10px] px-1.5 py-0.5 rounded ${isDark ? 'bg-black/40 text-[#ccfbf1]' : 'bg-white text-[#0f766e] border border-[#99f6e4]'}">${pending.geoid}</span>
+            </div>
+            <div>
+              <div class="font-bold text-[15px] ${isDark ? 'text-white' : 'text-[#1c1917]'}">${pending.tractName}${pending.county ? ' · ' + pending.county : ''}${pending.state ? ', ' + pending.state : ''}</div>
+              <div class="text-xs ${isDark ? 'text-[#ccfbf1]' : 'text-[#44403c]'} mt-0.5">
+                ${pendingClips > 0 ? `${pendingClips} clip${pendingClips === 1 ? '' : 's'} in this Census tract.` : '0 clips in this Census tract yet (real count).'} Your street address was discarded and is not stored.
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <button id="backyard-save-tract-btn" type="button" onclick="confirmBackyardTract(true)"
+                class="flex-1 min-h-[40px] px-3 rounded-xl bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer whitespace-nowrap">
+                Save Census tract
+              </button>
+              <button id="backyard-session-tract-btn" type="button" onclick="confirmBackyardTract(false)"
+                class="min-h-[40px] px-3 rounded-xl text-xs font-bold border cursor-pointer whitespace-nowrap ${isDark ? 'bg-white/10 hover:bg-white/20 text-white border-white/20' : 'bg-white hover:bg-[#fafaf9] text-[#1c1917] border-[#d6d3d1]'}">
+                This visit only
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Step 1: One-Time Privacy-First Address Lookup -->
+        <form onsubmit="event.preventDefault();lookupBackyardCensusTract('${inputId}')" class="flex items-center gap-2">
+          <label for="${inputId}" class="sr-only">Enter home address to look up Census tract (never stored)</label>
+          <input id="${inputId}" type="text" autocomplete="off"
+            placeholder="Street address, city, state or ZIP…"
+            ${isDark ? 'style="background:rgba(255,255,255,0.12);color:#ffffff"' : ''}
+            class="flex-1 min-w-0 min-h-[42px] px-3 rounded-xl text-[14px] outline-none border ${isDark ? 'border-white/25 focus:border-[#5eead4] placeholder:text-[#a8a29e]' : 'bg-[#fafaf9] focus:bg-white border-[#d6d3d1] focus:border-[#0d9488] text-[#1c1917] placeholder:text-[#78716c]'}" />
+          <button type="submit" ${state.backyardLookupBusy ? 'disabled' : ''}
+            class="min-h-[42px] px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer shrink-0 whitespace-nowrap">
+            ${state.backyardLookupBusy ? 'Looking up…' : 'Find tract'}
+          </button>
+        </form>
+
+        ${state.backyardLookupError ? `<div class="text-xs ${isDark ? 'text-[#fca5a5]' : 'text-[#b91c1c]'}">${state.backyardLookupError}</div>` : ''}
+
+        <div class="space-y-1.5">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider ${isDark ? 'text-[#a8a29e]' : 'text-[#78716c]'}">Or try a sample Census tract</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${PROTOTYPE_CENSUS_TRACTS.slice(0, 5).map(t => {
+              const cnt = getBackyardReelsForGeoid(t.geoid).length;
+              return `
+                <button type="button" onclick="selectPrototypeBackyardTract('${t.geoid}')"
+                  class="min-h-[34px] px-2.5 rounded-full text-[11px] font-bold border transition cursor-pointer ${isDark ? 'bg-white/10 hover:bg-[#0f766e] text-[#e7e5e4] hover:text-white border-white/20' : 'bg-[#fafaf9] hover:bg-[#f0fdfa] text-[#1c1917] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                  ${TOWNS[t.townId]?.name || t.county} · ${t.tractName.replace('Census ', '')} (${cnt})
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        ${savedTract && state.backyardEditing ? `
+          <div class="flex items-center justify-between pt-1 border-t ${isDark ? 'border-white/15' : 'border-[#efedea]'}">
+            <button type="button" onclick="state.backyardEditing=false;state.backyardLookupPending=null;renderAll()" class="text-xs font-bold ${isDark ? 'text-[#d6d3d1] hover:text-white' : 'text-[#57534e] hover:text-[#1c1917]'} bg-transparent border-0 cursor-pointer">Cancel</button>
+            <button type="button" onclick="clearBackyardTract()" class="text-xs font-bold ${isDark ? 'text-[#fca5a5] hover:underline' : 'text-[#b91c1c] hover:underline'} bg-transparent border-0 cursor-pointer">Remove saved tract</button>
+          </div>` : ''}
+      </div>`;
+  }
+
+  /* =========================
+     VIEW 2: REELS (60fps Real-Time Swipe Physics · My backyard / My towns / All towns)
   ========================= */
   function getNationalReels() {
     return REELS
@@ -9598,6 +9948,9 @@
     if (state.reelQueueOverride && state.reelQueueOverride.items && state.reelQueueOverride.items.length) {
       return state.reelQueueOverride.items;
     }
+    if (state.reelTab === 'backyard') {
+      return getBackyardReels();
+    }
     if (state.reelTab === 'following') {
       return getFollowingReels();
     }
@@ -9967,10 +10320,12 @@
     const captionLine = reel ? reel.captions[state.playTick % reel.captions.length] : '';
     const nationalCount = REELS.filter(r => !state.mutedReelIds[r.id]).length;
     const followingCount = REELS.filter(r => !state.mutedReelIds[r.id] && evaluateFollowRule(r).isFollowedMatch).length;
+    const backyardCount = getBackyardReels().length;
+    const isFilteredQueue = Boolean(state.reelQueueOverride && state.reelQueueOverride.items && state.reelQueueOverride.items.length);
+    const showBackyardSetup = !isFilteredQueue && state.reelTab === 'backyard' && (!state.backyardTract || state.backyardEditing);
     const hasAnyFollows = getFollowedPlaceIds().length > 0 || getActiveTopicList().length > 0 || getFollowedOfficialsList().length > 0;
     const reelFollowEval = reel ? evaluateFollowRule(reel) : null;
     const reelEmptyNotices = getEmptyFollowedTopicNotices(REELS.filter(r => !state.mutedReelIds[r.id]), 'clip', 'clips');
-    const isFilteredQueue = Boolean(state.reelQueueOverride && state.reelQueueOverride.items && state.reelQueueOverride.items.length);
 
     return `
       <div class="reels-stage-wrap bg-[#141210] min-h-[calc(100vh-104px)] pt-4 px-4 pb-0 flex flex-col justify-between app-content-pad">
@@ -9983,24 +10338,24 @@
             <!-- Double-Tap Save Burst Animation Layer -->
             <div id="reel-burst-layer" class="absolute inset-0 z-40 pointer-events-none overflow-hidden"></div>
 
-            <!-- Single Clean TikTok-Style Top Bar: Map | Following · National · Officials | Search -->
+            <!-- Single Clean TikTok-Style Top Bar: Map | My backyard · My towns · All towns | Search -->
             <div id="reel-top-header"
               onpointerdown="event.stopPropagation()" onpointermove="event.stopPropagation()" onpointerup="event.stopPropagation()" onwheel="event.stopPropagation()"
-              class="absolute top-0 left-0 right-0 z-30 pt-2.5 px-3 bg-gradient-to-b from-black/80 via-black/35 to-transparent pb-4">
-              ${list.length ? `
+              class="absolute top-0 left-0 right-0 z-30 pt-2.5 px-2.5 sm:px-3 bg-gradient-to-b from-black/80 via-black/35 to-transparent pb-4">
+              ${list.length && !showBackyardSetup ? `
                 <div class="flex gap-1 mb-2 pointer-events-none">
                   ${list.map((_, i) => `<div class="h-[2px] flex-1 rounded-full transition-all ${i < safeIdx ? 'bg-[#5eead4]' : i === safeIdx ? 'bg-white' : 'bg-white/25'}"></div>`).join('')}
                 </div>` : ''}
-              <div class="flex items-center justify-between gap-2 min-h-[40px]">
-                <button id="reel-hud-map-btn" type="button" onclick="openReelMapOverlay({lens:'places'})" aria-label="Open Map & locations (press M)"
-                  class="inline-flex items-center gap-1 min-h-[38px] px-2.5 rounded-full bg-black/45 hover:bg-black/75 backdrop-blur-sm text-white hover:text-[#5eead4] text-[12px] font-bold border border-white/20 transition cursor-pointer shrink-0 whitespace-nowrap">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>
+              <div class="flex items-center justify-between gap-1.5 min-h-[40px]">
+                <button id="reel-hud-map-btn" type="button" onclick="openReelMapOverlay({lens:'places'})" aria-label="Open Map, Officials & Topics (press M)"
+                  class="inline-flex items-center gap-1 min-h-[34px] px-2 sm:px-2.5 rounded-full bg-black/45 hover:bg-black/75 backdrop-blur-sm text-white hover:text-[#5eead4] text-[11.5px] sm:text-[12px] font-bold border border-white/20 transition cursor-pointer shrink-0 whitespace-nowrap">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>
                   <span>Map</span>
                 </button>
 
-                <div class="flex-1 min-w-0 flex items-center justify-center overflow-x-auto no-scrollbar">
+                <div class="flex-1 min-w-0 flex overflow-x-auto no-scrollbar">
                   ${isFilteredQueue ? `
-                    <div class="flex items-center gap-1.5 min-w-0">
+                    <div class="inline-flex items-center gap-1.5 min-w-0 mx-auto">
                       <span id="reel-active-filter-pill" class="inline-flex items-center gap-1 text-[12px] font-bold px-2.5 py-1 rounded-full bg-[#0f766e]/95 border border-[#5eead4]/50 text-white truncate max-w-[175px] shadow-md">
                         <span class="truncate">${state.reelQueueOverride.label}</span>
                         <span class="font-mono-civic text-[10.5px] opacity-90 shrink-0">(${list.length})</span>
@@ -10008,31 +10363,33 @@
                       <button id="reel-clear-filter-btn" type="button" onclick="clearReelQueueOverride()" aria-label="Clear filter"
                         class="min-h-[34px] px-2.5 rounded-full bg-black/65 hover:bg-black/90 text-[11.5px] font-bold text-white border border-white/25 cursor-pointer shrink-0">✕</button>
                     </div>` : `
-                    <div class="flex items-center gap-2.5 sm:gap-4 px-1" role="tablist" aria-label="Reels feed">
+                    <div class="inline-flex items-center gap-2 sm:gap-3.5 px-0.5 mx-auto" role="tablist" aria-label="Reels feed">
+                      <button id="reel-tab-backyard" type="button" role="tab" aria-selected="${state.reelTab === 'backyard'}"
+                        onclick="state.reelTab='backyard';state.reelIndex=0;state.reelSearchOpen=false;state.reelQueueOverride=null;savePersistedPrefs();renderAll()"
+                        class="relative min-h-[36px] px-0.5 inline-flex items-center gap-1 text-[12.5px] sm:text-[13.5px] font-bold tracking-[-0.015em] transition bg-transparent border-0 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${state.reelTab === 'backyard' ? 'text-white' : 'text-white/70 hover:text-white'}">
+                        <span>My backyard</span>
+                        ${state.backyardTract && backyardCount > 0 ? `<span class="text-[10px] font-mono-civic opacity-80">${backyardCount}</span>` : ''}
+                        ${state.reelTab === 'backyard' ? '<span class="absolute left-0.5 right-0.5 bottom-0.5 h-[2.5px] rounded-full bg-white"></span>' : ''}
+                      </button>
                       <button id="reel-tab-following" type="button" role="tab" aria-selected="${state.reelTab === 'following'}"
-                        onclick="state.reelTab='following';state.reelIndex=0;state.reelSearchOpen=false;state.reelQueueOverride=null;savePersistedPrefs();renderAll()"
-                        class="relative min-h-[38px] px-0.5 inline-flex items-center gap-1 text-[13.5px] sm:text-[14px] font-bold tracking-[-0.01em] transition bg-transparent border-0 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${state.reelTab === 'following' ? 'text-white' : 'text-white/70 hover:text-white'}">
+                        onclick="state.reelTab='following';state.reelIndex=0;state.reelSearchOpen=false;state.reelQueueOverride=null;state.backyardEditing=false;savePersistedPrefs();renderAll()"
+                        class="relative min-h-[36px] px-0.5 inline-flex items-center gap-1 text-[12.5px] sm:text-[13.5px] font-bold tracking-[-0.015em] transition bg-transparent border-0 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${state.reelTab === 'following' ? 'text-white' : 'text-white/70 hover:text-white'}">
                         <span>My towns</span>
-                        ${followingCount > 0 ? `<span class="text-[10.5px] font-mono-civic opacity-80">${followingCount}</span>` : ''}
-                        ${state.reelTab === 'following' ? '<span class="absolute left-1 right-1 bottom-0.5 h-[2.5px] rounded-full bg-white"></span>' : ''}
+                        ${followingCount > 0 ? `<span class="text-[10px] font-mono-civic opacity-80">${followingCount}</span>` : ''}
+                        ${state.reelTab === 'following' ? '<span class="absolute left-0.5 right-0.5 bottom-0.5 h-[2.5px] rounded-full bg-white"></span>' : ''}
                       </button>
                       <button id="reel-tab-national" type="button" role="tab" aria-selected="${state.reelTab === 'national'}"
-                        onclick="state.reelTab='national';state.reelIndex=0;state.reelSearchOpen=false;state.reelQueueOverride=null;savePersistedPrefs();renderAll()"
-                        class="relative min-h-[38px] px-0.5 inline-flex items-center gap-1 text-[13.5px] sm:text-[14px] font-bold tracking-[-0.01em] transition bg-transparent border-0 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${state.reelTab === 'national' ? 'text-white' : 'text-white/70 hover:text-white'}">
+                        onclick="state.reelTab='national';state.reelIndex=0;state.reelSearchOpen=false;state.reelQueueOverride=null;state.backyardEditing=false;savePersistedPrefs();renderAll()"
+                        class="relative min-h-[36px] px-0.5 inline-flex items-center gap-1 text-[12.5px] sm:text-[13.5px] font-bold tracking-[-0.015em] transition bg-transparent border-0 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${state.reelTab === 'national' ? 'text-white' : 'text-white/70 hover:text-white'}">
                         <span>All towns</span>
-                        ${state.reelTab === 'national' ? '<span class="absolute left-1 right-1 bottom-0.5 h-[2.5px] rounded-full bg-white"></span>' : ''}
-                      </button>
-                      <button id="reel-hud-officials-btn" type="button"
-                        onclick="openReelMapOverlay({lens:'officials'})" aria-label="Filter Reels by Officials and how they voted"
-                        class="relative min-h-[38px] px-0.5 inline-flex items-center text-[13.5px] sm:text-[14px] font-bold tracking-[-0.01em] text-white/70 hover:text-white transition bg-transparent border-0 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
-                        <span>Officials</span>
+                        ${state.reelTab === 'national' ? '<span class="absolute left-0.5 right-0.5 bottom-0.5 h-[2.5px] rounded-full bg-white"></span>' : ''}
                       </button>
                     </div>`}
                 </div>
 
                 <button id="reel-hud-search-btn" type="button" onclick="toggleReelSearchOverlay()" aria-label="Search Reels" aria-expanded="${Boolean(state.reelSearchOpen)}"
-                  class="w-[38px] h-[38px] rounded-full flex items-center justify-center border transition cursor-pointer shrink-0 ${state.reelSearchOpen || (isFilteredQueue && state.reelQueueOverride.filterKind === 'search') ? 'bg-[#14b8a6] text-[#042f2e] border-[#5eead4]' : 'bg-black/45 hover:bg-black/75 text-white border-white/20'}">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                  class="w-[34px] h-[34px] sm:w-[36px] sm:h-[36px] rounded-full flex items-center justify-center border transition cursor-pointer shrink-0 ${state.reelSearchOpen || (isFilteredQueue && state.reelQueueOverride.filterKind === 'search') ? 'bg-[#14b8a6] text-[#042f2e] border-[#5eead4]' : 'bg-black/45 hover:bg-black/75 text-white border-white/20'}">
+                  <svg width="15.5" height="15.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
                 </button>
               </div>
             </div>
@@ -10066,7 +10423,26 @@
               </div>
             ` : ''}
 
-            ${reel ? `
+            ${showBackyardSetup ? `
+              <!-- Privacy-First My backyard Census Tract Lookup Inside Reels (Never Stores Home Address) -->
+              <div id="backyard-setup-panel"
+                onpointerdown="event.stopPropagation()" onpointermove="event.stopPropagation()" onpointerup="event.stopPropagation()" onwheel="event.stopPropagation()"
+                class="absolute inset-0 z-20 bg-gradient-to-b from-[#0c1414] via-[#0c0a09] to-[#0c0a09] pt-16 px-5 pb-6 overflow-y-auto flex flex-col items-center justify-center select-text">
+                <div class="w-full max-w-[340px] space-y-3">
+                  <div class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#0f766e]/30 border border-[#5eead4]/40 text-[#5eead4]">
+                    <span>🔒</span>
+                    <span>Home address is never stored</span>
+                  </div>
+                  <div>
+                    <h2 class="font-editorial font-bold text-2xl text-white leading-tight m-0">My backyard</h2>
+                    <p class="text-xs text-[#d6d3d1] mt-1 leading-relaxed m-0">
+                      See clips touching the same <strong>Census tract</strong> as your home. We look up your tract once and discard your street address immediately — save the tract ID only if you want.
+                    </p>
+                  </div>
+                  ${renderBackyardSetupPanel('dark')}
+                </div>
+              </div>
+            ` : reel ? `
               <!-- Under-Cards for Live Peek During Swipe -->
               ${renderUnderReelPreview(prevReel, 'reel-under-prev')}
               ${renderUnderReelPreview(nextReel, 'reel-under-next')}
@@ -10144,11 +10520,15 @@
                       <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${reel.tone === 'rejected' ? 'bg-[#991b1b]/90 text-white' : reel.tone === 'split' ? 'bg-[#b45309]/90 text-white' : 'bg-[#0f766e]/90 text-white'}">${reel.voteBadge}</span>
                       <button type="button" onclick="cyclePlaybackSpeed()" aria-label="Playback speed ${state.playbackSpeed}x" class="px-1.5 py-0.5 rounded bg-black/55 hover:bg-black/85 border border-white/15 font-mono-civic text-[10.5px] font-bold text-[#5eead4] cursor-pointer">${state.playbackSpeed}×</button>
                     </div>
-                    ${reelFollowEval && reelFollowEval.isFollowedMatch ? `
+                    ${state.reelTab === 'backyard' && state.backyardTract ? `
+                      <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ccfbf1] bg-[#042f2e]/85 border border-[#5eead4]/45 px-2 py-0.5 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#2dd4bf] shrink-0"></span>
+                        <span class="truncate">In your Census tract · ${state.backyardTract.tractName}</span>
+                      </div>` : (reelFollowEval && reelFollowEval.isFollowedMatch ? `
                       <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ccfbf1] bg-black/55 border border-[#5eead4]/35 px-2 py-0.5 rounded-full">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#2dd4bf] shrink-0"></span>
                         <span class="truncate">${reelFollowEval.plainReason}</span>
-                      </div>` : ''}
+                      </div>` : '')}
                     <button type="button" onclick="setView('town',{townId:'${reel.townId}'})" class="text-xs font-bold text-[#5eead4] hover:underline text-left bg-transparent border-0 p-0 cursor-pointer block">
                       ${reel.body} · ${reel.place}${post ? ` · ${post.when}` : ''}
                     </button>
@@ -10168,6 +10548,10 @@
 
                   <!-- Contextual Follow, Weekly Digest & Skip Buttons (Accessible alternatives to swipe) -->
                   <div class="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    ${state.reelTab === 'backyard' && state.backyardTract ? `
+                      <button type="button" onclick="openBackyardTractEditor()" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/15 hover:bg-white/25 text-[#5eead4] border border-[#5eead4]/40 transition cursor-pointer">
+                        Change tract
+                      </button>` : ''}
                     ${reelTown ? `
                       <button type="button" onclick="toggleFollowTown('${reel.townId}')" aria-pressed="${isTownFollowed}" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer ${isTownFollowed ? 'bg-[#14b8a6] text-[#042f2e]' : 'bg-[#0f766e] text-white hover:bg-[#14b8a6] hover:text-[#042f2e]'}">
                         ${isTownFollowed ? '✓ ' + reelTown.name : '+ Follow ' + reelTown.name}
@@ -10178,6 +10562,9 @@
                       </button>` : ''}
                     <button type="button" onclick="toggleTopic('${reel.topic}')" aria-pressed="${isFollowed}" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer ${isFollowed ? 'bg-[#14b8a6] text-[#042f2e]' : 'bg-white text-[#1c1917] hover:bg-[#5eead4]'}">
                       ${isFollowed ? '✓ ' + reel.topic : '+ ' + reel.topic}
+                    </button>
+                    <button id="reel-hud-officials-btn" type="button" onclick="openReelMapOverlay({lens:'officials'})" aria-label="Filter Reels by Officials and how they voted" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/12 hover:bg-white/25 text-white border border-white/20 transition cursor-pointer">
+                      Officials
                     </button>
                     <button type="button" onclick="markReelLessLikeThis(REELS.find(x=>x.id==='${reel.id}'))" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-[#e7e5e4] border border-white/15 transition cursor-pointer">
                       Skip topic
@@ -10203,19 +10590,38 @@
                 </div>
               </div>
             ` : `
-              <!-- Caught Up / Empty My towns State + Exit Weekly Digest Conversion -->
+              <!-- Caught Up / Empty My backyard / Empty My towns State -->
               <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 sm:p-8 space-y-3">
                 <div class="w-12 h-12 rounded-full bg-[#0f766e]/25 border border-[#5eead4]/40 flex items-center justify-center text-[#5eead4] font-bold text-lg">✓</div>
-                <h2 class="font-editorial font-bold text-2xl">${state.reelTab === 'following' && list.length === 0 ? (hasAnyFollows ? 'No clips match your towns yet' : 'Nothing in My towns yet') : "You're caught up"}</h2>
+                <h2 class="font-editorial font-bold text-2xl">
+                  ${state.reelTab === 'backyard' && list.length === 0
+                    ? `No clips in ${state.backyardTract ? state.backyardTract.tractName : 'your Census tract'} yet`
+                    : state.reelTab === 'following' && list.length === 0
+                      ? (hasAnyFollows ? 'No clips match your towns yet' : 'Nothing in My towns yet')
+                      : "You're caught up"}
+                </h2>
                 <p class="text-sm text-[#d6d3d1] max-w-xs leading-relaxed">
-                  ${state.reelTab === 'following' && list.length === 0
-                    ? (!hasAnyFollows
-                        ? `Follow a town, county, topic, or official to build your My towns queue — or browse all ${nationalCount} clips in All towns.`
-                        : reelEmptyNotices.length
-                          ? reelEmptyNotices.map(n => `<strong>${n.topic}:</strong> ${n.message}`).join('<br/>')
-                          : `None in your followed places yet. ${nationalCount} clips available in All towns.`)
-                    : 'You watched all ' + list.length + ' clips in this queue. Register free to get Sunday’s decisions in your inbox.'}
+                  ${state.reelTab === 'backyard' && list.length === 0
+                    ? `Nothing recorded in ${state.backyardTract ? state.backyardTract.tractName + ' (GEOID ' + state.backyardTract.geoid + ')' : 'your Census tract'} yet. ${nationalCount} clips available in All towns.`
+                    : state.reelTab === 'following' && list.length === 0
+                      ? (!hasAnyFollows
+                          ? `Follow a town, county, topic, or official to build your My towns queue — or browse all ${nationalCount} clips in All towns.`
+                          : reelEmptyNotices.length
+                            ? reelEmptyNotices.map(n => `<strong>${n.topic}:</strong> ${n.message}`).join('<br/>')
+                            : `None in your followed places yet. ${nationalCount} clips available in All towns.`)
+                      : 'You watched all ' + list.length + ' clips in this queue. Register free to get Sunday’s decisions in your inbox.'}
                 </p>
+                ${state.reelTab === 'backyard' && list.length === 0 ? `
+                  <div class="flex flex-wrap justify-center gap-2">
+                    <button type="button" onclick="openBackyardTractEditor()" onpointerdown="event.stopPropagation()"
+                      class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-[#5eead4] text-xs font-bold border border-[#5eead4]/40 cursor-pointer">
+                      Change Census tract
+                    </button>
+                    <button type="button" onclick="clearBackyardTract()" onpointerdown="event.stopPropagation()"
+                      class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-[#fca5a5] text-xs font-bold border border-white/20 cursor-pointer">
+                      Remove tract
+                    </button>
+                  </div>` : ''}
                 ${state.reelTab === 'following' && list.length === 0 ? `
                   <button type="button" onclick="openFollowingPage()" onpointerdown="event.stopPropagation()"
                     class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-[#5eead4] text-xs font-bold border border-[#5eead4]/40 cursor-pointer">
@@ -10231,7 +10637,7 @@
                   </div>` : `
                   <div class="text-xs font-bold text-[#5eead4]">✓ Subscribed to ${TOWNS[state.townId].name} Weekly</div>`}
                 <div class="flex flex-wrap justify-center gap-2 pt-2">
-                  <button type="button" onclick="state.reelTab='national';state.reelIndex=0;state.mutedReelIds={};savePersistedPrefs();renderAll()" onpointerdown="event.stopPropagation()" class="px-5 py-2.5 rounded-full bg-[#14b8a6] text-[#042f2e] text-sm font-bold cursor-pointer border-0">${state.reelTab === 'following' && list.length === 0 ? `Browse All towns (${nationalCount})` : `Watch all ${REELS.length} in All towns`}</button>
+                  <button type="button" onclick="state.reelTab='national';state.reelIndex=0;state.mutedReelIds={};savePersistedPrefs();renderAll()" onpointerdown="event.stopPropagation()" class="px-5 py-2.5 rounded-full bg-[#14b8a6] text-[#042f2e] text-sm font-bold cursor-pointer border-0">${(state.reelTab === 'following' || state.reelTab === 'backyard') && list.length === 0 ? `Browse All towns (${nationalCount})` : `Watch all ${REELS.length} in All towns`}</button>
                   <button type="button" onclick="setView('feed')" onpointerdown="event.stopPropagation()" class="px-5 py-2.5 rounded-full bg-white/10 text-white text-sm font-bold border border-white/20 cursor-pointer">Back to Home</button>
                 </div>
               </div>
