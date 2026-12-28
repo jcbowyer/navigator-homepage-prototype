@@ -2774,8 +2774,8 @@
     followOfficialQuery: '',
     savedPosts: {},
     reminders: {},
-    feedFilter: 'For you',   // 'For you' | "What's New" | 'Split votes' | 'Public discussion' | 'Saved'
-    feedLocalOnly: false,    // when true, hide out-of-town posts in For you
+    feedFilter: 'National',  // 'Following' | 'National' | 'Split votes' | 'Public discussion' | 'Saved'
+    feedLocalOnly: false,
     searchQuery: '',
     searchScope: 'All',      // 'All' | 'Officials' | 'Meetings' | 'Events' | 'Decisions' | 'Towns' | 'Topics' | 'Nonprofits'
     eventCategoryFilter: 'all', // 'all' | 'civic' | 'community'
@@ -2826,7 +2826,7 @@
     reelMapMobilePane: 'places',    // 'places' | 'officials' | 'topics' | 'timeline' inside Map Overlay
     reelMapSweepPlaying: false,
     reelQueueOverride: null,   // null (default global REELS) or array of mapped Reel objects from 2-hr navigator
-    reelTab: 'for_you',      // 'for_you' | 'following'
+    reelTab: 'national',     // 'following' | 'national'
     reelIndex: 0,
     reelSearchQuery: '',
     reelSearchOpen: false,
@@ -3070,10 +3070,14 @@
     if (v === 'reels') {
       state.reelViewMode = 'player';
       state.reelMapOverlayOpen = Boolean(opts.openMap);
+      if (opts.reelTab === 'following' || opts.reelTab === 'national') {
+        state.reelTab = opts.reelTab;
+      } else if (opts.reelIndex !== undefined) {
+        state.reelTab = 'national';
+      }
       if (opts.reelIndex !== undefined) {
         state.reelQueueOverride = null;
         state.reelIndex = opts.reelIndex;
-        state.reelTab = 'for_you';
         state.reelPlaying = true;
       }
     } else {
@@ -3334,6 +3338,12 @@
       if (typeof saved.feedbackSubmitted === 'boolean') state.feedbackSubmitted = saved.feedbackSubmitted;
       if (typeof saved.donateDismissed === 'boolean') state.donateDismissed = saved.donateDismissed;
       if (saved.alertPrefs && typeof saved.alertPrefs === 'object') state.alertPrefs = { ...state.alertPrefs, ...saved.alertPrefs };
+      if (saved.feedFilter === 'Following' || saved.feedFilter === 'National' || saved.feedFilter === 'Split votes' || saved.feedFilter === 'Public discussion' || saved.feedFilter === 'Saved') {
+        state.feedFilter = saved.feedFilter;
+      }
+      if (saved.reelTab === 'following' || saved.reelTab === 'national') {
+        state.reelTab = saved.reelTab;
+      }
     } catch (_) {}
   }
 
@@ -3361,7 +3371,9 @@
         feedbackRating: state.feedbackRating,
         feedbackSubmitted: state.feedbackSubmitted,
         donateDismissed: state.donateDismissed,
-        alertPrefs: state.alertPrefs
+        alertPrefs: state.alertPrefs,
+        feedFilter: state.feedFilter,
+        reelTab: state.reelTab
       }));
     } catch (_) {}
   }
@@ -5569,9 +5581,9 @@
         return [p.body, p.place, p.topic, p.headline, p.summary, p.outcome].join(' ').toLowerCase().includes(q);
       });
     } else {
-      if (state.feedFilter === 'For you') {
-        list = sortItemsByFollowRule(list);
-      } else if (state.feedFilter === "What's New") {
+      if (state.feedFilter === 'Following') {
+        list = sortItemsByFollowRule(list).filter(p => evaluateFollowRule(p).isFollowedMatch);
+      } else if (state.feedFilter === 'National') {
         list.sort((a, b) => b.date.localeCompare(a.date));
       } else if (state.feedFilter === 'Split votes') {
         list = list.filter(p => p.split);
@@ -5617,7 +5629,7 @@
     const postTownName = postTown ? postTown.name : p.place.split(',')[0];
     const evalRes = evaluateFollowRule(p);
     const isMyTown = Boolean(matchFollowedPlaceCoverage(p.townId));
-    const reasonText = !state.searchQuery && state.feedFilter === 'For you'
+    const reasonText = !state.searchQuery && (state.feedFilter === 'Following' || state.feedFilter === 'National') && evalRes.isFollowedMatch
       ? evalRes.reason
       : '';
     const pct = getPostPct(p.id);
@@ -5840,23 +5852,26 @@
     });
   }
 
-  function renderInlineMobileReelsShelf(startIdx = 0, count = 8, kicker = 'Reels · Swipe for key votes', heading = 'Watch local meeting clips') {
-    const ordered = getPrioritizedReels();
+  function renderInlineMobileReelsShelf(startIdx = 0, count = 8, kicker = 'Reels · National', heading = 'Watch short meeting clips') {
+    const useFollowing = state.feedFilter === 'Following' && getFollowingReels().length > 0;
+    const ordered = useFollowing ? getFollowingReels() : getNationalReels();
+    const targetReelTab = useFollowing ? 'following' : 'national';
+    const shelfKicker = useFollowing ? 'Reels · Following' : kicker;
     const slice = ordered.slice(startIdx, startIdx + count);
     return `
       <section class="inline-mobile-modules hidden bg-white border border-[#e7e5e4] rounded-2xl p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
         <div class="flex items-center justify-between mb-3 gap-2">
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">${kicker}</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">${shelfKicker}</div>
             <div class="font-editorial font-bold text-lg text-[#1c1917] leading-tight">${heading}</div>
           </div>
-          <button type="button" onclick="setView('reels',{reelIndex:${startIdx}})" class="min-h-[40px] px-2 text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer inline-flex items-center">See all (${ordered.length}) →</button>
+          <button type="button" onclick="setView('reels',{reelTab:'${targetReelTab}',reelIndex:${startIdx}})" class="min-h-[40px] px-2 text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer inline-flex items-center">See all (${ordered.length}) →</button>
         </div>
         <div onscroll="updateMobileShelfDots(this)" class="reels-snap-rail flex gap-2.5 overflow-x-auto no-scrollbar pb-1.5 pr-4">
           ${slice.map((r, offset) => {
             const globalIdx = startIdx + offset;
             return `
-              <button type="button" onclick="setView('reels',{reelIndex:${globalIdx}})" class="reels-snap-card w-[142px] aspect-[9/15] shrink-0 rounded-xl ${r.mood || 'civic-video-bg'} relative overflow-hidden text-left p-2.5 flex flex-col justify-between border border-white/10 shadow-sm group">
+              <button type="button" onclick="setView('reels',{reelTab:'${targetReelTab}',reelIndex:${globalIdx}})" class="reels-snap-card w-[142px] aspect-[9/15] shrink-0 rounded-xl ${r.mood || 'civic-video-bg'} relative overflow-hidden text-left p-2.5 flex flex-col justify-between border border-white/10 shadow-sm group">
                 <img src="${getReelPhotoUrl(r)}" alt="${r.title}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/50 pointer-events-none" aria-hidden="true"></div>
                 <div class="relative z-10 flex items-center justify-between w-full gap-1">
@@ -6508,7 +6523,12 @@
     const posts = isSearchMode
       ? (state.searchScope === 'Decisions' ? searchRes.decisions : searchRes.meetings)
       : getFilteredFeed();
-    const prioritizedReels = getPrioritizedReels();
+    const followingPostsCount = POSTS.filter(p => evaluateFollowRule(p).isFollowedMatch).length;
+    const followingReels = getFollowingReels();
+    const nationalReels = getNationalReels();
+    const useFollowingReelsShelf = state.feedFilter === 'Following' && followingReels.length > 0;
+    const shelfReels = useFollowingReelsShelf ? followingReels : nationalReels;
+    const shelfReelTab = useFollowingReelsShelf ? 'following' : 'national';
     const visiblePosts = isSearchMode ? posts : posts.slice(0, state.feedLimit);
     const remainingCount = Math.max(0, posts.length - visiblePosts.length);
 
@@ -6522,8 +6542,8 @@
       ? ['All', state.searchScope, ...primaryScopes.filter(s => s !== 'All' && s !== state.searchScope)]
       : primaryScopes;
     const filterTabs = [
-      { id: 'For you', count: POSTS.length },
-      { id: "What's New", count: POSTS.length },
+      { id: 'Following', count: followingPostsCount },
+      { id: 'National', count: POSTS.length },
       { id: 'Split votes', count: POSTS.filter(p => p.split).length },
       { id: 'Public discussion', count: POSTS.filter(p => p.eyebrow).length },
       ...(savedCount > 0 ? [{ id: 'Saved', count: savedCount }] : [])
@@ -6547,15 +6567,15 @@
         }
       }
     } else {
-      const isForYou = state.feedFilter === 'For you';
+      const isFollowingFeed = state.feedFilter === 'Following';
       const followedPlaceIds = getFollowedPlaceIds();
       const activeTopicsNow = getActiveTopicList();
       const followedOfficialsNow = getFollowedOfficialsList();
       const hasAnyFollows = followedPlaceIds.length > 0 || activeTopicsNow.length > 0 || followedOfficialsNow.length > 0;
-      const emptyTopicNotices = isForYou ? getEmptyFollowedTopicNotices(POSTS, 'decision', 'decisions') : [];
+      const emptyTopicNotices = isFollowingFeed ? getEmptyFollowedTopicNotices(POSTS, 'decision', 'decisions') : [];
 
       // Rule 3 notice when following topics with 0 followed places
-      if (isForYou && followedPlaceIds.length === 0 && activeTopicsNow.length > 0) {
+      if (isFollowingFeed && followedPlaceIds.length === 0 && activeTopicsNow.length > 0) {
         feedCardsHtml += `
           <section id="follow-no-places-notice" class="bg-[#f0fdfa] border border-[#99f6e4] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs sm:text-[13px] text-[#1c1917] leading-snug">
@@ -6568,7 +6588,7 @@
       }
 
       // Rule 7: If a followed topic has 0 items in its chosen area, say so with exact real counts — never fill silently!
-      if (isForYou && emptyTopicNotices.length > 0) {
+      if (isFollowingFeed && emptyTopicNotices.length > 0) {
         const followedStatesArr = [...getFollowedStatesSet()].map(c => STATE_NAMES[c] || c);
         const stateBtnLabel = followedStatesArr.length === 1 ? followedStatesArr[0] : 'My state';
         feedCardsHtml += `
@@ -6605,31 +6625,53 @@
           </section>`;
       }
 
-      // If user follows place(s) with 0 decisions in past 90d & 0 topic matches, say so honestly before Tier 3
-      const matchedFollowedCount = isForYou ? posts.filter(p => evaluateFollowRule(p).isFollowedMatch).length : 0;
-      if (isForYou && followedPlaceIds.length > 0 && matchedFollowedCount === 0 && emptyTopicNotices.length === 0) {
-        const placeNames = followedPlaceIds.map(id => TOWNS[id].name).join(', ');
-        feedCardsHtml += `
-          <section id="local-coverage-card" class="bg-white border border-[#99f6e4] rounded-2xl p-4 space-y-2 shadow-[0_1px_2px_rgba(15,118,110,0.06)]">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Your places · ${placeNames}</span>
-              <button type="button" onclick="openFollowingPage()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">What you follow →</button>
-            </div>
-            <p class="text-sm text-[#1c1917] font-semibold m-0">None in ${placeNames} in the past 90 days yet. ${posts.length} decisions elsewhere.</p>
-            <p class="text-xs text-[#57534e] m-0">Other recent decisions from outside your places are separated below.</p>
-          </section>`;
-      }
-
-      let insertedTier3Divider = false;
-      visiblePosts.forEach((p, idx) => {
-        const evalRes = isForYou ? evaluateFollowRule(p) : null;
-        if (isForYou && hasAnyFollows && evalRes && evalRes.tier === 3 && !insertedTier3Divider) {
-          insertedTier3Divider = true;
+      // Following tab strictly shows only what you follow — clear, honest empty state if 0 matches
+      if (isFollowingFeed && posts.length === 0) {
+        if (!hasAnyFollows) {
           feedCardsHtml += `
-            <div id="beyond-town-divider" class="px-1 pt-2 pb-0.5">
-              <div class="text-xs font-bold uppercase tracking-wider text-[#57534e]">Other recent decisions (outside what you follow)</div>
+            <section id="following-empty-card" class="bg-white border border-[#e7e5e4] rounded-2xl p-6 text-center space-y-3">
+              <div class="font-editorial font-bold text-xl text-[#1c1917]">Nothing in Following yet</div>
+              <p class="text-sm text-[#57534e] max-w-md mx-auto leading-relaxed">
+                <strong>Following</strong> shows only the towns, counties, topics, and officials you follow. Pick what to follow, or switch to <strong>National</strong> to browse all ${POSTS.length} decisions from everywhere.
+              </p>
+              <div class="flex flex-wrap justify-center gap-2 pt-1">
+                <button type="button" onclick="openFollowingPage()" class="min-h-[42px] px-5 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">
+                  What you follow →
+                </button>
+                <button type="button" onclick="state.feedFilter='National';savePersistedPrefs();renderAll()" class="min-h-[42px] px-5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-xs font-bold border border-[#d6d3d1] hover:border-[#0d9488] cursor-pointer">
+                  Browse National (${POSTS.length})
+                </button>
+              </div>
+            </section>`;
+        } else if (emptyTopicNotices.length === 0) {
+          const placeNames = followedPlaceIds.length ? followedPlaceIds.map(id => TOWNS[id].name).join(', ') : 'your follows';
+          feedCardsHtml += `
+            <section id="local-coverage-card" class="bg-white border border-[#99f6e4] rounded-2xl p-5 space-y-2.5 shadow-[0_1px_2px_rgba(15,118,110,0.06)]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Following · ${placeNames}</span>
+                <button type="button" onclick="openFollowingPage()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">What you follow →</button>
+              </div>
+              <p class="text-sm text-[#1c1917] font-semibold m-0">None in ${placeNames} in the past 90 days yet. ${POSTS.length} decisions available in National.</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" onclick="state.feedFilter='National';savePersistedPrefs();renderAll()" class="min-h-[40px] px-4 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">
+                  Browse National (${POSTS.length})
+                </button>
+                <button type="button" onclick="openFollowingPage()" class="min-h-[40px] px-4 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-xs font-bold border border-[#d6d3d1] hover:border-[#0d9488] cursor-pointer">
+                  Edit what you follow →
+                </button>
+              </div>
+            </section>`;
+        } else {
+          feedCardsHtml += `
+            <div class="text-center pt-1">
+              <button type="button" onclick="state.feedFilter='National';savePersistedPrefs();renderAll()" class="min-h-[42px] px-5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#0f766e] text-xs font-bold border border-[#99f6e4] cursor-pointer">
+                Switch to National (${POSTS.length} decisions from everywhere) →
+              </button>
             </div>`;
         }
+      }
+
+      visiblePosts.forEach((p, idx) => {
         feedCardsHtml += renderPostCard(p);
         // Surface What People Say + Our Town Weekly + Reels high on mobile right after Decision #1
         if (idx === 0) {
@@ -6637,7 +6679,7 @@
           if (showSubscribePromo || isWeeklySub) {
             feedCardsHtml += `<div class="inline-mobile-modules hidden">${renderWeeklySignupCard(town, 'inline')}</div>`;
           }
-          feedCardsHtml += renderInlineMobileReelsShelf(0, 5, 'Reels · Meeting clips', 'Watch short meeting clips');
+          feedCardsHtml += renderInlineMobileReelsShelf(0, 5, 'Reels · National', 'Watch short meeting clips');
         }
         if (idx === 1) {
           feedCardsHtml += renderFeedbackRatingWidget('feed');
@@ -6675,9 +6717,13 @@
     if (followedTownsList.length) followSummaryParts.push(followedTownsList.map(id => TOWNS[id].name).slice(0, 2).join(', ') + (followedTownsList.length > 2 ? ` +${followedTownsList.length - 2}` : ''));
     if (followedTopicsList.length) followSummaryParts.push(`${followedTopicsList.length} topic${followedTopicsList.length === 1 ? '' : 's'}`);
     if (followedOfficialsList.length) followSummaryParts.push(`${followedOfficialsList.length} official${followedOfficialsList.length === 1 ? '' : 's'}`);
-    const followStatusLine = followSummaryParts.length
-      ? `Following: <strong>${followSummaryParts.join(' · ')}</strong>${!followedTownsList.length ? ' (showing everywhere)' : ''}`
-      : 'Showing recent decisions from everywhere';
+    const followStatusLine = state.feedFilter === 'Following'
+      ? (followSummaryParts.length
+          ? `Following only: <strong>${followSummaryParts.join(' · ')}</strong>${!followedTownsList.length ? ' (topics from everywhere)' : ''}`
+          : 'Following only · pick towns, topics, or officials')
+      : (followSummaryParts.length
+          ? `National (everywhere) · Following <strong>${followSummaryParts.join(' · ')}</strong>`
+          : 'National · showing recent decisions from everywhere');
 
     return `
       <div class="bg-[#f0fdfa] border-b border-[#ccfbf1]">
@@ -6790,13 +6836,13 @@
                   </button>
                 </div>
 
-                <!-- Single Horizontally Scrollable Feed Filter Rail -->
+                <!-- Single Horizontally Scrollable Feed Filter Rail (Following = only what you follow | National = everywhere) -->
                 <div class="scroll-fade-wrap pt-1 border-t border-[#efedea]">
                   <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6" role="tablist" aria-label="Feed filter">
                     ${filterTabs.map(tab => {
                       const active = state.feedFilter === tab.id;
                       return `
-                        <button type="button" role="tab" aria-selected="${active}" onclick="dismissSetupAndSubscribePrompts();state.feedFilter='${tab.id.replace(/'/g, "\\'")}';state.feedLimit=4;renderAll()"
+                        <button type="button" role="tab" aria-selected="${active}" onclick="dismissSetupAndSubscribePrompts();state.feedFilter='${tab.id.replace(/'/g, "\\'")}';state.feedLimit=4;savePersistedPrefs();renderAll()"
                           class="shrink-0 inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-full text-[11.5px] font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
                           <span>${tab.id}</span>
                           <span class="text-[10px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${tab.count}</span>
@@ -6826,12 +6872,12 @@
 
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
               <div class="flex items-baseline justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels · For you</span>
-                <button type="button" onclick="setView('reels',{reelIndex:0})" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">See all (${prioritizedReels.length})</button>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels · ${useFollowingReelsShelf ? 'Following' : 'National'}</span>
+                <button type="button" onclick="setView('reels',{reelTab:'${shelfReelTab}',reelIndex:0})" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">See all (${shelfReels.length})</button>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                ${prioritizedReels.slice(0, 4).map((r, idx) => `
-                  <button type="button" onclick="setView('reels',{reelIndex:${idx}})" class="relative aspect-[9/14] rounded-xl ${r.mood || 'civic-video-bg'} overflow-hidden text-left p-2.5 flex flex-col justify-between group border border-black/10 cursor-pointer shadow-sm">
+                ${shelfReels.slice(0, 4).map((r, idx) => `
+                  <button type="button" onclick="setView('reels',{reelTab:'${shelfReelTab}',reelIndex:${idx}})" class="relative aspect-[9/14] rounded-xl ${r.mood || 'civic-video-bg'} overflow-hidden text-left p-2.5 flex flex-col justify-between group border border-black/10 cursor-pointer shadow-sm">
                     <img src="${getReelPhotoUrl(r)}" alt="${r.title}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/50 pointer-events-none" aria-hidden="true"></div>
                     <div class="relative z-10 flex items-center justify-between w-full">
@@ -7211,12 +7257,12 @@
             </button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <button type="button" onclick="setView('feed')" class="text-left p-3.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] cursor-pointer transition">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Home Feed</div>
+            <button type="button" onclick="state.feedFilter='Following';savePersistedPrefs();setView('feed')" class="text-left p-3.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] cursor-pointer transition">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Feed · Following</div>
               <div class="font-editorial font-black text-2xl text-[#0f766e] mt-0.5">${feedMatches.length} matched</div>
               <div class="text-xs text-[#57534e] mt-0.5">${feedTier1} in topics · ${feedTier2} in places (90d) &amp; officials</div>
             </button>
-            <button type="button" onclick="state.reelTab='following';setView('reels',{reelIndex:0})" class="text-left p-3.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] cursor-pointer transition">
+            <button type="button" onclick="savePersistedPrefs();setView('reels',{reelTab:'following',reelIndex:0})" class="text-left p-3.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] cursor-pointer transition">
               <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels · Following</div>
               <div class="font-editorial font-black text-2xl text-[#0f766e] mt-0.5">${reelMatches.length} clip${reelMatches.length === 1 ? '' : 's'}</div>
               <div class="text-xs text-[#57534e] mt-0.5">Ordered by the same Follow Rule</div>
@@ -7233,8 +7279,21 @@
   }
 
   /* =========================
-     VIEW 2: REELS (60fps Real-Time Swipe Physics · Local Town Prioritized First)
+     VIEW 2: REELS (60fps Real-Time Swipe Physics · Following vs National)
   ========================= */
+  function getNationalReels() {
+    return REELS
+      .filter(r => !state.mutedReelIds[r.id])
+      .map((item, idx) => ({ item, idx, date: getItemDate(item) }))
+      .sort((a, b) => b.date.localeCompare(a.date) || a.idx - b.idx)
+      .map(x => x.item);
+  }
+
+  function getFollowingReels() {
+    return sortItemsByFollowRule(REELS.filter(r => !state.mutedReelIds[r.id]))
+      .filter(r => evaluateFollowRule(r).isFollowedMatch);
+  }
+
   function getPrioritizedReels() {
     return sortItemsByFollowRule(REELS.filter(r => !state.mutedReelIds[r.id]));
   }
@@ -9403,11 +9462,10 @@
     if (state.reelQueueOverride && state.reelQueueOverride.items && state.reelQueueOverride.items.length) {
       return state.reelQueueOverride.items;
     }
-    let list = getPrioritizedReels();
     if (state.reelTab === 'following') {
-      list = list.filter(r => evaluateFollowRule(r).isFollowedMatch);
+      return getFollowingReels();
     }
-    return list;
+    return getNationalReels();
   }
 
   let reelDrag = null;
@@ -9771,7 +9829,9 @@
     const isTownFollowed = reel ? Boolean(state.followedTowns[reel.townId]) : false;
     const isSaved = post ? Boolean(state.savedPosts[post.id]) : false;
     const captionLine = reel ? reel.captions[state.playTick % reel.captions.length] : '';
+    const nationalCount = REELS.filter(r => !state.mutedReelIds[r.id]).length;
     const followingCount = REELS.filter(r => !state.mutedReelIds[r.id] && evaluateFollowRule(r).isFollowedMatch).length;
+    const hasAnyFollows = getFollowedPlaceIds().length > 0 || getActiveTopicList().length > 0 || getFollowedOfficialsList().length > 0;
     const reelFollowEval = reel ? evaluateFollowRule(reel) : null;
     const reelEmptyNotices = getEmptyFollowedTopicNotices(REELS.filter(r => !state.mutedReelIds[r.id]), 'clip', 'clips');
     const isFilteredQueue = Boolean(state.reelQueueOverride && state.reelQueueOverride.items && state.reelQueueOverride.items.length);
@@ -9787,7 +9847,7 @@
             <!-- Double-Tap Save Burst Animation Layer -->
             <div id="reel-burst-layer" class="absolute inset-0 z-40 pointer-events-none overflow-hidden"></div>
 
-            <!-- Top Tabs (Game Minimap HUD / For you / Following) & Progress Segments -->
+            <!-- Top Tabs (Game Minimap HUD / Following / National) & Progress Segments -->
             <div class="absolute top-0 left-0 right-0 z-30 pt-3 px-4 bg-gradient-to-b from-black/85 via-black/45 to-transparent pb-5 pointer-events-none">
               ${list.length ? `
                 <div class="flex gap-1 mb-2.5">
@@ -9806,8 +9866,8 @@
                       <span class="font-mono-civic text-[10px] opacity-90 shrink-0">(${list.length})</span>
                     </span>
                     <button id="reel-clear-filter-btn" type="button" onclick="clearReelQueueOverride()" class="text-[11px] font-bold text-[#e2e8f0] hover:text-white bg-black/70 hover:bg-black/90 px-2 py-1 rounded-full border border-white/20 cursor-pointer shrink-0">✕ All</button>` : `
-                    <button type="button" onclick="state.reelTab='for_you';state.reelIndex=0;renderAll()" class="text-xs sm:text-[13px] font-bold pb-0.5 border-b-2 transition bg-transparent border-x-0 border-t-0 cursor-pointer whitespace-nowrap ${state.reelTab === 'for_you' ? 'text-white border-[#5eead4]' : 'text-[#a8a29e] border-transparent hover:text-white'}">For you (${REELS.length - Object.keys(state.mutedReelIds).length})</button>
-                    <button type="button" onclick="state.reelTab='following';state.reelIndex=0;renderAll()" class="text-xs sm:text-[13px] font-bold pb-0.5 border-b-2 transition bg-transparent border-x-0 border-t-0 cursor-pointer whitespace-nowrap ${state.reelTab === 'following' ? 'text-white border-[#5eead4]' : 'text-[#a8a29e] border-transparent hover:text-white'}">Following (${followingCount})</button>`}
+                    <button id="reel-tab-following" type="button" onclick="state.reelTab='following';state.reelIndex=0;savePersistedPrefs();renderAll()" class="text-xs sm:text-[13px] font-bold pb-0.5 border-b-2 transition bg-transparent border-x-0 border-t-0 cursor-pointer whitespace-nowrap ${state.reelTab === 'following' ? 'text-white border-[#5eead4]' : 'text-[#a8a29e] border-transparent hover:text-white'}">Following (${followingCount})</button>
+                    <button id="reel-tab-national" type="button" onclick="state.reelTab='national';state.reelIndex=0;savePersistedPrefs();renderAll()" class="text-xs sm:text-[13px] font-bold pb-0.5 border-b-2 transition bg-transparent border-x-0 border-t-0 cursor-pointer whitespace-nowrap ${state.reelTab === 'national' ? 'text-white border-[#5eead4]' : 'text-[#a8a29e] border-transparent hover:text-white'}">National (${nationalCount})</button>`}
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <button id="reel-hud-search-btn" type="button" onclick="toggleReelSearchOverlay()" aria-label="Search Reels" aria-expanded="${Boolean(state.reelSearchOpen)}"
@@ -9990,18 +10050,20 @@
               <!-- Caught Up / Empty Following State + Exit Weekly Digest Conversion -->
               <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 sm:p-8 space-y-3">
                 <div class="w-12 h-12 rounded-full bg-[#0f766e]/25 border border-[#5eead4]/40 flex items-center justify-center text-[#5eead4] font-bold text-lg">✓</div>
-                <h2 class="font-editorial font-bold text-2xl">${state.reelTab === 'following' && list.length === 0 ? 'No clips match your follows yet' : "You're caught up"}</h2>
+                <h2 class="font-editorial font-bold text-2xl">${state.reelTab === 'following' && list.length === 0 ? (hasAnyFollows ? 'No clips match your follows yet' : 'Nothing in Following yet') : "You're caught up"}</h2>
                 <p class="text-sm text-[#d6d3d1] max-w-xs leading-relaxed">
                   ${state.reelTab === 'following' && list.length === 0
-                    ? (reelEmptyNotices.length
-                        ? reelEmptyNotices.map(n => `<strong>${n.topic}:</strong> ${n.message}`).join('<br/>')
-                        : `None in your followed places yet. ${REELS.length} clips available in For you.`)
-                    : 'You watched all ' + REELS.length + ' clips in this queue. Register free to get Sunday’s decisions in your inbox.'}
+                    ? (!hasAnyFollows
+                        ? `Follow a town, county, topic, or official to build your Following queue — or browse all ${nationalCount} clips in National.`
+                        : reelEmptyNotices.length
+                          ? reelEmptyNotices.map(n => `<strong>${n.topic}:</strong> ${n.message}`).join('<br/>')
+                          : `None in your followed places yet. ${nationalCount} clips available in National.`)
+                    : 'You watched all ' + list.length + ' clips in this queue. Register free to get Sunday’s decisions in your inbox.'}
                 </p>
                 ${state.reelTab === 'following' && list.length === 0 ? `
                   <button type="button" onclick="openFollowingPage()" onpointerdown="event.stopPropagation()"
                     class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-[#5eead4] text-xs font-bold border border-[#5eead4]/40 cursor-pointer">
-                    Widen topics on What you follow →
+                    ${hasAnyFollows ? 'Widen topics on What you follow →' : 'Choose what you follow →'}
                   </button>` : ''}
                 ${!(state.user && state.weeklySubscribedTowns[state.townId]) ? `
                   <div class="w-full max-w-xs pt-1 space-y-1.5">
@@ -10013,8 +10075,8 @@
                   </div>` : `
                   <div class="text-xs font-bold text-[#5eead4]">✓ Subscribed to ${TOWNS[state.townId].name} Weekly</div>`}
                 <div class="flex flex-wrap justify-center gap-2 pt-2">
-                  <button type="button" onclick="state.reelTab='for_you';state.reelIndex=0;state.mutedReelIds={};renderAll()" class="px-5 py-2.5 rounded-full bg-[#14b8a6] text-[#042f2e] text-sm font-bold cursor-pointer border-0">Watch all ${REELS.length} again</button>
-                  <button type="button" onclick="setView('feed')" class="px-5 py-2.5 rounded-full bg-white/10 text-white text-sm font-bold border border-white/20 cursor-pointer">Back to Home</button>
+                  <button type="button" onclick="state.reelTab='national';state.reelIndex=0;state.mutedReelIds={};savePersistedPrefs();renderAll()" onpointerdown="event.stopPropagation()" class="px-5 py-2.5 rounded-full bg-[#14b8a6] text-[#042f2e] text-sm font-bold cursor-pointer border-0">${state.reelTab === 'following' && list.length === 0 ? `Browse National (${nationalCount})` : `Watch all ${REELS.length} in National`}</button>
+                  <button type="button" onclick="setView('feed')" onpointerdown="event.stopPropagation()" class="px-5 py-2.5 rounded-full bg-white/10 text-white text-sm font-bold border border-white/20 cursor-pointer">Back to Home</button>
                 </div>
               </div>
             `}
@@ -13404,7 +13466,7 @@
     state.townId = id;
     state.townConfirmed = true;
     state.followedTowns[id] = true;
-    state.feedFilter = 'For you';
+    state.feedFilter = 'Following';
     state.feedLocalOnly = false;
     state.reelIndex = 0;
     state.feedLimit = 4;
