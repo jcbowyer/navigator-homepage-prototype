@@ -23,15 +23,35 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v1.9"
+LATEST_VERSION = "v2.0"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v1.9",
+        "tag": "v2.0",
         "sha": None,
         "date": "2026-12-28",
         "badge": "Latest",
+        "title": "Consistent Always-Populated Feed (Signed-In & Signed-Out) + Maps 'Meetings & Votes'",
+        "summary": (
+            "Fixed the empty signed-in Following feed (e.g., Stockbridge, GA) by replacing giant "
+            "empty-topic boxes with a compact real-count bar and clearly labeled nearby/U.S. decision "
+            "cards right below; added the same consistent scrollable national feed below the 3-bubbles "
+            "card and quote carousel on signed-out Home; renamed Maps 'Local Gov' to 'Meetings & Votes'; "
+            "added desktop quote carousel arrows; and compacted the mobile Sample Your Town banner so "
+            "the lead headline and clip play button fit above the fold."
+        ),
+        "highlights": [
+            "Signed-in Following never shows a dead empty screen — compact notice + clearly labeled nearby & U.S. feed",
+            "Signed-out Home flows seamlessly from 3-bubbles card + quote carousel into the consistent scrollable decision feed",
+            "Maps 'Local Gov' button renamed to plain-English 'Meetings & Votes' + tighter mobile Your Town sample banner",
+        ],
+    },
+    {
+        "tag": "v1.9",
+        "sha": "50f86fb",
+        "date": "2026-12-28",
+        "badge": None,
         "title": "Anonymous Your Town: Live Interactive Sample Edition (Tuscaloosa, AL) Instead of Blur Wall",
         "summary": (
             "Replaced the blurred sign-in wall on anonymous Your Town with a full, live, unblurred "

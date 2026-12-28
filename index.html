@@ -7464,81 +7464,72 @@
           </section>`;
       }
 
-      // Rule 7: If a followed topic has 0 items in its chosen area, say so with exact real counts — never fill silently!
+      // Rule 7: Compact, honest real-count notice when followed topics have 0 items in chosen places
       if (isFollowingFeed && emptyTopicNotices.length > 0) {
+        const placeLabel = followedPlaceIds.length ? followedPlaceIds.map(id => TOWNS[id].name).join(', ') : 'your places';
         feedCardsHtml += `
-          <section id="follow-empty-topic-notices" class="bg-white border border-[#99f6e4] rounded-2xl p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,118,110,0.06)]">
+          <section id="follow-empty-topic-notices" class="bg-[#f0fdfa] border border-[#99f6e4] rounded-2xl px-3.5 py-2.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Your followed topics · Real counts</span>
-              <button type="button" onclick="openFollowingPage()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">What you follow →</button>
+              <span class="text-xs font-bold text-[#0f766e]">None in ${placeLabel} yet for your followed topics</span>
+              <button type="button" onclick="openFollowingPage()" class="min-h-[36px] -my-1 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0 whitespace-nowrap">Edit follows →</button>
             </div>
-            <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">
               ${emptyTopicNotices.map(n => {
                 const safeT = n.topic.replace(/'/g, "\\'");
-                return `
-                  <div class="p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="font-bold text-sm text-[#1c1917]">${n.topic}</div>
-                      <div class="text-xs sm:text-[13px] text-[#44403c]">${n.message}</div>
-                    </div>
-                    ${n.elsewhere > 0 && n.effectiveScope !== 'everywhere' ? `
-                      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="setTopicScope('${safeT}','everywhere')"
-                          class="min-h-[36px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition">
-                          Switch to All towns
-                        </button>
-                      </div>` : ''}
-                  </div>`;
+                return n.elsewhere > 0 && n.effectiveScope !== 'everywhere'
+                  ? `<button type="button" onclick="setTopicScope('${safeT}','everywhere')"
+                      class="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-white hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] cursor-pointer transition">
+                      <span>${n.topic}: <span class="text-[#0f766e]">${n.elsewhere} elsewhere</span></span>
+                      <span class="text-[11px] font-bold text-[#0f766e]">· Show all</span>
+                    </button>`
+                  : `<span class="inline-flex items-center min-h-[34px] px-3 rounded-full bg-white border border-[#e7e5e4] text-xs font-semibold text-[#57534e]">${n.topic}: 0 yet</span>`;
               }).join('')}
             </div>
           </section>`;
       }
 
-      // Following tab strictly shows only what you follow — clear, honest empty state if 0 matches
+      // Rule 5c + Rule 7: Never leave signed-in Home with zero feed cards.
+      // Show compact honest notice for 0 local matches, then clearly labeled nearby & U.S. decisions below.
       if (isFollowingFeed && posts.length === 0) {
         if (!hasAnyFollows) {
           feedCardsHtml += `
-            <section id="following-empty-card" class="bg-white border border-[#e7e5e4] rounded-2xl p-6 text-center space-y-3">
-              <div class="font-editorial font-bold text-xl text-[#1c1917]">Nothing in Following yet</div>
-              <p class="text-sm text-[#57534e] max-w-md mx-auto leading-relaxed">
-                <strong>Following</strong> shows only the towns, counties, topics, and officials you follow. Pick what to follow, or switch to <strong>National</strong> to browse all ${POSTS.length} decisions from everywhere.
-              </p>
-              <div class="flex flex-wrap justify-center gap-2 pt-1">
-                <button type="button" onclick="openFollowingPage()" class="min-h-[42px] px-5 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">
-                  What you follow →
-                </button>
-                <button type="button" onclick="state.feedFilter='National';savePersistedPrefs();renderAll()" class="min-h-[42px] px-5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-xs font-bold border border-[#d6d3d1] hover:border-[#0d9488] cursor-pointer">
-                  Browse National (${POSTS.length})
-                </button>
+            <section id="following-empty-card" class="bg-[#f0fdfa] border border-[#99f6e4] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-[13px] text-[#1c1917] leading-snug">
+                <strong class="text-[#0f766e]">No follows picked yet</strong> — showing recent decisions nationwide below.
               </div>
+              <button type="button" onclick="openFollowingPage()" class="min-h-[40px] px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer shrink-0">
+                What you follow →
+              </button>
             </section>`;
         } else if (emptyTopicNotices.length === 0) {
           const placeNames = followedPlaceIds.length ? followedPlaceIds.map(id => TOWNS[id].name).join(', ') : 'your follows';
           feedCardsHtml += `
-            <section id="local-coverage-card" class="bg-white border border-[#99f6e4] rounded-2xl p-5 space-y-2.5 shadow-[0_1px_2px_rgba(15,118,110,0.06)]">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Following · ${placeNames}</span>
-                <button type="button" onclick="openFollowingPage()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">What you follow →</button>
+            <section id="local-coverage-card" class="bg-[#f0fdfa] border border-[#99f6e4] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-[13px] text-[#1c1917] leading-snug">
+                <strong class="text-[#0f766e]">None in ${placeNames}</strong> in the past 90 days yet — showing clearly labeled nearby &amp; U.S. decisions below.
               </div>
-              <p class="text-sm text-[#1c1917] font-semibold m-0">None in ${placeNames} in the past 90 days yet. ${POSTS.length} decisions available in National.</p>
-              <div class="flex flex-wrap gap-2 pt-1">
-                <button type="button" onclick="state.feedFilter='National';savePersistedPrefs();renderAll()" class="min-h-[40px] px-4 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">
-                  Browse National (${POSTS.length})
-                </button>
-                <button type="button" onclick="openFollowingPage()" class="min-h-[40px] px-4 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-xs font-bold border border-[#d6d3d1] hover:border-[#0d9488] cursor-pointer">
-                  Edit what you follow →
-                </button>
-              </div>
-            </section>`;
-        } else {
-          feedCardsHtml += `
-            <div class="text-center pt-1">
-              <button type="button" onclick="state.feedFilter='National';savePersistedPrefs();renderAll()" class="min-h-[42px] px-5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#0f766e] text-xs font-bold border border-[#99f6e4] cursor-pointer">
-                Switch to National (${POSTS.length} decisions from everywhere) →
+              <button type="button" onclick="openFollowingPage()" class="min-h-[40px] px-3 rounded-xl bg-white hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer shrink-0">
+                Edit follows →
               </button>
-            </div>`;
+            </section>`;
         }
       }
+
+      // Build Rule 5c clearly-labeled continuation feed when Following has fewer than 4 local matches
+      const elsewhereFallbackPosts = (() => {
+        if (!isFollowingFeed || posts.length >= 4) return [];
+        const existingIds = new Set(posts.map(p => p.id));
+        const followedStates = new Set(followedPlaceIds.map(id => TOWNS[id] && TOWNS[id].state).filter(Boolean));
+        const followedCounties = new Set(followedPlaceIds.map(id => TOWNS[id] && TOWNS[id].countyId).filter(Boolean));
+        const rest = POSTS.filter(p => !existingIds.has(p.id));
+        rest.sort((a, b) => {
+          const aCounty = followedCounties.has(a.townId) ? 2 : (followedStates.has(a.state) ? 1 : 0);
+          const bCounty = followedCounties.has(b.townId) ? 2 : (followedStates.has(b.state) ? 1 : 0);
+          if (bCounty !== aCounty) return bCounty - aCounty;
+          return (b.date || '').localeCompare(a.date || '');
+        });
+        return rest.slice(0, Math.max(4, state.feedLimit));
+      })();
 
       const followedTownsForEvents = state.user ? getFollowedPlaceIds() : [];
       const featuredEvents = (() => {
@@ -7665,6 +7656,44 @@
           feedCardsHtml += `<div class="inline-mobile-modules hidden space-y-4">${renderHomeEventsCard()}${renderSaidHomeEntryCard()}</div>`;
         }
       });
+
+      if (elsewhereFallbackPosts.length > 0) {
+        const primaryTownObj = followedPlaceIds.length ? TOWNS[followedPlaceIds[0]] : null;
+        const primaryStateName = primaryTownObj && primaryTownObj.stateName ? primaryTownObj.stateName : '';
+        const hasSameState = Boolean(primaryTownObj && elsewhereFallbackPosts.some(p => p.state === primaryTownObj.state));
+        const dividerHeading = hasSameState && primaryStateName
+          ? `Nearby in ${primaryStateName} &amp; elsewhere in the U.S.`
+          : 'Recent decisions from elsewhere in the U.S.';
+        const dividerSub = primaryTownObj
+          ? `Outside ${primaryTownObj.name} — clearly labeled so your feed stays active`
+          : 'Newest recorded decisions nationwide';
+
+        feedCardsHtml += `
+          <div id="feed-elsewhere-divider" class="flex flex-wrap items-baseline justify-between gap-2 pt-2 pb-0.5 px-0.5 border-t border-[#e7e5e4]">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">${dividerHeading}</div>
+              <div class="text-[11.5px] text-[#57534e]">${dividerSub}</div>
+            </div>
+            <button type="button" onclick="state.feedFilter='National';savePersistedPrefs();renderAll()"
+              class="min-h-[36px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0">
+              All National (${POSTS.length}) →
+            </button>
+          </div>`;
+
+        elsewhereFallbackPosts.forEach((p, eIdx) => {
+          feedCardsHtml += renderPostCard(p);
+          if (visiblePosts.length === 0 && eIdx === 0) {
+            feedCardsHtml += renderInlineMobileReelsShelf(0, 5, 'Reels', 'Watch short meeting clips');
+            if (state.user) {
+              feedCardsHtml += `<div class="inline-mobile-modules hidden">${renderSignedInProfileCard()}</div>`;
+            }
+          }
+          if (visiblePosts.length === 0 && eIdx === 1) {
+            feedCardsHtml += `<div class="inline-mobile-modules hidden space-y-4">${renderHomeEventsCard()}${renderSaidHomeEntryCard()}</div>`;
+          }
+        });
+      }
+
       if (remainingCount > 0) {
         feedCardsHtml += `
           <div class="pt-1">
@@ -7946,13 +7975,23 @@
                 <section id="home-quotes-carousel" aria-label="Quotes and Reels from local meetings" class="space-y-2">
                   <div class="flex items-center justify-between gap-2 px-0.5">
                     <span class="text-[11.5px] font-bold uppercase tracking-wider text-[#57534e]">Heard at local meetings</span>
-                    <button id="home-link-reels" type="button" onclick="setView('reels',{reelTab:'National',reelIndex:0})"
-                      class="min-h-[44px] -my-2 px-1 inline-flex items-center gap-1 text-xs sm:text-[13px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap">
-                      <span>Watch Reels (${REELS.length})</span>
-                      <span aria-hidden="true">→</span>
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                      <div class="hidden sm:inline-flex items-center gap-1 mr-1">
+                        <button type="button" aria-label="Previous quotes"
+                          onclick="document.getElementById('home-quotes-track')?.scrollBy({left:-320,behavior:'smooth'})"
+                          class="w-8 h-8 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-[#44403c] hover:text-[#0f766e] flex items-center justify-center cursor-pointer transition">‹</button>
+                        <button type="button" aria-label="Next quotes"
+                          onclick="document.getElementById('home-quotes-track')?.scrollBy({left:320,behavior:'smooth'})"
+                          class="w-8 h-8 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-[#44403c] hover:text-[#0f766e] flex items-center justify-center cursor-pointer transition">›</button>
+                      </div>
+                      <button id="home-link-reels" type="button" onclick="setView('reels',{reelTab:'National',reelIndex:0})"
+                        class="min-h-[44px] -my-2 px-1 inline-flex items-center gap-1 text-xs sm:text-[13px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap">
+                        <span>Watch Reels (${REELS.length})</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </div>
                   </div>
-                  <div class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-1 px-1">
+                  <div id="home-quotes-track" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-1 px-1">
                     ${quoteCards.map(({ p, q: qObj, speaker }) => `
                       <article class="w-[282px] sm:w-[310px] shrink-0 snap-start bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
                         <div class="space-y-3">
@@ -7979,7 +8018,62 @@
                   </div>
                 </section>
 
-                <div class="space-y-3 px-0.5">
+                <!-- Consistent Scrollable National Feed (Same card format & controls as signed-in Home) -->
+                <section id="signed-out-national-feed" aria-label="Recent decisions across the U.S." class="space-y-3 pt-2 border-t border-[#e7e5e4]">
+                  <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
+                    <h2 class="font-editorial font-bold text-[18px] sm:text-[20px] text-[#1c1917] m-0">Recent decisions across the U.S.</h2>
+                    <button type="button" onclick="handleSearchScopeChange('Meetings')"
+                      class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap">
+                      All meetings →
+                    </button>
+                  </div>
+                  <div class="scroll-fade-wrap">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6" role="tablist" aria-label="Filter national feed">
+                      ${(() => {
+                        const splitCnt = POSTS.filter(p => p.split).length;
+                        const tabs = [
+                          { id: '', label: 'All', count: POSTS.length },
+                          { id: '__split__', label: 'Split votes', count: splitCnt },
+                          { id: 'Data centers', label: 'Data centers', count: POSTS.filter(p => p.topic === 'Data centers').length },
+                          { id: 'Flock cameras', label: 'Flock cameras', count: POSTS.filter(p => p.topic === 'Flock cameras').length },
+                          { id: 'Housing & Zoning', label: 'Housing & Zoning', count: POSTS.filter(p => p.topic === 'Housing & Zoning').length },
+                          { id: 'Water & Utilities', label: 'Water & Utilities', count: POSTS.filter(p => p.topic === 'Water & Utilities').length }
+                        ];
+                        return tabs.map(t => {
+                          const active = (state.nationalTopicFilter || '') === t.id;
+                          return `
+                            <button type="button" role="tab" aria-selected="${active}" onclick="setNationalTopicFilter('${t.id.replace(/'/g, "\\'")}')"
+                              class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                              <span>${t.label}</span>
+                              <span class="text-[10.5px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${t.count}</span>
+                            </button>`;
+                        }).join('');
+                      })()}
+                    </div>
+                  </div>
+                  ${(() => {
+                    const preferredOrder = ['greer', 'atlanta', 'cochise', 'tuscaloosa-laundromat', 'phenix', 'atlanta-housing', 'cochise-water', 'tuscaloosa-ymca', 'goochland', 'greer-signals', 'phenix-water', 'goochland-hum', 'stockbridge-road'];
+                    let natList = POSTS.slice().sort((a, b) => {
+                      const ai = preferredOrder.indexOf(a.id);
+                      const bi = preferredOrder.indexOf(b.id);
+                      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+                    });
+                    if (state.nationalTopicFilter === '__split__') natList = natList.filter(p => p.split);
+                    else if (state.nationalTopicFilter) natList = natList.filter(p => p.topic === state.nationalTopicFilter);
+                    const visNat = natList.slice(0, state.feedLimit);
+                    const remNat = Math.max(0, natList.length - visNat.length);
+                    return `
+                      <div class="space-y-4">
+                        ${visNat.map(p => renderPostCard(p)).join('')}
+                        ${remNat > 0 ? `
+                          <button type="button" onclick="state.feedLimit+=6;renderAll()" class="w-full min-h-[44px] px-4 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-sm font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
+                            Show ${remNat} more decision${remNat === 1 ? '' : 's'}
+                          </button>` : ''}
+                      </div>`;
+                  })()}
+                </section>
+
+                <div class="space-y-3 px-0.5 pt-1">
                   <p class="text-[13px] text-[#57534e] leading-relaxed m-0">
                     AI writes the summaries, and captions can mishear. Check the recording or record linked on each story.
                     <button type="button" onclick="openMissionPage()" class="text-[#0f766e] font-semibold underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer">How it works</button>
@@ -7987,7 +8081,7 @@
                   <div>
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-[#1c1917] hover:bg-[#0f766e] text-white text-[12.5px] font-bold no-underline shadow-sm border border-white/10 transition">
-                      <span>Version 1.9</span>
+                      <span>Version 2.0</span>
                       <span class="opacity-60" aria-hidden="true">·</span>
                       <span>Dec 28</span>
                       <span class="opacity-60" aria-hidden="true">·</span>
@@ -12147,35 +12241,35 @@
 
     const signedOutSampleBannerHtml = isSignedOutSample ? `
       <section id="your-town-sample-banner" aria-label="Sample Your Town edition"
-        class="mb-4 sm:mb-5 bg-white border border-[#d6d0c4] border-t-[3px] border-t-[#0f766e] rounded-2xl p-4 sm:p-5 shadow-[0_6px_22px_rgba(28,25,23,0.06)]">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3.5">
-          <div class="space-y-1.5 min-w-0">
+        class="mb-3.5 sm:mb-5 bg-white border border-[#d6d0c4] border-t-[3px] border-t-[#0f766e] rounded-2xl p-3.5 sm:p-5 shadow-[0_6px_22px_rgba(28,25,23,0.06)]">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-3.5">
+          <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2.5 py-0.5 rounded-full">
+              <span class="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2 py-0.5 rounded-full">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span>
-                Sample town edition · Not saved
+                Sample town · Not saved
               </span>
-              <span class="text-xs font-semibold text-[#57534e]">Real public records from ${townDisplay}</span>
+              <span class="hidden sm:inline text-xs font-semibold text-[#57534e]">Real public records from ${townDisplay}</span>
             </div>
-            <h2 class="font-editorial font-extrabold text-[20px] sm:text-[24px] leading-tight text-[#1c1917] m-0">
-              See what Your Town looks like — try ${townDisplay} below
+            <h2 class="font-editorial font-extrabold text-[18px] sm:text-[23px] leading-tight text-[#1c1917] m-0">
+              Previewing ${townDisplay} — set your own town anytime
             </h2>
-            <p class="text-[13px] sm:text-[14px] text-[#57534e] leading-snug m-0">
-              Browse real council votes, video clips, upcoming meetings, elected officials, and local taxes freely. Sign in when you want to set your own town and turn on Our Town Weekly.
+            <p class="hidden sm:block text-[13.5px] text-[#57534e] leading-snug m-0">
+              Explore real council votes, clips, meetings, officials, and local taxes freely. Sign in when you want to set your own town and turn on Our Town Weekly.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button id="town-sample-register-cta" type="button"
               onclick="openAuthModal('Sign in or register to set your own town, follow local issues, and turn on Our Town Weekly.', { fromWeeklyPrompt: false })"
-              class="min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-bold border-0 cursor-pointer transition whitespace-nowrap">
+              class="min-h-[44px] px-3.5 sm:px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-bold border-0 cursor-pointer transition whitespace-nowrap">
               Set your own town →
             </button>
             <button type="button" onclick="openTownPicker()"
-              class="min-h-[44px] px-3.5 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d0c4] hover:border-[#0f766e] text-xs sm:text-sm font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer whitespace-nowrap">
+              class="min-h-[44px] px-3 sm:px-3.5 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d0c4] hover:border-[#0f766e] text-xs sm:text-sm font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer whitespace-nowrap">
               Try another town…
             </button>
             <button type="button" onclick="useMyLocation()"
-              class="min-h-[44px] px-3.5 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs sm:text-sm font-bold text-[#0f766e] transition cursor-pointer whitespace-nowrap">
+              class="hidden sm:inline-flex items-center min-h-[44px] px-3.5 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs sm:text-sm font-bold text-[#0f766e] transition cursor-pointer whitespace-nowrap">
               Use my location
             </button>
           </div>
@@ -13443,7 +13537,7 @@
           </button>
           <button type="button" role="tab" aria-selected="${!isCensus}" onclick="state.mapMode='civic';renderAll()"
             class="min-h-[36px] rounded-lg text-xs font-bold border-0 transition cursor-pointer ${!isCensus ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#57534e] hover:text-[#1c1917]'}">
-            Local Gov
+            Meetings &amp; Votes
           </button>
         </div>
 
@@ -13559,7 +13653,7 @@
           <div class="flex items-center justify-between gap-2">
             <div class="grid grid-cols-2 p-0.5 rounded-xl bg-[#e7e5e4] flex-1">
               <button type="button" onclick="state.mapMode='census';renderAll()" class="min-h-[36px] rounded-[10px] text-xs font-bold border-0 cursor-pointer ${isCensus ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c]'}">Community Data</button>
-              <button type="button" onclick="state.mapMode='civic';renderAll()" class="min-h-[36px] rounded-[10px] text-xs font-bold border-0 cursor-pointer ${!isCensus ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c]'}">Local Gov</button>
+              <button type="button" onclick="state.mapMode='civic';renderAll()" class="min-h-[36px] rounded-[10px] text-xs font-bold border-0 cursor-pointer ${!isCensus ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c]'}">Meetings &amp; Votes</button>
             </div>
             <button type="button" onclick="state.mapMobileControlsOpen=!state.mapMobileControlsOpen;renderAll()"
               class="min-h-[38px] px-3 rounded-xl bg-white border border-[#d6d3d1] text-xs font-bold text-[#1c1917] shrink-0 cursor-pointer">
@@ -15617,7 +15711,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v1.9 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.0 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -15637,7 +15731,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v1.9) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.0) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -15650,7 +15744,7 @@
             </nav>
           </div>
           <p style="font-size:12.5px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v1.9</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.0</a>
           </p>
         </div>
       </footer>`;
