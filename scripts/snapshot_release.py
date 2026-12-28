@@ -23,23 +23,41 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.0"
+LATEST_VERSION = "v2.1"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.0",
+        "tag": "v2.1",
         "sha": None,
         "date": "2026-12-28",
         "badge": "Latest",
+        "title": "Registered Home Redesign: 3-Tab Switcher (My block / My town / National) & Full-Bleed Photo Hero Cards",
+        "summary": (
+            "Redesigned the registered Home feed to jump straight into content like Facebook, X, and "
+            "Claude v52: removed the redundant marketing H1, added an adaptive 3-segment switcher "
+            "(My block | My town / My towns / My topics | National) with privacy-first Census tract "
+            "support, upgraded all decision cards to high-contrast full-bleed photo hero cards with "
+            "clean Details / Save / Share + Source footers, and balanced desktop right-rail Reels (2-up) + Coming Up."
+        ),
+        "highlights": [
+            "Straight-to-feed registered Home with My block | My town / My towns / My topics | National switcher",
+            "Full-bleed dark-scrimmed photo hero decision cards showing 2 cards per desktop viewport",
+            "Clean dark-teal My town banner + compact Stockbridge nearby fallback + balanced 2-card right-rail Reels",
+        ],
+    },
+    {
+        "tag": "v2.0",
+        "sha": "72babe7",
+        "date": "2026-12-28",
+        "badge": None,
         "title": "Consistent Always-Populated Feed (Signed-In & Signed-Out) + Maps 'Meetings & Votes'",
         "summary": (
             "Fixed the empty signed-in Following feed (e.g., Stockbridge, GA) by replacing giant "
             "empty-topic boxes with a compact real-count bar and clearly labeled nearby/U.S. decision "
             "cards right below; added the same consistent scrollable national feed below the 3-bubbles "
             "card and quote carousel on signed-out Home; renamed Maps 'Local Gov' to 'Meetings & Votes'; "
-            "added desktop quote carousel arrows; and compacted the mobile Sample Your Town banner so "
-            "the lead headline and clip play button fit above the fold."
+            "added desktop quote carousel arrows; and compacted the mobile Sample Your Town banner."
         ),
         "highlights": [
             "Signed-in Following never shows a dead empty screen — compact notice + clearly labeled nearby & U.S. feed",
