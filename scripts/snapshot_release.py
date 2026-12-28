@@ -23,26 +23,42 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v1.7"
+LATEST_VERSION = "v1.8"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v1.7",
+        "tag": "v1.8",
         "sha": None,
         "date": "2026-12-28",
         "badge": "Latest",
-        "title": "Clean Old-Style Link Cards on Signed-Out Home (What People Say + Reels)",
+        "title": "Classic 3-Bubbles 'What People Say' Card, Peeking Quote/Reels Carousel & Version Pill",
         "summary": (
-            "Replaced the heavy inline chart on signed-out Home with clean, old-version style "
-            "left-teal-bordered link cards for 'What people say at meetings' (National) and "
-            "'Watch Reels from local meetings', plus compact Maps and Sample Weekly links — zero "
-            "random towns and everything fits cleanly above the fold on desktop and mobile."
+            "Matched the beloved classic homepage aesthetic on signed-out Home: iconic 3-bubbles "
+            "'What people say at meetings' link card, horizontal peeking spoken quote cards with "
+            "'Hear it at <timestamp>' (Reels) and 'See the meeting' actions + 'Watch Reels (13) →', "
+            "plain AI & captions transparency note, and a clean 'Version 1.8 · Dec 28 · See all' pill."
         ),
         "highlights": [
-            "Classic old-version link card for National 'What people say at meetings →'",
-            "Matching link card for 'Watch Reels from local meetings →' (13 clips)",
-            "Both primary links fit above the fold on 1440px, 390px, and 360px",
+            "Iconic 3-bubbles graphic & teal left-border link card for What people say at meetings",
+            "Peeking horizontal quote carousel with direct Hear it (Reels) & See the meeting links",
+            "Clean in-flow 'Version 1.8 · Dec 28 · See all' pill linking to the Version Archive",
+        ],
+    },
+    {
+        "tag": "v1.7",
+        "sha": "c1878ce",
+        "date": "2026-12-28",
+        "badge": None,
+        "title": "Clean Link Cards on Signed-Out Home (What People Say + Reels)",
+        "summary": (
+            "Replaced the inline entity bar chart on signed-out Home with stacked link cards for "
+            "'What people say at meetings', 'Watch Reels from local meetings', Maps, and Sample Weekly."
+        ),
+        "highlights": [
+            "Stacked link cards for National What People Say + Watch Reels",
+            "Compact Maps and Sample Weekly cards below",
+            "Zero random town cards on signed-out Home",
         ],
     },
     {

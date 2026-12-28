@@ -7912,76 +7912,92 @@
               </div>
             ` : '')}
 
-            ${(!state.user && !isSearchMode) ? `
-              <!-- Signed-out Home: Clean old-version link cards for National What People Say + Reels (Zero random towns) -->
-              <div id="signed-out-home-links" class="space-y-3">
+            ${(!state.user && !isSearchMode) ? (() => {
+              const quoteCardIds = ['greer', 'cochise', 'atlanta', 'cochise-water', 'tuscaloosa-ymca'];
+              const quoteCards = quoteCardIds.map(id => POSTS.find(p => p.id === id)).filter(Boolean).map(p => {
+                const qObj = (p.transcript && p.transcript[0]) || null;
+                if (!qObj) return null;
+                const cleanSpeaker = /^Resident Speaker/i.test(qObj.speaker) ? 'Public speaker' : qObj.speaker;
+                return { p, q: qObj, speaker: cleanSpeaker };
+              }).filter(Boolean);
+              return `
+              <!-- Signed-out Home: Classic 3-Bubbles "What people say at meetings" link card + Peeking Quotes/Reels Carousel -->
+              <div id="signed-out-home-links" class="space-y-4">
                 <section aria-label="What people say at meetings">
                   <button id="home-link-said" type="button" onclick="openSaidPage({topic:'all',entity:''})"
-                    class="w-full min-h-[72px] text-left bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] rounded-2xl p-4 flex items-center justify-between gap-3.5 transition cursor-pointer shadow-[0_1px_2px_rgba(28,25,23,0.04)] group"
+                    class="w-full min-h-[84px] text-left bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3.5 transition cursor-pointer shadow-[0_1px_2px_rgba(28,25,23,0.04)] group"
                     style="border-left:4px solid #0f766e">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                      <span class="w-11 h-11 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] flex items-center justify-center shrink-0" aria-hidden="true">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
-                      </span>
+                    <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                      <svg width="48" height="44" viewBox="0 0 48 44" fill="none" aria-hidden="true" class="shrink-0">
+                        <circle cx="17" cy="18" r="13" fill="#0f766e"/>
+                        <circle cx="36" cy="22" r="9.5" fill="#14b8a6" stroke="#ffffff" stroke-width="2"/>
+                        <circle cx="23.5" cy="34.5" r="6.5" fill="#1c1917" stroke="#ffffff" stroke-width="2"/>
+                      </svg>
                       <div class="min-w-0">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">National</div>
-                        <div class="font-editorial font-bold text-[18px] leading-snug text-[#0f766e] group-hover:underline">What people say at meetings</div>
-                        <div class="text-[14px] text-[#57534e] mt-0.5 leading-snug">See what people are talking about nationally — who is speaking and which companies, agencies, and public figures come up</div>
+                        <div class="font-bold text-[17px] sm:text-[18px] leading-snug text-[#0f766e] group-hover:underline">What people say at meetings</div>
+                        <div class="text-[13.5px] sm:text-[14.5px] text-[#57534e] mt-0.5 leading-snug">Water, noise, cameras, tax breaks: see what speakers brought up across recorded meetings</div>
                       </div>
                     </div>
-                    <span class="text-[#0f766e] text-xl font-bold shrink-0 group-hover:translate-x-0.5 transition" aria-hidden="true">→</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 group-hover:translate-x-0.5 transition" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                   </button>
                 </section>
 
-                <section aria-label="Reels from local meetings">
-                  <button id="home-link-reels" type="button" onclick="setView('reels',{reelTab:'National',reelIndex:0})"
-                    class="w-full min-h-[72px] text-left bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] rounded-2xl p-4 flex items-center justify-between gap-3.5 transition cursor-pointer shadow-[0_1px_2px_rgba(28,25,23,0.04)] group"
-                    style="border-left:4px solid #0f766e">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                      <span class="w-11 h-11 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] flex items-center justify-center shrink-0" aria-hidden="true">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
-                      </span>
-                      <div class="min-w-0">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Reels · ${REELS.length} clips</div>
-                        <div class="font-editorial font-bold text-[18px] leading-snug text-[#0f766e] group-hover:underline">Watch Reels from local meetings</div>
-                        <div class="text-[14px] text-[#57534e] mt-0.5 leading-snug">Short video clips, speaker quotes, and roll-call votes from recorded council meetings</div>
-                      </div>
-                    </div>
-                    <span class="text-[#0f766e] text-xl font-bold shrink-0 group-hover:translate-x-0.5 transition" aria-hidden="true">→</span>
-                  </button>
+                <!-- Horizontal Peeking Spoken Quote & Reels Carousel -->
+                <section id="home-quotes-carousel" aria-label="Quotes and Reels from local meetings" class="space-y-2">
+                  <div class="flex items-center justify-between gap-2 px-0.5">
+                    <span class="text-[11.5px] font-bold uppercase tracking-wider text-[#57534e]">Heard at local meetings</span>
+                    <button id="home-link-reels" type="button" onclick="setView('reels',{reelTab:'National',reelIndex:0})"
+                      class="min-h-[44px] -my-2 px-1 inline-flex items-center gap-1 text-xs sm:text-[13px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap">
+                      <span>Watch Reels (${REELS.length})</span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                  <div class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-1 px-1">
+                    ${quoteCards.map(({ p, q: qObj, speaker }) => `
+                      <article class="w-[282px] sm:w-[310px] shrink-0 snap-start bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
+                        <div class="space-y-3">
+                          <blockquote class="font-editorial font-bold text-[19px] sm:text-[20px] leading-[1.28] text-[#1c1917] m-0">
+                            “${qObj.text}”
+                          </blockquote>
+                          <div>
+                            <div class="text-[13.5px] font-bold text-[#1c1917] leading-snug">${speaker}</div>
+                            <div class="text-[12.5px] text-[#57534e] mt-0.5">${p.place} · ${p.when}</div>
+                          </div>
+                        </div>
+                        <div class="pt-3 border-t border-[#efedea] flex flex-col items-start gap-1">
+                          <button type="button" onclick="setView('reels',{reelTab:'National',reelIndex:${typeof p.reelIndex === 'number' ? p.reelIndex : 0}})"
+                            class="min-h-[44px] -my-1.5 inline-flex items-center gap-2 text-[14px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                            <span>Hear it at ${qObj.t}</span>
+                          </button>
+                          <button type="button" onclick="openMeetingDetails('${p.id}')"
+                            class="min-h-[44px] -my-1.5 inline-flex items-center text-[14px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">
+                            See the meeting
+                          </button>
+                        </div>
+                      </article>`).join('')}
+                  </div>
                 </section>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5">
-                  <button type="button" onclick="setView('maps')"
-                    class="w-full min-h-[64px] text-left bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] rounded-2xl p-4 flex items-center justify-between gap-3 transition cursor-pointer group">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <span class="w-10 h-10 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] text-[#0f766e] flex items-center justify-center shrink-0" aria-hidden="true">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-                      </span>
-                      <div class="min-w-0">
-                        <div class="font-editorial font-bold text-[16px] leading-snug text-[#1c1917] group-hover:text-[#0f766e]">Explore 50-state Maps</div>
-                        <div class="text-[13px] text-[#57534e] mt-0.5 leading-snug">States, counties, cities &amp; officials</div>
-                      </div>
-                    </div>
-                    <span class="text-[#0f766e] font-bold shrink-0" aria-hidden="true">→</span>
-                  </button>
-
-                  <button type="button" onclick="setView('sample')"
-                    class="w-full min-h-[64px] text-left bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] rounded-2xl p-4 flex items-center justify-between gap-3 transition cursor-pointer group">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <span class="w-10 h-10 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] text-[#0f766e] flex items-center justify-center shrink-0" aria-hidden="true">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                      </span>
-                      <div class="min-w-0">
-                        <div class="font-editorial font-bold text-[16px] leading-snug text-[#1c1917] group-hover:text-[#0f766e]">See a sample Weekly email</div>
-                        <div class="text-[13px] text-[#57534e] mt-0.5 leading-snug">Real votes &amp; upcoming meetings</div>
-                      </div>
-                    </div>
-                    <span class="text-[#0f766e] font-bold shrink-0" aria-hidden="true">→</span>
-                  </button>
+                <div class="space-y-3 px-0.5">
+                  <p class="text-[13px] text-[#57534e] leading-relaxed m-0">
+                    AI writes the summaries, and captions can mishear. Check the recording or record linked on each story.
+                    <button type="button" onclick="openMissionPage()" class="text-[#0f766e] font-semibold underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer">How it works</button>
+                  </p>
+                  <div>
+                    <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
+                      class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-[#1c1917] hover:bg-[#0f766e] text-white text-[12.5px] font-bold no-underline shadow-sm border border-white/10 transition">
+                      <span>Version 1.8</span>
+                      <span class="opacity-60" aria-hidden="true">·</span>
+                      <span>Dec 28</span>
+                      <span class="opacity-60" aria-hidden="true">·</span>
+                      <span class="text-[#99f6e4]">See all</span>
+                    </a>
+                  </div>
                 </div>
               </div>
-            ` : `
+              `;
+            })() : `
               <!-- Decision Cards (Signed-in personalized feed OR active search results) -->
               <div class="space-y-4">
                 ${feedCardsHtml}
@@ -15604,7 +15620,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v1.7 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v1.8 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -15624,7 +15640,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v1.7) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v1.8) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -15637,7 +15653,7 @@
             </nav>
           </div>
           <p style="font-size:12.5px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v1.7</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v1.8</a>
           </p>
         </div>
       </footer>`;
@@ -16055,18 +16071,20 @@
     return `
       <section aria-label="What people say at meetings">
         <button type="button" onclick="openSaidPage()"
-          class="w-full min-h-[68px] text-left bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] rounded-2xl p-4 flex items-center justify-between gap-3 transition cursor-pointer shadow-xs group"
+          class="w-full min-h-[76px] text-left bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] rounded-2xl p-4 flex items-center justify-between gap-3.5 transition cursor-pointer shadow-xs group"
           style="border-left:4px solid #0f766e">
           <div class="flex items-center gap-3.5 min-w-0">
-            <span class="w-11 h-11 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] flex items-center justify-center shrink-0" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
-            </span>
+            <svg width="46" height="42" viewBox="0 0 48 44" fill="none" aria-hidden="true" class="shrink-0">
+              <circle cx="17" cy="18" r="13" fill="#0f766e"/>
+              <circle cx="36" cy="22" r="9.5" fill="#14b8a6" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="23.5" cy="34.5" r="6.5" fill="#1c1917" stroke="#ffffff" stroke-width="2"/>
+            </svg>
             <div class="min-w-0">
-              <div class="font-editorial font-bold text-[17px] leading-snug text-[#0f766e] group-hover:underline">What people say at meetings</div>
-              <div class="text-[14px] text-[#57534e] mt-0.5 leading-snug">See who is speaking and which companies, agencies, and public figures come up</div>
+              <div class="font-bold text-[17px] leading-snug text-[#0f766e] group-hover:underline">What people say at meetings</div>
+              <div class="text-[14px] text-[#57534e] mt-0.5 leading-snug">Water, noise, cameras, tax breaks: see what speakers brought up across recorded meetings</div>
             </div>
           </div>
-          <span class="text-[#0f766e] text-lg font-bold shrink-0" aria-hidden="true">→</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </section>`;
   }
@@ -16749,6 +16767,8 @@
   ========================= */
   function renderAll() {
     document.body.classList.toggle('view-reels', state.view === 'reels');
+    const verPill = document.getElementById('floating-version-pill');
+    if (verPill) verPill.classList.toggle('hidden', state.view === 'reels');
     renderNav();
     updateHeaderSearchVisibility();
     const root = document.getElementById('view-root');
