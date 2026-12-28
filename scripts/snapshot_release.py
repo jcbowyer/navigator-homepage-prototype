@@ -23,26 +23,42 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v1.5"
+LATEST_VERSION = "v1.6"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v1.5",
+        "tag": "v1.6",
         "sha": None,
         "date": "2026-12-28",
         "badge": "Latest",
-        "title": "National 'What people are talking about' Home + Live Version Archive",
+        "title": "Anonymous Home: National 'What People Are Talking About' Hub (Zero Random Towns)",
         "summary": (
-            "Replaces random town ordering on signed-out Home with a nationwide "
-            "'What people are talking about nationally' topic strip (real counts across all "
-            "records, plus 'Who's speaking'), keeps the single search box and Weekly email offer, "
-            "and adds this browsable /versions/ release archive."
+            "Removed random small-town decision cards (like Goochland County) from the signed-out "
+            "Home page. Anonymous visitors now see the search & Weekly email banner followed straight "
+            "away by 'What people are talking about nationally' with a direct link to 'What people "
+            "say at meetings', real verified entity bars, and national topic jump links."
         ),
         "highlights": [
-            "Signed-out Home opens on national topics with instant transient filtering",
+            "Zero random town cards or events on signed-out Home",
+            "Prominent 'What people say at meetings →' link + clickable Google/Microsoft/Amazon/Meta/Flock bars",
+            "Signed-in Home still shows each person's own town feed, Reels, and Weekly controls",
+        ],
+    },
+    {
+        "tag": "v1.5",
+        "sha": "3450b34",
+        "date": "2026-12-28",
+        "badge": None,
+        "title": "National Topic Strip on Signed-Out Home + Live Version Archive",
+        "summary": (
+            "Added the 'What people are talking about nationally' topic filter strip above the "
+            "signed-out decision feed and launched the browsable /versions/ release archive."
+        ),
+        "highlights": [
+            "National topic filter pills with real counts across all records",
             "Topic badges on decision cards & 'Upcoming · Nationwide' events rail",
-            "One-click access to all archived releases from the footer and /versions/",
+            "Launched /versions/ archive with v0.5 Classic Topic Bubbles through v1.4",
         ],
     },
     {
