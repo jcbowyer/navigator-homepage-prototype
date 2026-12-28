@@ -1,0 +1,461 @@
+#!/usr/bin/env python3
+"""
+CommunityOne Navigator — Release Snapshot & Version Archive Generator.
+
+Builds immutable live HTML snapshots under ./versions/<tag>/index.html directly
+from git commits and generates ./versions/index.html so any past release can be
+opened and tested on GitHub Pages.
+
+Usage:
+  python3 scripts/snapshot_release.py
+"""
+
+from __future__ import annotations
+
+import html
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+VERSIONS_DIR = REPO_ROOT / "versions"
+REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
+
+LATEST_VERSION = "v1.5"
+
+# Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
+RELEASES = [
+    {
+        "tag": "v1.5",
+        "sha": None,
+        "date": "2026-12-28",
+        "badge": "Latest",
+        "title": "National 'What people are talking about' Home + Live Version Archive",
+        "summary": (
+            "Replaces random town ordering on signed-out Home with a nationwide "
+            "'What people are talking about nationally' topic strip (real counts across all "
+            "records, plus 'Who's speaking'), keeps the single search box and Weekly email offer, "
+            "and adds this browsable /versions/ release archive."
+        ),
+        "highlights": [
+            "Signed-out Home opens on national topics with instant transient filtering",
+            "Topic badges on decision cards & 'Upcoming · Nationwide' events rail",
+            "One-click access to all archived releases from the footer and /versions/",
+        ],
+    },
+    {
+        "tag": "v1.4",
+        "sha": "0179ce7",
+        "date": "2026-12-28",
+        "badge": None,
+        "title": "Simplified Signed-Out Home, Single Search Box & Sample Issue Page",
+        "summary": (
+            "ESPN/Patch-style signed-out Home with dark town photo banner, exactly one search box "
+            "per page, one primary 'Get your town's weekly email' offer, a dedicated Sample Issue "
+            "page built from real Tuscaloosa records, and full reload persistence."
+        ),
+        "highlights": [
+            "Dark municipal hall banner with photo credit & prominent search input",
+            "Dedicated Sample Issue preview page with real votes and meetings",
+            "Reload persistence for signed-in users, followed town, and Weekly toggle",
+        ],
+    },
+    {
+        "tag": "v1.3",
+        "sha": "50ac723",
+        "date": "2026-12-28",
+        "badge": None,
+        "title": "Frosted Overlays, Blurred Your Town Backdrop & Profile Weekly Status",
+        "summary": (
+            "Restored frosted-glass overlays and blurred Your Town sample backdrop behind the "
+            "guest gate, added default town selection after setup, Brand Kit event badges, and "
+            "My Town + Our Town Weekly status with one-tap toggle inside the Profile menu."
+        ),
+        "highlights": [
+            "Profile dropdown & Home rail show My Town and Weekly on/off toggle",
+            "Frosted guest overlays over real blurred town preview",
+            "Brand Kit badges for upcoming public meetings and civic events",
+        ],
+    },
+    {
+        "tag": "v1.2",
+        "sha": "49501f9",
+        "date": "2026-12-28",
+        "badge": None,
+        "title": "Principal-UX Declutter & Gated Personalization",
+        "summary": (
+            "Stripped guest setup clutter from Home, established a clean 6-step decision card "
+            "hierarchy, gated personalization cleanly behind registration with an optional "
+            "1-screen onboarding, and moved preferences into Profile."
+        ),
+        "highlights": [
+            "Browsing stays free & public; personalization starts on registration",
+            "Streamlined 6-step decision cards with progressive disclosure",
+            "Optional post-signup town & topics step with zero preselected defaults",
+        ],
+    },
+    {
+        "tag": "v1.1",
+        "sha": "38c2139",
+        "date": "2026-12-28",
+        "badge": None,
+        "title": "Account-Only Weekly Email Rules",
+        "summary": (
+            "Enforced all 7 Weekly Email rules: account registration required, zero standalone "
+            "email input boxes anywhere, prompt-gated activation only from the Weekly button, "
+            "and always-available 'Turn it off' control."
+        ),
+        "highlights": [
+            "Removed every plain email input field across desktop and mobile",
+            "Signing in for non-weekly reasons never auto-subscribes",
+            "One-tap toggle and 'Turn it off' while signed in",
+        ],
+    },
+    {
+        "tag": "v1.0",
+        "sha": "43d8121",
+        "date": "2026-12-28",
+        "badge": None,
+        "title": "Post-6-Judge Review Polish & Data Corrections",
+        "summary": (
+            "Corrected the Goochland roll-call vote attribution (Kemmerly & Dean), populated "
+            "Tuscaloosa's town page with real decisions and meetings, put decisions first in "
+            "search, fixed mobile modal overlap, and enforced 44px touch targets."
+        ),
+        "highlights": [
+            "Verified roll-call vote names against official records",
+            "Populated Tuscaloosa town page & decisions-first search ordering",
+            "44px minimum touch targets & mobile bottom-nav spacing fixes",
+        ],
+    },
+    {
+        "tag": "v0.9",
+        "sha": "7e21ad3",
+        "date": "2026-12-27",
+        "badge": None,
+        "title": "'What People Say at Meetings' — Speakers & Entity Charts",
+        "summary": (
+            "Added speaker attribution labels (officials with role, public as first name + last "
+            "initial, PII scrubbed), horizontal bar charts for companies/organizations and "
+            "public figures named in transcripts, and inline clip playback."
+        ),
+        "highlights": [
+            "Everyone / Officials / Staff / Public filters + official search",
+            "Separate bar charts for Companies & Organizations vs. Public Figures",
+            "Report wrong name control & privacy-safe transcript display",
+        ],
+    },
+    {
+        "tag": "v0.8",
+        "sha": "e68d7ef",
+        "date": "2026-12-27",
+        "badge": None,
+        "title": "Geographic City Shapes, Numbered Pins & Click-to-Reels Topic Map",
+        "summary": (
+            "Upgraded the Topic Map with geographic city silhouettes, numbered location pins "
+            "linked to matching legend labels, clear Officials view, and one-click jump back "
+            "into filtered Reels."
+        ),
+        "highlights": [
+            "Geographic city shapes with numbered pins matched to labels",
+            "Dedicated Map & Officials views inside the Reels workspace",
+            "Click any topic, pin, or official to return to Reels filtered",
+        ],
+    },
+    {
+        "tag": "v0.7",
+        "sha": "8db2498",
+        "date": "2026-12-27",
+        "badge": None,
+        "title": "Real Albers USA SVG Maps Explorer (51 States & 67 AL Counties)",
+        "summary": (
+            "Replaced the square tile grid with a true Albers USA SVG choropleth map covering "
+            "all 50 states + DC, 67 Alabama county polygons, 22 Census ACS metrics, and civic "
+            "topic & officials map layers."
+        ),
+        "highlights": [
+            "True Albers projection SVG map with state & county drilldown",
+            "22 Census ACS socioeconomic metrics alongside civic decision layers",
+            "Officials & data center site overlays",
+        ],
+    },
+    {
+        "tag": "v0.6",
+        "sha": "84ce554",
+        "date": "2026-12-27",
+        "badge": None,
+        "title": "Docked Desktop Reels + Topic Map Workspace & Officials Coalition Map",
+        "summary": (
+            "Unified desktop Reels and the Topic Map into a single split workspace with a docked "
+            "live video player and added an interactive Officials & Votes coalition map."
+        ),
+        "highlights": [
+            "Side-by-side Reels player and interactive Topic Map on desktop",
+            "Officials & Votes coalition graph showing voting alignment",
+            "Game-style toggleable map overlay that keeps default Reels clean",
+        ],
+    },
+    {
+        "tag": "v0.5",
+        "sha": "b113d87",
+        "date": "2026-12-27",
+        "badge": "Topic Bubbles",
+        "title": "Expandable Topic Bubbles & 2-Hr Meeting Visual Navigator",
+        "summary": (
+            "The classic interactive Topic Bubbles release: outer-level visual bubble clusters "
+            "across meetings using everyday framing, expandable topic bubbles, a 2-hour meeting "
+            "spline brush scrubber, and jump-to-moment Reels playback."
+        ),
+        "highlights": [
+            "Expandable Topic Bubbles visualizer clustering issues across meetings",
+            "Everyday-language framing & 2-hour meeting spline brush navigator",
+            "Classic light civic layout with full meeting heatmaps & Reels",
+        ],
+    },
+]
+
+
+def git_show_file(sha: str, filepath: str = "index.html") -> str:
+    return subprocess.check_output(
+        ["git", "show", f"{sha}:{filepath}"],
+        cwd=REPO_ROOT,
+    ).decode("utf-8")
+
+
+def rewrite_asset_paths(source_html: str) -> str:
+    """Rewrite root-relative paths so files inside ./versions/<tag>/ load root assets cleanly."""
+    out = source_html
+    replacements = [
+        ("./story-photos/", "../../story-photos/"),
+        ("./data/", "../../data/"),
+        ("./communityone_logo.svg", "../../communityone_logo.svg"),
+        ("./tailwindcss.min.js", "../../tailwindcss.min.js"),
+        (
+            "https://media.githubusercontent.com/media/getcommunityone/open-navigator/main/web_app/public/story-photos/",
+            "../../story-photos/",
+        ),
+    ]
+    for old, new in replacements:
+        out = out.replace(old, new)
+    return out
+
+
+def build_archive_banner(rel: dict) -> str:
+    tag = html.escape(rel["tag"])
+    sha = html.escape(rel["sha"])
+    date = html.escape(rel["date"])
+    title = html.escape(rel["title"])
+    return (
+        f'\n<div id="c1-archive-banner" role="region" aria-label="Archived prototype version" '
+        f'style="flex-shrink:0;position:relative;z-index:9999;background:#0F172A;color:#F8FAFC;'
+        f'font-family:\'Plus Jakarta Sans\',system-ui,-apple-system,sans-serif;font-size:13px;'
+        f'line-height:1.35;padding:7px 14px;border-bottom:1px solid #334155;'
+        f'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;">'
+        f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;">'
+        f'<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;'
+        f'background:#0F766E;color:#FFFFFF;font-weight:700;font-size:11.5px;letter-spacing:0.02em;">'
+        f'Archive {tag}</span>'
+        f'<span style="color:#E2E8F0;font-weight:600;">{title}</span>'
+        f'<span style="color:#94A3B8;font-size:12px;">({date} &middot; {sha})</span>'
+        f'</div>'
+        f'<div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">'
+        f'<a href="../" style="color:#99F6E4;font-weight:600;text-decoration:none;white-space:nowrap;'
+        f'padding:4px 8px;border-radius:6px;background:rgba(255,255,255,0.08);">'
+        f'&larr; All versions</a>'
+        f'<a href="../../" style="color:#0F172A;background:#F8FAFC;font-weight:700;text-decoration:none;'
+        f'white-space:nowrap;padding:4px 10px;border-radius:6px;">'
+        f'Open latest ({html.escape(LATEST_VERSION)}) &rarr;</a>'
+        f'<button type="button" aria-label="Hide archive banner" '
+        f'onclick="document.getElementById(\'c1-archive-banner\').remove()" '
+        f'style="background:transparent;border:none;color:#94A3B8;cursor:pointer;font-size:16px;'
+        f'line-height:1;padding:2px 6px;">&times;</button>'
+        f'</div>'
+        f'</div>\n'
+    )
+
+
+def inject_banner(source_html: str, banner_html: str) -> str:
+    match = re.search(r"<body\b[^>]*>", source_html, flags=re.IGNORECASE)
+    if not match:
+        return banner_html + source_html
+    idx = match.end()
+    return source_html[:idx] + banner_html + source_html[idx:]
+
+
+def write_snapshots() -> int:
+    VERSIONS_DIR.mkdir(parents=True, exist_ok=True)
+    count = 0
+    for rel in RELEASES:
+        sha = rel["sha"]
+        if not sha:
+            continue
+        raw = git_show_file(sha, "index.html")
+        rewritten = rewrite_asset_paths(raw)
+        stamped = inject_banner(rewritten, build_archive_banner(rel))
+        out_dir = VERSIONS_DIR / rel["tag"]
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "index.html").write_text(stamped, encoding="utf-8")
+        count += 1
+    return count
+
+
+def build_index_page() -> str:
+    cards_html = []
+    for rel in RELEASES:
+        tag = html.escape(rel["tag"])
+        is_latest = rel["sha"] is None
+        href = "../" if is_latest else f"./{rel['tag']}/"
+        date = html.escape(rel["date"])
+        title = html.escape(rel["title"])
+        summary = html.escape(rel["summary"])
+        sha_label = "HEAD (main)" if is_latest else html.escape(rel["sha"])
+        commit_url = (
+            f"https://github.com/{REPO_SLUG}/commits/main"
+            if is_latest
+            else f"https://github.com/{REPO_SLUG}/commit/{rel['sha']}"
+        )
+
+        badge_html = ""
+        if rel.get("badge") == "Latest":
+            badge_html = (
+                '<span style="display:inline-flex;align-items:center;padding:3px 10px;'
+                'border-radius:999px;background:#0F766E;color:#FFFFFF;font-size:12px;'
+                'font-weight:700;">Latest live</span>'
+            )
+        elif rel.get("badge"):
+            badge_html = (
+                f'<span style="display:inline-flex;align-items:center;padding:3px 10px;'
+                f'border-radius:999px;background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;'
+                f'font-size:12px;font-weight:700;">{html.escape(rel["badge"])}</span>'
+            )
+
+        bullets = "".join(
+            f'<li style="margin:4px 0;color:#334155;">{html.escape(item)}</li>'
+            for item in rel.get("highlights", [])
+        )
+
+        card_border = "2px solid #0F766E" if is_latest else "1px solid #E2E8F0"
+        card_bg = "#F0FDFA" if is_latest else "#FFFFFF"
+        if rel.get("badge") == "Topic Bubbles":
+            card_border = "1.5px solid #D97706"
+            card_bg = "#FFFBEB"
+
+        cards_html.append(f"""
+      <article class="rel-card" style="background:{card_bg};border:{card_border};border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#0F172A;color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.01em;">{tag}</span>
+            {badge_html}
+            <span style="font-size:13px;color:#64748B;font-weight:500;">{date}</span>
+            <a href="{commit_url}" target="_blank" rel="noopener noreferrer" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475569;text-decoration:none;background:#F1F5F9;padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;">{sha_label}</a>
+          </div>
+          <a href="{href}" class="open-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;background:{'#0F766E' if is_latest else '#1E293B'};color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;">
+            {'Open latest' if is_latest else f'Open {tag}'} &rarr;
+          </a>
+        </div>
+        <h2 style="font-family:'Newsreader',Georgia,serif;font-size:22px;line-height:1.25;font-weight:700;color:#0F172A;margin:0 0 8px 0;">{title}</h2>
+        <p style="font-size:15px;line-height:1.55;color:#334155;margin:0 0 12px 0;">{summary}</p>
+        <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.45;">
+          {bullets}
+        </ul>
+      </article>""")
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Version Archive — CommunityOne Navigator Prototype</title>
+  <link rel="icon" type="image/svg+xml" href="../communityone_logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {{ box-sizing: border-box; }}
+    html, body {{
+      margin: 0;
+      padding: 0;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }}
+    .open-btn:hover {{ opacity: 0.92; }}
+    .quick-pill {{
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }}
+    @media (max-width: 640px) {{
+      .hero-title {{ font-size: 28px !important; }}
+      .rel-card {{ padding: 16px !important; }}
+    }}
+  </style>
+</head>
+<body>
+  <header style="background:#FFFFFF;border-bottom:1px solid #E2E8F0;position:sticky;top:0;z-index:20;">
+    <div style="max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <a href="../" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#0F172A;min-height:44px;">
+        <img src="../communityone_logo.svg" alt="CommunityOne" style="width:28px;height:28px;display:block;" />
+        <span style="font-weight:800;font-size:16px;letter-spacing:-0.01em;">CommunityOne <span style="color:#0F766E;">Navigator</span></span>
+      </a>
+      <a href="../" class="quick-pill" style="background:#0F766E;color:#FFFFFF;">
+        &larr; Back to latest ({html.escape(LATEST_VERSION)})
+      </a>
+    </div>
+  </header>
+
+  <div style="background:#CCFBF1;border-bottom:1px solid #99F6E4;color:#115E59;font-size:13.5px;">
+    <div style="max-width:960px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <span>A nonprofit, nonpartisan navigator for your local government.</span>
+      <span style="font-weight:700;">{len(RELEASES)} interactive releases archived</span>
+    </div>
+  </div>
+
+  <main style="max-width:960px;margin:0 auto;padding:28px 16px 56px 16px;">
+    <section style="margin-bottom:24px;">
+      <p style="font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#0F766E;margin:0 0 6px 0;">Release History</p>
+      <h1 class="hero-title" style="font-family:'Newsreader',Georgia,serif;font-size:36px;line-height:1.15;font-weight:700;color:#0F172A;margin:0 0 10px 0;">Navigator Prototype Versions</h1>
+      <p style="font-size:15.5px;line-height:1.55;color:#475569;margin:0 0 18px 0;max-width:720px;">
+        Every milestone release is saved as its own live, runnable page from the real git tag so you can compare designs side by side or revisit earlier ideas at any time.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="../" class="quick-pill" style="background:#0F766E;color:#FFFFFF;">Open Latest ({html.escape(LATEST_VERSION)}) &rarr;</a>
+        <a href="./v0.5/" class="quick-pill" style="background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;">Jump to Classic Topic Bubbles (v0.5) &rarr;</a>
+        <a href="https://github.com/{REPO_SLUG}/tags" target="_blank" rel="noopener noreferrer" class="quick-pill" style="background:#FFFFFF;color:#1E293B;border:1px solid #CBD5E1;">View Git Tags on GitHub &nearr;</a>
+      </div>
+    </section>
+
+    <section aria-label="Archived releases" style="display:flex;flex-direction:column;gap:16px;">
+      {"".join(cards_html)}
+    </section>
+  </main>
+
+  <footer style="border-top:1px solid #E2E8F0;background:#FFFFFF;padding:18px 16px;font-size:13px;color:#64748B;">
+    <div style="max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <span>CommunityOne &middot; 501(c)(3) Nonprofit &middot; Nonpartisan Civic Archive</span>
+      <span>Snapshots generated via <code>scripts/snapshot_release.py</code></span>
+    </div>
+  </footer>
+</body>
+</html>
+"""
+
+
+def main() -> int:
+    count = write_snapshots()
+    index_html = build_index_page()
+    (VERSIONS_DIR / "index.html").write_text(index_html, encoding="utf-8")
+    print(f"Generated {count} archived snapshots + versions/index.html ({len(RELEASES)} total releases).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

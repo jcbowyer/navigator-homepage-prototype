@@ -2955,6 +2955,7 @@
     regPlaceQuery: '',
     browsingPublicTownId: null, // public town being browsed while signed out (NEVER saved as home town)
     publicTownSearchQuery: '',
+    nationalTopicFilter: '', // transient signed-out national topic browse filter (never saved as a follow)
     contextPrompt: null,     // { kind, title, body, cta, townId } shown contextually to guests after save/remind
     authContextMsg: '',
     // Reels & On-Demand Game-Style World Map Overlay state
@@ -6454,6 +6455,12 @@
   /* =========================
      VIEW 1: FEED
   ========================= */
+  function setNationalTopicFilter(tp) {
+    state.nationalTopicFilter = (state.nationalTopicFilter === tp) ? '' : (tp || '');
+    state.feedLimit = 6;
+    renderAll();
+  }
+
   function getFilteredFeed() {
     const q = state.searchQuery.trim().toLowerCase();
     let list = POSTS.slice();
@@ -6470,6 +6477,9 @@
         list = sortItemsByFollowRule(list).filter(p => evaluateFollowRule(p).isFollowedMatch);
       } else if (state.feedFilter === 'National') {
         list.sort((a, b) => b.date.localeCompare(a.date));
+        if (!state.user && state.nationalTopicFilter) {
+          list = list.filter(p => p.topic === state.nationalTopicFilter);
+        }
       } else if (state.feedFilter === 'Split votes') {
         list = list.filter(p => p.split);
       } else if (state.feedFilter === 'Public discussion') {
@@ -6565,7 +6575,7 @@
             </button>
           </h2>
 
-          <!-- 3. Vote outcome + Public meeting badge -->
+          <!-- 3. Vote outcome + Public meeting + Topic badges -->
           <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${outcomeTone}">
               ${p.outcome || 'Result not posted'}
@@ -6574,6 +6584,7 @@
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
               <span>Public meeting</span>
             </span>
+            ${p.topic ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-[#57534e] border border-[#e7e5e4]">${p.topic}</span>` : ''}
           </div>
         </div>
 
@@ -7899,7 +7910,40 @@
                   }).join('')}
                 </div>
               </div>
-            ` : '')}
+            ` : `
+              <!-- Signed-out National Framing: What people are talking about nationally (No random default town) -->
+              <div id="national-talking-strip" class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-editorial font-bold text-[16px] sm:text-[18px] text-[#1c1917] m-0 leading-tight">What people are talking about nationally</h2>
+                  <button type="button" onclick="openSaidPage()" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0 whitespace-nowrap">Who’s speaking →</button>
+                </div>
+                <div class="scroll-fade-wrap">
+                  <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6" role="tablist" aria-label="National topics">
+                    ${(() => {
+                      const topicCounts = {};
+                      POSTS.forEach(p => { if (p.topic) topicCounts[p.topic] = (topicCounts[p.topic] || 0) + 1; });
+                      const sortedTopics = Object.entries(topicCounts).sort((a, b) => b[1] - a[1]);
+                      const allActive = !state.nationalTopicFilter;
+                      return `
+                        <button type="button" role="tab" aria-selected="${allActive}" onclick="setNationalTopicFilter('')"
+                          class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${allActive ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                          <span>All topics</span>
+                          <span class="text-[10.5px] font-mono-civic px-1.5 rounded-full ${allActive ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${POSTS.length}</span>
+                        </button>
+                        ${sortedTopics.map(([tp, cnt]) => {
+                          const active = state.nationalTopicFilter === tp;
+                          return `
+                            <button type="button" role="tab" aria-selected="${active}" onclick="setNationalTopicFilter('${tp.replace(/'/g, "\\'")}')"
+                              class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                              <span>${tp}</span>
+                              <span class="text-[10.5px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${cnt}</span>
+                            </button>`;
+                        }).join('')}`;
+                    })()}
+                  </div>
+                </div>
+              </div>
+            `)}
 
             <!-- Decision Cards (Straight after the banner when signed out) -->
             <div class="space-y-4">
@@ -7940,7 +7984,7 @@
             <!-- Upcoming Events with Public meeting & Event Badges -->
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Upcoming Events</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">${state.user ? 'Upcoming Events' : 'Upcoming · Nationwide'}</span>
                 <button type="button" onclick="handleSearchScopeChange('Events')" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">See all (${EVENTS.length})</button>
               </div>
               <div class="space-y-2">
@@ -15503,7 +15547,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v1.5 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -15523,6 +15567,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v1.5) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -15535,7 +15580,7 @@
             </nav>
           </div>
           <p style="font-size:12.5px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v1.5</a>
           </p>
         </div>
       </footer>`;

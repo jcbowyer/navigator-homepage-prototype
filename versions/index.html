@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Version Archive — CommunityOne Navigator Prototype</title>
+  <link rel="icon" type="image/svg+xml" href="../communityone_logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .open-btn:hover { opacity: 0.92; }
+    .quick-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    @media (max-width: 640px) {
+      .hero-title { font-size: 28px !important; }
+      .rel-card { padding: 16px !important; }
+    }
+  </style>
+</head>
+<body>
+  <header style="background:#FFFFFF;border-bottom:1px solid #E2E8F0;position:sticky;top:0;z-index:20;">
+    <div style="max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <a href="../" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#0F172A;min-height:44px;">
+        <img src="../communityone_logo.svg" alt="CommunityOne" style="width:28px;height:28px;display:block;" />
+        <span style="font-weight:800;font-size:16px;letter-spacing:-0.01em;">CommunityOne <span style="color:#0F766E;">Navigator</span></span>
+      </a>
+      <a href="../" class="quick-pill" style="background:#0F766E;color:#FFFFFF;">
+        &larr; Back to latest (v1.5)
+      </a>
+    </div>
+  </header>
+
+  <div style="background:#CCFBF1;border-bottom:1px solid #99F6E4;color:#115E59;font-size:13.5px;">
+    <div style="max-width:960px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <span>A nonprofit, nonpartisan navigator for your local government.</span>
+      <span style="font-weight:700;">11 interactive releases archived</span>
+    </div>
+  </div>
+
+  <main style="max-width:960px;margin:0 auto;padding:28px 16px 56px 16px;">
+    <section style="margin-bottom:24px;">
+      <p style="font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#0F766E;margin:0 0 6px 0;">Release History</p>
+      <h1 class="hero-title" style="font-family:'Newsreader',Georgia,serif;font-size:36px;line-height:1.15;font-weight:700;color:#0F172A;margin:0 0 10px 0;">Navigator Prototype Versions</h1>
+      <p style="font-size:15.5px;line-height:1.55;color:#475569;margin:0 0 18px 0;max-width:720px;">
+        Every milestone release is saved as its own live, runnable page from the real git tag so you can compare designs side by side or revisit earlier ideas at any time.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="../" class="quick-pill" style="background:#0F766E;color:#FFFFFF;">Open Latest (v1.5) &rarr;</a>
+        <a href="./v0.5/" class="quick-pill" style="background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;">Jump to Classic Topic Bubbles (v0.5) &rarr;</a>
+        <a href="https://github.com/jcbowyer/navigator-homepage-prototype/tags" target="_blank" rel="noopener noreferrer" class="quick-pill" style="background:#FFFFFF;color:#1E293B;border:1px solid #CBD5E1;">View Git Tags on GitHub &nearr;</a>
+      </div>
+    </section>
+
+    <section aria-label="Archived releases" style="display:flex;flex-direction:column;gap:16px;">
+      
+      <article class="rel-card" style="background:#F0FDFA;border:2px solid #0F766E;border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#0F172A;color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.01em;">v1.5</span>
+            <span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:#0F766E;color:#FFFFFF;font-size:12px;font-weight:700;">Latest live</span>
+            <span style="font-size:13px;color:#64748B;font-weight:500;">2026-12-28</span>
+            <a href="https://github.com/jcbowyer/navigator-homepage-prototype/commits/main" target="_blank" rel="noopener noreferrer" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475569;text-decoration:none;background:#F1F5F9;padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;">HEAD (main)</a>
+          </div>
+          <a href="../" class="open-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;background:#0F766E;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;">
+            Open latest &rarr;
+          </a>
+        </div>
+        <h2 style="font-family:'Newsreader',Georgia,serif;font-size:22px;line-height:1.25;font-weight:700;color:#0F172A;margin:0 0 8px 0;">National &#x27;What people are talking about&#x27; Home + Live Version Archive</h2>
+        <p style="font-size:15px;line-height:1.55;color:#334155;margin:0 0 12px 0;">Replaces random town ordering on signed-out Home with a nationwide &#x27;What people are talking about nationally&#x27; topic strip (real counts across all records, plus &#x27;Who&#x27;s speaking&#x27;), keeps the single search box and Weekly email offer, and adds this browsable /versions/ release archive.</p>
+        <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.45;">
+          <li style="margin:4px 0;color:#334155;">Signed-out Home opens on national topics with instant transient filtering</li><li style="margin:4px 0;color:#334155;">Topic badges on decision cards &amp; &#x27;Upcoming · Nationwide&#x27; events rail</li><li style="margin:4px 0;color:#334155;">One-click access to all archived releases from the footer and /versions/</li>
+        </ul>
+      </article>
+      <article class="rel-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#0F172A;color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.01em;">v1.4</span>
+            
+            <span style="font-size:13px;color:#64748B;font-weight:500;">2026-12-28</span>
+            <a href="https://github.com/jcbowyer/navigator-homepage-prototype/commit/0179ce7" target="_blank" rel="noopener noreferrer" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475569;text-decoration:none;background:#F1F5F9;padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;">0179ce7</a>
+          </div>
+          <a href="./v1.4/" class="open-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;background:#1E293B;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;">
+            Open v1.4 &rarr;
+          </a>
+        </div>
+        <h2 style="font-family:'Newsreader',Georgia,serif;font-size:22px;line-height:1.25;font-weight:700;color:#0F172A;margin:0 0 8px 0;">Simplified Signed-Out Home, Single Search Box &amp; Sample Issue Page</h2>
+        <p style="font-size:15px;line-height:1.55;color:#334155;margin:0 0 12px 0;">ESPN/Patch-style signed-out Home with dark town photo banner, exactly one search box per page, one primary &#x27;Get your town&#x27;s weekly email&#x27; offer, a dedicated Sample Issue page built from real Tuscaloosa records, and full reload persistence.</p>
+        <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.45;">
+          <li style="margin:4px 0;color:#334155;">Dark municipal hall banner with photo credit &amp; prominent search input</li><li style="margin:4px 0;color:#334155;">Dedicated Sample Issue preview page with real votes and meetings</li><li style="margin:4px 0;color:#334155;">Reload persistence for signed-in users, followed town, and Weekly toggle</li>
+        </ul>
+      </article>
+      <article class="rel-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#0F172A;color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.01em;">v1.3</span>
+            
+            <span style="font-size:13px;color:#64748B;font-weight:500;">2026-12-28</span>
+            <a href="https://github.com/jcbowyer/navigator-homepage-prototype/commit/50ac723" target="_blank" rel="noopener noreferrer" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475569;text-decoration:none;background:#F1F5F9;padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;">50ac723</a>
+          </div>
+          <a href="./v1.3/" class="open-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;background:#1E293B;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;">
+            Open v1.3 &rarr;
+          </a>
+        </div>
+        <h2 style="font-family:'Newsreader',Georgia,serif;font-size:22px;line-height:1.25;font-weight:700;color:#0F172A;margin:0 0 8px 0;">Frosted Overlays, Blurred Your Town Backdrop &amp; Profile Weekly Status</h2>
+        <p style="font-size:15px;line-height:1.55;color:#334155;margin:0 0 12px 0;">Restored frosted-glass overlays and blurred Your Town sample backdrop behind the guest gate, added default town selection after setup, Brand Kit event badges, and My Town + Our Town Weekly status with one-tap toggle inside the Profile menu.</p>
+        <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.45;">
+          <li style="margin:4px 0;color:#334155;">Profile dropdown &amp; Home rail show My Town and Weekly on/off toggle</li><li style="margin:4px 0;color:#334155;">Frosted guest overlays over real blurred town preview</li><li style="margin:4px 0;color:#334155;">Brand Kit badges for upcoming public meetings and civic events</li>
+        </ul>
+      </article>
+      <article class="rel-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#0F172A;color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.01em;">v1.2</span>
+            
+            <span style="font-size:13px;color:#64748B;font-weight:500;">2026-12-28</span>
+            <a href="https://github.com/jcbowyer/navigator-homepage-prototype/commit/49501f9" target="_blank" rel="noopener noreferrer" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475569;text-decoration:none;background:#F1F5F9;padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;">49501f9</a>
+          </div>
+          <a href="./v1.2/" class="open-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;background:#1E293B;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;">
+            Open v1.2 &rarr;
+          </a>
+        </div>
+        <h2 style="font-family:'Newsreader',Georgia,serif;font-size:22px;line-height:1.25;font-weight:700;color:#0F172A;margin:0 0 8px 0;">Principal-UX Declutter &amp; Gated Personalization</h2>
+        <p style="font-size:15px;line-height:1.55;color:#334155;margin:0 0 12px 0;">Stripped guest setup clutter from Home, established a clean 6-step decision card hierarchy, gated personalization cleanly behind registration with an optional 1-screen onboarding, and moved preferences into Profile.</p>
+        <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.45;">
+          <li style="margin:4px 0;color:#334155;">Browsing stays free &amp; public; personalization starts on registration</li><li style="margin:4px 0;color:#334155;">Streamlined 6-step decision cards with progressive disclosure</li><li style="margin:4px 0;color:#334155;">Optional post-signup town &amp; topics step with zero preselected defaults</li>
+        </ul>
+      </article>
+      <article class="rel-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#0F172A;color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.01em;">v1.1</span>
+            
+            <span style="font-size:13px;color:#64748B;font-weight:500;">2026-12-28</span>
+            <a href="https://github.com/jcbowyer/navigator-homepage-prototype/commit/38c2139" target="_blank" rel="noopener noreferrer" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475569;text-decoration:none;background:#F1F5F9;padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;">38c2139</a>
+          </div>
+          <a href="./v1.1/" class="open-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;background:#1E293B;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;">
+            Open v1.1 &rarr;
+          </a>
+        </div>
+        <h2 style="font-family:'Newsreader',Georgia,serif;font-size:22px;line-height:1.25;font-weight:700;color:#0F172A;margin:0 0 8px 0;">Account-Only Weekly Email Rules</h2>
+        <p style="font-size:15px;line-height:1.55;color:#334155;margin:0 0 12px 0;">Enforced all 7 Weekly Email rules: account registration required, zero standalone email input boxes anywhere, prompt-gated activation only from the Weekly button, and always-available &#x27;Turn it off&#x27; control.</p>
+        <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.45;">
+          <li style="margin:4px 0;color:#334155;">Removed every plain email input field across desktop and mobile</li><li style="margin:4px 0;color:#334155;">Signing in for non-weekly reasons never auto-subscribes</li><li style="margin:4px 0;color:#334155;">One-tap toggle and &#x27;Turn it off&#x27; while signed in</li>
+        </ul>
+      </article>
+      <article class="rel-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#0F172A;color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.01em;">v1.0</span>
+            
+            <span style="font-size:13px;color:#64748B;font-weight:500;">2026-12-28</span>
+            <a href="https://github.com/jcbowyer/navigator-homepage-prototype/commit/43d8121" target="_blank" rel="noopener noreferrer" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475569;text-decoration:none;background:#F1F5F9;padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;">43d8121</a>
+          </div>
+          <a href="./v1.0/" class="open-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;background:#1E293B;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;">
+            Open v1.0 &rarr;
+          </a>
+        </div>
+        <h2 style="font-family:'Newsreader',Georgia,serif;font-size:22px;line-height:1.25;font-weight:700;color:#0F172A;margin:0 0 8px 0;">Post-6-Judge Review Polish &amp; Data Corrections</h2>
+        <p style="font-size:15px;line-height:1.55;color:#334155;margin:0 0 12px 0;">Corrected the Goochland roll-call vote attribution (Kemmerly &amp; Dean), populated Tuscaloosa&#x27;s town page with real decisions and meetings, put decisions first in search, fixed mobile modal overlap, and enforced 44px touch targets.</p>
+        <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.45;">
+          <li style="margin:4px 0;color:#334155;">Verified roll-call vote names against official records</li><li style="margin:4px 0;color:#334155;">Populated Tuscaloosa town page &amp; decisions-first search ordering</li><li style="margin:4px 0;color:#334155;">44px minimum touch targets &amp; mobile bottom-nav spacing fixes</li>
+        </ul>
+      </article>
+      <article class="rel-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#0F172A;color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.01em;">v0.9</span>
+            
+            <span style="font-size:13px;color:#64748B;font-weight:500;">2026-12-27</span>
+            <a href="https://github.com/jcbowyer/navigator-homepage-prototype/commit/7e21ad3" target="_blank" rel="noopener noreferrer" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475569;text-decoration:none;background:#F1F5F9;padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;">7e21ad3</a>
+          </div>
+          <a href="./v0.9/" class="open-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;background:#1E293B;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;">
+            Open v0.9 &rarr;
+          </a>
+        </div>
+        <h2 style="font-family:'Newsreader',Georgia,serif;font-size:22px;line-height:1.25;font-weight:700;color:#0F172A;margin:0 0 8px 0;">&#x27;What People Say at Meetings&#x27; — Speakers &amp; Entity Charts</h2>
+        <p style="font-size:15px;line-height:1.55;color:#334155;margin:0 0 12px 0;">Added speaker attribution labels (officials with role, public as first name + last initial, PII scrubbed), horizontal bar charts for companies/organizations and public figures named in transcripts, and inline clip playback.</p>
+        <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.45;">
+          <li style="margin:4px 0;color:#334155;">Everyone / Officials / Staff / Public filters + official search</li><li style="margin:4px 0;color:#334155;">Separate bar charts for Companies &amp; Organizations vs. Public Figures</li><li style="margin:4px 0;color:#334155;">Report wrong name control &amp; privacy-safe transcript display</li>
+        </ul>
+      </article>
+      <article class="rel-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#0F172A;color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.01em;">v0.8</span>
+            
+            <span style="font-size:13px;color:#64748B;font-weight:500;">2026-12-27</span>
+            <a href="https://github.com/jcbowyer/navigator-homepage-prototype/commit/e68d7ef" target="_blank" rel="noopener noreferrer" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475569;text-decoration:none;background:#F1F5F9;padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;">e68d7ef</a>
+          </div>
+          <a href="./v0.8/" class="open-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;background:#1E293B;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;">
+            Open v0.8 &rarr;
+          </a>
+        </div>
+        <h2 style="font-family:'Newsreader',Georgia,serif;font-size:22px;line-height:1.25;font-weight:700;color:#0F172A;margin:0 0 8px 0;">Geographic City Shapes, Numbered Pins &amp; Click-to-Reels Topic Map</h2>
+        <p style="font-size:15px;line-height:1.55;color:#334155;margin:0 0 12px 0;">Upgraded the Topic Map with geographic city silhouettes, numbered location pins linked to matching legend labels, clear Officials view, and one-click jump back into filtered Reels.</p>
+        <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.45;">
+          <li style="margin:4px 0;color:#334155;">Geographic city shapes with numbered pins matched to labels</li><li style="margin:4px 0;color:#334155;">Dedicated Map &amp; Officials views inside the Reels workspace</li><li style="margin:4px 0;color:#334155;">Click any topic, pin, or official to return to Reels filtered</li>
+        </ul>
+      </article>
+      <article class="rel-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#0F172A;color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.01em;">v0.7</span>
+            
+            <span style="font-size:13px;color:#64748B;font-weight:500;">2026-12-27</span>
+            <a href="https://github.com/jcbowyer/navigator-homepage-prototype/commit/8db2498" target="_blank" rel="noopener noreferrer" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475569;text-decoration:none;background:#F1F5F9;padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;">8db2498</a>
+          </div>
+          <a href="./v0.7/" class="open-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;background:#1E293B;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;">
+            Open v0.7 &rarr;
+          </a>
+        </div>
+        <h2 style="font-family:'Newsreader',Georgia,serif;font-size:22px;line-height:1.25;font-weight:700;color:#0F172A;margin:0 0 8px 0;">Real Albers USA SVG Maps Explorer (51 States &amp; 67 AL Counties)</h2>
+        <p style="font-size:15px;line-height:1.55;color:#334155;margin:0 0 12px 0;">Replaced the square tile grid with a true Albers USA SVG choropleth map covering all 50 states + DC, 67 Alabama county polygons, 22 Census ACS metrics, and civic topic &amp; officials map layers.</p>
+        <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.45;">
+          <li style="margin:4px 0;color:#334155;">True Albers projection SVG map with state &amp; county drilldown</li><li style="margin:4px 0;color:#334155;">22 Census ACS socioeconomic metrics alongside civic decision layers</li><li style="margin:4px 0;color:#334155;">Officials &amp; data center site overlays</li>
+        </ul>
+      </article>
+      <article class="rel-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#0F172A;color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.01em;">v0.6</span>
+            
+            <span style="font-size:13px;color:#64748B;font-weight:500;">2026-12-27</span>
+            <a href="https://github.com/jcbowyer/navigator-homepage-prototype/commit/84ce554" target="_blank" rel="noopener noreferrer" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475569;text-decoration:none;background:#F1F5F9;padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;">84ce554</a>
+          </div>
+          <a href="./v0.6/" class="open-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;background:#1E293B;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;">
+            Open v0.6 &rarr;
+          </a>
+        </div>
+        <h2 style="font-family:'Newsreader',Georgia,serif;font-size:22px;line-height:1.25;font-weight:700;color:#0F172A;margin:0 0 8px 0;">Docked Desktop Reels + Topic Map Workspace &amp; Officials Coalition Map</h2>
+        <p style="font-size:15px;line-height:1.55;color:#334155;margin:0 0 12px 0;">Unified desktop Reels and the Topic Map into a single split workspace with a docked live video player and added an interactive Officials &amp; Votes coalition map.</p>
+        <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.45;">
+          <li style="margin:4px 0;color:#334155;">Side-by-side Reels player and interactive Topic Map on desktop</li><li style="margin:4px 0;color:#334155;">Officials &amp; Votes coalition graph showing voting alignment</li><li style="margin:4px 0;color:#334155;">Game-style toggleable map overlay that keeps default Reels clean</li>
+        </ul>
+      </article>
+      <article class="rel-card" style="background:#FFFBEB;border:1.5px solid #D97706;border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#0F172A;color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.01em;">v0.5</span>
+            <span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;font-size:12px;font-weight:700;">Topic Bubbles</span>
+            <span style="font-size:13px;color:#64748B;font-weight:500;">2026-12-27</span>
+            <a href="https://github.com/jcbowyer/navigator-homepage-prototype/commit/b113d87" target="_blank" rel="noopener noreferrer" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475569;text-decoration:none;background:#F1F5F9;padding:2px 7px;border-radius:6px;border:1px solid #E2E8F0;">b113d87</a>
+          </div>
+          <a href="./v0.5/" class="open-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;background:#1E293B;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;">
+            Open v0.5 &rarr;
+          </a>
+        </div>
+        <h2 style="font-family:'Newsreader',Georgia,serif;font-size:22px;line-height:1.25;font-weight:700;color:#0F172A;margin:0 0 8px 0;">Expandable Topic Bubbles &amp; 2-Hr Meeting Visual Navigator</h2>
+        <p style="font-size:15px;line-height:1.55;color:#334155;margin:0 0 12px 0;">The classic interactive Topic Bubbles release: outer-level visual bubble clusters across meetings using everyday framing, expandable topic bubbles, a 2-hour meeting spline brush scrubber, and jump-to-moment Reels playback.</p>
+        <ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.45;">
+          <li style="margin:4px 0;color:#334155;">Expandable Topic Bubbles visualizer clustering issues across meetings</li><li style="margin:4px 0;color:#334155;">Everyday-language framing &amp; 2-hour meeting spline brush navigator</li><li style="margin:4px 0;color:#334155;">Classic light civic layout with full meeting heatmaps &amp; Reels</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer style="border-top:1px solid #E2E8F0;background:#FFFFFF;padding:18px 16px;font-size:13px;color:#64748B;">
+    <div style="max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <span>CommunityOne &middot; 501(c)(3) Nonprofit &middot; Nonpartisan Civic Archive</span>
+      <span>Snapshots generated via <code>scripts/snapshot_release.py</code></span>
+    </div>
+  </footer>
+</body>
+</html>
