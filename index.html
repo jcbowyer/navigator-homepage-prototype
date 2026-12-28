@@ -3855,7 +3855,7 @@
             <input id="${inputId}" type="text" value="${(state.feedbackText || '').replace(/"/g, '&quot;')}"
               placeholder="${isPositive ? 'What was most useful to you? (optional)' : 'What can we improve for your town?'}"
               class="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#fafaf9] border border-[#d6d3d1] focus:border-[#0d9488] outline-none text-xs text-[#1c1917]" />
-            <button type="submit" class="min-min-h-[44px] px-3.5 rounded-lg bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer shrink-0">Send feedback</button>
+            <button type="submit" class="min-h-[44px] px-3.5 rounded-lg bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer shrink-0">Send feedback</button>
           </form>` : ''}
 
         ${isNeedsWork && state.feedbackSubmitted ? `
@@ -3912,16 +3912,32 @@
     return (state.user?.email || '').trim();
   }
 
+  const WEEKLY_LOGIN_PROMPT_COPY = "Register or log in first. The weekly email goes to that account's email.";
+
+  const OAUTH_PROVIDERS = [
+    {
+      name: 'Google',
+      icon: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.24-.92 2.29-1.97 2.99v2.48h3.18c1.86-1.71 2.7-4.23 2.7-7.22 0-.42-.04-.84-.1-1.23z"/><path fill="#34A853" d="M12.17 22c2.66 0 4.89-.88 6.52-2.39l-3.18-2.48c-.88.59-2.01.95-3.34.95-2.57 0-4.74-1.73-5.52-4.07H3.37v2.56A9.99 9.99 0 0012.17 22z"/><path fill="#FBBC05" d="M6.65 14.01a5.98 5.98 0 010-3.82V7.63H3.37a9.99 9.99 0 000 8.94l3.28-2.56z"/><path fill="#EA4335" d="M12.17 6.12c1.45 0 2.74.5 3.76 1.47l2.82-2.82C17.05 3.19 14.82 2.2 12.17 2.2a9.99 9.99 0 00-8.8 5.43l3.28 2.56c.78-2.34 2.95-4.07 5.52-4.07z"/></svg>'
+    },
+    {
+      name: 'Facebook',
+      icon: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.514c-1.491 0-1.956.93-1.956 1.886v2.268h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>'
+    },
+    {
+      name: 'GitHub',
+      icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#1c1917" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.96 10.96 0 015.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.82 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56A11.51 11.51 0 0023.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>'
+    }
+  ];
+
   function requestWeeklySubscription(townId) {
     const id = townId || state.townId;
-    const town = TOWNS[id] || TOWNS[state.townId];
     if (state.user) {
       subscribeWeeklyTown(null, id);
       return;
     }
     state.pendingWeeklyTownId = id;
-    state.authContextMsg = `Register or sign in with Google, Facebook, or GitHub to receive ${town.name}, ${town.state} Weekly every Sunday — we use your account email automatically.`;
-    openAuthModal();
+    state.authContextMsg = WEEKLY_LOGIN_PROMPT_COPY;
+    openAuthModal({ forWeekly: true });
   }
 
   function expandWeeklyInline() {
@@ -3940,6 +3956,8 @@
     state.weeklyEmail = rawEmail;
     state.weeklySubscribedTowns[id] = true;
     state.followedTowns[id] = true;
+    state.townConfirmed = true;
+    state.townId = id;
     state.alertPrefs.weeklyDigest = true;
     state.weeklyFormExpanded = false;
     state.reelWeeklyOpen = false;
@@ -3948,14 +3966,14 @@
     if (!state.donateDismissed) {
       state.postConversionDonate = {
         source: 'weekly',
-        eyebrow: `You’re subscribed to ${town.name} Weekly ✓`,
+        eyebrow: `${town.name} Weekly is on ✓`,
         heading: 'Your town is deciding — help keep residents in the room',
         body: 'Our Town Weekly is always 100% free and ad-free. If you’d like to back our nonprofit, nonpartisan work, you can donate with a tax-deductible receipt via:'
       };
     }
     triggerPop(`weekly-${id}`);
     savePersistedPrefs();
-    showToast(`✓ Subscribed · Our Town Weekly for ${town.name}, ${town.state} → ${rawEmail}`);
+    showToast(`✓ Weekly email on for ${town.name}, ${town.state} → ${rawEmail}`);
     renderAll();
     if (!document.getElementById('alerts-modal').classList.contains('hidden')) renderAlertsModal();
     if (!document.getElementById('record-modal').classList.contains('hidden')) renderRecordModal();
@@ -3965,15 +3983,23 @@
     const id = townId || state.townId;
     const town = TOWNS[id] || TOWNS[state.townId];
     delete state.weeklySubscribedTowns[id];
+    if (!Object.values(state.weeklySubscribedTowns).some(Boolean)) {
+      state.alertPrefs.weeklyDigest = false;
+    }
     savePersistedPrefs();
-    showToast(`Unsubscribed from ${town.name} weekly email`, () => {
+    showToast(`Turned off ${town.name} weekly email`, () => {
+      if (!state.user) return;
       state.weeklySubscribedTowns[id] = true;
       state.followedTowns[id] = true;
+      state.alertPrefs.weeklyDigest = true;
       savePersistedPrefs();
       renderAll();
+      if (!document.getElementById('alerts-modal').classList.contains('hidden')) renderAlertsModal();
+      if (!document.getElementById('record-modal').classList.contains('hidden')) renderRecordModal();
     });
     renderAll();
     if (!document.getElementById('alerts-modal').classList.contains('hidden')) renderAlertsModal();
+    if (!document.getElementById('record-modal').classList.contains('hidden')) renderRecordModal();
   }
 
   function focusWeeklySignup() {
@@ -3983,7 +4009,10 @@
   function renderWeeklySignupCard(town, variant = 'rail') {
     const hasActiveTown = Boolean(town && (variant === 'broadsheet' || variant === 'record' || state.townConfirmed || Object.values(state.followedTowns).some(Boolean)));
     const activeTown = hasActiveTown ? town : null;
-    const isSub = Boolean(activeTown && state.user && state.weeklySubscribedTowns[activeTown.id]);
+    const targetTownId = activeTown ? activeTown.id : (town ? town.id : state.townId);
+    // Rule 6: Show weekly as ON only while logged in
+    const isSub = Boolean(state.user && town && state.weeklySubscribedTowns[town.id]);
+    const subTown = isSub ? town : activeTown;
     const knownEmail = getKnownEmail();
     const isInline = variant === 'inline';
     const isBroadsheet = variant === 'broadsheet';
@@ -3995,19 +4024,20 @@
       ? 'rounded-2xl p-4 bg-[#f0fdfa] border border-[#0d9488]/45 shadow-[0_2px_10px_rgba(15,118,110,0.08)]'
       : 'rounded-2xl p-4 bg-[#f0fdfa] border border-[#0d9488]/45 shadow-[0_2px_10px_rgba(15,118,110,0.08)]';
 
-    if (isSub && activeTown) {
+    // Rule 6: Logged-in + Weekly ON -> show ON state & always offer "Turn it off"
+    if (isSub && subTown) {
       return `
-        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5 ${state.recentPopKey === `weekly-${activeTown.id}` ? 'c1-pop' : ''}" aria-label="Our Town Weekly subscription status">
+        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5 ${state.recentPopKey === `weekly-${subTown.id}` ? 'c1-pop' : ''}" aria-label="Our Town Weekly status">
           <div class="flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">
               <span class="w-4 h-4 rounded-full bg-[#0f766e] text-white inline-flex items-center justify-center text-[10px]">✓</span>
-              <span>Our Town Weekly · Active</span>
+              <span>Our Town Weekly · On</span>
             </span>
             <button type="button" onclick="openTownPicker()" class="min-h-[44px] px-2 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Switch town</button>
           </div>
-          <div class="font-editorial font-bold text-lg text-[#1c1917] leading-snug">Following ${activeTown.name}, ${activeTown.stateName}</div>
+          <div class="font-editorial font-bold text-lg text-[#1c1917] leading-snug">${subTown.name}, ${subTown.stateName} Weekly is on</div>
           <p class="text-xs text-[#44403c] leading-relaxed">
-            Sunday summary of ${activeTown.body} votes${followedTopics.length ? ` + ${followedTopics.slice(0, 2).join(', ')}` : ''} → <strong class="text-[#1c1917]">${knownEmail}</strong>.
+            Sending Sundays to <strong class="text-[#1c1917]">${knownEmail}</strong> (${subTown.body} votes${followedTopics.length ? ` + ${followedTopics.slice(0, 2).join(', ')}` : ''}).
           </p>
           ${!state.donateDismissed && !(variant === 'rail' && state.postConversionDonate && state.postConversionDonate.source === 'weekly') ? `
             <div class="pt-2.5 mt-1 border-t border-[#99f6e4] space-y-2">
@@ -4026,7 +4056,7 @@
             </div>` : ''}
           <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
             <button type="button" onclick="openAlertsModal('alerts')" class="min-h-[44px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Alert preferences →</button>
-            <button type="button" onclick="unsubscribeWeeklyTown('${activeTown.id}')" class="min-h-[44px] px-2 text-xs font-semibold text-[#57534e] hover:text-[#b91c1c] underline bg-transparent border-0 cursor-pointer">Unsubscribe</button>
+            <button type="button" onclick="unsubscribeWeeklyTown('${subTown.id}')" class="min-h-[44px] px-3 rounded-lg bg-white hover:bg-[#fef2f2] border border-[#d6d3d1] hover:border-[#fca5a5] text-xs font-bold text-[#b91c1c] cursor-pointer transition">Turn it off</button>
           </div>
         </section>`;
     }
@@ -4036,10 +4066,10 @@
       : 'Get your town’s decisions every Sunday';
     const townSwitchLabel = activeTown ? 'Change town' : 'Pick your town';
 
-    // Signed-in user: 1-click toggle using account email (zero email input)
+    // Rule 4: Already logged in -> one tap turns Weekly on (uses account email, no email input box)
     if (knownEmail) {
       return `
-        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Enable Our Town Weekly">
+        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Turn on Our Town Weekly">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#0f766e] bg-white px-2.5 py-0.5 rounded-full border border-[#99f6e4]">Our Town Weekly · Free</span>
             <button type="button" onclick="openTownPicker()" class="min-h-[44px] px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">${townSwitchLabel}</button>
@@ -4047,19 +4077,14 @@
           <div>
             <h2 class="font-editorial font-bold ${isInline ? 'text-[18px] sm:text-xl' : 'text-[18px]'} text-[#1c1917] leading-tight">${headingText}</h2>
             <p class="text-xs text-[#44403c] mt-0.5 leading-snug">
-              Sends to <strong class="text-[#1c1917]">${knownEmail}</strong> — local votes, upcoming hearings &amp; topics.
+              Goes to <strong class="text-[#1c1917]">${knownEmail}</strong> — one tap turns it on.
             </p>
           </div>
           <div class="space-y-2">
-            ${activeTown ? `
-              <button type="button" onclick="subscribeWeeklyTown(null,'${activeTown.id}')" style="min-height:44px"
-                class="c1-btn-primary w-full !min-h-[44px] !px-4 !text-sm whitespace-nowrap">
-                Turn on ${activeTown.name} Weekly
-              </button>` : `
-              <button type="button" onclick="openTownPicker()" style="min-height:44px"
-                class="c1-btn-primary w-full !min-h-[44px] !px-4 !text-sm whitespace-nowrap">
-                Choose your town for Weekly
-              </button>`}
+            <button type="button" onclick="subscribeWeeklyTown(null,'${targetTownId}')" style="min-height:44px"
+              class="c1-btn-primary w-full !min-h-[44px] !px-4 !text-sm whitespace-nowrap">
+              ${activeTown ? `Turn on ${activeTown.name} Weekly` : 'Turn on weekly email'}
+            </button>
             <div id="weekly-expand-${variant}" class="${isExpanded ? '' : 'hidden'} c1-expand-in pt-1.5 border-t border-[#99f6e4]/70 space-y-2">
               <div class="text-[11px] font-semibold text-[#0f766e]">
                 Includes: ${activeTown ? activeTown.body + ' votes' : 'Your local council & county votes'}${followedTopics.length ? ` · ${followedTopics.slice(0, 3).join(', ')}` : ''}
@@ -4077,48 +4102,32 @@
             </div>
           </div>
           <div class="flex items-center justify-between gap-2 text-[11px] text-[#57534e]">
-            <span>One-click using your account email.</span>
+            <span>Uses your account email · turn it off anytime.</span>
             ${!isExpanded ? `<button type="button" onclick="state.weeklyFormExpanded=true;const p=document.getElementById('weekly-expand-${variant}');if(p)p.classList.remove('hidden');this.classList.add('hidden')" class="min-h-[44px] px-1 font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">Options ▾</button>` : ''}
           </div>
         </section>`;
     }
 
-    // Signed-out user: register / sign in with CommunityOne to get Weekly (no standalone email input)
+    // Rules 1, 2, 3, 4: Signed-out user -> exact copy + login buttons (NEVER an email input box; turns weekly on after login from this prompt)
     return `
-      <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Register for Our Town Weekly">
+      <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Register or log in for Our Town Weekly">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[10px] font-bold uppercase tracking-wider text-[#0f766e] bg-white px-2.5 py-0.5 rounded-full border border-[#99f6e4]">Our Town Weekly · Free</span>
           <button type="button" onclick="openTownPicker()" class="min-h-[44px] px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">${townSwitchLabel}</button>
         </div>
         <div>
           <h2 class="font-editorial font-bold ${isInline ? 'text-[18px] sm:text-xl' : 'text-[18px]'} text-[#1c1917] leading-tight">${headingText}</h2>
-          <p class="text-xs text-[#44403c] mt-0.5 leading-snug">Free Sunday summary of local votes, upcoming hearings &amp; followed topics.</p>
+          <p class="text-xs text-[#1c1917] font-medium mt-1 leading-snug">${WEEKLY_LOGIN_PROMPT_COPY}</p>
         </div>
-        <div class="space-y-2">
-          <button type="button" onclick="${activeTown ? `requestWeeklySubscription('${activeTown.id}')` : 'openTownPicker()'}" style="min-height:44px"
-            class="c1-btn-primary w-full !min-h-[44px] !px-4 !text-sm whitespace-nowrap">
-            ${activeTown ? `Get ${activeTown.name} Weekly` : 'Pick your town for Weekly'}
-          </button>
-          <div id="weekly-expand-${variant}" class="${isExpanded ? '' : 'hidden'} c1-expand-in pt-1.5 border-t border-[#99f6e4]/70 space-y-2">
-            <div class="text-[11px] font-semibold text-[#0f766e]">
-              Includes: ${activeTown ? activeTown.body + ' votes' : 'Your town & county votes'}${followedTopics.length ? ` · ${followedTopics.slice(0, 3).join(', ')}` : ''}
-            </div>
-            <div class="flex flex-wrap gap-3 text-[11px] text-[#44403c]">
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" ${state.alertPrefs.splitVotes ? 'checked' : ''} onchange="state.alertPrefs.splitVotes=this.checked;savePersistedPrefs()" class="accent-[#0f766e] rounded" />
-                <span>Split votes</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" ${state.alertPrefs.followedTopics ? 'checked' : ''} onchange="state.alertPrefs.followedTopics=this.checked;savePersistedPrefs()" class="accent-[#0f766e] rounded" />
-                <span>Upcoming hearings</span>
-              </label>
-            </div>
-          </div>
+        <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Register or log in to turn on weekly email">
+          ${OAUTH_PROVIDERS.map(p => `
+            <button type="button" onclick="signInWithProvider('${p.name}', { fromWeeklyPrompt: true, weeklyTownId: '${targetTownId}' })"
+              class="min-h-[44px] px-2 rounded-xl bg-white hover:bg-[#e6fffa] border border-[#0f766e]/35 hover:border-[#0f766e] text-xs font-bold text-[#1c1917] flex items-center justify-center gap-1.5 cursor-pointer transition shadow-xs">
+              ${p.icon}
+              <span>${p.name}</span>
+            </button>`).join('')}
         </div>
-        <div class="flex items-center justify-between gap-2 text-[11px] text-[#57534e]">
-          <span>Free nonprofit account · unsubscribe anytime.</span>
-          ${!isExpanded ? `<button type="button" onclick="state.weeklyFormExpanded=true;const p=document.getElementById('weekly-expand-${variant}');if(p)p.classList.remove('hidden');this.classList.add('hidden')" class="min-h-[44px] px-1 font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">Options ▾</button>` : ''}
-        </div>
+        <div class="text-[11px] text-[#57534e] leading-snug">Free nonprofit account · turns weekly on after login · turn it off anytime.</div>
       </section>`;
   }
 
@@ -4149,19 +4158,19 @@
     }
     const town = TOWNS[state.townId];
     const isTownFollowed = Boolean(state.followedTowns[town.id]);
-    const isWeeklySub = Boolean(state.weeklySubscribedTowns[town.id]);
+    const isWeeklySub = Boolean(state.user && state.weeklySubscribedTowns[town.id]);
     const popFollow = state.recentPopKey === `follow-${town.id}` ? 'c1-pop' : '';
     const popWeekly = state.recentPopKey === `weekly-${town.id}` ? 'c1-pop' : '';
 
     bar.classList.add('is-active');
     bar.innerHTML = `
       <button type="button" onclick="toggleFollowTown('${town.id}')" aria-pressed="${isTownFollowed}"
-        class="${popFollow} flex-1 min-w-0 min-h-[38px] px-3 rounded-full text-xs font-bold border transition flex items-center justify-center gap-1 truncate cursor-pointer ${isTownFollowed ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] shadow-xs'}">
+        class="${popFollow} flex-1 min-w-0 min-h-[44px] px-3 rounded-full text-xs font-bold border transition flex items-center justify-center gap-1 truncate cursor-pointer ${isTownFollowed ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] shadow-xs'}">
         <span class="truncate">${isTownFollowed ? '✓ Following ' + town.name : '+ Follow ' + town.name}</span>
       </button>
-      <button type="button" onclick="${isWeeklySub ? "openAlertsModal('alerts')" : `requestWeeklySubscription('${town.id}')`}"
-        class="${popWeekly} shrink-0 min-h-[38px] px-3.5 rounded-full text-xs font-bold border transition flex items-center justify-center gap-1 cursor-pointer ${isWeeklySub ? 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4]' : 'bg-[#1c1917] text-white border-[#1c1917]'}">
-        <span>${isWeeklySub ? '✓ Weekly' : '✉ Get Weekly'}</span>
+      <button type="button" onclick="${isWeeklySub ? `unsubscribeWeeklyTown('${town.id}')` : `requestWeeklySubscription('${town.id}')`}"
+        class="${popWeekly} shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition flex items-center justify-center gap-1 cursor-pointer ${isWeeklySub ? 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4]' : 'bg-[#1c1917] text-white border-[#1c1917]'}">
+        <span>${isWeeklySub ? '✓ Weekly · Turn it off' : '✉ Get Weekly'}</span>
       </button>`;
   }
 
@@ -4233,20 +4242,20 @@
      AUTH (LOGIN / REGISTER) & PROFILE BADGE
   ========================= */
   function setPreviewAuthState(signedIn) {
+    // Rule 5: Logging in for any other reason (including preview toggle) must never sign them up for Weekly.
     state.user = signedIn ? { ...DEMO_USER } : null;
     state.profileMenuOpen = false;
+    state.pendingWeeklyTownId = null;
     if (signedIn) {
       state.reelWeeklyOpen = false;
       state.contextPrompt = null;
-      if (state.pendingWeeklyTownId) {
-        const pid = state.pendingWeeklyTownId;
-        state.pendingWeeklyTownId = null;
-        subscribeWeeklyTown(null, pid);
-        return;
-      }
     }
     showToast(signedIn ? `Signed in as ${DEMO_USER.name} (${DEMO_USER.initials})` : 'Signed out · showing Login / Register');
     renderAll();
+    const alertsModal = document.getElementById('alerts-modal');
+    if (alertsModal && !alertsModal.classList.contains('hidden')) renderAlertsModal();
+    const recordModal = document.getElementById('record-modal');
+    if (recordModal && !recordModal.classList.contains('hidden') && state.recordPostId) renderRecordModal();
   }
 
   function toggleProfileMenu(e) {
@@ -4255,8 +4264,11 @@
     renderAuthControls();
   }
 
-  function openAuthModal() {
+  function openAuthModal(opts = {}) {
     state.profileMenuOpen = false;
+    if (!(opts && opts.forWeekly)) {
+      state.pendingWeeklyTownId = null;
+    }
     document.getElementById('auth-modal').classList.remove('hidden');
     renderAuthModal();
   }
@@ -4267,57 +4279,61 @@
     document.getElementById('auth-modal').classList.add('hidden');
   }
 
-  function signInWithProvider(provider = 'Google') {
+  function signInWithProvider(provider = 'Google', opts = {}) {
     state.user = { ...DEMO_USER, provider };
     state.profileMenuOpen = false;
     state.reelWeeklyOpen = false;
     state.contextPrompt = null;
-    const pendingTownId = state.pendingWeeklyTownId;
+    // Rules 4 & 5: ONLY turn Weekly on when logging in specifically from a Weekly prompt.
+    const fromWeeklyPrompt = Boolean(opts && opts.fromWeeklyPrompt);
+    const weeklyTownId = fromWeeklyPrompt ? (opts.weeklyTownId || state.pendingWeeklyTownId || state.townId) : null;
     state.pendingWeeklyTownId = null;
     state.authContextMsg = '';
     document.getElementById('auth-modal').classList.add('hidden');
-    if (pendingTownId) {
-      subscribeWeeklyTown(null, pendingTownId);
+    if (fromWeeklyPrompt && weeklyTownId) {
+      subscribeWeeklyTown(null, weeklyTownId);
+      if (state.chatContactOpen) renderChatContactModal();
+      const alertsModal = document.getElementById('alerts-modal');
+      if (alertsModal && !alertsModal.classList.contains('hidden')) renderAlertsModal();
+      const recordModal = document.getElementById('record-modal');
+      if (recordModal && !recordModal.classList.contains('hidden') && state.recordPostId) renderRecordModal();
       return;
     }
     showToast(`Signed in with ${provider} as ${state.user.name}`);
     renderAll();
     if (state.chatContactOpen) renderChatContactModal();
+    const alertsModal = document.getElementById('alerts-modal');
+    if (alertsModal && !alertsModal.classList.contains('hidden')) renderAlertsModal();
+    const recordModal = document.getElementById('record-modal');
+    if (recordModal && !recordModal.classList.contains('hidden') && state.recordPostId) renderRecordModal();
   }
 
   function signInDemoUser() {
-    signInWithProvider('Google');
+    signInWithProvider('Google', { fromWeeklyPrompt: false });
   }
 
   function signOutUser() {
     state.user = null;
     state.profileMenuOpen = false;
+    state.pendingWeeklyTownId = null;
     showToast('Signed out of CommunityOne Navigator');
     renderAll();
     if (state.chatContactOpen) renderChatContactModal();
+    const alertsModal = document.getElementById('alerts-modal');
+    if (alertsModal && !alertsModal.classList.contains('hidden')) renderAlertsModal();
+    const recordModal = document.getElementById('record-modal');
+    if (recordModal && !recordModal.classList.contains('hidden') && state.recordPostId) renderRecordModal();
   }
-
-  const OAUTH_PROVIDERS = [
-    {
-      name: 'Google',
-      icon: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.24-.92 2.29-1.97 2.99v2.48h3.18c1.86-1.71 2.7-4.23 2.7-7.22 0-.42-.04-.84-.1-1.23z"/><path fill="#34A853" d="M12.17 22c2.66 0 4.89-.88 6.52-2.39l-3.18-2.48c-.88.59-2.01.95-3.34.95-2.57 0-4.74-1.73-5.52-4.07H3.37v2.56A9.99 9.99 0 0012.17 22z"/><path fill="#FBBC05" d="M6.65 14.01a5.98 5.98 0 010-3.82V7.63H3.37a9.99 9.99 0 000 8.94l3.28-2.56z"/><path fill="#EA4335" d="M12.17 6.12c1.45 0 2.74.5 3.76 1.47l2.82-2.82C17.05 3.19 14.82 2.2 12.17 2.2a9.99 9.99 0 00-8.8 5.43l3.28 2.56c.78-2.34 2.95-4.07 5.52-4.07z"/></svg>'
-    },
-    {
-      name: 'Facebook',
-      icon: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.514c-1.491 0-1.956.93-1.956 1.886v2.268h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>'
-    },
-    {
-      name: 'GitHub',
-      icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#1c1917" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.96 10.96 0 015.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.82 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56A11.51 11.51 0 0023.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>'
-    }
-  ];
 
   function renderAuthModal() {
     const body = document.getElementById('auth-modal-body');
     if (!body) return;
+    const isWeeklyFlow = Boolean(state.pendingWeeklyTownId);
     const town = TOWNS[state.pendingWeeklyTownId || state.townId];
-    const heading = state.pendingWeeklyTownId ? `Register for ${town.name} Weekly` : 'Register / Login';
-    const benefitMsg = state.authContextMsg || `Use the same button to register or sign in — no separate account form or password needed.`;
+    const heading = isWeeklyFlow ? `${town.name} Weekly` : 'Register / Login';
+    const benefitMsg = isWeeklyFlow
+      ? WEEKLY_LOGIN_PROMPT_COPY
+      : (state.authContextMsg || `Use the same button to register or log in — no separate account form or password needed.`);
 
     body.innerHTML = `
       <div class="space-y-1">
@@ -4328,7 +4344,7 @@
       <div class="space-y-2.5 pt-1">
         <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Continue with</div>
         ${OAUTH_PROVIDERS.map(p => `
-          <button type="button" onclick="signInWithProvider('${p.name}')" class="c1-btn-outline w-full !min-h-[44px] !justify-start !px-4 gap-3">
+          <button type="button" onclick="signInWithProvider('${p.name}', ${isWeeklyFlow ? `{ fromWeeklyPrompt: true, weeklyTownId: '${town.id}' }` : `{ fromWeeklyPrompt: false }`})" class="c1-btn-outline w-full !min-h-[44px] !justify-start !px-4 gap-3">
             ${p.icon}
             <span class="flex-1 text-left">Continue with ${p.name}</span>
             <span class="text-[#78716c] text-xs">→</span>
@@ -4336,13 +4352,15 @@
       </div>
 
       <div class="p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-1.5 text-xs text-[#44403c]">
-        <div class="font-bold text-[#1c1917] text-[11px] uppercase tracking-wider">Included free with your account</div>
-        <div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Our Town Weekly</strong> — Sunday summary of ${town.name} votes &amp; hearings</span></div>
-        <div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Synced decisions</strong> — Keep bookmarked records across phone &amp; desktop</span></div>
+        <div class="font-bold text-[#1c1917] text-[11px] uppercase tracking-wider">${isWeeklyFlow ? 'After you log in' : 'Available with your account'}</div>
+        ${isWeeklyFlow
+          ? `<div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>${town.name} Weekly turns on</strong> and sends to your account’s email. You can turn it off anytime.</span></div>`
+          : `<div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Synced decisions</strong> — Keep bookmarked records across phone &amp; desktop</span></div>
+             <div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Optional Our Town Weekly</strong> — Turn it on only when you ask for it; logging in never auto-subscribes you</span></div>`}
         <div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Meeting reminders</strong> — Alerts before public hearings you follow</span></div>
       </div>
 
-      <p class="text-[11px] text-center text-[#57534e]">Browse records &amp; clips freely · register free to receive Our Town Weekly &amp; alerts. 501(c)(3) nonprofit · EIN 42-2467803.</p>
+      <p class="text-[11px] text-center text-[#57534e]">Browse records &amp; clips freely · 501(c)(3) nonprofit · EIN 42-2467803.</p>
       <div class="mobile-block pt-4 mt-2 border-t border-[#e7e5e4]">${renderMobileAccountFooter()}</div>`;
   }
 
@@ -7106,7 +7124,7 @@
                   </div>` : ''}
               </div>
               <button type="button" onclick="openFollowingPage()"
-                class="w-full min-min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
+                class="w-full min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
                 Manage what you follow →
               </button>
               <p class="text-[11px] text-[#57534e] leading-snug m-0">Same rule controls Feed, Reels, and email alerts.</p>
@@ -7319,7 +7337,7 @@
             <div class="text-xs text-[#57534e] truncate">${scopeHint} · ${p.body}</div>
           </div>
           <button type="button" onclick="followPlaceFromPage('${p.id}')"
-            class="shrink-0 min-min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer ${already ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
+            class="shrink-0 min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer ${already ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
             ${already ? '✓ Following' : '+ Follow'}
           </button>
         </div>`;
@@ -7397,7 +7415,7 @@
                 <div class="text-xs text-[#57534e] truncate">${o.role} · ${o.body} (${o.place})</div>
               </div>
               <button type="button" onclick="toggleFollowOfficial('${safeN}')"
-                class="shrink-0 min-min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
+                class="shrink-0 min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
                 ${on ? '✓ Following' : '+ Follow'}
               </button>
             </div>`;
@@ -7480,11 +7498,11 @@
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                       <button type="button" onclick="setView('town',{townId:'${id}'})"
-                        class="min-min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] text-xs font-bold text-[#0f766e] cursor-pointer">
+                        class="min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] text-xs font-bold text-[#0f766e] cursor-pointer">
                         Open page
                       </button>
                       <button type="button" onclick="toggleFollowTown('${id}')"
-                        class="min-min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#fef2f2] border border-[#d6d3d1] hover:border-[#fca5a5] text-xs font-bold text-[#57534e] hover:text-[#b91c1c] cursor-pointer">
+                        class="min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#fef2f2] border border-[#d6d3d1] hover:border-[#fca5a5] text-xs font-bold text-[#57534e] hover:text-[#b91c1c] cursor-pointer">
                         Remove
                       </button>
                     </div>
@@ -7535,7 +7553,7 @@
                         const active = hasPlaces ? (currentScope === opt.id) : (opt.id === 'everywhere');
                         return `
                           <button type="button" onclick="setTopicScope('${safeT}','${opt.id}')" aria-pressed="${active}"
-                            class="min-min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                            class="min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
                             ${opt.label}
                           </button>`;
                       }).join('')}
@@ -7559,7 +7577,7 @@
             <div class="flex flex-wrap gap-1.5 max-h-[220px] overflow-y-auto pr-1">
               ${visibleTopicCandidates.length ? visibleTopicCandidates.map(t => {
                 const safeT = t.replace(/'/g, "\\'");
-                return `<button type="button" onclick="toggleTopic('${safeT}')" class="min-min-h-[44px] px-3 rounded-full text-xs font-bold bg-white hover:bg-[#f0fdfa] text-[#1c1917] hover:text-[#0f766e] border border-[#d6d3d1] hover:border-[#0d9488] cursor-pointer transition">+ ${t}</button>`;
+                return `<button type="button" onclick="toggleTopic('${safeT}')" class="min-h-[44px] px-3 rounded-full text-xs font-bold bg-white hover:bg-[#f0fdfa] text-[#1c1917] hover:text-[#0f766e] border border-[#d6d3d1] hover:border-[#0d9488] cursor-pointer transition">+ ${t}</button>`;
               }).join('') : `<div class="text-xs text-[#57534e]">All matching topics are already followed, or none matched “${state.topicFilterQuery}”.</div>`}
             </div>
             ${!state.topicFilterQuery.trim() ? `
@@ -7626,7 +7644,7 @@
               <p class="text-xs sm:text-sm text-[#57534e] mt-0.5 m-0">Live counts matching your current Follow Rule right now:</p>
             </div>
             <button type="button" onclick="openAlertsModal('alerts')"
-              class="min-min-h-[44px] px-3.5 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer">
+              class="min-h-[44px] px-3.5 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer">
               Email &amp; Weekly settings →
             </button>
           </div>
@@ -8009,11 +8027,11 @@
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-0.5">
               <button id="backyard-save-tract-btn" type="button" onclick="confirmBackyardTract(true)"
-                class="flex-1 min-min-h-[44px] px-3 rounded-xl bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer whitespace-nowrap">
+                class="flex-1 min-h-[44px] px-3 rounded-xl bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer whitespace-nowrap">
                 Save Census tract
               </button>
               <button id="backyard-session-tract-btn" type="button" onclick="confirmBackyardTract(false)"
-                class="min-min-h-[44px] px-3 rounded-xl text-xs font-bold border cursor-pointer whitespace-nowrap ${isDark ? 'bg-white/10 hover:bg-white/20 text-white border-white/20' : 'bg-white hover:bg-[#fafaf9] text-[#1c1917] border-[#d6d3d1]'}">
+                class="min-h-[44px] px-3 rounded-xl text-xs font-bold border cursor-pointer whitespace-nowrap ${isDark ? 'bg-white/10 hover:bg-white/20 text-white border-white/20' : 'bg-white hover:bg-[#fafaf9] text-[#1c1917] border-[#d6d3d1]'}">
                 This visit only
               </button>
             </div>
@@ -10859,7 +10877,7 @@
                       </button>
                       <button type="button" onclick="${state.user && state.weeklySubscribedTowns[reelTown.id] ? `unsubscribeWeeklyTown('${reelTown.id}')` : `requestWeeklySubscription('${reelTown.id}')`}"
                         class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition cursor-pointer ${state.user && state.weeklySubscribedTowns[reelTown.id] ? 'bg-[#042f2e] text-[#5eead4] border-[#5eead4]/60' : 'bg-white/15 hover:bg-white/25 text-white border-white/25'}">
-                        ${state.user && state.weeklySubscribedTowns[reelTown.id] ? '✓ Weekly' : '✉ Weekly'}
+                        ${state.user && state.weeklySubscribedTowns[reelTown.id] ? '✓ Weekly · Turn it off' : '✉ Weekly'}
                       </button>` : ''}
                     <button type="button" onclick="toggleTopic('${reel.topic}')" aria-pressed="${isFollowed}" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer ${isFollowed ? 'bg-[#14b8a6] text-[#042f2e]' : 'bg-white text-[#1c1917] hover:bg-[#5eead4]'}">
                       ${isFollowed ? '✓ ' + reel.topic : '+ ' + reel.topic}
@@ -10910,7 +10928,7 @@
                           : reelEmptyNotices.length
                             ? reelEmptyNotices.map(n => `<strong>${n.topic}:</strong> ${n.message}`).join('<br/>')
                             : `None in your followed places yet. ${nationalCount} clips available in All towns.`)
-                      : 'You watched all ' + list.length + ' clips in this queue. Register free to get Sunday’s decisions in your inbox.'}
+                      : 'You watched all ' + list.length + ' clips in this queue.'}
                 </p>
                 ${state.reelTab === 'backyard' && list.length === 0 ? `
                   <div class="flex flex-wrap justify-center gap-2">
@@ -10928,15 +10946,29 @@
                     class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-[#5eead4] text-xs font-bold border border-[#5eead4]/40 cursor-pointer">
                     ${hasAnyFollows ? 'Widen topics on What you follow →' : 'Choose what you follow →'}
                   </button>` : ''}
-                ${!(state.user && state.weeklySubscribedTowns[state.townId]) ? `
+                ${state.user && state.weeklySubscribedTowns[state.townId] ? `
+                  <div class="w-full max-w-xs pt-1 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#042f2e]/80 border border-[#5eead4]/40">
+                    <span class="text-xs font-bold text-[#5eead4] truncate">✓ ${TOWNS[state.townId].name} Weekly · On</span>
+                    <button type="button" onclick="unsubscribeWeeklyTown('${state.townId}')" onpointerdown="event.stopPropagation()"
+                      class="shrink-0 min-h-[36px] px-2.5 rounded-lg bg-white/10 hover:bg-[#991b1b] text-white text-xs font-bold border border-white/20 cursor-pointer">Turn it off</button>
+                  </div>` : state.user ? `
                   <div class="w-full max-w-xs pt-1 space-y-1.5">
-                    <button type="button" onclick="requestWeeklySubscription('${state.townId}')" onpointerdown="event.stopPropagation()"
-                      class="w-full h-10 px-4 rounded-xl bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer">
-                      ${state.user ? `Turn on ${TOWNS[state.townId].name} Weekly` : `Register for ${TOWNS[state.townId].name} Weekly`}
+                    <button type="button" onclick="subscribeWeeklyTown(null,'${state.townId}')" onpointerdown="event.stopPropagation()"
+                      class="w-full min-h-[44px] px-4 rounded-xl bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer">
+                      Turn on ${TOWNS[state.townId].name} Weekly
                     </button>
-                    <div class="text-[11px] text-[#a8a29e]">${state.user ? `Sends to ${state.user.email}` : 'Free with Google, Facebook, or GitHub'}</div>
+                    <div class="text-[11px] text-[#a8a29e]">Sends to ${state.user.email}</div>
                   </div>` : `
-                  <div class="text-xs font-bold text-[#5eead4]">✓ Subscribed to ${TOWNS[state.townId].name} Weekly</div>`}
+                  <div class="w-full max-w-xs pt-1 space-y-2 rounded-xl bg-white/5 border border-white/15 p-3">
+                    <div class="text-xs text-[#e7e5e4] leading-snug">${WEEKLY_LOGIN_PROMPT_COPY}</div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                      ${OAUTH_PROVIDERS.map(p => `
+                        <button type="button" onclick="signInWithProvider('${p.name}', { fromWeeklyPrompt: true, weeklyTownId: '${state.townId}' })" onpointerdown="event.stopPropagation()"
+                          class="min-h-[40px] px-2 rounded-lg bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[11px] font-bold border-0 flex items-center justify-center gap-1 cursor-pointer">
+                          ${p.icon}<span>${p.name}</span>
+                        </button>`).join('')}
+                    </div>
+                  </div>`}
                 <div class="flex flex-wrap justify-center gap-2 pt-2">
                   <button type="button" onclick="state.reelTab='national';state.reelIndex=0;state.mutedReelIds={};savePersistedPrefs();renderAll()" onpointerdown="event.stopPropagation()" class="px-5 py-2.5 rounded-full bg-[#14b8a6] text-[#042f2e] text-sm font-bold cursor-pointer border-0">${(state.reelTab === 'following' || state.reelTab === 'backyard') && list.length === 0 ? `Browse All towns (${nationalCount})` : `Watch all ${REELS.length} in All towns`}</button>
                   <button type="button" onclick="setView('feed')" onpointerdown="event.stopPropagation()" class="px-5 py-2.5 rounded-full bg-white/10 text-white text-sm font-bold border border-white/20 cursor-pointer">Back to Home</button>
@@ -11041,12 +11073,15 @@
             </div>
 
             ${reelTown ? `
-              <!-- Register / 1-Click Town Weekly Digest Inside Reels Context (Zero email inputs) -->
-              <div id="reel-desktop-weekly-box" class="rounded-xl bg-[#042f2e]/75 border border-[#0f766e] px-3 py-2.5 space-y-1.5">
+              <!-- Weekly Email Inside Reels Context (Zero email inputs; Rules 1-7) -->
+              <div id="reel-desktop-weekly-box" class="rounded-xl bg-[#042f2e]/75 border border-[#0f766e] px-3 py-2.5 space-y-2">
                 ${state.user && state.weeklySubscribedTowns[reelTown.id] ? `
                   <div class="flex items-center justify-between gap-2 text-xs">
-                    <span class="font-bold text-[#5eead4]">✓ ${reelTown.name} Weekly active</span>
-                    <button type="button" onclick="unsubscribeWeeklyTown('${reelTown.id}')" class="text-[11px] text-[#a8a29e] hover:text-white bg-transparent border-0 cursor-pointer underline">Pause</button>
+                    <div class="min-w-0">
+                      <div class="font-bold text-[#5eead4] truncate">✓ ${reelTown.name} Weekly · On</div>
+                      <div class="text-[10.5px] text-[#99f6e4] truncate">Sending to ${state.user.email}</div>
+                    </div>
+                    <button type="button" onclick="unsubscribeWeeklyTown('${reelTown.id}')" class="shrink-0 min-h-[34px] px-2.5 rounded-lg bg-white/10 hover:bg-[#991b1b] text-white text-[11px] font-bold border border-white/20 cursor-pointer">Turn it off</button>
                   </div>
                   ${state.postConversionDonate && !state.donateDismissed ? `
                     <div class="pt-1 border-t border-white/10 flex flex-wrap items-center gap-1.5 text-[11px] text-[#d6d3d1]">
@@ -11055,13 +11090,25 @@
                       <span>·</span>
                       <a href="${DONATE_URLS.every}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#5eead4] hover:underline">Every.org</a>
                     </div>` : ''}
-                ` : `
+                ` : state.user ? `
                   <div class="flex items-center justify-between gap-2">
                     <div class="min-w-0">
                       <div class="text-xs font-bold text-white truncate">✉ ${reelTown.name}, ${reelTown.state} Weekly</div>
-                      <div class="text-[10.5px] text-[#99f6e4] truncate">${state.user ? `Sends to ${state.user.email}` : 'Register free for Sunday digest'}</div>
+                      <div class="text-[10.5px] text-[#99f6e4] truncate">Sends to ${state.user.email}</div>
                     </div>
-                    <button type="button" onclick="requestWeeklySubscription('${reelTown.id}')" class="h-8 px-3 rounded-lg bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer shrink-0">${state.user ? 'Turn on' : 'Register'}</button>
+                    <button type="button" onclick="subscribeWeeklyTown(null,'${reelTown.id}')" class="min-h-[36px] px-3 rounded-lg bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer shrink-0">Turn on</button>
+                  </div>
+                ` : `
+                  <div class="space-y-2">
+                    <div class="text-xs font-bold text-white truncate">✉ ${reelTown.name}, ${reelTown.state} Weekly</div>
+                    <div class="text-[11px] text-[#e7e5e4] leading-snug">${WEEKLY_LOGIN_PROMPT_COPY}</div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                      ${OAUTH_PROVIDERS.map(p => `
+                        <button type="button" onclick="signInWithProvider('${p.name}', { fromWeeklyPrompt: true, weeklyTownId: '${reelTown.id}' })"
+                          class="min-h-[36px] px-2 rounded-lg bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[11px] font-bold border-0 flex items-center justify-center gap-1 cursor-pointer">
+                          ${p.icon}<span>${p.name}</span>
+                        </button>`).join('')}
+                    </div>
                   </div>
                 `}
               </div>` : ''}
@@ -11204,10 +11251,10 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
             <span class="text-xs font-semibold text-[#57534e]">Local edition: <strong class="text-[#1c1917]">${townDisplay}</strong>${town.zip && town.zip !== '00000' ? ` (${town.zip})` : ''}</span>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="openTownPicker()" class="min-min-h-[44px] px-3 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d0c4] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
+              <button type="button" onclick="openTownPicker()" class="min-h-[44px] px-3 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d0c4] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
                 Switch town…
               </button>
-              <button type="button" onclick="useMyLocation()" class="min-min-h-[44px] px-3 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-xs font-bold text-[#0f766e] hover:bg-[#ccfbf1] transition cursor-pointer">
+              <button type="button" onclick="useMyLocation()" class="min-h-[44px] px-3 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-xs font-bold text-[#0f766e] hover:bg-[#ccfbf1] transition cursor-pointer">
                 Use my location
               </button>
             </div>
@@ -11221,15 +11268,21 @@
             <h1 class="font-editorial font-black text-[30px] sm:text-5xl leading-none mt-1.5 mb-2 text-[#1c1917]">${townDisplay}</h1>
             <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#1c1917] pt-2.5 mt-2.5 text-xs sm:text-sm font-semibold text-[#44403c]">
               <span class="truncate">${town.body}</span>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="toggleFollowTown('${town.id}')" aria-pressed="${isFollowed}"
-                  class="min-h-[38px] px-3.5 rounded-full text-xs font-bold border border-[#0f766e] transition cursor-pointer ${isFollowed ? 'bg-white text-[#0f766e]' : 'bg-[#0f766e] text-white hover:bg-[#115e59]'}">
+                  class="min-h-[44px] px-3.5 rounded-full text-xs font-bold border border-[#0f766e] transition cursor-pointer ${isFollowed ? 'bg-white text-[#0f766e]' : 'bg-[#0f766e] text-white hover:bg-[#115e59]'}">
                   ${isFollowed ? '✓ Following ' + town.name : '+ Follow ' + town.name}
                 </button>
-                <button type="button" onclick="${isWeeklySub ? "openAlertsModal('alerts')" : `requestWeeklySubscription('${town.id}')`}"
-                  class="min-h-[38px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${isWeeklySub ? 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4]' : 'bg-[#1c1917] text-white border-[#1c1917] hover:bg-[#292524]'}">
-                  ${isWeeklySub ? '✓ Weekly on' : '✉ Sunday Weekly'}
-                </button>
+                ${isWeeklySub ? `
+                  <span class="min-h-[44px] px-3 rounded-full text-xs font-bold border bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] inline-flex items-center">✓ Weekly on</span>
+                  <button type="button" onclick="unsubscribeWeeklyTown('${town.id}')"
+                    class="min-h-[44px] px-3.5 rounded-full text-xs font-bold border bg-white hover:bg-[#fef2f2] text-[#b91c1c] border-[#d6d3d1] hover:border-[#fca5a5] transition cursor-pointer">
+                    Turn it off
+                  </button>` : `
+                  <button type="button" onclick="requestWeeklySubscription('${town.id}')"
+                    class="min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer bg-[#1c1917] text-white border-[#1c1917] hover:bg-[#292524]">
+                    ${state.user ? '✉ Turn on Weekly' : '✉ Sunday Weekly'}
+                  </button>`}
               </div>
             </div>
           </header>
@@ -11370,7 +11423,7 @@
                   : `<div class="text-xs text-[#57534e] leading-relaxed">No upcoming ${town.body} meeting date is loaded in this prototype yet.</div>`}
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" onclick="addEventReminder('${town.id}','${town.name} meeting')"
-                    class="min-min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${isReminded ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#faf7f0] text-[#1c1917] border-[#d6cfc0] hover:border-[#0f766e]'}">
+                    class="min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${isReminded ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#faf7f0] text-[#1c1917] border-[#d6cfc0] hover:border-[#0f766e]'}">
                     ${isReminded ? '✓ Reminder set' : '+ Notify me when posted'}
                   </button>
                   <button type="button" onclick="openAlertsModal('saved')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Saved &amp; Alerts →</button>
@@ -12797,13 +12850,28 @@
               <!-- Live-Website Action Stack: Open meetings, Get its weekly email, Drill down to Cities & towns / ZIP -->
               <div class="space-y-1.5 pt-1">
                 <button type="button" onclick="state.searchScope='Meetings';state.searchQuery='${(activePlaceObj ? activePlaceObj.n : activeCountyObj ? activeCountyObj.n : stateName).replace(/'/g, "\'")}';state.view='feed';renderAll()"
-                  class="w-full min-min-h-[44px] px-3 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition">
+                  class="w-full min-h-[44px] px-3 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition">
                   Open meetings →
                 </button>
-                <button type="button" onclick="requestWeeklySubscription('${featuredTown ? featuredTown.id : state.townId}')"
-                  class="w-full min-h-[38px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] text-[#0f766e] border border-[#0f766e] text-xs font-bold cursor-pointer transition">
-                  Get its weekly email
-                </button>
+                ${(() => {
+                  const mapWeeklyTownId = featuredTown ? featuredTown.id : state.townId;
+                  const mapWeeklyOn = Boolean(state.user && state.weeklySubscribedTowns[mapWeeklyTownId]);
+                  if (mapWeeklyOn) {
+                    return `
+                      <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#f0fdfa] border border-[#99f6e4]">
+                        <span class="text-xs font-bold text-[#0f766e] truncate">✓ Weekly on</span>
+                        <button type="button" onclick="unsubscribeWeeklyTown('${mapWeeklyTownId}')"
+                          class="shrink-0 min-h-[36px] px-2.5 rounded-lg bg-white hover:bg-[#fef2f2] border border-[#d6d3d1] hover:border-[#fca5a5] text-xs font-bold text-[#b91c1c] cursor-pointer transition">
+                          Turn it off
+                        </button>
+                      </div>`;
+                  }
+                  return `
+                    <button type="button" onclick="requestWeeklySubscription('${mapWeeklyTownId}')"
+                      class="w-full min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] text-[#0f766e] border border-[#0f766e] text-xs font-bold cursor-pointer transition">
+                      ${state.user ? 'Turn on its weekly email' : 'Get its weekly email'}
+                    </button>`;
+                })()}
                 ${activeCountyObj && !isPlacesLevel && PLACE_DRILL_STATES.has(drilled) ? `
                   <button type="button" onclick="drillIntoCountyPlaces('${activeCountyObj.f}','${activeCountyObj.n.replace(/'/g, "\'")}')"
                     class="w-full min-h-[38px] px-3 rounded-xl bg-[#1e293b] hover:bg-[#0f172a] text-white text-xs font-bold border-0 cursor-pointer transition">
@@ -13005,7 +13073,7 @@
             <p class="text-xs text-[#57534e] mt-0.5">Filter by state, topic, or vote outcome, toggle data overlays, and open any full meeting details page.</p>
           </div>
           ${(f.state !== 'All' || f.topic !== 'All' || f.outcome !== 'All' || f.q) ? `
-            <button type="button" onclick="state.meetingFilters={state:'All',topic:'All',outcome:'All',q:''};renderAll()" class="min-min-h-[44px] px-3 rounded-lg bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#d6d3d1] text-xs font-bold text-[#0f766e] cursor-pointer">
+            <button type="button" onclick="state.meetingFilters={state:'All',topic:'All',outcome:'All',q:''};renderAll()" class="min-h-[44px] px-3 rounded-lg bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#d6d3d1] text-xs font-bold text-[#0f766e] cursor-pointer">
               Reset filters
             </button>` : ''}
         </div>
@@ -13037,12 +13105,12 @@
               <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e] mr-1">State:</span>
               ${statesList.map(st => {
                 const on = f.state === st;
-                return `<button type="button" onclick="setMeetingFilter('state','${st}')" class="min-min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">${st === 'All' ? 'All states' : st}</button>`;
+                return `<button type="button" onclick="setMeetingFilter('state','${st}')" class="min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">${st === 'All' ? 'All states' : st}</button>`;
               }).join('')}
               <span class="mx-1 text-[#d6d3d1]">|</span>` : ''}
             ${outcomesList.map(oc => {
               const on = f.outcome === oc.id;
-              return `<button type="button" onclick="setMeetingFilter('outcome','${oc.id}')" class="min-min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#1c1917]'}">${oc.label}</button>`;
+              return `<button type="button" onclick="setMeetingFilter('outcome','${oc.id}')" class="min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#1c1917]'}">${oc.label}</button>`;
             }).join('')}
           </div>
 
@@ -13053,7 +13121,7 @@
               const on = Boolean(ov[o.key]);
               return `
                 <button type="button" aria-pressed="${on}" onclick="toggleMeetingOverlay('${o.key}')"
-                  class="min-min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#354F52] text-white border-[#354F52]' : 'bg-white text-[#57534e] border-[#d6d3d1] hover:border-[#354F52]'}">
+                  class="min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#354F52] text-white border-[#354F52]' : 'bg-white text-[#57534e] border-[#d6d3d1] hover:border-[#354F52]'}">
                   ${on ? '✓ ' : '+ '}${o.label}
                 </button>`;
             }).join('')}
@@ -13564,10 +13632,10 @@
                 <!-- Intent-Based Smart Jump Pills ("Skip the Boring Parts") -->
                 <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#e7e5e4]">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e] mr-1">Smart jump:</span>
-                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-brief')" class="min-min-h-[44px] px-3 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-xs font-bold text-[#0f766e] cursor-pointer">Skip procedural →</button>
-                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-pub-against')" class="min-min-h-[44px] px-3 rounded-full bg-white hover:bg-[#fef2f2] border border-[#d6d3d1] hover:border-[#B91C1C] text-xs font-bold text-[#1c1917] cursor-pointer">Public comment (${st.forCount + st.againstCount})</button>
-                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-money')" class="min-min-h-[44px] px-3 rounded-full bg-white hover:bg-[#fffbeb] border border-[#d6d3d1] hover:border-[#b45309] text-xs font-bold text-[#1c1917] cursor-pointer">$ Dollar figures</button>
-                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-vote')" class="min-min-h-[44px] px-3 rounded-full bg-white hover:bg-[#f0fdf4] border border-[#d6d3d1] hover:border-[#15803D] text-xs font-bold text-[#1c1917] cursor-pointer">Final vote (${p.yesVotes}–${p.noVotes})</button>
+                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-brief')" class="min-h-[44px] px-3 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-xs font-bold text-[#0f766e] cursor-pointer">Skip procedural →</button>
+                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-pub-against')" class="min-h-[44px] px-3 rounded-full bg-white hover:bg-[#fef2f2] border border-[#d6d3d1] hover:border-[#B91C1C] text-xs font-bold text-[#1c1917] cursor-pointer">Public comment (${st.forCount + st.againstCount})</button>
+                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-money')" class="min-h-[44px] px-3 rounded-full bg-white hover:bg-[#fffbeb] border border-[#d6d3d1] hover:border-[#b45309] text-xs font-bold text-[#1c1917] cursor-pointer">$ Dollar figures</button>
+                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-vote')" class="min-h-[44px] px-3 rounded-full bg-white hover:bg-[#f0fdf4] border border-[#d6d3d1] hover:border-[#15803D] text-xs font-bold text-[#1c1917] cursor-pointer">Final vote (${p.yesVotes}–${p.noVotes})</button>
                 </div>
               </div>
             </section>
@@ -13603,7 +13671,7 @@
                       </div>
 
                       <button type="button" aria-pressed="${state.meetingShowAllNotes}" onclick="state.meetingShowAllNotes=!state.meetingShowAllNotes;renderAll()"
-                        class="min-min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${state.meetingShowAllNotes ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                        class="min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${state.meetingShowAllNotes ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
                         ${state.meetingShowAllNotes ? '✓ Showing all annotations' : 'Show all annotations'}
                       </button>
                     </div>
@@ -13671,8 +13739,8 @@
                               <p class="text-xs sm:text-sm text-[#1c1917] leading-relaxed">“${m.quote}”</p>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
-                              <button type="button" onclick="jumpMeetingMoment('${p.id}','${m.id}')" class="min-min-h-[44px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">▶ Jump here</button>
-                              <button type="button" onclick="state.meetingTab='transcript';renderAll()" class="min-min-h-[44px] px-3 rounded-lg bg-white border border-[#99f6e4] text-[#0f766e] text-xs font-bold cursor-pointer">Transcript</button>
+                              <button type="button" onclick="jumpMeetingMoment('${p.id}','${m.id}')" class="min-h-[44px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">▶ Jump here</button>
+                              <button type="button" onclick="state.meetingTab='transcript';renderAll()" class="min-h-[44px] px-3 rounded-lg bg-white border border-[#99f6e4] text-[#0f766e] text-xs font-bold cursor-pointer">Transcript</button>
                             </div>
                           </div>`).join('')}
                       </div>
@@ -13687,9 +13755,9 @@
                         </div>
                         ${activeActor ? `
                           <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="stepSpeakerMention('${p.id}',-1)" class="min-min-h-[44px] px-3 rounded-lg bg-[#fafaf9] border border-[#d6d3d1] text-xs font-bold text-[#1c1917] cursor-pointer">← Prev</button>
+                            <button type="button" onclick="stepSpeakerMention('${p.id}',-1)" class="min-h-[44px] px-3 rounded-lg bg-[#fafaf9] border border-[#d6d3d1] text-xs font-bold text-[#1c1917] cursor-pointer">← Prev</button>
                             <span class="font-mono-civic text-xs font-bold text-[#0f766e] px-1">${(state.meetingMentionIdx % activeActor.momentIds.length) + 1}/${activeActor.momentIds.length}</span>
-                            <button type="button" onclick="stepSpeakerMention('${p.id}',1)" class="min-min-h-[44px] px-3 rounded-lg bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer">Next mention →</button>
+                            <button type="button" onclick="stepSpeakerMention('${p.id}',1)" class="min-h-[44px] px-3 rounded-lg bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer">Next mention →</button>
                             <button type="button" onclick="selectMeetingSpeakerLens('${p.id}','All')" class="min-h-[40px] px-2.5 rounded-lg bg-white border border-[#e7e5e4] text-xs font-bold text-[#57534e] cursor-pointer">Reset</button>
                           </div>` : ''}
                       </div>
@@ -13739,10 +13807,10 @@
                                 <p class="text-xs text-[#44403c] line-clamp-2 leading-relaxed">“${r.quote}”</p>
                               </div>
                               <div class="flex items-center gap-2 pt-1">
-                                <button type="button" onclick="playMeetingSupercutReel('${p.id}',${ri})" class="flex-1 min-min-h-[44px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">
+                                <button type="button" onclick="playMeetingSupercutReel('${p.id}',${ri})" class="flex-1 min-h-[44px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">
                                   ${isCur ? '▶ Playing clip' : '▶ Play clip'}
                                 </button>
-                                <button type="button" onclick="showToast('Copied shareable Reel clip link (${r.range})')" class="min-min-h-[44px] px-3 rounded-lg bg-white border border-[#d6d3d1] text-xs font-bold text-[#44403c] cursor-pointer">
+                                <button type="button" onclick="showToast('Copied shareable Reel clip link (${r.range})')" class="min-h-[44px] px-3 rounded-lg bg-white border border-[#d6d3d1] text-xs font-bold text-[#44403c] cursor-pointer">
                                   Share
                                 </button>
                               </div>
@@ -13807,7 +13875,7 @@
                         return `
                           <div class="p-3.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#99f6e4] transition flex flex-col sm:flex-row sm:items-start gap-2.5">
                             <button type="button" onclick="jumpPostChapter('${p.id}',${targetPct},'${line.speaker.replace(/'/g, "\\'")}','${line.t}')"
-                              class="shrink-0 self-start min-min-h-[44px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white font-mono-civic text-xs font-bold border-0 cursor-pointer">
+                              class="shrink-0 self-start min-h-[44px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white font-mono-civic text-xs font-bold border-0 cursor-pointer">
                               ▶ ${line.t}
                             </button>
                             <div class="min-w-0 flex-1 space-y-1">
@@ -14459,16 +14527,15 @@
             <button type="button" onclick="toggleSavePost('${p.id}');renderAlertsModal()" aria-label="Remove saved item" class="w-8 h-8 rounded-full text-xs text-[#78716c] hover:text-[#991b1b] font-bold bg-transparent border-0 cursor-pointer">✕</button>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="closeAlertsModal();openRecordModal('${p.id}','overview')" class="min-min-h-[44px] px-3.5 rounded-full bg-[#0f766e] text-white text-xs font-bold cursor-pointer">Decision record</button>
-            <button type="button" onclick="closeAlertsModal();setView('reels',{reelIndex:0})" class="min-min-h-[44px] px-3.5 rounded-full bg-white border border-[#d6d3d1] text-[#1c1917] text-xs font-bold cursor-pointer">Watch Reel ▶</button>
+            <button type="button" onclick="closeAlertsModal();openRecordModal('${p.id}','overview')" class="min-h-[44px] px-3.5 rounded-full bg-[#0f766e] text-white text-xs font-bold cursor-pointer">Decision record</button>
+            <button type="button" onclick="closeAlertsModal();setView('reels',{reelIndex:0})" class="min-h-[44px] px-3.5 rounded-full bg-white border border-[#d6d3d1] text-[#1c1917] text-xs font-bold cursor-pointer">Watch Reel ▶</button>
           </div>
         </div>`).join('');
     } else {
       const prefs = [
         { key: 'splitVotes', label: 'Split votes in my town', desc: 'Alert when local council or commission votes are divided (e.g. 3–2, 4–3).' },
         { key: 'raisedEyebrows', label: 'Public discussion notes', desc: 'Alert when agenda items pass without discussion or draw extended public comment.' },
-        { key: 'followedTopics', label: 'Followed topic updates', desc: 'New meetings matching Data centers, Flock cameras, Housing, or Water.' },
-        { key: 'weeklyDigest', label: 'Our Town Weekly (Sundays)', desc: 'One-page weekly summary of your town’s decisions.' }
+        { key: 'followedTopics', label: 'Followed topic updates', desc: 'New meetings matching Data centers, Flock cameras, Housing, or Water.' }
       ];
       // Show reminders only for active town + followed/reminded towns (scales to 5,400+ towns)
       const myTownIds = Array.from(new Set([
@@ -14523,7 +14590,7 @@
                     <div class="text-[11px] text-[#57534e] truncate">${t.nextMeeting || 'No upcoming meeting date loaded yet'}</div>
                   </div>
                   <button type="button" onclick="state.reminders['${t.id}']=!state.reminders['${t.id}'];showToast(state.reminders['${t.id}']?'Reminder set for ${t.name}':'Reminder removed');renderAll();renderAlertsModal()"
-                    class="shrink-0 min-min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1]'}">
+                    class="shrink-0 min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1]'}">
                     ${on ? '✓ Reminded' : '+ Remind'}
                   </button>
                 </div>`;
