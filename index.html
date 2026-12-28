@@ -88,7 +88,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 40px;
+      min-min-height: 44px;
       padding: 0 16px;
       border-radius: 10px;
       font-family: var(--font-body);
@@ -110,7 +110,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-height: 40px;
+      min-min-height: 44px;
       padding: 0 15px;
       border-radius: 10px;
       font-family: var(--font-body);
@@ -131,7 +131,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-height: 40px;
+      min-min-height: 44px;
       padding: 0 14px;
       border-radius: 10px;
       font-family: var(--font-body);
@@ -1425,7 +1425,7 @@
         <!-- Clean Right Utility Cluster: Saved/Alerts + Register/Login or Profile Badge (No location pill) -->
         <div class="flex items-center gap-2.5 shrink-0">
           <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved decisions and alerts" title="Saved & Alerts Hub"
-            class="relative w-10 h-10 rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-[#fafaf9] flex items-center justify-center text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
+            class="relative w-11 h-11 rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-[#fafaf9] flex items-center justify-center text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
             <span id="desktop-hub-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#b91c1c] text-white text-[10px] font-mono-civic font-bold flex items-center justify-center">0</span>
           </button>
@@ -1448,10 +1448,10 @@
 
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="mobile-search-toggle" type="button" onclick="toggleMobileSearchBar()" aria-label="Search meetings, officials, or topics" aria-expanded="false"
-              class="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] flex items-center justify-center text-[#1c1917] hover:text-[#0f766e] cursor-pointer transition">
+              class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] flex items-center justify-center text-[#1c1917] hover:text-[#0f766e] cursor-pointer transition">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
             </button>
-            <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved decisions and alerts" class="relative w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-[#fafaf9] border border-[#e7e5e4] flex items-center justify-center text-[#44403c] cursor-pointer">
+            <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved decisions and alerts" class="relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#fafaf9] border border-[#e7e5e4] flex items-center justify-center text-[#44403c] cursor-pointer">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
               <span id="mobile-hub-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#b91c1c] text-white text-[10px] font-mono-civic font-bold flex items-center justify-center">0</span>
             </button>
@@ -1523,31 +1523,31 @@
       <button id="toast-undo" type="button" class="hidden text-[#5eead4] font-bold hover:underline shrink-0">Undo</button>
     </div>
 
-  <!-- Slide-Over Modal: Decision Record & Synced Transcript -->
-  <div id="record-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex justify-end" onclick="if(event.target===this) closeRecordModal()">
+  <!-- Slide-Over Modal: Decision Record & Synced Transcript (z-[110] stays cleanly above mobile bottom nav) -->
+  <div id="record-modal" class="hidden fixed inset-0 z-[110] bg-black/50 backdrop-blur-[1px] flex justify-end" onclick="if(event.target===this) closeRecordModal()">
     <div class="w-full max-w-[560px] bg-white h-full shadow-2xl flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#e5e1d8] flex items-start justify-between gap-3 bg-[#faf9f6]">
+      <div class="px-5 py-3.5 border-b border-[#e5e1d8] flex items-start justify-between gap-3 bg-[#faf9f6]">
         <div class="min-w-0">
           <div id="rec-kicker" class="text-xs font-bold uppercase tracking-wider text-[#0f766e]"></div>
           <h2 id="rec-title" class="font-editorial font-bold text-xl text-[#1c1917] leading-snug mt-0.5"></h2>
         </div>
-        <button type="button" onclick="closeRecordModal()" aria-label="Close decision record" class="w-8 h-8 rounded-full hover:bg-[#e5e1d8] flex items-center justify-center text-[#44403c] font-bold shrink-0">✕</button>
+        <button type="button" onclick="closeRecordModal()" aria-label="Close decision record" class="min-w-[44px] min-h-[44px] rounded-full hover:bg-[#e5e1d8] flex items-center justify-center text-[#44403c] font-bold shrink-0 cursor-pointer">✕</button>
       </div>
       <!-- Drawer Tabs -->
-      <div class="px-5 pt-2 border-b border-[#e5e1d8] flex gap-5 bg-white">
-        <button id="rec-tab-overview" type="button" onclick="setRecordTab('overview')" class="pb-2.5 text-sm font-bold border-b-2 border-[#0f766e] text-[#0f766e]">Decision Record & Vote</button>
-        <button id="rec-tab-transcript" type="button" onclick="setRecordTab('transcript')" class="pb-2.5 text-sm font-bold border-b-2 border-transparent text-[#57534e] hover:text-[#1c1917]">Timestamped Transcript</button>
+      <div class="px-5 pt-1 border-b border-[#e5e1d8] flex gap-5 bg-white">
+        <button id="rec-tab-overview" type="button" onclick="setRecordTab('overview')" class="min-h-[44px] pb-2 pt-2 text-sm font-bold border-b-2 border-[#0f766e] text-[#0f766e] cursor-pointer">Decision Record & Vote</button>
+        <button id="rec-tab-transcript" type="button" onclick="setRecordTab('transcript')" class="min-h-[44px] pb-2 pt-2 text-sm font-bold border-b-2 border-transparent text-[#57534e] hover:text-[#1c1917] cursor-pointer">Timestamped Transcript</button>
       </div>
-      <div id="rec-body" class="flex-1 overflow-y-auto p-5 space-y-5"></div>
-      <div class="px-5 py-3 border-t border-[#e5e1d8] bg-[#faf9f6] flex items-center justify-between gap-3">
-        <button id="rec-watch-btn" type="button" class="px-4 py-2 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold transition">Jump to meeting clip</button>
-        <button type="button" onclick="copyRecordLink()" class="px-3.5 py-2 rounded-full border border-[#d6d3d1] bg-white hover:bg-[#f5f5f4] text-xs font-bold text-[#44403c] transition">Copy citation link</button>
+      <div id="rec-body" class="flex-1 overflow-y-auto p-5 pb-8 space-y-5"></div>
+      <div class="px-4 py-3 border-t border-[#e5e1d8] bg-[#faf9f6] flex items-center justify-between gap-2" style="padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px))">
+        <button id="rec-watch-btn" type="button" class="min-h-[44px] px-4 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold transition cursor-pointer">Jump to meeting clip</button>
+        <button type="button" onclick="copyRecordLink()" class="min-h-[44px] px-3.5 rounded-full border border-[#d6d3d1] bg-white hover:bg-[#f5f5f4] text-xs font-bold text-[#44403c] transition cursor-pointer">Copy citation link</button>
       </div>
     </div>
   </div>
 
   <!-- Modal: Where Your Taxes Go (Interactive 90-Second Breakdown) -->
-  <div id="tax-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeTaxModal()">
+  <div id="tax-modal" class="hidden fixed inset-0 z-[110] bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeTaxModal()">
     <div class="w-full max-w-[520px] bg-white rounded-2xl shadow-2xl border border-[#e5e1d8] overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 bg-[#f0fdfa] border-b border-[#ccfbf1] flex items-start justify-between gap-3">
         <div>
@@ -1561,7 +1561,7 @@
   </div>
 
   <!-- Modal: Scalable Town Search & Geolocation (5,400+ US cities & counties) -->
-  <div id="town-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeTownPicker()">
+  <div id="town-modal" class="hidden fixed inset-0 z-[110] bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeTownPicker()">
     <div class="w-full max-w-[440px] bg-white rounded-2xl shadow-2xl border border-[#e5e1d8] overflow-hidden max-h-[88vh] flex flex-col">
       <div class="px-5 py-4 border-b border-[#e5e1d8] flex items-center justify-between gap-2">
         <div>
@@ -1584,7 +1584,7 @@
   </div>
 
   <!-- Slide-Over Drawer: Saved Decisions & Civic Alerts Hub -->
-  <div id="alerts-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex justify-end" onclick="if(event.target===this) closeAlertsModal()">
+  <div id="alerts-modal" class="hidden fixed inset-0 z-[110] bg-black/50 backdrop-blur-[1px] flex justify-end" onclick="if(event.target===this) closeAlertsModal()">
     <div class="w-full max-w-[480px] bg-white h-full shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-[#e5e1d8] flex items-center justify-between bg-[#faf9f6]">
         <div>
@@ -1602,7 +1602,7 @@
   </div>
 
   <!-- Modal: UX Upgrades & Rationale -->
-  <div id="ux-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeUxModal()">
+  <div id="ux-modal" class="hidden fixed inset-0 z-[110] bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeUxModal()">
     <div class="w-full max-w-[620px] bg-white rounded-2xl shadow-2xl border border-[#e5e1d8] overflow-hidden max-h-[88vh] flex flex-col">
       <div class="px-5 py-4 bg-[#1c1917] text-white flex items-center justify-between">
         <div>
@@ -1653,7 +1653,7 @@
   </div>
 
   <!-- Modal: Register / Login (Matches communityone.com OAuth flow — no separate Create Account page) -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeAuthModal()">
+  <div id="auth-modal" class="hidden fixed inset-0 z-[110] bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeAuthModal()">
     <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl border border-[#e7e5e4] overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 border-b border-[#e7e5e4] flex items-center justify-between gap-3 bg-[#fafaf9]">
         <div style="display:flex;align-items:center;gap:10px;color:#1c1917">
@@ -1670,7 +1670,7 @@
   </div>
 
   <!-- Modal: Our Mission & Impact (Exact Official Brand Kit Copy) -->
-  <div id="mission-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeMissionModal()">
+  <div id="mission-modal" class="hidden fixed inset-0 z-[110] bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeMissionModal()">
     <div class="w-full max-w-[760px] bg-[#fafaf9] rounded-2xl shadow-2xl border border-[#e7e5e4] overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-3.5 bg-white border-b border-[#e7e5e4] flex items-center justify-between">
         <div style="display:flex;align-items:center;gap:10px;color:#1c1917">
@@ -1708,7 +1708,7 @@
   </div>
 
   <!-- Right-docked Panel: Chat & Contact (Matches live open-navigator MeetingChat.tsx — 100% interactive mockup, no external communityone.com links) -->
-  <div id="chat-contact-modal" class="hidden fixed inset-0 z-[70] bg-black/45 backdrop-blur-[1px] flex justify-end sm:p-4" role="dialog" aria-modal="true" aria-label="Chat and contact" onclick="if(event.target===this) closeChatContactModal()">
+  <div id="chat-contact-modal" class="hidden fixed inset-0 z-[110] bg-black/45 backdrop-blur-[1px] flex justify-end sm:p-4" role="dialog" aria-modal="true" aria-label="Chat and contact" onclick="if(event.target===this) closeChatContactModal()">
     <div id="chat-contact-panel" class="w-full h-full sm:max-w-[660px] bg-white sm:rounded-xl sm:border sm:border-[#e7e5e4] sm:shadow-2xl flex flex-col overflow-hidden min-h-0"></div>
   </div>
 
@@ -1806,10 +1806,104 @@
       kind: 'town', countyId: 'lee_county', countyName: 'Lee County',
       body: 'Auburn City Council', taxRate: 0.0058, avgHome: 340000,
       nextMeeting: null, docket: []
+    },
+    tuscaloosa: {
+      id: 'tuscaloosa', name: 'Tuscaloosa', state: 'AL', stateName: 'Alabama', zip: '35401',
+      kind: 'town', countyId: null,
+      body: 'Tuscaloosa City Council', taxRate: 0.0061, avgHome: 275000,
+      nextMeeting: 'Tue, Jan 5 · 6:00 PM CST · Tuscaloosa City Hall',
+      docket: [
+        { date: 'Dec 15, 2026', title: 'Zoning Amendment 49: 12th Avenue laundromat rezoning', outcome: 'Adopted', postId: 'tuscaloosa-laundromat' },
+        { date: 'Dec 15, 2026', title: 'Zoning Amendment 50: Concrete-business office & warehouse rezoning', outcome: 'Adopted', postId: 'tuscaloosa-laundromat' },
+        { date: 'Dec 15, 2026', title: 'Charter school offers $1,000 for vacant Benjamin Barnes YMCA', outcome: 'Presentation (Jan vote)', postId: 'tuscaloosa-ymca' }
+      ]
     }
   };
 
   const POSTS = [
+    {
+      id: 'tuscaloosa-laundromat',
+      townId: 'tuscaloosa',
+      state: 'AL',
+      source: 'Tuscaloosa City Council meeting video & Citizen Portal',
+      initials: 'TC',
+      body: 'Tuscaloosa City Council',
+      place: 'Tuscaloosa, AL',
+      when: 'Dec 15, 2026',
+      date: '2026-12-15',
+      outcome: 'Adopted (Unanimous)',
+      outcomeTone: 'approved',
+      yesVotes: 7,
+      noVotes: 0,
+      split: false,
+      eyebrow: null,
+      topic: 'Housing & Zoning',
+      headline: 'Council approves 12th Avenue rezoning for neighborhood laundromat',
+      summary: 'The Tuscaloosa City Council adopted Zoning Amendment 49 to rezone a former convenience-store site on 12th Avenue from light industrial to neighborhood commercial so ABC Investments Inc. can renovate it into a laundromat after two nearby laundromats closed.',
+      badge: 'Zoning Amendment 49 · 7:26',
+      watchTime: '7:26',
+      durationSec: 54,
+      reelIndex: 12,
+      fiscalNote: 'Reuses an existing former convenience-store building under the city Framework plan; no city subsidy requested.',
+      speakers: [
+        { name: 'Mayor Walt Maddox', vote: 'Presiding', role: 'Mayor' },
+        { name: 'Council President Raeven Howard', vote: 'Yes', role: 'District 2' },
+        { name: 'Councilor Joe Eatmon', vote: 'Yes', role: 'District 1' },
+        { name: 'Councilor Dr. Erica Grant', vote: 'Yes', role: 'District 5 (sworn in Dec 15)' },
+        { name: 'Councilor John Faile', vote: 'Yes', role: 'District 6' },
+        { name: 'Councilor Cassius Lanier', vote: 'Yes', role: 'District 7' }
+      ],
+      chapters: [
+        { label: 'Staff zoning report', time: '6:40', pct: 0 },
+        { label: 'Owner explanation', time: '7:26', pct: 48 },
+        { label: 'Council adoption', time: '8:10', pct: 90 }
+      ],
+      transcript: [
+        { t: '6:40', speaker: 'Planning Staff', text: 'The Planning and Zoning Commission unanimously recommended neighborhood-commercial zoning, consistent with the city Framework plan.' },
+        { t: '7:26', speaker: 'Applicant (ABC Investments)', text: 'Two nearby laundromats have closed, and renovating the former convenience store into a laundromat can serve surrounding residents.' },
+        { t: '8:10', speaker: 'Council President Raeven Howard', text: 'Hearing no opposition at the public hearing, Zoning Amendment 49 is adopted.' }
+      ]
+    },
+    {
+      id: 'tuscaloosa-ymca',
+      townId: 'tuscaloosa',
+      state: 'AL',
+      source: 'Tuscaloosa Thread & Tuscaloosa City Council session',
+      initials: 'TC',
+      body: 'Tuscaloosa City Council',
+      place: 'Tuscaloosa, AL',
+      when: 'Dec 15, 2026',
+      date: '2026-12-15',
+      outcome: 'Deferred to Jan 2027',
+      outcomeTone: 'split',
+      yesVotes: 0,
+      noVotes: 0,
+      split: false,
+      eyebrow: 'West Tuscaloosa charter school offered $1,000 for the vacant Benjamin Barnes YMCA; District 1 Councilor Joe Eatmon noted holding the vacant building has cost the city nearly $300,000.',
+      topic: 'Housing & Zoning',
+      headline: 'Charter school offers $1,000 to renovate vacant Benjamin Barnes YMCA',
+      summary: 'Leaders of Stillman College-partnered I Dream Big Charter School pitched the Tuscaloosa City Council to transfer the long-vacant West End YMCA building for $1,000 to turn it into an innovation and athletics center. No vote was taken; council action is expected in January 2027.',
+      badge: 'Public presentation · 24:15',
+      watchTime: '24:15',
+      durationSec: 65,
+      reelIndex: 12,
+      fiscalNote: 'District 1 Councilor Joe Eatmon stated the vacant West End property has cost the city close to $300,000 to maintain while sitting unused.',
+      speakers: [
+        { name: 'Councilor Joe Eatmon', vote: 'Invited presentation', role: 'District 1' },
+        { name: 'Council President Raeven Howard', vote: 'No vote yet', role: 'District 2' },
+        { name: 'Mayor Walt Maddox', vote: 'Presiding', role: 'Mayor' }
+      ],
+      chapters: [
+        { label: 'School proposal', time: '24:15', pct: 0 },
+        { label: 'Holding-cost remarks', time: '25:10', pct: 55 },
+        { label: 'Next steps (Jan 2027)', time: '26:05', pct: 92 }
+      ],
+      transcript: [
+        { t: '24:15', speaker: 'I Dream Big Charter School', text: 'We are asking to transfer and renovate the vacant Benjamin Barnes YMCA into a West End innovation and athletics center.' },
+        { t: '25:10', speaker: 'Councilor Joe Eatmon', text: 'That is a building in my district that has just sat vacant for a long time, and it has cost the city close to $300,000 just to sit on it.' },
+        { t: '26:05', speaker: 'Councilor Joe Eatmon', text: 'Formal items related to the property are expected to come back before the council for a vote in January.' }
+      ]
+    },
     {
       id: 'phenix',
       townId: 'phenix',
@@ -1858,7 +1952,7 @@
       id: 'goochland',
       townId: 'goochland',
       state: 'VA',
-      source: '12 On Your Side & county record',
+      source: 'Richmond BizSense, Henrico Citizen & Goochland County packet (CP-2026-00001, ZOA-2026-00002/03)',
       initials: 'GC',
       body: 'Goochland County Planning Commission',
       place: 'Goochland County, VA',
@@ -1869,32 +1963,30 @@
       yesVotes: 3,
       noVotes: 2,
       split: true,
-      eyebrow: 'Narrow 3–2 split preserves by-right data center zoning in several industrial parcels despite neighbors requesting a full moratorium.',
+      eyebrow: 'In two 3–2 votes shortly after midnight following a 6-hour hearing, Chair Guy Kemmerly and Vice-Chair Martin Dean dissented on keeping by-right data centers in TOD North & Central.',
       topic: 'Data centers',
       headline: 'Limits on where data centers can be built move forward',
-      summary: 'The planning commission voted 3–2 to recommend zoning changes that limit where data centers can be built, while keeping by-right development in some areas.',
-      badge: 'Split vote · 1:14:20',
-      watchTime: '1:12:05',
+      summary: 'After a six-hour hearing, the Planning Commission voted 3–2 on two motions to recommend banning data centers outside the 4,400-acre Technology Overlay District (TOD) along Route 288 while keeping by-right approval in TOD North and Central and requiring conditional use permits in TOD West. Chair Guy Kemmerly and Vice-Chair Martin Dean voted no on both motions; the Board of Supervisors holds the final vote (expected Feb 2027).',
+      badge: 'Two 3–2 votes · 5:58:10',
+      watchTime: '5:35:00',
       durationSec: 150,
       reelIndex: 2,
-      fiscalNote: 'Could reshape projected commercial tax revenue along the I-64 / Route 288 technology corridor.',
+      fiscalNote: 'Sets 500-ft A-2 residential / 300-ft M-1 industrial setbacks, 55 dBA / 65 dBC noise caps, 2-hr/day Mon–Fri generator testing limits, and water/power studies for 100+ MW sites. Does not approve any specific project.',
       speakers: [
-        { name: 'Chair T. Rockecharlie', vote: 'Yes', role: 'District 2' },
-        { name: 'Commissioner C. Pituck', vote: 'Yes', role: 'District 4' },
-        { name: 'Commissioner D. Myers', vote: 'Yes', role: 'District 1' },
-        { name: 'Commissioner M. Lassiter', vote: 'No', role: 'District 3' },
-        { name: 'Commissioner J. Carter', vote: 'No', role: 'District 5' }
+        { name: 'Chair Guy Kemmerly', vote: 'No (both votes)', role: 'Chair · District 1' },
+        { name: 'Vice-Chair Martin Dean', vote: 'No (both votes)', role: 'Vice-Chair · District 5' },
+        { name: 'Three Planning Commissioners (majority)', vote: 'Yes (3–2)', role: 'Recommended to Board of Supervisors' }
       ],
       chapters: [
-        { label: 'Zoning map review', time: '1:12:05', pct: 0 },
-        { label: 'By-right debate', time: '1:13:18', pct: 48 },
-        { label: 'Split vote (3–2)', time: '1:14:20', pct: 88 }
+        { label: 'Public comment (61 speakers)', time: '5:10:00', pct: 0 },
+        { label: 'CUP & TOD West debate', time: '5:35:00', pct: 48 },
+        { label: 'Two 3–2 votes (Kemmerly & Dean no)', time: '5:58:10', pct: 88 }
       ],
       transcript: [
-        { t: '1:12:05', speaker: 'Planning Staff', text: 'The revised overlay restricts new hyperscale data centers within 1,000 feet of residential parcels.' },
-        { t: '1:13:18', speaker: 'Commissioner Lassiter', text: 'Keeping by-right allowances in existing M-2 zones still leaves residents without a conditional use hearing.' },
-        { t: '1:13:52', speaker: 'Chair Rockecharlie', text: 'This balances rural buffer protections with predictable rules for the designated technology zone.' },
-        { t: '1:14:20', speaker: 'Clerk', text: 'Vote is three in favor, two opposed. Recommendation advances to the Board of Supervisors.' }
+        { t: '5:10:00', speaker: 'Henrico Supervisor Misty Roundtree', text: 'We eliminated by-right data centers in Henrico and we have not been sued — residents deserve a voice through the public hearing process.' },
+        { t: '5:35:00', speaker: 'Chair Guy Kemmerly (summary of record)', text: 'Asked county staff what it would take to require a conditional use permit across the entire Technology Overlay District before voting no.' },
+        { t: '5:44:20', speaker: 'Vice-Chair Martin Dean (summary of record)', text: 'Expressed discomfort with TOD West and asked whether all uses in TOD West could be subject to a conditional use permit before voting no.' },
+        { t: '5:58:10', speaker: 'Commission Vote Record', text: 'Both motions (Comprehensive Plan CP-2026-00001 and Zoning Amendments ZOA-2026-00002/03) recommended 3–2; Chair Kemmerly and Vice-Chair Dean voted no. Advances to Board of Supervisors.' }
       ]
     },
     {
@@ -2279,6 +2371,7 @@
   // Verified U.S. Census Tract GEOIDs (from U.S. Census / Data Commons) for My backyard privacy-first lookup
   const PROTOTYPE_CENSUS_TRACTS = [
     { geoid: '51075400300', tractName: 'Census Tract 4003', county: 'Goochland County', state: 'VA', townId: 'goochland', zips: ['23063', '23102', '23160'], sampleAddress: '2938 River Rd W, Goochland, VA 23063', areaHint: 'West Creek / Route 288' },
+    { geoid: '01125011402', tractName: 'Census Tract 114.02', county: 'Tuscaloosa County', state: 'AL', townId: 'tuscaloosa', zips: ['35401', '35404', '35405'], sampleAddress: '2201 University Blvd, Tuscaloosa, AL 35401', areaHint: 'Downtown Tuscaloosa / 12th Ave' },
     { geoid: '01113030300', tractName: 'Census Tract 303', county: 'Russell County', state: 'AL', townId: 'phenix', zips: ['36867', '36869'], sampleAddress: '601 12th St, Phenix City, AL 36867', areaHint: 'Phenix City / US-80' },
     { geoid: '13121005200', tractName: 'Census Tract 52', county: 'Fulton County', state: 'GA', townId: 'atlanta', zips: ['30312', '30316', '30308'], sampleAddress: '675 Ponce de Leon Ave NE, Atlanta, GA 30308', areaHint: 'Eastside BeltLine / Atlanta' },
     { geoid: '13121003500', tractName: 'Census Tract 35', county: 'Fulton County', state: 'GA', townId: 'atlanta', zips: ['30303', '30313'], sampleAddress: '55 Trinity Ave SW, Atlanta, GA 30303', areaHint: 'Downtown Atlanta' },
@@ -2320,13 +2413,13 @@
       photo: 'data-centers.webp',
       mood: 'reel-mood-crimson', voteBadge: 'Split 3–2', tone: 'split',
       body: 'Goochland Planning Commission', place: 'Goochland County, VA',
-      clip: '1:13:18–1:14:25', duration: '1:07',
+      clip: '5:35:00–5:58:10', duration: '1:07',
       title: '3–2 split on data center zoning limits',
-      caption: 'Commissioners clash over keeping by-right data center zones near residential neighborhoods before voting 3–2.',
+      caption: 'After a 6-hour hearing, Chair Guy Kemmerly and Vice-Chair Martin Dean vote no on both 3–2 motions advancing TOD data center rules.',
       captions: [
-        '1:13:18 · Lassiter: "By-right M-2 zones still bypass public hearings."',
-        '1:13:52 · Chair: "This adds a 1,000-foot residential buffer."',
-        '1:14:20 · Clerk: "Three in favor, two opposed. Advances to Board."'
+        '5:10:00 · Henrico Supv. Roundtree: "We eliminated by-right data centers in Henrico and have not been sued."',
+        '5:35:00 · Chair Guy Kemmerly asks what it takes to require conditional use permits across the whole TOD.',
+        '5:58:10 · Vote record: 3–2 to recommend; Chair Kemmerly & Vice-Chair Dean vote no. Goes to Supervisors.'
       ]
     },
     {
@@ -2454,14 +2547,34 @@
         '48:41 · Police Legal: "External agency queries now require logged case IDs."',
         '48:56 · Chair: "First quarterly audit posts publicly in April."'
       ]
+    },
+    {
+      id: 'reel-tuscaloosa', postId: 'tuscaloosa-laundromat', topic: 'Housing & Zoning', townId: 'tuscaloosa', censusTracts: ['01125011402'],
+      photo: 'housing.webp',
+      mood: 'reel-mood-teal', voteBadge: 'Adopted', tone: 'approved',
+      body: 'Tuscaloosa City Council', place: 'Tuscaloosa, AL',
+      clip: '6:40–8:10', duration: '0:54',
+      title: '12th Avenue rezoning approved for neighborhood laundromat',
+      caption: 'Council adopts Zoning Amendment 49 so a former convenience store can reopen as a laundromat after two nearby laundromats closed.',
+      captions: [
+        '6:40 · Planning Staff: "Planning Commission unanimously recommended neighborhood-commercial zoning."',
+        '7:26 · Owner: "Two nearby laundromats closed — renovating this site can serve the neighborhood."',
+        '8:10 · Council President Raeven Howard: "Hearing no opposition, Zoning Amendment 49 is adopted."'
+      ]
     }
   ];
 
   const OFFICIALS = [
+    { name: 'Mayor Walt Maddox', role: 'Mayor', body: 'Tuscaloosa City Council', place: 'Tuscaloosa, AL', townId: 'tuscaloosa', votes: 'Presided over Dec 15 session adopting Zoning Amendments 49 & 50 and welcoming District 5 Councilor Dr. Erica Grant', topic: 'Housing & Zoning', postId: 'tuscaloosa-laundromat' },
+    { name: 'Council President Raeven Howard', role: 'District 2 · Council President', body: 'Tuscaloosa City Council', place: 'Tuscaloosa, AL', townId: 'tuscaloosa', votes: 'Voted Yes on Zoning Amendment 49 (12th Ave laundromat) & Zoning Amendment 50', topic: 'Housing & Zoning', postId: 'tuscaloosa-laundromat' },
+    { name: 'Councilor Joe Eatmon', role: 'District 1', body: 'Tuscaloosa City Council', place: 'Tuscaloosa, AL', townId: 'tuscaloosa', votes: 'Invited West End Benjamin Barnes YMCA renovation pitch; noted nearly $300K in vacant holding costs', topic: 'Housing & Zoning', postId: 'tuscaloosa-ymca' },
+    { name: 'Councilor Dr. Erica Grant', role: 'District 5', body: 'Tuscaloosa City Council', place: 'Tuscaloosa, AL', townId: 'tuscaloosa', votes: 'Won Dec 8 special election (53%) and sworn in Dec 15 for District 5 (Alberta / East Tuscaloosa)', topic: 'Housing & Zoning', postId: 'tuscaloosa-laundromat' },
+    { name: 'Councilor John Faile', role: 'District 6', body: 'Tuscaloosa City Council', place: 'Tuscaloosa, AL', townId: 'tuscaloosa', votes: 'Voted Yes on Dec 15 zoning amendments and neighborhood demolition orders', topic: 'Housing & Zoning', postId: 'tuscaloosa-laundromat' },
+    { name: 'Councilor Cassius Lanier', role: 'District 7', body: 'Tuscaloosa City Council', place: 'Tuscaloosa, AL', townId: 'tuscaloosa', votes: 'Voted Yes on Dec 15 zoning amendments at Tuscaloosa City Hall', topic: 'Housing & Zoning', postId: 'tuscaloosa-laundromat' },
+    { name: 'Chair Guy Kemmerly', role: 'Chair · District 1', body: 'Goochland Planning Commission', place: 'Goochland County, VA', townId: 'goochland', votes: 'Voted No on both 3–2 motions (CP-2026-00001 & ZOA-2026-00002/03) advancing TOD data center rules', topic: 'Data centers', postId: 'goochland' },
+    { name: 'Vice-Chair Martin Dean', role: 'Vice-Chair · District 5', body: 'Goochland Planning Commission', place: 'Goochland County, VA', townId: 'goochland', votes: 'Voted No on both 3–2 motions; questioned TOD West conditional use permit limits', topic: 'Data centers', postId: 'goochland' },
     { name: 'Mayor Eddie Lowe', role: 'Mayor', body: 'Phenix City Council', place: 'Phenix City, AL', townId: 'phenix', votes: 'Voted Yes on LED street light agreement (5–0) & US-80 water main easement', topic: 'Street lights', postId: 'phenix' },
     { name: 'Councilmember S. Carter', role: 'District 1', body: 'Phenix City Council', place: 'Phenix City, AL', townId: 'phenix', votes: 'Moved to approve Alabama Power LED resolution (5–0)', topic: 'Street lights', postId: 'phenix' },
-    { name: 'Commissioner M. Lassiter', role: 'District 3', body: 'Goochland Planning Commission', place: 'Goochland County, VA', townId: 'goochland', votes: 'Voted No in 3–2 split on data center by-right zoning', topic: 'Data centers', postId: 'goochland' },
-    { name: 'Supervisor K. Peterson', role: 'District 5', body: 'Goochland County Board', place: 'Goochland County, VA', townId: 'goochland', votes: 'Voted to defer Route 288 substation pending noise study (4–1)', topic: 'Data centers', postId: 'goochland-hum' },
     { name: 'Commissioner L. Ortiz', role: 'District 2', body: 'Cochise Planning & Zoning', place: 'Cochise County, AZ', townId: 'cochise', votes: 'Voted No in 7–2 SpaceX Colossus 3 rezoning vote', topic: 'Data centers', postId: 'cochise' },
     { name: 'Supervisor A. English', role: 'District 3', body: 'Cochise County Supervisors', place: 'Cochise County, AZ', townId: 'cochise', votes: 'Sponsored 20-year industrial aquifer disclosure rule (tabled 5–4)', topic: 'Water & Utilities', postId: 'cochise-water' },
     { name: 'Councilmember L. Dumas', role: 'District 4', body: 'Greer City Council', place: 'Greer, SC', townId: 'greer', votes: 'Sponsored Flock camera ban (rejected 4–3) & Trade St crosswalk upgrade (7–0)', topic: 'Flock cameras', postId: 'greer' },
@@ -2473,6 +2586,8 @@
   const STORY_PHOTO_BASE = './story-photos/';
 
   const POST_PHOTO_MAP = {
+    'tuscaloosa-laundromat': 'housing.webp',
+    'tuscaloosa-ymca': 'city-hall.webp',
     'phenix': 'streets-and-traffic.webp',
     'phenix-water': 'construction.webp',
     'goochland': 'data-centers.webp',
@@ -2521,9 +2636,13 @@
   };
 
   const EVENTS = [
+    { id: 'evt-tuscaloosa-precouncil', townId: 'tuscaloosa', month: 'Jan', day: '05', weekday: 'Tue', isoDate: '2027-01-05', timeLabel: '5:00 PM CST', category: 'civic', categoryLabel: 'Civic', title: 'Tuscaloosa Pre-Council Briefing', body: 'Tuscaloosa City Council', place: 'Tuscaloosa, AL', dateLabel: 'Tue, Jan 5 · 5:00 PM CST', venue: 'City Hall Council Chambers, 2201 University Blvd', kind: 'Briefing', publicComment: false, topic: 'Housing & Zoning', agenda: 'Staff review of January zoning docket and Benjamin Barnes YMCA property transfer terms.' },
+    { id: 'evt-tuscaloosa-council', townId: 'tuscaloosa', month: 'Jan', day: '05', weekday: 'Tue', isoDate: '2027-01-05', timeLabel: '6:00 PM CST', category: 'civic', categoryLabel: 'Civic', title: 'Tuscaloosa City Council Regular Session', body: 'Tuscaloosa City Council', place: 'Tuscaloosa, AL', dateLabel: 'Tue, Jan 5 · 6:00 PM CST', venue: 'City Hall Council Chambers, 2201 University Blvd', kind: 'Council Meeting', publicComment: true, topic: 'Housing & Zoning', agenda: 'Public hearings on property maintenance orders, zoning updates, and West End YMCA proposal.' },
+    { id: 'evt-tuscaloosa-finance', townId: 'tuscaloosa', month: 'Jan', day: '12', weekday: 'Tue', isoDate: '2027-01-12', timeLabel: '3:15 PM CST', category: 'civic', categoryLabel: 'Civic', title: 'Tuscaloosa Finance Committee Meeting', body: 'Tuscaloosa City Council', place: 'Tuscaloosa, AL', dateLabel: 'Tue, Jan 12 · 3:15 PM CST', venue: 'City Hall Annex, 2201 University Blvd', kind: 'Committee', publicComment: true, topic: 'Water & Utilities', agenda: 'FY2027 capital project budget amendments and utility contract reviews.' },
+    { id: 'evt-tuscaloosa-planning', townId: 'tuscaloosa', month: 'Jan', day: '18', weekday: 'Mon', isoDate: '2027-01-18', timeLabel: '5:00 PM CST', category: 'civic', categoryLabel: 'Civic', title: 'Tuscaloosa Planning & Zoning Commission', body: 'Tuscaloosa Planning Commission', place: 'Tuscaloosa, AL', dateLabel: 'Mon, Jan 18 · 5:00 PM CST', venue: 'City Hall Council Chambers, 2201 University Blvd', kind: 'Public Hearing', publicComment: true, topic: 'Housing & Zoning', agenda: 'Neighborhood commercial rezoning requests and Framework plan compatibility hearings.' },
     { id: 'evt-atlanta-council', townId: 'atlanta', month: 'Jan', day: '04', weekday: 'Mon', isoDate: '2027-01-04', timeLabel: '1:00 PM EST', category: 'civic', categoryLabel: 'Civic', title: 'Atlanta City Council — Surveillance Oversight Implementation', body: 'Atlanta City Council', place: 'Atlanta, GA', dateLabel: 'Mon, Jan 4 · 1:00 PM EST', venue: 'City Hall Council Chambers', kind: 'Council Meeting', publicComment: true, topic: 'Flock cameras', agenda: 'First agency inventory review under new 15–0 surveillance technology ordinance.' },
     { id: 'evt-phenix-council', townId: 'phenix', month: 'Jan', day: '05', weekday: 'Tue', isoDate: '2027-01-05', timeLabel: '6:00 PM CST', category: 'civic', categoryLabel: 'Civic', title: 'Phenix City Council Regular Session & Public Comment', body: 'Phenix City Council', place: 'Phenix City, AL', dateLabel: 'Tue, Jan 5 · 6:00 PM CST', venue: 'Council Chambers, 1111 Broad St', kind: 'Council Meeting', publicComment: true, topic: 'Street lights', agenda: 'LED installation rollout schedule & US-80 water main contractor bids.' },
-    { id: 'evt-goochland-hearing', townId: 'goochland', month: 'Jan', day: '07', weekday: 'Thu', isoDate: '2027-01-07', timeLabel: '7:00 PM EST', category: 'civic', categoryLabel: 'Civic', title: 'Public Hearing: Data Center Zoning & Route 288 Noise Rules', body: 'Goochland Board of Supervisors', place: 'Goochland County, VA', dateLabel: 'Thu, Jan 7 · 7:00 PM EST', venue: 'County Admin Bldg, 1800 Sandy Hook Rd', kind: 'Public Hearing', publicComment: true, topic: 'Data centers', agenda: 'Final vote on Planning Commission 3–2 data center overlay recommendation and acoustic setbacks.' },
+    { id: 'evt-goochland-hearing', townId: 'goochland', month: 'Feb', day: '02', weekday: 'Tue', isoDate: '2027-02-02', timeLabel: '7:00 PM EST', category: 'civic', categoryLabel: 'Civic', title: 'Public Hearing: Technology Overlay District Data Center Rules', body: 'Goochland Board of Supervisors', place: 'Goochland County, VA', dateLabel: 'Tue, Feb 2 · 7:00 PM EST', venue: 'County Admin Bldg, 1800 Sandy Hook Rd', kind: 'Public Hearing', publicComment: true, topic: 'Data centers', agenda: 'Final Board vote on CP-2026-00001 and ZOA-2026-00002/03 following 3–2 Planning Commission recommendation.' },
     { id: 'evt-greer-council', townId: 'greer', month: 'Jan', day: '12', weekday: 'Tue', isoDate: '2027-01-12', timeLabel: '6:30 PM EST', category: 'civic', categoryLabel: 'Civic', title: 'Greer City Council Workshop: Flock Camera Audit Policy', body: 'Greer City Council', place: 'Greer, SC', dateLabel: 'Tue, Jan 12 · 6:30 PM EST', venue: 'Greer City Hall, 301 E Poinsett St', kind: 'Work Session', publicComment: true, topic: 'Flock cameras', agenda: 'Draft retention policy and quarterly usage reporting after 4–3 vote keeping LPR cameras.' },
     { id: 'evt-cochise-supervisors', townId: 'cochise', month: 'Jan', day: '13', weekday: 'Wed', isoDate: '2027-01-13', timeLabel: '4:00 PM MST', category: 'civic', categoryLabel: 'Civic', title: 'SpaceX Colossus 3 Rezoning — Board of Supervisors Hearing', body: 'Cochise County Supervisors', place: 'Cochise County, AZ', dateLabel: 'Wed, Jan 13 · 4:00 PM MST', venue: 'Bisbee Hearing Room & Livestream', kind: 'Zoning Hearing', publicComment: true, topic: 'Data centers', agenda: 'Final county rezoning vote following 7–2 commission approval; water mitigation conditions on docket.' },
     { id: 'evt-atlanta-townhall', townId: 'atlanta', month: 'Jan', day: '16', weekday: 'Sat', isoDate: '2027-01-16', timeLabel: '10:30 AM EST', category: 'community', categoryLabel: 'Community', title: 'BeltLine Missing-Middle Housing Community Town Hall', body: 'Atlanta Dept. of City Planning', place: 'Atlanta, GA', dateLabel: 'Sat, Jan 16 · 10:30 AM EST', venue: 'West End Library Auditorium', kind: 'Town Hall', publicComment: true, topic: 'Housing & Zoning', agenda: 'Walkthrough of new duplex/cottage permits and anti-displacement tax relief enrollment.' },
@@ -2531,6 +2650,7 @@
   ];
 
   const NONPROFITS = [
+    { name: 'West Alabama Community Development Corp.', place: 'Tuscaloosa, AL', ein: '63-1182405', revenue: '$1.9M', cause: 'Neighborhood Revitalization & Housing' },
     { name: 'Chattahoochee Valley Housing Alliance', place: 'Phenix City, AL', ein: '63-1048821', revenue: '$1.4M', cause: 'Housing & Community Development' },
     { name: 'Piedmont Environmental Council', place: 'Goochland / Central VA', ein: '54-0935569', revenue: '$8.9M', cause: 'Land Use & Data Center Siting' },
     { name: 'San Pedro River Water Watch', place: 'Cochise County, AZ', ein: '86-0912440', revenue: '$620K', cause: 'Aquifer & Water Conservation' },
@@ -2541,11 +2661,12 @@
 
   // Production CommunityOne search datasets (matching web_app/src/lib/searchCategories.ts & resultGroups.ts)
   const LEGISLATION_ITEMS = [
-    { id: 'leg-1', code: 'Ord. 2026-14', title: 'Data Center Buffer, Noise & Water Cooling Ordinance', place: 'Goochland County, VA', status: 'Pending Board Vote (3–2 PC)', date: 'May 2026', topic: 'Data centers', postId: 'goochland', summary: 'Establishes a 1,000-ft residential setback, 55 dB overnight noise cap, and groundwater disclosure for M-2 industrial data center parcels.' },
-    { id: 'leg-2', code: 'Ord. 26-O-1182', title: 'Automated License Plate Reader (ALPR) 30-Day Retention & Audit Rule', place: 'Atlanta, GA', status: 'Adopted (15–0)', date: 'May 2026', topic: 'Flock cameras', postId: 'atlanta', summary: 'Caps camera plate-log retention at 30 days, bans third-party commercial data sharing, and mandates a public quarterly audit dashboard.' },
+    { id: 'leg-1', code: 'ZOA-2026-00003', title: 'Technology Overlay District (TOD) Data Center Zoning Amendments', place: 'Goochland County, VA', status: 'Recommended 3–2 (Pending Board)', date: 'Dec 17, 2026', topic: 'Data centers', postId: 'goochland', summary: 'Bans data centers outside the 4,400-acre Route 288 TOD, splits TOD into North/Central (by-right) and West (CUP), sets 500-ft A-2 / 300-ft M-1 setbacks and 55 dBA noise caps. Chair Kemmerly and Vice-Chair Dean voted no.' },
+    { id: 'leg-6', code: 'Zoning Amend. 49', title: '12th Avenue Light-Industrial to Neighborhood Commercial Rezoning', place: 'Tuscaloosa, AL', status: 'Adopted (Dec 15)', date: 'Dec 15, 2026', topic: 'Housing & Zoning', postId: 'tuscaloosa-laundromat', summary: 'Rezones a former convenience-store parcel on 12th Avenue so ABC Investments Inc. can renovate it into a neighborhood laundromat.' },
+    { id: 'leg-2', code: 'Ord. 26-O-1182', title: 'Automated License Plate Reader (ALPR) 30-Day Retention & Audit Rule', place: 'Atlanta, GA', status: 'Adopted (15–0)', date: 'Dec 7, 2026', topic: 'Flock cameras', postId: 'atlanta', summary: 'Caps camera plate-log retention at 30 days, bans third-party commercial data sharing, and mandates a public quarterly audit dashboard.' },
     { id: 'leg-3', code: 'Res. 2026-089', title: 'Alabama Power Municipal LED Street-Light Conversion Agreement', place: 'Phenix City, AL', status: 'Adopted (5–0)', date: 'May 2026', topic: 'Street lights', postId: 'phenix', summary: 'Authorizes the Mayor and City Manager to execute a 10-year municipal roadway LED conversion and maintenance tariff.' },
-    { id: 'leg-4', code: 'Ord. RZ-2026-07', title: 'Benson Industrial Overlay & 20-Year Aquifer Reporting Condition', place: 'Cochise County, AZ', status: 'Recommended (7–2)', date: 'Apr 2026', topic: 'Data centers', postId: 'cochise', summary: 'Rezones 1,100 acres near I-10 with mandatory closed-loop cooling certification and annual San Pedro basin groundwater monitoring.' },
-    { id: 'leg-5', code: 'Res. 2026-19', title: 'Municipal ALPR Camera Contract Oversight & Renewal Policy', place: 'Greer, SC', status: 'Defeated (4–3)', date: 'Apr 2026', topic: 'Flock cameras', postId: 'greer', summary: 'Proposed moratorium on expanding automated plate-reader deployments pending independent privacy review.' }
+    { id: 'leg-4', code: 'SU26-22', title: 'Cochise Industrial Overlay & 13-Condition Rezoning Authorization', place: 'Cochise County, AZ', status: 'Recommended (7–2)', date: 'Dec 9, 2026', topic: 'Data centers', postId: 'cochise', summary: 'Advances special use rezoning to the Board of Supervisors with 13 conditions including closed-loop cooling and water mitigation terms.' },
+    { id: 'leg-5', code: 'Res. 2026-19', title: 'Municipal ALPR Camera Contract Oversight & Renewal Policy', place: 'Greer, SC', status: 'Defeated (4–3)', date: 'Dec 8, 2026', topic: 'Flock cameras', postId: 'greer', summary: 'Proposed ban on pole-mounted automated plate-reader deployments failed 4–3, allowing existing Flock cameras to remain active.' }
   ];
 
   const BILLS_ITEMS = [
@@ -2556,14 +2677,15 @@
   ];
 
   const MEETING_DOCUMENTS_ITEMS = [
+    { id: 'mdoc-5', kind: 'Council Agenda & Synopsis', title: 'Tuscaloosa City Council Dec 15, 2026 Zoning Amendments 49 & 50 Packet', place: 'Tuscaloosa, AL', date: 'Dec 15, 2026', pages: '38 pages', postId: 'tuscaloosa-laundromat', topic: 'Housing & Zoning' },
     { id: 'mdoc-1', kind: 'Agenda Packet PDF', title: 'Phenix City Council Regular Meeting Agenda & LED Tariff Exhibit A', place: 'Phenix City, AL', date: 'May 19, 2026', pages: '42 pages', postId: 'phenix', topic: 'Street lights' },
-    { id: 'mdoc-2', kind: 'Staff Zoning Report', title: 'West Creek M-2 Data Center Acoustic Study & Parcel Map', place: 'Goochland County, VA', date: 'May 14, 2026', pages: '68 pages', postId: 'goochland', topic: 'Data centers' },
-    { id: 'mdoc-3', kind: 'Approved Minutes', title: 'Atlanta City Council Public Safety Committee — ALPR Audit Inventory', place: 'Atlanta, GA', date: 'May 12, 2026', pages: '31 pages', postId: 'atlanta', topic: 'Flock cameras' },
-    { id: 'mdoc-4', kind: 'Hydrology Attachment', title: 'San Pedro Basin Closed-Loop Cooling & Well Impact Filing', place: 'Cochise County, AZ', date: 'Apr 28, 2026', pages: '94 pages', postId: 'cochise', topic: 'Water & Utilities' }
+    { id: 'mdoc-2', kind: 'Staff Zoning Report', title: 'Goochland TOD Amendments Packet (CP-2026-00001, ZOA-2026-00002/03)', place: 'Goochland County, VA', date: 'Dec 16, 2026', pages: '68 pages', postId: 'goochland', topic: 'Data centers' },
+    { id: 'mdoc-3', kind: 'Approved Minutes', title: 'Atlanta City Council Public Safety Committee — ALPR Audit Inventory', place: 'Atlanta, GA', date: 'Dec 7, 2026', pages: '31 pages', postId: 'atlanta', topic: 'Flock cameras' },
+    { id: 'mdoc-4', kind: 'Hydrology Attachment', title: 'San Pedro Basin Closed-Loop Cooling & Well Impact Filing', place: 'Cochise County, AZ', date: 'Dec 9, 2026', pages: '94 pages', postId: 'cochise', topic: 'Water & Utilities' }
   ];
 
   const PEOPLE_ITEMS = [
-    { id: 'per-1', name: 'Hannah Cole', role: 'Route 288 Homeowner & Speaker', place: 'Goochland County, VA', detail: 'Testified at 0:43:20 on overnight substation transformer hum & 55 dB residential limit.', postId: 'goochland', topic: 'Data centers' },
+    { id: 'per-1', name: 'Misty Roundtree', role: 'Henrico Three Chopt Supervisor (Public Speaker)', place: 'Goochland County, VA', detail: 'Urged Goochland Planning Commission to eliminate by-right data center zoning, citing Henrico’s CUP ordinance.', postId: 'goochland', topic: 'Data centers' },
     { id: 'per-2', name: 'Carlos Mendoza', role: 'San Pedro Basin Well Owner', place: 'Cochise County, AZ', detail: 'Presented well-level logs on behalf of 40+ neighboring families at 0:44:15.', postId: 'cochise', topic: 'Water & Utilities' },
     { id: 'per-3', name: 'Maya Brooks', role: 'Privacy Coalition Organizer', place: 'Atlanta, GA', detail: 'Testified at 1:34:10 supporting the 30-day auto-delete rule and third-party sharing ban.', postId: 'atlanta', topic: 'Flock cameras' },
     { id: 'per-4', name: 'David Alston', role: 'City Auditor', place: 'Atlanta, GA', detail: 'Presented inventory of 410 active plate-reader camera contracts totaling $1.8M/yr.', postId: 'atlanta', topic: 'Flock cameras' }
@@ -2588,7 +2710,7 @@
     { id: 'cau-1', name: 'Aquifer & Rural Water Protection', place: 'Cochise County, AZ · Goochland, VA', count: '14 organizations · 9 hearings', topic: 'Water & Utilities' },
     { id: 'cau-2', name: 'Digital Privacy & Camera Oversight', place: 'Atlanta, GA · Greer, SC', count: '11 organizations · 12 hearings', topic: 'Flock cameras' },
     { id: 'cau-3', name: 'Data Center Siting & Grid Costs', place: 'Virginia · Arizona · Georgia', count: '18 organizations · 22 hearings', topic: 'Data centers' },
-    { id: 'cau-4', name: 'Affordable Housing & Transit Zoning', place: 'Atlanta, GA · Phenix City, AL', count: '24 organizations · 15 hearings', topic: 'Housing & Zoning' }
+    { id: 'cau-4', name: 'Affordable Housing & Transit Zoning', place: 'Atlanta, GA · Tuscaloosa, AL', count: '24 organizations · 15 hearings', topic: 'Housing & Zoning' }
   ];
 
   const QUESTIONS_ITEMS = [
@@ -2609,15 +2731,17 @@
   ];
 
   const NEWS_ITEMS = [
-    { id: 'nw-1', title: 'Goochland Planning Commission splits 3–2 on 1,000-ft data center buffer', source: 'Central Virginia Civic Desk', place: 'Goochland County, VA', date: 'May 15, 2026', topic: 'Data centers', postId: 'goochland' },
-    { id: 'nw-2', title: 'Atlanta approves 30-day cap and public audit for 410 plate-reader cameras', source: 'Atlanta Civic Ledger', place: 'Atlanta, GA', date: 'May 13, 2026', topic: 'Flock cameras', postId: 'atlanta' },
+    { id: 'nw-1', title: 'Goochland Planning Commission splits 3–2 on Technology Overlay District data center rules; Kemmerly & Dean vote no', source: 'Richmond BizSense & Henrico Citizen', place: 'Goochland County, VA', date: 'Dec 18, 2026', topic: 'Data centers', postId: 'goochland' },
+    { id: 'nw-4', title: 'Tuscaloosa Council approves 12th Avenue laundromat rezoning; hears $1,000 pitch for vacant Benjamin Barnes YMCA', source: 'Tuscaloosa Thread & Citizen Portal', place: 'Tuscaloosa, AL', date: 'Dec 16, 2026', topic: 'Housing & Zoning', postId: 'tuscaloosa-laundromat' },
+    { id: 'nw-2', title: 'Atlanta approves 30-day cap and public audit for 410 plate-reader cameras', source: 'Atlanta Civic Ledger', place: 'Atlanta, GA', date: 'Dec 8, 2026', topic: 'Flock cameras', postId: 'atlanta' },
     { id: 'nw-3', title: 'Phenix City signs off on citywide LED street-light conversion with Alabama Power', source: 'Chattahoochee Valley Record', place: 'Phenix City, AL', date: 'May 20, 2026', topic: 'Street lights', postId: 'phenix' }
   ];
 
   const NEWSLETTERS_ITEMS = [
+    { id: 'nl-4', title: 'Our Town Weekly — Tuscaloosa, AL (12th Ave Rezoning, West End YMCA & Jan Docket)', place: 'Tuscaloosa, AL', date: 'Sunday, Dec 20, 2026', townId: 'tuscaloosa', topic: 'Housing & Zoning' },
     { id: 'nl-1', title: 'Our Town Weekly — Phenix City, AL (LED Lights, Water Easement & May Docket)', place: 'Phenix City, AL', date: 'Sunday, May 24, 2026', townId: 'phenix', topic: 'Street lights' },
-    { id: 'nl-2', title: 'Our Town Weekly — Goochland County, VA (3–2 Data Center Buffer Split)', place: 'Goochland County, VA', date: 'Sunday, May 17, 2026', townId: 'goochland', topic: 'Data centers' },
-    { id: 'nl-3', title: 'Our Town Weekly — Atlanta, GA (15–0 Camera Oversight & BeltLine Housing)', place: 'Atlanta, GA', date: 'Sunday, May 17, 2026', townId: 'atlanta', topic: 'Flock cameras' }
+    { id: 'nl-2', title: 'Our Town Weekly — Goochland County, VA (3–2 TOD Data Center Rules Split)', place: 'Goochland County, VA', date: 'Sunday, Dec 20, 2026', townId: 'goochland', topic: 'Data centers' },
+    { id: 'nl-3', title: 'Our Town Weekly — Atlanta, GA (15–0 Camera Oversight & BeltLine Housing)', place: 'Atlanta, GA', date: 'Sunday, Dec 13, 2026', townId: 'atlanta', topic: 'Flock cameras' }
   ];
 
   const SEARCH_PLACEHOLDERS = {
@@ -3089,7 +3213,21 @@
     state.hideWeeklyPromo = true;
   }
 
+  let savedFeedScrollY = 0;
+  let savedFeedViewRootScroll = 0;
   function setView(v, opts = {}) {
+    const prevView = state.view;
+    const vrBefore = document.getElementById('view-root');
+    if (prevView === 'feed' && v !== 'feed') {
+      savedFeedScrollY = window.scrollY || 0;
+      savedFeedViewRootScroll = vrBefore ? vrBefore.scrollTop : 0;
+    }
+    // Pressing Home while in search returns cleanly to the Home feed
+    if (v === 'feed' && opts.searchQuery === undefined && !opts.keepSearch && (state.searchQuery.trim() || state.searchScope !== 'All')) {
+      state.searchQuery = '';
+      state.searchScope = 'All';
+      syncSearchInputs();
+    }
     if (v !== 'feed') dismissSetupAndSubscribePrompts();
     state.view = v;
     if (typeof toggleMobileSearchBar === 'function') toggleMobileSearchBar(false);
@@ -3121,11 +3259,19 @@
     }
     mobileScrolledPastHero = false;
     showSearchHints(false);
-    const vr = document.getElementById('view-root');
-    if (vr) vr.scrollTop = 0;
-    document.getElementById('app-viewport')?.scrollTo({ top: 0, behavior: 'smooth' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     renderAll();
+    const shouldRestoreFeedScroll = v === 'feed' && prevView !== 'feed' && opts.searchQuery === undefined && !opts.resetScroll;
+    const vr = document.getElementById('view-root');
+    if (shouldRestoreFeedScroll) {
+      requestAnimationFrame(() => {
+        if (vr) vr.scrollTop = savedFeedViewRootScroll;
+        window.scrollTo({ top: savedFeedScrollY, behavior: 'auto' });
+      });
+    } else {
+      if (vr) vr.scrollTop = 0;
+      document.getElementById('app-viewport')?.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   const ORG_SUBTYPE_LABELS = [
@@ -3239,7 +3385,13 @@
     }
 
     const items = [];
-    res.legislation.slice(0, 3).forEach(l => items.push({
+    res.decisions.slice(0, 3).forEach(p => items.push({
+      badge: 'Decision',
+      title: p.headline,
+      sub: `${p.place} · ${p.outcome}`,
+      action: `showSearchHints(false);openRecordModal('${p.id}','overview')`
+    }));
+    res.legislation.slice(0, 2).forEach(l => items.push({
       badge: 'Legislation',
       title: `${l.code} — ${l.title}`,
       sub: `${l.place} · ${l.status}`,
@@ -3257,23 +3409,17 @@
       sub: t.body,
       action: `showSearchHints(false);setView('town',{townId:'${t.id}'})`
     }));
-    res.officials.slice(0, 2).forEach(o => items.push({
-      badge: 'Official',
-      title: o.name,
-      sub: `${o.role} · ${o.place}`,
-      action: `applyQuickSearch('${o.name.replace(/'/g, "\\'")}','Officials')`
-    }));
-    res.decisions.slice(0, 2).forEach(p => items.push({
-      badge: 'Decision',
-      title: p.headline,
-      sub: `${p.place} · ${p.outcome}`,
-      action: `showSearchHints(false);openRecordModal('${p.id}','overview')`
-    }));
     res.videos.slice(0, 2).forEach(r => items.push({
       badge: 'Reel',
       title: r.title,
       sub: `${r.place} · ${r.duration}`,
       action: `showSearchHints(false);applyReelSearchQueue('${safeQJs}','${r.id}')`
+    }));
+    res.officials.slice(0, 2).forEach(o => items.push({
+      badge: 'Official',
+      title: o.name,
+      sub: `${o.role} · ${o.place}`,
+      action: `applyQuickSearch('${o.name.replace(/'/g, "\\'")}','Officials')`
     }));
     res.topics.slice(0, 2).forEach(tp => items.push({
       badge: 'Topic',
@@ -3287,7 +3433,7 @@
         <div class="divide-y divide-[#f5f5f4] border border-[#efedea] rounded-xl overflow-hidden">
           ${items.slice(0, 7).map(it => `
             <button type="button" onclick="${it.action}"
-              class="w-full text-left px-3 py-2 bg-white hover:bg-[#fafaf9] flex items-start justify-between gap-2 cursor-pointer border-0 transition">
+              class="w-full min-h-[44px] text-left px-3 py-2 bg-white hover:bg-[#fafaf9] flex items-center justify-between gap-2 cursor-pointer border-0 transition">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-[#1c1917] leading-snug truncate">${highlightTypeahead(it.title, q)}</div>
                 <div class="text-[11px] text-[#57534e] truncate mt-0.5">${highlightTypeahead(it.sub, q)}</div>
@@ -3296,7 +3442,7 @@
             </button>`).join('')}
         </div>`;
     } else if (!typeMatches.length) {
-      html += `<div class="text-xs text-[#57534e] px-2 py-1">No instant matches for “${safeQHtml}”. Try <strong>Legislation</strong>, <strong>Data centers</strong>, <strong>Flock</strong>, <strong>Goochland</strong>, or <strong>Lowe</strong>.</div>`;
+      html += `<div class="text-xs text-[#57534e] px-2 py-1">No instant matches for “${safeQHtml}”. Try <strong>Data centers</strong>, <strong>Tuscaloosa</strong>, <strong>Legislation</strong>, <strong>Flock</strong>, or <strong>Kemmerly</strong>.</div>`;
     }
     return html;
   }
@@ -3699,7 +3845,7 @@
           <div class="flex items-center gap-1" role="group" aria-label="Rate from 1 to 5 stars">
             ${[1, 2, 3, 4, 5].map(n => `
               <button type="button" onclick="setFeedbackRating(${n})" aria-label="Rate ${n} out of 5 stars" aria-pressed="${rating >= n}"
-                class="w-9 h-9 rounded-lg border text-base leading-none transition cursor-pointer flex items-center justify-center ${rating >= n ? 'bg-[#fef3c7] border-[#f59e0b] text-[#d97706]' : 'bg-[#fafaf9] border-[#e7e5e4] text-[#a8a29e] hover:border-[#f59e0b] hover:text-[#d97706]'}">★</button>`).join('')}
+                class="w-11 h-11 rounded-lg border text-base leading-none transition cursor-pointer flex items-center justify-center ${rating >= n ? 'bg-[#fef3c7] border-[#f59e0b] text-[#d97706]' : 'bg-[#fafaf9] border-[#e7e5e4] text-[#a8a29e] hover:border-[#f59e0b] hover:text-[#d97706]'}">★</button>`).join('')}
           </div>
         </div>
 
@@ -3709,7 +3855,7 @@
             <input id="${inputId}" type="text" value="${(state.feedbackText || '').replace(/"/g, '&quot;')}"
               placeholder="${isPositive ? 'What was most useful to you? (optional)' : 'What can we improve for your town?'}"
               class="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#fafaf9] border border-[#d6d3d1] focus:border-[#0d9488] outline-none text-xs text-[#1c1917]" />
-            <button type="submit" class="min-h-[40px] px-3.5 rounded-lg bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer shrink-0">Send feedback</button>
+            <button type="submit" class="min-min-h-[44px] px-3.5 rounded-lg bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer shrink-0">Send feedback</button>
           </form>` : ''}
 
         ${isNeedsWork && state.feedbackSubmitted ? `
@@ -3835,7 +3981,9 @@
   }
 
   function renderWeeklySignupCard(town, variant = 'rail') {
-    const isSub = Boolean(state.user && state.weeklySubscribedTowns[town.id]);
+    const hasActiveTown = Boolean(town && (variant === 'broadsheet' || variant === 'record' || state.townConfirmed || Object.values(state.followedTowns).some(Boolean)));
+    const activeTown = hasActiveTown ? town : null;
+    const isSub = Boolean(activeTown && state.user && state.weeklySubscribedTowns[activeTown.id]);
     const knownEmail = getKnownEmail();
     const isInline = variant === 'inline';
     const isBroadsheet = variant === 'broadsheet';
@@ -3847,19 +3995,19 @@
       ? 'rounded-2xl p-4 bg-[#f0fdfa] border border-[#0d9488]/45 shadow-[0_2px_10px_rgba(15,118,110,0.08)]'
       : 'rounded-2xl p-4 bg-[#f0fdfa] border border-[#0d9488]/45 shadow-[0_2px_10px_rgba(15,118,110,0.08)]';
 
-    if (isSub) {
+    if (isSub && activeTown) {
       return `
-        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5 ${state.recentPopKey === `weekly-${town.id}` ? 'c1-pop' : ''}" aria-label="Our Town Weekly subscription status">
+        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5 ${state.recentPopKey === `weekly-${activeTown.id}` ? 'c1-pop' : ''}" aria-label="Our Town Weekly subscription status">
           <div class="flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">
               <span class="w-4 h-4 rounded-full bg-[#0f766e] text-white inline-flex items-center justify-center text-[10px]">✓</span>
               <span>Our Town Weekly · Active</span>
             </span>
-            <button type="button" onclick="openTownPicker()" class="min-h-[36px] px-2 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Switch town</button>
+            <button type="button" onclick="openTownPicker()" class="min-h-[44px] px-2 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Switch town</button>
           </div>
-          <div class="font-editorial font-bold text-lg text-[#1c1917] leading-snug">Following ${town.name}, ${town.stateName}</div>
+          <div class="font-editorial font-bold text-lg text-[#1c1917] leading-snug">Following ${activeTown.name}, ${activeTown.stateName}</div>
           <p class="text-xs text-[#44403c] leading-relaxed">
-            Sunday summary of ${town.body} votes${followedTopics.length ? ` + ${followedTopics.slice(0, 2).join(', ')}` : ''} → <strong class="text-[#1c1917]">${knownEmail}</strong>.
+            Sunday summary of ${activeTown.body} votes${followedTopics.length ? ` + ${followedTopics.slice(0, 2).join(', ')}` : ''} → <strong class="text-[#1c1917]">${knownEmail}</strong>.
           </p>
           ${!state.donateDismissed && !(variant === 'rail' && state.postConversionDonate && state.postConversionDonate.source === 'weekly') ? `
             <div class="pt-2.5 mt-1 border-t border-[#99f6e4] space-y-2">
@@ -3867,44 +4015,54 @@
               <p class="text-[11px] text-[#44403c] leading-snug">You can also donate with tax-deductible receipts (501(c)(3) · EIN 42-2467803):</p>
               <div class="flex flex-col gap-1.5">
                 <a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer"
-                  class="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold no-underline flex items-center justify-between gap-2 transition">
+                  class="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold no-underline flex items-center justify-between gap-2 transition">
                   <span>Donate via Zeffy (0% fees)</span><span aria-hidden="true">↗</span>
                 </a>
                 <a href="${DONATE_URLS.every}" target="_blank" rel="noopener noreferrer"
-                  class="min-h-[40px] px-3 py-1.5 rounded-xl bg-white hover:bg-[#e6fffa] text-[#0f766e] border border-[#0f766e]/45 text-xs font-bold no-underline flex items-center justify-between gap-2 transition">
+                  class="min-h-[44px] px-3 py-1.5 rounded-xl bg-white hover:bg-[#e6fffa] text-[#0f766e] border border-[#0f766e]/45 text-xs font-bold no-underline flex items-center justify-between gap-2 transition">
                   <span>Donate via Every.org</span><span aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>` : ''}
           <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-            <button type="button" onclick="openAlertsModal('alerts')" class="min-h-[36px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Alert preferences →</button>
-            <button type="button" onclick="unsubscribeWeeklyTown('${town.id}')" class="min-h-[36px] px-2 text-xs font-semibold text-[#57534e] hover:text-[#b91c1c] underline bg-transparent border-0 cursor-pointer">Unsubscribe</button>
+            <button type="button" onclick="openAlertsModal('alerts')" class="min-h-[44px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Alert preferences →</button>
+            <button type="button" onclick="unsubscribeWeeklyTown('${activeTown.id}')" class="min-h-[44px] px-2 text-xs font-semibold text-[#57534e] hover:text-[#b91c1c] underline bg-transparent border-0 cursor-pointer">Unsubscribe</button>
           </div>
         </section>`;
     }
 
+    const headingText = activeTown
+      ? `Get ${activeTown.name} decisions every Sunday`
+      : 'Get your town’s decisions every Sunday';
+    const townSwitchLabel = activeTown ? 'Change town' : 'Pick your town';
+
     // Signed-in user: 1-click toggle using account email (zero email input)
     if (knownEmail) {
       return `
-        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Enable ${town.name} Our Town Weekly">
+        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Enable Our Town Weekly">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#0f766e] bg-white px-2.5 py-0.5 rounded-full border border-[#99f6e4]">Our Town Weekly · Free</span>
-            <button type="button" onclick="openTownPicker()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Change town</button>
+            <button type="button" onclick="openTownPicker()" class="min-h-[44px] px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">${townSwitchLabel}</button>
           </div>
           <div>
-            <h2 class="font-editorial font-bold ${isInline ? 'text-[18px] sm:text-xl' : 'text-[18px]'} text-[#1c1917] leading-tight">Get ${town.name} decisions every Sunday</h2>
+            <h2 class="font-editorial font-bold ${isInline ? 'text-[18px] sm:text-xl' : 'text-[18px]'} text-[#1c1917] leading-tight">${headingText}</h2>
             <p class="text-xs text-[#44403c] mt-0.5 leading-snug">
               Sends to <strong class="text-[#1c1917]">${knownEmail}</strong> — local votes, upcoming hearings &amp; topics.
             </p>
           </div>
           <div class="space-y-2">
-            <button type="button" onclick="subscribeWeeklyTown(null,'${town.id}')" style="min-height:44px"
-              class="c1-btn-primary w-full !min-h-[44px] !px-4 !text-sm whitespace-nowrap">
-              Turn on ${town.name} Weekly
-            </button>
+            ${activeTown ? `
+              <button type="button" onclick="subscribeWeeklyTown(null,'${activeTown.id}')" style="min-height:44px"
+                class="c1-btn-primary w-full !min-h-[44px] !px-4 !text-sm whitespace-nowrap">
+                Turn on ${activeTown.name} Weekly
+              </button>` : `
+              <button type="button" onclick="openTownPicker()" style="min-height:44px"
+                class="c1-btn-primary w-full !min-h-[44px] !px-4 !text-sm whitespace-nowrap">
+                Choose your town for Weekly
+              </button>`}
             <div id="weekly-expand-${variant}" class="${isExpanded ? '' : 'hidden'} c1-expand-in pt-1.5 border-t border-[#99f6e4]/70 space-y-2">
               <div class="text-[11px] font-semibold text-[#0f766e]">
-                Includes: ${town.body} votes${followedTopics.length ? ` · ${followedTopics.slice(0, 3).join(', ')}` : ''}
+                Includes: ${activeTown ? activeTown.body + ' votes' : 'Your local council & county votes'}${followedTopics.length ? ` · ${followedTopics.slice(0, 3).join(', ')}` : ''}
               </div>
               <div class="flex flex-wrap gap-3 text-[11px] text-[#44403c]">
                 <label class="inline-flex items-center gap-1.5 cursor-pointer">
@@ -3920,30 +4078,30 @@
           </div>
           <div class="flex items-center justify-between gap-2 text-[11px] text-[#57534e]">
             <span>One-click using your account email.</span>
-            ${!isExpanded ? `<button type="button" onclick="state.weeklyFormExpanded=true;const p=document.getElementById('weekly-expand-${variant}');if(p)p.classList.remove('hidden');this.classList.add('hidden')" class="font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0">Options ▾</button>` : ''}
+            ${!isExpanded ? `<button type="button" onclick="state.weeklyFormExpanded=true;const p=document.getElementById('weekly-expand-${variant}');if(p)p.classList.remove('hidden');this.classList.add('hidden')" class="min-h-[44px] px-1 font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">Options ▾</button>` : ''}
           </div>
         </section>`;
     }
 
     // Signed-out user: register / sign in with CommunityOne to get Weekly (no standalone email input)
     return `
-      <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Register for ${town.name} Our Town Weekly">
+      <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Register for Our Town Weekly">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[10px] font-bold uppercase tracking-wider text-[#0f766e] bg-white px-2.5 py-0.5 rounded-full border border-[#99f6e4]">Our Town Weekly · Free</span>
-          <button type="button" onclick="openTownPicker()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Change town</button>
+          <button type="button" onclick="openTownPicker()" class="min-h-[44px] px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">${townSwitchLabel}</button>
         </div>
         <div>
-          <h2 class="font-editorial font-bold ${isInline ? 'text-[18px] sm:text-xl' : 'text-[18px]'} text-[#1c1917] leading-tight">Get ${town.name} decisions every Sunday</h2>
-          <p class="text-xs text-[#44403c] mt-0.5 leading-snug">Register free with Google, Facebook, or GitHub to get local votes, upcoming hearings &amp; followed topics.</p>
+          <h2 class="font-editorial font-bold ${isInline ? 'text-[18px] sm:text-xl' : 'text-[18px]'} text-[#1c1917] leading-tight">${headingText}</h2>
+          <p class="text-xs text-[#44403c] mt-0.5 leading-snug">Free Sunday summary of local votes, upcoming hearings &amp; followed topics.</p>
         </div>
         <div class="space-y-2">
-          <button type="button" onclick="requestWeeklySubscription('${town.id}')" style="min-height:44px"
+          <button type="button" onclick="${activeTown ? `requestWeeklySubscription('${activeTown.id}')` : 'openTownPicker()'}" style="min-height:44px"
             class="c1-btn-primary w-full !min-h-[44px] !px-4 !text-sm whitespace-nowrap">
-            Register / Sign in for Weekly
+            ${activeTown ? `Get ${activeTown.name} Weekly` : 'Pick your town for Weekly'}
           </button>
           <div id="weekly-expand-${variant}" class="${isExpanded ? '' : 'hidden'} c1-expand-in pt-1.5 border-t border-[#99f6e4]/70 space-y-2">
             <div class="text-[11px] font-semibold text-[#0f766e]">
-              Includes: ${town.body} votes${followedTopics.length ? ` · ${followedTopics.slice(0, 3).join(', ')}` : ''}
+              Includes: ${activeTown ? activeTown.body + ' votes' : 'Your town & county votes'}${followedTopics.length ? ` · ${followedTopics.slice(0, 3).join(', ')}` : ''}
             </div>
             <div class="flex flex-wrap gap-3 text-[11px] text-[#44403c]">
               <label class="inline-flex items-center gap-1.5 cursor-pointer">
@@ -3959,7 +4117,7 @@
         </div>
         <div class="flex items-center justify-between gap-2 text-[11px] text-[#57534e]">
           <span>Free nonprofit account · unsubscribe anytime.</span>
-          ${!isExpanded ? `<button type="button" onclick="state.weeklyFormExpanded=true;const p=document.getElementById('weekly-expand-${variant}');if(p)p.classList.remove('hidden');this.classList.add('hidden')" class="font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0">Options ▾</button>` : ''}
+          ${!isExpanded ? `<button type="button" onclick="state.weeklyFormExpanded=true;const p=document.getElementById('weekly-expand-${variant}');if(p)p.classList.remove('hidden');this.classList.add('hidden')" class="min-h-[44px] px-1 font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">Options ▾</button>` : ''}
         </div>
       </section>`;
   }
@@ -4303,7 +4461,7 @@
       if (state.user) {
         dSlot.innerHTML = `
           <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-label="Account profile menu for ${state.user.name}"
-            class="inline-flex items-center gap-2 pl-1 pr-2.5 h-10 rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-white transition cursor-pointer">
+            class="inline-flex items-center gap-2 pl-1 pr-2.5 h-11 min-h-[44px] rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-white transition cursor-pointer">
             <span style="width:32px;height:32px;border-radius:50%;border:2px solid #0d9488;background:#f0fdfa;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:#0f766e;flex-shrink:0">${state.user.initials}</span>
             <span class="text-[13px] font-bold text-[#1c1917] max-w-[92px] truncate">${state.user.shortName}</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#57534e" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -4311,7 +4469,7 @@
           ${renderProfileMenuHtml()}`;
       } else {
         dSlot.innerHTML = `
-          <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-haspopup="menu" class="c1-btn-signin !min-h-[40px] !px-3.5 !text-[13.5px]">
+          <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-haspopup="menu" class="c1-btn-signin !min-h-[44px] !px-3.5 !text-[13.5px]">
             <span>Register/Login</span>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
@@ -4323,13 +4481,13 @@
       if (state.user) {
         mSlot.innerHTML = `
           <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-label="Account profile for ${state.user.name}"
-            style="width:40px;height:40px;border-radius:50%;border:2px solid #0d9488;background:#f0fdfa;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:#0f766e;cursor:pointer;flex-shrink:0">
+            style="width:44px;height:44px;border-radius:50%;border:2px solid #0d9488;background:#f0fdfa;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:#0f766e;cursor:pointer;flex-shrink:0">
             ${state.user.initials}
           </button>
           ${renderProfileMenuHtml()}`;
       } else {
         mSlot.innerHTML = `
-          <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-haspopup="menu" aria-label="Register or login menu" class="inline-flex items-center justify-center gap-1 h-10 px-3 rounded-[10px] bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer whitespace-nowrap">
+          <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-haspopup="menu" aria-label="Register or login menu" class="inline-flex items-center justify-center gap-1 h-11 min-h-[44px] px-3 rounded-[10px] bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer whitespace-nowrap">
             <span>Login</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
@@ -4520,7 +4678,7 @@
       goochland: [
         'Why was the data center zoning vote split 3–2?',
         'What happened with the Route 288 substation noise study?',
-        'Quote Commissioner Lassiter on by-right zoning'
+        'Why did Kemmerly and Dean vote no on TOD rules?'
       ],
       cochise: [
         'What happened with the SpaceX Colossus 3 rezoning?',
@@ -5854,7 +6012,7 @@
               <span class="font-mono-civic text-[10.5px] font-bold text-[#1c1917] bg-[#f5f5f4] px-1.5 py-0.5 rounded">${p.when}</span>
               <span class="font-card-tag text-[10.5px] uppercase tracking-[0.07em] text-[#57534e]">${p.topic}</span>
             </div>
-            <button type="button" onclick="setView('town',{townId:'${p.townId}'})" class="w-full min-h-[38px] flex items-center gap-2 text-left bg-transparent border-0 p-0 cursor-pointer group">
+            <button type="button" onclick="setView('town',{townId:'${p.townId}'})" class="w-full min-h-[44px] flex items-center gap-2 text-left bg-transparent border-0 p-0 cursor-pointer group">
               <span class="w-8 h-8 rounded-full bg-[#f0fdfa] border border-[#0d9488]/40 text-[#0f766e] font-mono-civic font-bold text-[11px] flex items-center justify-center shrink-0 group-hover:bg-[#ccfbf1] transition">${p.initials}</span>
               <span class="min-w-0">
                 <span class="font-bold text-[14px] text-[#1c1917] group-hover:text-[#0f766e] truncate block leading-tight">${p.body}</span>
@@ -5866,7 +6024,7 @@
         </div>
 
         <!-- Headline & Human Speaker Quote -->
-        <div class="px-3.5 sm:px-5 pb-2.5 space-y-2">
+        <div class="px-3.5 sm:px-5 pb-2 space-y-2">
           <h2 class="font-card-title text-[17px] sm:text-[19px] leading-snug text-[#1c1917]">${p.headline}</h2>
 
           ${leadQuote ? `
@@ -5874,12 +6032,36 @@
               <p class="line-clamp-2 italic m-0">“${leadQuote.text}”</p>
               <div class="mt-1 flex items-center justify-between gap-2 text-[11.5px] text-[#57534e]">
                 <span class="font-semibold text-[#1c1917] truncate">— ${leadQuote.speaker}</span>
-                <button type="button" onclick="openMeetingDetail('${p.id}','timeline')" class="font-mono-civic font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0">${leadQuote.t} · Official record →</button>
+                <span class="font-mono-civic font-semibold text-[#0f766e] shrink-0">${leadQuote.t}</span>
               </div>
             </div>` : ''}
         </div>
 
-        <!-- Compact Photographic Meeting Preview (Replaces oversized empty dark box) -->
+        <!-- Primary 44px Action Bar ABOVE the Video Preview (Record, Follow, Save, Share stay visible on screen 1) -->
+        <div class="px-2.5 sm:px-4 pb-2 grid grid-cols-4 gap-1" role="group" aria-label="Decision actions">
+          <button type="button" onclick="openRecordModal('${p.id}','overview')"
+            class="min-h-[44px] px-1.5 rounded-[10px] text-[12.5px] font-bold border border-[#99f6e4] bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] transition flex items-center justify-center gap-1 cursor-pointer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
+            <span class="truncate">Record</span>
+          </button>
+          <button type="button" onclick="${followActionOnClick}" aria-pressed="${followActionActive}" aria-label="${followAriaLabel}"
+            class="${popFollow || popTopic} min-h-[44px] px-1.5 rounded-[10px] text-[12.5px] font-bold border transition flex items-center justify-center gap-1 cursor-pointer ${followActionActive ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-[#fafaf9] text-[#1c1917] border-[#e7e5e4] hover:border-[#0d9488] hover:text-[#0f766e]'}">
+            <span>${followActionActive ? '✓' : '+'}</span>
+            <span class="truncate">${followActionLabel}</span>
+          </button>
+          <button type="button" onclick="toggleSavePost('${p.id}')" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Remove saved decision' : 'Save decision'}"
+            class="${popSave} min-h-[44px] px-1.5 rounded-[10px] text-[12.5px] font-bold border transition flex items-center justify-center gap-1 cursor-pointer ${isSaved ? 'text-[#0f766e] bg-[#f0fdfa] border-[#0f766e]' : 'text-[#1c1917] bg-[#fafaf9] border-[#e7e5e4] hover:border-[#0d9488]'}">
+            <span>${isSaved ? '★' : '☆'}</span>
+            <span>${isSaved ? 'Saved' : 'Save'}</span>
+          </button>
+          <button type="button" onclick="showToast('Shareable decision link copied')" aria-label="Share decision"
+            class="min-h-[44px] px-1.5 rounded-[10px] text-[12.5px] font-bold text-[#44403c] bg-[#fafaf9] border border-[#e7e5e4] hover:bg-[#f5f5f4] transition flex items-center justify-center gap-1 cursor-pointer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M12 3v13M7 8l5-5 5 5"/></svg>
+            <span>Share</span>
+          </button>
+        </div>
+
+        <!-- Compact Photographic Meeting Preview -->
         <div class="story-stage story-stage-compact relative civic-video-bg overflow-hidden select-none border-y border-[#e7e5e4]">
           <img src="${photoUrl}" alt="${p.headline}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-90" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/55 pointer-events-none" aria-hidden="true"></div>
@@ -5892,8 +6074,8 @@
             </span>
             ${isPlaying ? `
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="event.stopPropagation();cyclePlaybackSpeed()" aria-label="Playback speed ${state.playbackSpeed}x" class="min-h-[32px] px-2 rounded-lg bg-black/80 hover:bg-black text-xs font-mono-civic font-bold text-[#5eead4] border border-white/20 transition cursor-pointer">${state.playbackSpeed}×</button>
-                <button type="button" onclick="event.stopPropagation();toggleGlobalMute()" aria-label="${state.muted ? 'Unmute' : 'Mute'}" class="min-h-[32px] px-2 rounded-lg bg-black/80 hover:bg-black text-xs font-bold text-white border border-white/20 transition cursor-pointer">${state.muted ? '🔇' : '🔊'}</button>
+                <button type="button" onclick="event.stopPropagation();cyclePlaybackSpeed()" aria-label="Playback speed ${state.playbackSpeed}x" class="min-h-[44px] min-w-[44px] px-2 rounded-lg bg-black/80 hover:bg-black text-xs font-mono-civic font-bold text-[#5eead4] border border-white/20 transition cursor-pointer">${state.playbackSpeed}×</button>
+                <button type="button" onclick="event.stopPropagation();toggleGlobalMute()" aria-label="${state.muted ? 'Unmute' : 'Mute'}" class="min-h-[44px] min-w-[44px] px-2 rounded-lg bg-black/80 hover:bg-black text-xs font-bold text-white border border-white/20 transition cursor-pointer">${state.muted ? '🔇' : '🔊'}</button>
               </div>` : `
               <span class="text-[9.5px] font-mono-civic uppercase tracking-wider text-white/90 bg-black/65 px-2 py-0.5 rounded border border-white/15 pointer-events-none whitespace-nowrap shrink-0">Illustrative frame</span>`}
           </div>
@@ -5926,21 +6108,21 @@
           </div>
         </div>
 
-        <!-- AI Summary Toggle + Official Record Provenance Row -->
-        <div class="px-3.5 sm:px-5 pt-2 pb-1.5">
+        <!-- AI Summary Toggle + Official Source Provenance Row (44px tap targets) -->
+        <div class="px-3.5 sm:px-5 py-1.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <button type="button" onclick="toggleSummaryExpand('${p.id}')" aria-expanded="${isSummaryOpen}"
-              class="inline-flex items-center gap-1.5 min-h-[34px] px-2.5 rounded-lg bg-[#f5f5f4] hover:bg-[#f0fdfa] text-xs font-bold text-[#0f766e] border border-[#e7e5e4] hover:border-[#99f6e4] transition cursor-pointer">
+              class="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg bg-[#f5f5f4] hover:bg-[#f0fdfa] text-xs font-bold text-[#0f766e] border border-[#e7e5e4] hover:border-[#99f6e4] transition cursor-pointer">
               <span>${isSummaryOpen ? 'Hide AI summary ▴' : 'Show AI summary ▾'}</span>
             </button>
-            <button type="button" onclick="openRecordModal('${p.id}','overview')"
-              class="inline-flex items-center gap-1 min-h-[34px] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">
-              <span>Decision record &amp; votes →</span>
+            <button type="button" onclick="openMeetingDetail('${p.id}','timeline')"
+              class="inline-flex items-center gap-1 min-h-[44px] px-2 text-xs font-bold text-[#1c1917] hover:text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">
+              <span>Meeting timeline &amp; source →</span>
             </button>
           </div>
 
           ${isSummaryOpen ? `
-            <div class="c1-expand-in mt-2 p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-2">
+            <div class="c1-expand-in mt-1.5 mb-1 p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#fef3c7] text-[#92400e] border border-[#fde68a]">AI summary</span>
                 <span class="text-[11px] text-[#78716c]">Verify against the official clip or record</span>
@@ -5948,35 +6130,11 @@
               <p class="text-[13.5px] leading-relaxed text-[#292524] m-0">${p.summary}</p>
               ${p.fiscalNote ? `<div class="text-xs text-[#57534e]"><strong class="text-[#1c1917]">Impact note:</strong> ${p.fiscalNote}</div>` : ''}
               ${p.eyebrow ? `<div class="text-xs text-[#44403c]"><strong class="text-[#1c1917]">Meeting record note:</strong> ${p.eyebrow}</div>` : ''}
-              <button type="button" onclick="openMeetingDetail('${p.id}','timeline')" class="w-full min-h-[38px] text-left px-3 py-1.5 rounded-lg bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#99f6e4] flex items-center justify-between gap-2 text-xs transition cursor-pointer">
-                <span class="truncate text-[#44403c]"><strong class="text-[#1c1917]">Official source:</strong> ${p.source} · ${p.when}</span>
-                <span class="font-bold text-[#0f766e] shrink-0">Meeting timeline →</span>
+              <button type="button" onclick="openMeetingDetail('${p.id}','timeline')" class="w-full min-h-[44px] text-left px-3 py-1.5 rounded-lg bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#99f6e4] flex items-center justify-between gap-2 text-xs transition cursor-pointer">
+                <span class="truncate text-[#44403c]"><strong class="text-[#1c1917]">Source:</strong> ${p.source} · ${p.when}</span>
+                <span class="font-bold text-[#0f766e] shrink-0">Verify →</span>
               </button>
             </div>` : ''}
-        </div>
-
-        <!-- Unified 4-Action Bar: Watch, Follow, Save, Share grouped cleanly together -->
-        <div class="px-2.5 py-1.5 border-t border-[#e7e5e4] grid grid-cols-4 gap-1" role="group" aria-label="Decision actions">
-          <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" aria-pressed="${isPlaying}"
-            class="min-h-[44px] px-1.5 rounded-[10px] text-[12.5px] font-bold border transition flex items-center justify-center gap-1 cursor-pointer ${isPlaying ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${isPlaying ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>' : '<path d="M8 5v14l11-7z"/>'}</svg>
-            <span>${isPlaying ? 'Pause' : 'Watch'}</span>
-          </button>
-          <button type="button" onclick="${followActionOnClick}" aria-pressed="${followActionActive}" aria-label="${followAriaLabel}"
-            class="${popFollow || popTopic} min-h-[44px] px-1.5 rounded-[10px] text-[12.5px] font-bold border transition flex items-center justify-center gap-1 cursor-pointer ${followActionActive ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-transparent text-[#44403c] border-transparent hover:bg-[#f5f5f4] hover:text-[#0f766e]'}">
-            <span>${followActionActive ? '✓' : '+'}</span>
-            <span class="truncate">${followActionLabel}</span>
-          </button>
-          <button type="button" onclick="toggleSavePost('${p.id}')" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Remove saved decision' : 'Save decision'}"
-            class="${popSave} min-h-[44px] px-1.5 rounded-[10px] text-[12.5px] font-bold border transition flex items-center justify-center gap-1 cursor-pointer ${isSaved ? 'text-[#0f766e] bg-[#f0fdfa] border-[#0f766e]' : 'text-[#44403c] bg-transparent border-transparent hover:bg-[#f5f5f4]'}">
-            <span>${isSaved ? '★' : '☆'}</span>
-            <span>${isSaved ? 'Saved' : 'Save'}</span>
-          </button>
-          <button type="button" onclick="showToast('Shareable decision link copied')" aria-label="Share decision"
-            class="min-h-[44px] px-1.5 rounded-[10px] text-[12.5px] font-bold text-[#44403c] bg-transparent border border-transparent hover:bg-[#f5f5f4] transition flex items-center justify-center gap-1 cursor-pointer">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M12 3v13M7 8l5-5 5 5"/></svg>
-            <span>Share</span>
-          </button>
         </div>
       </article>
       </div>`;
@@ -6048,7 +6206,7 @@
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">${shelfKicker}</div>
             <div class="font-editorial font-bold text-lg text-[#1c1917] leading-tight">${heading}</div>
           </div>
-          <button type="button" onclick="setView('reels',{reelTab:'${targetReelTab}',reelIndex:${startIdx}})" class="min-h-[40px] px-2 text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer inline-flex items-center">See all (${ordered.length}) →</button>
+          <button type="button" onclick="setView('reels',{reelTab:'${targetReelTab}',reelIndex:${startIdx}})" class="min-h-[44px] px-2 text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer inline-flex items-center">See all (${ordered.length}) →</button>
         </div>
         <div onscroll="updateMobileShelfDots(this)" class="reels-snap-rail flex gap-2.5 overflow-x-auto no-scrollbar pb-1.5 pr-4">
           ${slice.map((r, offset) => {
@@ -6740,19 +6898,19 @@
 
     let feedCardsHtml = '';
     if (isSearchMode) {
-      feedCardsHtml += renderTypedSearchSections(searchRes);
       if (state.searchScope === 'Meetings') {
         feedCardsHtml += renderMeetingsDirectoryHtml(posts, { context: 'search' });
       } else if (state.searchScope === 'All' || state.searchScope === 'Decisions') {
         if (posts.length) {
           feedCardsHtml += `
             <div class="flex items-center justify-between px-1 pt-1">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-[#57534e]">${state.searchScope === 'Decisions' ? 'Official Decisions' : 'Recorded Meetings & Votes'} (${posts.length})</h3>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">${state.searchScope === 'Decisions' ? 'Official Decisions' : 'Official Decisions & Votes'} (${posts.length})</h3>
               <span class="text-[11px] text-[#78716c]">Playable clips &amp; roll-call records</span>
             </div>`;
           posts.forEach(p => { feedCardsHtml += renderPostCard(p); });
         }
       }
+      feedCardsHtml += renderTypedSearchSections(searchRes);
     } else {
       const isFollowingFeed = state.feedFilter === 'Following';
       const followedPlaceIds = getFollowedPlaceIds();
@@ -6906,7 +7064,7 @@
 
     return `
       <div class="bg-[#f0fdfa] border-b border-[#ccfbf1]">
-        <a href="#mission" onclick="event.preventDefault();openMissionPage()" class="max-w-[1280px] mx-auto px-4 sm:px-5 py-1 flex items-center justify-between gap-2 text-xs no-underline hover:bg-[#e6fffa] transition min-h-[38px]">
+        <a href="#mission" onclick="event.preventDefault();openMissionPage()" class="max-w-[1280px] mx-auto px-4 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs no-underline hover:bg-[#e6fffa] transition min-h-[44px]">
           <span class="font-bold text-[#0f766e] leading-snug">A nonprofit, nonpartisan navigator for your local government.</span>
           <span class="inline-flex items-center font-bold text-[#0f766e] underline underline-offset-2 shrink-0 whitespace-nowrap">Our mission →</span>
         </a>
@@ -6948,7 +7106,7 @@
                   </div>` : ''}
               </div>
               <button type="button" onclick="openFollowingPage()"
-                class="w-full min-h-[40px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
+                class="w-full min-min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
                 Manage what you follow →
               </button>
               <p class="text-[11px] text-[#57534e] leading-snug m-0">Same rule controls Feed, Reels, and email alerts.</p>
@@ -6980,12 +7138,12 @@
                   </h1>
                   <p class="text-[13px] text-[#57534e] mt-1 leading-snug">
                     ${isSearchMode
-                      ? `Filtering by <strong>${state.searchScope}</strong> · switch types below or refine above.`
+                      ? `Filtering by <strong>${state.searchScope}</strong> · decisions shown first; switch types below.`
                       : `Short clips, speaker quotes &amp; roll-call votes — free, no account needed.`}
                   </p>
                 </div>
                 ${isSearchMode
-                  ? `<button type="button" onclick="clearSearch()" class="min-h-[40px] text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer self-start sm:self-center">Back to Home</button>`
+                  ? `<button type="button" onclick="clearSearch()" class="min-h-[44px] px-2 text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer self-start sm:self-center">Back to Home</button>`
                   : ''}
               </div>
 
@@ -6998,37 +7156,65 @@
                       const active = state.searchScope === sc;
                       return `
                         <button type="button" role="tab" aria-selected="${active}" onclick="handleSearchScopeChange('${sc.replace(/'/g, "\\'")}')"
-                          class="shrink-0 inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
+                          class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
                           <span>${sc}</span>
-                          <span class="text-[10px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-white text-[#0f766e]'}">${cnt}</span>
+                          <span class="text-[10.5px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-white text-[#0f766e]'}">${cnt}</span>
                         </button>`;
                     }).join('')}
                   </div>
                 </div>
               ` : `
-                <!-- Clean Follow Status Strip -> Links to "What you follow" page (Rule 9) -->
+                <!-- Inline Find Your Town Box + Use My Location + Single Follow Action (0 popups, live record counts) -->
+                <div class="relative pt-1">
+                  <div class="flex items-center gap-1.5">
+                    <form onsubmit="event.preventDefault();selectFirstTownMatch(document.getElementById('feed-town-input').value)" class="relative flex-1 min-w-0">
+                      <label for="feed-town-input" class="sr-only">Find your town, county, or ZIP</label>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"><path d="M12 21s-6-5.5-6-10a6 6 0 1112 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+                      <input id="feed-town-input" type="text" autocomplete="off"
+                        value="${state.townConfirmed || followedTownsList.length ? `${town.name}, ${town.state}`.replace(/"/g, '&quot;') : ''}"
+                        onfocus="showFeedTownDropdown(this.value)"
+                        oninput="showFeedTownDropdown(this.value)"
+                        placeholder="City, county, or ZIP…"
+                        class="w-full min-h-[44px] pl-9 pr-3 rounded-xl bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-[14.5px] text-[#1c1917] placeholder:text-[#78716c]" />
+                    </form>
+                    <button id="home-use-location-btn" type="button" onclick="useMyLocation()" aria-label="Use my location to find my town"
+                      class="min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-[#0f766e] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition shrink-0 whitespace-nowrap">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+                      <span class="hidden sm:inline">Use my location</span>
+                      <span class="sm:hidden">Locate</span>
+                    </button>
+                    ${(state.townConfirmed || followedTownsList.length) ? `
+                      <button id="home-follow-town-btn" type="button" onclick="toggleFollowTown('${town.id}')" aria-pressed="${isTownFollowed}"
+                        class="min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer shrink-0 whitespace-nowrap ${isTownFollowed ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-[#0f766e] hover:bg-[#115e59] text-white border-[#0f766e]'}">
+                        ${isTownFollowed ? '✓ Following' : '+ Follow'}
+                      </button>` : ''}
+                  </div>
+                  <div id="feed-town-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 bg-white border border-[#d6d3d1] rounded-2xl shadow-xl p-2 space-y-1 max-h-[340px] overflow-y-auto"></div>
+                </div>
+
+                <!-- Clean Follow Status Strip -> Links to "What you follow" page -->
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#efedea]">
                   <span class="text-xs text-[#44403c] leading-snug">${followStatusLine}</span>
                   <button type="button" onclick="openFollowingPage()"
-                    class="min-h-[36px] px-3 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer transition whitespace-nowrap shrink-0">
+                    class="min-h-[44px] px-3.5 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer transition whitespace-nowrap shrink-0">
                     What you follow →
                   </button>
                 </div>
 
-                <!-- Single Horizontally Scrollable Feed Filter Rail (Following = only what you follow | National = everywhere) -->
+                <!-- Single Horizontally Scrollable Feed Filter Rail (44px touch targets) -->
                 <div class="scroll-fade-wrap pt-1 border-t border-[#efedea]">
                   <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6" role="tablist" aria-label="Feed filter">
                     ${filterTabs.map(tab => {
                       const active = state.feedFilter === tab.id;
                       return `
                         <button type="button" role="tab" aria-selected="${active}" onclick="dismissSetupAndSubscribePrompts();state.feedFilter='${tab.id.replace(/'/g, "\\'")}';state.feedLimit=4;savePersistedPrefs();renderAll()"
-                          class="shrink-0 inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-full text-[11.5px] font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                          class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
                           <span>${tab.id}</span>
-                          <span class="text-[10px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${tab.count}</span>
+                          <span class="text-[10.5px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${tab.count}</span>
                         </button>`;
                     }).join('')}
                     <button type="button" onclick="handleSearchScopeChange('Meetings')"
-                      class="shrink-0 inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-full text-[11.5px] font-bold border bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488] hover:text-[#0f766e] transition cursor-pointer whitespace-nowrap">
+                      class="shrink-0 inline-flex items-center gap-1 min-h-[44px] px-3 rounded-full text-xs font-bold border bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488] hover:text-[#0f766e] transition cursor-pointer whitespace-nowrap">
                       <span>All meetings →</span>
                     </button>
                   </div>
@@ -7051,8 +7237,8 @@
 
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
               <div class="flex items-baseline justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels · ${useFollowingReelsShelf ? 'Following' : 'National'}</span>
-                <button type="button" onclick="setView('reels',{reelTab:'${shelfReelTab}',reelIndex:0})" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">See all (${shelfReels.length})</button>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels · ${useFollowingReelsShelf ? 'My towns' : 'All towns'}</span>
+                <button type="button" onclick="setView('reels',{reelTab:'${shelfReelTab}',reelIndex:0})" class="min-h-[44px] px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">See all (${shelfReels.length})</button>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 ${shelfReels.slice(0, 4).map((r, idx) => `
@@ -7077,21 +7263,21 @@
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2">
               <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">More civic tools</div>
               <div class="divide-y divide-[#efedea]">
-                <button type="button" onclick="openSaidPage()" class="w-full pb-2 flex items-center justify-between gap-2 text-left bg-transparent border-0 cursor-pointer group">
+                <button type="button" onclick="openSaidPage()" class="w-full min-h-[44px] py-1.5 flex items-center justify-between gap-2 text-left bg-transparent border-0 cursor-pointer group">
                   <div class="min-w-0">
                     <div class="font-bold text-xs text-[#0f766e] group-hover:underline">What people say at meetings</div>
                     <div class="text-[11px] text-[#57534e] truncate">Who’s speaking &amp; who they name</div>
                   </div>
                   <span class="text-[#0f766e] font-bold text-xs shrink-0">→</span>
                 </button>
-                <button type="button" onclick="openTaxModal()" class="w-full py-2 flex items-center justify-between gap-2 text-left bg-transparent border-0 cursor-pointer group">
+                <button type="button" onclick="openTaxModal()" class="w-full min-h-[44px] py-1.5 flex items-center justify-between gap-2 text-left bg-transparent border-0 cursor-pointer group">
                   <div class="min-w-0">
                     <div class="font-bold text-xs text-[#1c1917] group-hover:text-[#0f766e]">Where your taxes go</div>
-                    <div class="text-[11px] text-[#57534e] truncate">${town.name} local tax breakdown</div>
+                    <div class="text-[11px] text-[#57534e] truncate">${state.townConfirmed || followedTownsList.length ? `${town.name} local tax breakdown` : 'Local property tax breakdown'}</div>
                   </div>
                   <span class="text-[#0f766e] font-bold text-xs shrink-0">→</span>
                 </button>
-                <button type="button" onclick="setView('maps')" class="w-full pt-2 flex items-center justify-between gap-2 text-left bg-transparent border-0 cursor-pointer group">
+                <button type="button" onclick="setView('maps')" class="w-full min-h-[44px] py-1.5 flex items-center justify-between gap-2 text-left bg-transparent border-0 cursor-pointer group">
                   <div class="min-w-0">
                     <div class="font-bold text-xs text-[#1c1917] group-hover:text-[#0f766e]">Explore national Maps</div>
                     <div class="text-[11px] text-[#57534e] truncate">50-state county &amp; city drilldown</div>
@@ -7133,7 +7319,7 @@
             <div class="text-xs text-[#57534e] truncate">${scopeHint} · ${p.body}</div>
           </div>
           <button type="button" onclick="followPlaceFromPage('${p.id}')"
-            class="shrink-0 min-h-[40px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer ${already ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
+            class="shrink-0 min-min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer ${already ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
             ${already ? '✓ Following' : '+ Follow'}
           </button>
         </div>`;
@@ -7197,7 +7383,7 @@
       [o.name, o.role, o.body, o.place, o.topic].join(' ').toLowerCase().includes(q)
     ).slice(0, 6);
     if (!matches.length) {
-      return `<div class="text-xs text-[#57534e] pt-2">No officials matching “${rawQ}”. Try "Lassiter", "Lowe", "Dozier", "Ortiz", or "Danner".</div>`;
+      return `<div class="text-xs text-[#57534e] pt-2">No officials matching “${rawQ}”. Try "Kemmerly", "Dean", "Maddox", "Lowe", or "Dozier".</div>`;
     }
     return `
       <div class="space-y-1.5 pt-2">
@@ -7211,7 +7397,7 @@
                 <div class="text-xs text-[#57534e] truncate">${o.role} · ${o.body} (${o.place})</div>
               </div>
               <button type="button" onclick="toggleFollowOfficial('${safeN}')"
-                class="shrink-0 min-h-[40px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
+                class="shrink-0 min-min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
                 ${on ? '✓ Following' : '+ Follow'}
               </button>
             </div>`;
@@ -7294,11 +7480,11 @@
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                       <button type="button" onclick="setView('town',{townId:'${id}'})"
-                        class="min-h-[40px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] text-xs font-bold text-[#0f766e] cursor-pointer">
+                        class="min-min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] text-xs font-bold text-[#0f766e] cursor-pointer">
                         Open page
                       </button>
                       <button type="button" onclick="toggleFollowTown('${id}')"
-                        class="min-h-[40px] px-3 rounded-xl bg-white hover:bg-[#fef2f2] border border-[#d6d3d1] hover:border-[#fca5a5] text-xs font-bold text-[#57534e] hover:text-[#b91c1c] cursor-pointer">
+                        class="min-min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#fef2f2] border border-[#d6d3d1] hover:border-[#fca5a5] text-xs font-bold text-[#57534e] hover:text-[#b91c1c] cursor-pointer">
                         Remove
                       </button>
                     </div>
@@ -7349,7 +7535,7 @@
                         const active = hasPlaces ? (currentScope === opt.id) : (opt.id === 'everywhere');
                         return `
                           <button type="button" onclick="setTopicScope('${safeT}','${opt.id}')" aria-pressed="${active}"
-                            class="min-h-[40px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                            class="min-min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
                             ${opt.label}
                           </button>`;
                       }).join('')}
@@ -7373,7 +7559,7 @@
             <div class="flex flex-wrap gap-1.5 max-h-[220px] overflow-y-auto pr-1">
               ${visibleTopicCandidates.length ? visibleTopicCandidates.map(t => {
                 const safeT = t.replace(/'/g, "\\'");
-                return `<button type="button" onclick="toggleTopic('${safeT}')" class="min-h-[40px] px-3 rounded-full text-xs font-bold bg-white hover:bg-[#f0fdfa] text-[#1c1917] hover:text-[#0f766e] border border-[#d6d3d1] hover:border-[#0d9488] cursor-pointer transition">+ ${t}</button>`;
+                return `<button type="button" onclick="toggleTopic('${safeT}')" class="min-min-h-[44px] px-3 rounded-full text-xs font-bold bg-white hover:bg-[#f0fdfa] text-[#1c1917] hover:text-[#0f766e] border border-[#d6d3d1] hover:border-[#0d9488] cursor-pointer transition">+ ${t}</button>`;
               }).join('') : `<div class="text-xs text-[#57534e]">All matching topics are already followed, or none matched “${state.topicFilterQuery}”.</div>`}
             </div>
             ${!state.topicFilterQuery.trim() ? `
@@ -7395,7 +7581,7 @@
             <input id="follow-official-search" type="search" autocomplete="off"
               value="${(state.followOfficialQuery || '').replace(/"/g, '&quot;')}"
               oninput="setFollowOfficialQuery(this.value)"
-              placeholder="Search officials by name (e.g. Lassiter, Lowe, Dozier, Ortiz, Danner)…"
+              placeholder="Search officials by name (e.g. Kemmerly, Dean, Maddox, Lowe, Dozier)…"
               class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0d9488] outline-none text-[15px] text-[#1c1917] placeholder:text-[#78716c]" />
             <div id="follow-official-results">${renderFollowOfficialMatchesHtml(state.followOfficialQuery)}</div>
           </div>
@@ -7440,7 +7626,7 @@
               <p class="text-xs sm:text-sm text-[#57534e] mt-0.5 m-0">Live counts matching your current Follow Rule right now:</p>
             </div>
             <button type="button" onclick="openAlertsModal('alerts')"
-              class="min-h-[40px] px-3.5 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer">
+              class="min-min-h-[44px] px-3.5 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer">
               Email &amp; Weekly settings →
             </button>
           </div>
@@ -7823,11 +8009,11 @@
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-0.5">
               <button id="backyard-save-tract-btn" type="button" onclick="confirmBackyardTract(true)"
-                class="flex-1 min-h-[40px] px-3 rounded-xl bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer whitespace-nowrap">
+                class="flex-1 min-min-h-[44px] px-3 rounded-xl bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer whitespace-nowrap">
                 Save Census tract
               </button>
               <button id="backyard-session-tract-btn" type="button" onclick="confirmBackyardTract(false)"
-                class="min-h-[40px] px-3 rounded-xl text-xs font-bold border cursor-pointer whitespace-nowrap ${isDark ? 'bg-white/10 hover:bg-white/20 text-white border-white/20' : 'bg-white hover:bg-[#fafaf9] text-[#1c1917] border-[#d6d3d1]'}">
+                class="min-min-h-[44px] px-3 rounded-xl text-xs font-bold border cursor-pointer whitespace-nowrap ${isDark ? 'bg-white/10 hover:bg-white/20 text-white border-white/20' : 'bg-white hover:bg-[#fafaf9] text-[#1c1917] border-[#d6d3d1]'}">
                 This visit only
               </button>
             </div>
@@ -7962,7 +8148,7 @@
       return `
         <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-center space-y-2">
           <div class="text-sm font-bold text-white">No Reels matching “${q.replace(/</g, '&lt;')}”</div>
-          <div class="text-xs text-[#a8a29e]">Try a topic (data center, flock, water), place (Atlanta, Goochland), or speaker (Lowe, Lassiter).</div>
+          <div class="text-xs text-[#a8a29e]">Try a topic (data center, flock, water), place (Tuscaloosa, Goochland, Atlanta), or speaker (Kemmerly, Maddox, Lowe).</div>
           <button type="button" onclick="clearReelSearch()" class="min-h-[36px] px-3.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 cursor-pointer">Clear search</button>
         </div>`;
     }
@@ -8163,9 +8349,9 @@
         },
         {
           id: 'xm-r4', cluster: 'clashes', startMin: 60, endMin: 74, timeLabel: 'Goochland · 1:13', duration: '1:07', durSec: 67,
-          procedural: false, speaker: 'Comm. Lassiter', topic: 'Data centers',
-          title: '3–2 clash over 1,000-ft data-center buffer near homes',
-          caption: 'Framing clash: 24/7 substation hum & by-right zones vs. $4.2M in projected local tax revenue.',
+          procedural: false, speaker: 'Chair Guy Kemmerly', topic: 'Data centers',
+          title: '3–2 split on Goochland Technology Overlay District rules',
+          caption: 'Chair Kemmerly & Vice-Chair Dean voted no on keeping by-right data centers in TOD North & Central.',
           photo: 'data-centers.webp', voteBadge: '3–2 Split', tone: 'split', mood: 'reel-mood-crimson'
         },
         {
@@ -8205,11 +8391,11 @@
       clusters: [
         {
           id: 'votes', label: 'Final Votes', shortLabel: 'Final Votes', color: '#10b981', soft: 'rgba(16,185,129,0.22)',
-          frameA: 'Amendment to end auto-approvals failed 2–3',
-          frameB: '1,000-ft buffer plan moved forward 3–2',
+          frameA: 'Chair Kemmerly & Vice-Chair Dean voted no on both motions',
+          frameB: 'TOD data center amendments recommended 3–2 to Board',
           graphX: 255, graphY: 66, r: 24,
           tracks: [
-            { name: 'Chair Myers', bars: [[2,6,true],[14,19,false],[32,37,false],[72,76,false],[103,110,false],[112,118,false]] },
+            { name: 'Chair Kemmerly', bars: [[2,6,true],[14,19,false],[32,37,false],[72,76,false],[103,110,false],[112,118,false]] },
             { name: 'Motions & Votes', bars: [[6,13,true],[35,40,false],[104,108,false],[113,117,false]] },
             { name: 'County Attorney', bars: [[20,24,false],[77,83,false],[108,113,false]] }
           ]
@@ -8243,8 +8429,8 @@
           frameB: 'Where to measure the 55 dB noise limit',
           graphX: 158, graphY: 278, r: 27,
           tracks: [
-            { name: 'Comm. Lassiter', bars: [[34,40,false],[72,79,false],[94,104,false],[110,115,false]] },
-            { name: '1,000-ft Noise Rule', bars: [[46,52,false],[78,86,false],[98,107,false]] },
+            { name: 'Vice-Chair Dean', bars: [[34,40,false],[72,79,false],[94,104,false],[110,115,false]] },
+            { name: 'TOD Setbacks & Noise', bars: [[46,52,false],[78,86,false],[98,107,false]] },
             { name: 'Water Cooling Rule', bars: [[54,60,false],[92,100,false],[106,112,false]] }
           ]
         }
@@ -8261,7 +8447,7 @@
       clips: [
         {
           id: 'gm-r1', cluster: 'votes', startMin: 4, endMin: 11, timeLabel: '0:04:10', duration: '0:32', durSec: 32,
-          procedural: true, speaker: 'Chair Myers', topic: 'Roll call',
+          procedural: true, speaker: 'Chair Kemmerly', topic: 'Roll call',
           title: 'Roll call & approval of last month’s minutes',
           caption: 'Routine opening roll call and agenda approval (hidden automatically when Skip roll call & breaks is ON).',
           photo: 'public-meeting.webp', voteBadge: 'Routine', tone: 'approved', mood: 'reel-mood-teal'
@@ -8269,7 +8455,7 @@
         {
           id: 'gm-r2', cluster: 'money', startMin: 18, endMin: 26, timeLabel: '0:18:45', duration: '0:54', durSec: 54,
           procedural: false, speaker: 'Planning Staff', topic: 'Data centers',
-          title: 'Staff shows map of proposed 1,000-ft buffer from homes',
+          title: 'Staff shows map of TOD North, Central & West zones',
           caption: 'Walks through which industrial lots stay pre-approved versus needing a public hearing.',
           photo: 'zoning-and-land-use.webp', voteBadge: 'Map & Plan', tone: 'approved', mood: 'reel-mood-amber'
         },
@@ -8296,9 +8482,9 @@
         },
         {
           id: 'gm-r6', cluster: 'clashes', startMin: 73, endMin: 81, timeLabel: '1:13:18', duration: '1:07', durSec: 67,
-          procedural: false, speaker: 'Comm. Lassiter', topic: 'Data centers',
-          title: '3–2 clash: “Auto-approved zones still skip public hearings”',
-          caption: 'Commissioner Lassiter presses staff on why three lots near homes remain exempt from public review.',
+          procedural: false, speaker: 'Chair Guy Kemmerly', topic: 'Data centers',
+          title: '3–2 clash over conditional use permits across the TOD',
+          caption: 'Chair Kemmerly and Vice-Chair Dean question keeping by-right approvals in TOD North & Central before voting no.',
           photo: 'data-centers.webp', voteBadge: 'Main Debate', tone: 'split', mood: 'reel-mood-crimson'
         },
         {
@@ -8310,16 +8496,16 @@
         },
         {
           id: 'gm-r8', cluster: 'votes', startMin: 105, endMin: 111, timeLabel: '1:45:15', duration: '0:44', durSec: 44,
-          procedural: false, speaker: 'Chair Myers', topic: 'Data centers',
-          title: 'Bid to require public hearings everywhere falls short 2–3',
-          caption: 'Proposal to end auto-approvals countywide misses by a single vote.',
+          procedural: false, speaker: 'Vice-Chair Martin Dean', topic: 'Data centers',
+          title: 'Debate over requiring conditional use permits in TOD West',
+          caption: 'Vice-Chair Dean raises concerns over TOD West uses before casting one of two dissenting votes.',
           photo: 'public-meeting.webp', voteBadge: 'Failed 2–3', tone: 'rejected', mood: 'reel-mood-teal'
         },
         {
           id: 'gm-r9', cluster: 'votes', startMin: 112, endMin: 118, timeLabel: '1:52:40', duration: '0:55', durSec: 55,
           procedural: false, speaker: 'Final Roll Call', topic: 'Data centers',
-          title: 'Final 3–2 vote sends 1,000-ft buffer plan to county board',
-          caption: 'Three vote yes on the new limits; two vote no citing noise and remaining exemptions.',
+          title: 'Two 3–2 votes send TOD data center rules to Board of Supervisors',
+          caption: 'Three commissioners vote yes; Chair Guy Kemmerly and Vice-Chair Martin Dean vote no on both motions.',
           photo: 'city-hall.webp', voteBadge: 'Split 3–2', tone: 'split', mood: 'reel-mood-teal'
         }
       ]
@@ -8540,30 +8726,27 @@
 
   const MEETING_OFFICIAL_NETWORKS = {
     goochland: {
-      summary: '3–2 Majority (Myers, Carter, Brooks) advanced the 1,000-ft buffer · 2 Dissenters (Lassiter, Vance) sought public hearings on all M-2 lots.',
+      summary: 'Two 3–2 votes (Dec 16–17, 2026): Chair Guy Kemmerly and Vice-Chair Martin Dean voted No on both motions · Three other Planning Commissioners voted Yes to advance TOD rules to the Board of Supervisors.',
       officials: [
-        { id: 'off-myers', name: 'Chair Tom Myers', short: 'Chair Myers', initials: 'TM', role: 'Chair · Dist. 1', place: 'Goochland County, VA', vote: 'Yes', voteTone: 'yes', spokeMin: 16, x: 204, y: 74, clipIds: ['gm-r8', 'gm-r9'], quote: 'This adds a 1,000-foot residential buffer while keeping countywide rules clear.' },
-        { id: 'off-carter', name: 'Comm. Anita Carter', short: 'A. Carter', initials: 'AC', role: 'District 2', place: 'Goochland County, VA', vote: 'Yes', voteTone: 'yes', spokeMin: 9, x: 318, y: 102, clipIds: ['gm-r2', 'gm-r9'], quote: 'We can review acoustic setbacks again before the Board of Supervisors votes.' },
-        { id: 'off-brooks', name: 'Comm. Dale Brooks', short: 'D. Brooks', initials: 'DB', role: 'District 4', place: 'Goochland County, VA', vote: 'Yes', voteTone: 'yes', spokeMin: 7, x: 314, y: 218, clipIds: ['gm-r3', 'gm-r9'], quote: 'Commercial tax revenue helps fund schools without raising home tax rates.' },
-        { id: 'off-lassiter', name: 'Comm. M. Lassiter', short: 'M. Lassiter', initials: 'ML', role: 'District 3', place: 'Goochland County, VA', vote: 'No', voteTone: 'no', spokeMin: 19, x: 106, y: 232, clipIds: ['gm-r6', 'gm-r7', 'gm-r8'], quote: 'By-right M-2 zones still bypass public hearings right next to family homes.' },
-        { id: 'off-vance', name: 'Comm. Elena Vance', short: 'E. Vance', initials: 'EV', role: 'District 5', place: 'Goochland County, VA', vote: 'No', voteTone: 'no', spokeMin: 12, x: 102, y: 124, clipIds: ['gm-r4', 'gm-r5', 'gm-r7'], quote: 'Neighbors asked for bedroom-edge noise testing and closed-loop water rules first.' },
-        { id: 'off-staff', name: 'Planning & Budget Staff', short: 'County Staff', initials: 'ST', role: 'Advisory', place: 'Goochland County, VA', vote: 'Briefed', voteTone: 'neutral', spokeMin: 21, x: 216, y: 274, clipIds: ['gm-r2', 'gm-r3'], quote: 'Projected $4.2M annual tax revenue alongside new Route 288 substation capacity.' }
+        { id: 'off-kemmerly', name: 'Chair Guy Kemmerly', short: 'Chair Kemmerly', initials: 'GK', role: 'Chair · Dist. 1', place: 'Goochland County, VA', vote: 'No (both)', voteTone: 'no', spokeMin: 18, x: 106, y: 124, clipIds: ['gm-r6', 'gm-r9'], quote: 'Asked what it would take to require a conditional use permit across the entire Technology Overlay District before voting no.' },
+        { id: 'off-dean', name: 'Vice-Chair Martin Dean', short: 'V.C. Dean', initials: 'MD', role: 'Vice-Chair · Dist. 5', place: 'Goochland County, VA', vote: 'No (both)', voteTone: 'no', spokeMin: 15, x: 106, y: 232, clipIds: ['gm-r8', 'gm-r9'], quote: 'Expressed discomfort with TOD West and asked about subjecting all TOD West uses to conditional use permits before voting no.' },
+        { id: 'off-majority', name: 'Planning Commission Majority (3)', short: '3 Yes Votes', initials: '3Y', role: '3 Commissioners', place: 'Goochland County, VA', vote: 'Yes (3–2)', voteTone: 'yes', spokeMin: 20, x: 306, y: 120, clipIds: ['gm-r2', 'gm-r9'], quote: 'Voted 3–2 on both motions to ban data centers outside the TOD while keeping by-right approval in TOD North & Central.' },
+        { id: 'off-roundtree', name: 'Supv. Misty Roundtree', short: 'M. Roundtree', initials: 'MR', role: 'Henrico Three Chopt (Speaker)', place: 'Henrico / Goochland border', vote: 'Spoke', voteTone: 'neutral', spokeMin: 6, x: 214, y: 74, clipIds: ['gm-r4', 'gm-r6'], quote: 'Told the commission Henrico eliminated by-right data centers without being sued and urged Goochland to require public hearings.' },
+        { id: 'off-staff', name: 'Goochland Planning Staff', short: 'County Staff', initials: 'ST', role: 'Advisory', place: 'Goochland County, VA', vote: 'Briefed', voteTone: 'neutral', spokeMin: 24, x: 248, y: 264, clipIds: ['gm-r2', 'gm-r3'], quote: 'Outlined 500-ft A-2 / 300-ft M-1 setbacks, 55 dBA / 65 dBC noise caps, and 100+ MW water & power study rules.' }
       ],
       edges: [
-        { from: 'off-myers', to: 'off-carter', kind: 'agree', label: 'Voted Yes (3–2)' },
-        { from: 'off-myers', to: 'off-brooks', kind: 'agree', label: 'Voted Yes (3–2)' },
-        { from: 'off-carter', to: 'off-brooks', kind: 'agree', label: 'Voted Yes (3–2)' },
-        { from: 'off-lassiter', to: 'off-vance', kind: 'agree', label: 'Voted No (2–3)' },
-        { from: 'off-lassiter', to: 'off-myers', kind: 'clash', label: 'By-right M-2 clash' },
-        { from: 'off-vance', to: 'off-staff', kind: 'clash', label: 'Noise & water test clash' },
-        { from: 'off-brooks', to: 'off-staff', kind: 'neutral', label: '$4.2M tax exhibit' }
+        { from: 'off-kemmerly', to: 'off-dean', kind: 'agree', label: 'Both voted No (3–2)' },
+        { from: 'off-kemmerly', to: 'off-majority', kind: 'clash', label: 'By-right TOD split' },
+        { from: 'off-dean', to: 'off-majority', kind: 'clash', label: 'TOD West CUP question' },
+        { from: 'off-roundtree', to: 'off-kemmerly', kind: 'agree', label: 'CUP public hearings' },
+        { from: 'off-majority', to: 'off-staff', kind: 'neutral', label: 'Dec 16 ordinance packet' }
       ]
     },
     across: {
       summary: 'Key local officials across 5 towns · Green rings voted Yes / passed rules · Coral rings voted No or dissented in split votes.',
       officials: [
         { id: 'x-lowe', name: 'Mayor Eddie Lowe', short: 'Mayor Lowe', initials: 'EL', role: 'Mayor · Phenix City, AL', place: 'Phenix City, AL', vote: 'Yes (5–0)', voteTone: 'yes', spokeMin: 8, x: 306, y: 256, clipIds: ['xm-r1'], quote: 'Approved LED street-light conversion 5–0 and water main renewal with no rate hike.' },
-        { id: 'x-lassiter', name: 'Comm. M. Lassiter', short: 'M. Lassiter', initials: 'ML', role: 'Dist. 3 · Goochland, VA', place: 'Goochland County, VA', vote: 'No (3–2)', voteTone: 'no', spokeMin: 19, x: 112, y: 248, clipIds: ['xm-r4'], quote: 'Pushed to require public hearings for data centers near residential roads.' },
+        { id: 'x-kemmerly', name: 'Chair Guy Kemmerly', short: 'G. Kemmerly', initials: 'GK', role: 'Chair · Goochland, VA', place: 'Goochland County, VA', vote: 'No (3–2)', voteTone: 'no', spokeMin: 18, x: 112, y: 248, clipIds: ['xm-r4'], quote: 'Voted no on both 3–2 motions after asking about requiring conditional use permits across the entire TOD.' },
         { id: 'x-ortiz', name: 'Comm. L. Ortiz', short: 'L. Ortiz', initials: 'LO', role: 'Dist. 2 · Cochise, AZ', place: 'Cochise County, AZ', vote: 'No (7–2)', voteTone: 'no', spokeMin: 14, x: 204, y: 274, clipIds: ['xm-r3'], quote: 'Argued for an independent San Pedro aquifer study before approving rezoning.' },
         { id: 'x-dozier', name: 'CM L. Dozier', short: 'CM Dozier', initials: 'LD', role: 'Dist. 4 · Atlanta, GA', place: 'Atlanta, GA', vote: 'Yes (15–0)', voteTone: 'yes', spokeMin: 15, x: 120, y: 92, clipIds: ['xm-r5'], quote: 'Sponsored 30-day plate-reader retention cap, audit logs, and yearly renewal votes.' },
         { id: 'x-farokhi', name: 'CM A. Farokhi', short: 'CM Farokhi', initials: 'AF', role: 'Dist. 2 · Atlanta, GA', place: 'Atlanta, GA', vote: 'Yes (15–0)', voteTone: 'yes', spokeMin: 11, x: 278, y: 80, clipIds: ['xm-r5', 'xm-r6'], quote: 'Backed BeltLine duplex/cottage housing alongside longtime homeowner tax relief.' },
@@ -8574,7 +8757,7 @@
         { from: 'x-dozier', to: 'x-farokhi', kind: 'agree', label: '15–0 Camera Oversight' },
         { from: 'x-dumas', to: 'x-danner', kind: 'clash', label: '4–3 Flock Camera Split' },
         { from: 'x-dumas', to: 'x-dozier', kind: 'agree', label: 'Privacy Guardrails' },
-        { from: 'x-lassiter', to: 'x-ortiz', kind: 'agree', label: 'Data Center Limits' },
+        { from: 'x-kemmerly', to: 'x-ortiz', kind: 'agree', label: 'Data Center Limits' },
         { from: 'x-lowe', to: 'x-farokhi', kind: 'neutral', label: 'Infrastructure & Growth' },
         { from: 'x-danner', to: 'x-lowe', kind: 'neutral', label: 'Mayors' }
       ]
@@ -8648,7 +8831,7 @@
         { id: 'loc-rt288', num: 2, name: 'Route 288 Homes', short: 'Route 288 Homes', kind: 'Overnight hum · 55 dB limit', time: '0:43:20', color: '#d6d3d1', x: 320, y: 174, side: 'bottom', clipIds: ['gm-r3', 'gm-r4', 'gm-r7'], note: 'Six nearby families recorded overnight transformer hum & debated the 55 dB limit.' },
         { id: 'loc-oilville', num: 3, name: 'Oilville Rural Wells', short: 'Oilville Wells', kind: 'Groundwater & cooling study', time: '0:54:08', color: '#d6d3d1', x: 206, y: 148, side: 'bottom', clipIds: ['gm-r5', 'gm-r7'], note: 'Well owners challenged industrial water-cooling forecasts and asked for closed-loop rules.' },
         { id: 'loc-i64', num: 4, name: 'I-64 Substation Site', short: 'I-64 Substation', kind: '$4.2M projected tax revenue', time: '0:27:12', color: '#d6d3d1', x: 140, y: 110, side: 'top', clipIds: ['gm-r2', 'gm-r3'], note: 'Projected $4.2M annual tax revenue tied to new high-voltage substation capacity.' },
-        { id: 'loc-courthouse', num: 5, name: 'Goochland Courthouse', short: 'Courthouse', kind: 'Final 3–2 roll-call vote', time: '1:52:40', color: '#d6d3d1', x: 106, y: 172, side: 'bottom', clipIds: ['gm-r8', 'gm-r9'], note: 'Planning Commission held the final 3–2 roll-call vote on the 1,000-ft buffer plan.' }
+        { id: 'loc-courthouse', num: 5, name: 'Goochland Courthouse', short: 'Courthouse', kind: 'Final 3–2 roll-call vote', time: '1:52:40', color: '#d6d3d1', x: 106, y: 172, side: 'bottom', clipIds: ['gm-r8', 'gm-r9'], note: 'Planning Commission held two 3–2 votes on TOD rules (Kemmerly & Dean voted no).' }
       ]
     },
     atlanta: {
@@ -8713,7 +8896,7 @@
       isNational: true,
       viewBox: '0 0 975 610',
       places: [
-        { id: 'loc-us-goochland', num: 1, name: 'Goochland County, VA', short: 'Goochland, VA', kind: 'Data Centers · 3–2 Split', time: '1:13:18', color: '#f59e0b', state: 'VA', x: 794, y: 318, lx: 822, ly: 256, clipIds: ['xm-r4'], note: '3–2 clash over 1,000-ft data-center buffer near Route 288 homes.' },
+        { id: 'loc-us-goochland', num: 1, name: 'Goochland County, VA', short: 'Goochland, VA', kind: 'Data Centers · 3–2 Split', time: '1:13:18', color: '#f59e0b', state: 'VA', x: 794, y: 318, lx: 822, ly: 256, clipIds: ['xm-r4'], note: '3–2 split on Route 288 TOD data-center rules (Kemmerly & Dean voted no).' },
         { id: 'loc-us-phenix', num: 2, name: 'Phenix City, AL', short: 'Phenix City, AL', kind: 'LED Street Lights · 5–0', time: '21:30', color: '#d6d3d1', state: 'AL', x: 696, y: 422, lx: 562, ly: 522, clipIds: ['xm-r1'], note: 'LED roadway street-light contract passed 5–0 in 56 seconds.' },
         { id: 'loc-us-atlanta', num: 3, name: 'Atlanta, GA', short: 'Atlanta, GA', kind: 'Cameras 15–0 · Housing', time: '1:39:50', color: '#d6d3d1', state: 'GA', x: 734, y: 406, lx: 564, ly: 314, clipIds: ['xm-r5', 'xm-r6'], note: 'Unanimous 15–0 camera oversight rules + BeltLine transit housing vote.' },
         { id: 'loc-us-greer', num: 4, name: 'Greer, SC', short: 'Greer, SC', kind: 'Flock Cameras · 4–3', time: '52:40', color: '#d6d3d1', state: 'SC', x: 768, y: 386, lx: 862, ly: 416, clipIds: ['xm-r2'], note: 'Plate-camera ban fell 1 vote short (4–3) after resident privacy debate.' },
@@ -10984,7 +11167,6 @@
       : null;
     const leadPhotoUrl = leadPost ? getPostPhotoUrl(leadPost) : '';
     const townDisplay = town.state && town.state !== 'US' ? `${town.name}, ${town.state}` : town.name;
-    const c1TownSearchUrl = `https://www.communityone.com/search?q=${encodeURIComponent(townDisplay)}`;
     const parentCounty = town.countyId && TOWNS[town.countyId] ? TOWNS[town.countyId] : null;
 
     // Strict town-scoped records ONLY — never leak other cities' meetings, events, or officials into this town!
@@ -11022,10 +11204,10 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
             <span class="text-xs font-semibold text-[#57534e]">Local edition: <strong class="text-[#1c1917]">${townDisplay}</strong>${town.zip && town.zip !== '00000' ? ` (${town.zip})` : ''}</span>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="openTownPicker()" class="min-h-[40px] px-3 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d0c4] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
+              <button type="button" onclick="openTownPicker()" class="min-min-h-[44px] px-3 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d0c4] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
                 Switch town…
               </button>
-              <button type="button" onclick="useMyLocation()" class="min-h-[40px] px-3 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-xs font-bold text-[#0f766e] hover:bg-[#ccfbf1] transition cursor-pointer">
+              <button type="button" onclick="useMyLocation()" class="min-min-h-[44px] px-3 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-xs font-bold text-[#0f766e] hover:bg-[#ccfbf1] transition cursor-pointer">
                 Use my location
               </button>
             </div>
@@ -11118,16 +11300,16 @@
                   </div>
                   <h2 class="font-editorial font-bold text-2xl sm:text-3xl leading-tight text-[#1c1917] m-0">No recorded ${town.body} meetings loaded in this prototype yet</h2>
                   <p class="text-sm text-[#44403c] leading-relaxed m-0">
-                    We never fill ${town.name}’s town page with meetings or officials from other cities. Search the live CommunityOne.com archive for ${townDisplay} or sign up to be notified as soon as ${town.name} council meetings are published.
+                    We never fill ${town.name}’s page with meetings or officials from other cities. Follow ${town.name} to be notified when local records post, or switch to a town with live records below.
                   </p>
                   <div class="flex flex-wrap gap-2 pt-1">
-                    <a href="${c1TownSearchUrl}" target="_blank" rel="noopener noreferrer"
-                      class="min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold inline-flex items-center justify-center no-underline transition">
-                      Search ${town.name} on CommunityOne.com →
-                    </a>
-                    <button type="button" onclick="requestWeeklySubscription('${town.id}')"
+                    <button type="button" onclick="toggleFollowTown('${town.id}')"
+                      class="min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition">
+                      ${isFollowed ? '✓ Following ' + town.name : '+ Follow ' + town.name}
+                    </button>
+                    <button type="button" onclick="openTownPicker()"
                       class="min-h-[44px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
-                      Notify me when ${town.name} posts
+                      Browse towns with records →
                     </button>
                   </div>
                   ${parentCounty ? `
@@ -11188,7 +11370,7 @@
                   : `<div class="text-xs text-[#57534e] leading-relaxed">No upcoming ${town.body} meeting date is loaded in this prototype yet.</div>`}
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" onclick="addEventReminder('${town.id}','${town.name} meeting')"
-                    class="min-h-[40px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${isReminded ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#faf7f0] text-[#1c1917] border-[#d6cfc0] hover:border-[#0f766e]'}">
+                    class="min-min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${isReminded ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#faf7f0] text-[#1c1917] border-[#d6cfc0] hover:border-[#0f766e]'}">
                     ${isReminded ? '✓ Reminder set' : '+ Notify me when posted'}
                   </button>
                   <button type="button" onclick="openAlertsModal('saved')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Saved &amp; Alerts →</button>
@@ -11228,10 +11410,10 @@
                   <div class="font-bold text-sm text-[#1c1917]">No ${town.name} recorded meetings in this prototype yet</div>
                   <p class="text-xs text-[#57534e] m-0">Other towns’ meetings are not shown here so your ${town.name} docket stays accurate.</p>
                 </div>
-                <a href="${c1TownSearchUrl}" target="_blank" rel="noopener noreferrer"
-                  class="min-h-[40px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold inline-flex items-center justify-center no-underline shrink-0">
-                  Search live archive →
-                </a>
+                <button type="button" onclick="openTownPicker()"
+                  class="min-h-[44px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer shrink-0">
+                  Towns with meetings →
+                </button>
               </div>`}
           </section>
 
@@ -11315,12 +11497,12 @@
               <div class="bg-white border border-[#e2dccd] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="space-y-1">
                   <div class="font-bold text-sm text-[#1c1917]">No ${town.name} officials roster loaded in this prototype yet</div>
-                  <p class="text-xs text-[#57534e] m-0">Look up ${town.name}’s elected officials on the live CommunityOne site.</p>
+                  <p class="text-xs text-[#57534e] m-0">Explore recorded votes and officials across active jurisdictions in Navigator.</p>
                 </div>
-                <a href="${c1TownSearchUrl}" target="_blank" rel="noopener noreferrer"
-                  class="min-h-[40px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold inline-flex items-center justify-center no-underline shrink-0">
-                  Find ${town.name} officials →
-                </a>
+                <button type="button" onclick="setView('maps')"
+                  class="min-h-[44px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer shrink-0">
+                  Explore Maps →
+                </button>
               </div>`}
           </section>
 
@@ -11377,12 +11559,12 @@
               <div class="bg-white border border-[#e2dccd] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="space-y-1">
                   <div class="font-bold text-sm text-[#1c1917]">No local IRS 990 nonprofits loaded for ${townDisplay} in this prototype</div>
-                  <p class="text-xs text-[#57534e] m-0">Search verified 501(c)(3) organizations serving ${town.name} on CommunityOne.com.</p>
+                  <p class="text-xs text-[#57534e] m-0">Browse indexed local organizations and nonprofits in Navigator Search.</p>
                 </div>
-                <a href="${c1TownSearchUrl}" target="_blank" rel="noopener noreferrer"
-                  class="min-h-[40px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold inline-flex items-center justify-center no-underline shrink-0">
-                  Search nonprofits →
-                </a>
+                <button type="button" onclick="applyQuickSearch('','Organizations')"
+                  class="min-h-[44px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer shrink-0">
+                  Browse organizations →
+                </button>
               </div>`}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
               <button type="button" onclick="openSaidPage()" class="min-h-[48px] p-3.5 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#e2dccd] hover:border-[#0f766e] text-left cursor-pointer transition">
@@ -11432,11 +11614,11 @@
     AL: [
       { name: 'Russell County (Phenix City)', topic: 'Street lights', townId: 'phenix', postId: 'phenix', forCount: 4, againstCount: 1, noSideCount: 6, sites: 18, outcome: 'Approved 5–0', disagreement: false, speaker: 'City Clerk', time: '20:54', quote: 'Resolution authorizing agreement with Alabama Power to replace roadway street lights with LED fixtures.' },
       { name: 'Jefferson County (Birmingham)', topic: 'Data centers', townId: null, postId: 'phenix-water', forCount: 9, againstCount: 24, noSideCount: 11, sites: 14, outcome: 'Public hearing open', disagreement: true, speaker: 'Resident, District 5', time: '1:04:12', quote: 'How close could a 24-hour industrial substation and cooling tower sit to residential homes?' },
-      { name: 'Tuscaloosa County', topic: 'Housing & Zoning', townId: null, postId: 'phenix', forCount: 7, againstCount: 5, noSideCount: 9, sites: 11, outcome: 'Approved 6–1', disagreement: false, speaker: 'Councilmember', time: '38:20', quote: 'Updated zoning buffer rules and capital corridor schedules posted ahead of the Q1 budget vote.' },
+      { name: 'Tuscaloosa', topic: 'Housing & Zoning', townId: 'tuscaloosa', postId: 'tuscaloosa-laundromat', forCount: 7, againstCount: 0, noSideCount: 4, sites: 11, outcome: 'Adopted', disagreement: false, speaker: 'Council President Raeven Howard', time: '7:26', quote: 'Adopted Zoning Amendment 49 for a 12th Avenue neighborhood laundromat and heard a $1,000 pitch for the vacant Benjamin Barnes YMCA.' },
       { name: 'Madison County (Huntsville)', topic: 'Data centers', townId: null, postId: 'phenix-water', forCount: 15, againstCount: 6, noSideCount: 12, sites: 22, outcome: 'Approved 5–0', disagreement: false, speaker: 'Planning Director', time: '42:15', quote: 'Industrial corridor power capacity review paired with new residential buffer standards.' }
     ],
     VA: [
-      { name: 'Goochland County', topic: 'Data centers', townId: 'goochland', postId: 'goochland', forCount: 8, againstCount: 34, noSideCount: 7, sites: 19, outcome: 'Split 3–2', disagreement: true, speaker: 'Commissioner M. Lassiter', time: '1:13:18', quote: 'By-right M-2 zones still bypass public hearings near residential neighborhoods.' },
+      { name: 'Goochland County', topic: 'Data centers', townId: 'goochland', postId: 'goochland', forCount: 8, againstCount: 34, noSideCount: 7, sites: 19, outcome: 'Split 3–2', disagreement: true, speaker: 'Chair Guy Kemmerly (No vote)', time: '5:35:00', quote: 'Chair Kemmerly and Vice-Chair Martin Dean voted no on both 3–2 motions advancing TOD data center rules.' },
       { name: 'Loudoun County', topic: 'Data centers', townId: null, postId: 'goochland-hum', forCount: 19, againstCount: 46, noSideCount: 15, sites: 54, outcome: 'Deferred 5–4', disagreement: true, speaker: 'Ashburn Homeowner', time: '51:04', quote: 'Backup generator testing and 2 a.m. transformer hum need independent decibel enforcement.' },
       { name: 'Prince William County', topic: 'Data centers', townId: null, postId: 'goochland', forCount: 14, againstCount: 38, noSideCount: 10, sites: 28, outcome: 'Split 4–3', disagreement: true, speaker: 'Resident, Brentsville', time: '1:44:30', quote: 'Residents asked for a 1,000-foot setback and published water-cooling estimates before rezoning.' },
       { name: 'Henrico County', topic: 'Housing & Zoning', townId: null, postId: 'goochland-hum', forCount: 11, againstCount: 9, noSideCount: 14, sites: 16, outcome: 'Approved 4–1', disagreement: false, speaker: 'County Engineer', time: '29:45', quote: 'Conditional use permits now require third-party acoustic modeling prior to building sign-off.' }
@@ -12615,7 +12797,7 @@
               <!-- Live-Website Action Stack: Open meetings, Get its weekly email, Drill down to Cities & towns / ZIP -->
               <div class="space-y-1.5 pt-1">
                 <button type="button" onclick="state.searchScope='Meetings';state.searchQuery='${(activePlaceObj ? activePlaceObj.n : activeCountyObj ? activeCountyObj.n : stateName).replace(/'/g, "\'")}';state.view='feed';renderAll()"
-                  class="w-full min-h-[40px] px-3 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition">
+                  class="w-full min-min-h-[44px] px-3 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition">
                   Open meetings →
                 </button>
                 <button type="button" onclick="requestWeeklySubscription('${featuredTown ? featuredTown.id : state.townId}')"
@@ -12823,7 +13005,7 @@
             <p class="text-xs text-[#57534e] mt-0.5">Filter by state, topic, or vote outcome, toggle data overlays, and open any full meeting details page.</p>
           </div>
           ${(f.state !== 'All' || f.topic !== 'All' || f.outcome !== 'All' || f.q) ? `
-            <button type="button" onclick="state.meetingFilters={state:'All',topic:'All',outcome:'All',q:''};renderAll()" class="min-h-[40px] px-3 rounded-lg bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#d6d3d1] text-xs font-bold text-[#0f766e] cursor-pointer">
+            <button type="button" onclick="state.meetingFilters={state:'All',topic:'All',outcome:'All',q:''};renderAll()" class="min-min-h-[44px] px-3 rounded-lg bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#d6d3d1] text-xs font-bold text-[#0f766e] cursor-pointer">
               Reset filters
             </button>` : ''}
         </div>
@@ -12855,12 +13037,12 @@
               <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e] mr-1">State:</span>
               ${statesList.map(st => {
                 const on = f.state === st;
-                return `<button type="button" onclick="setMeetingFilter('state','${st}')" class="min-h-[40px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">${st === 'All' ? 'All states' : st}</button>`;
+                return `<button type="button" onclick="setMeetingFilter('state','${st}')" class="min-min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">${st === 'All' ? 'All states' : st}</button>`;
               }).join('')}
               <span class="mx-1 text-[#d6d3d1]">|</span>` : ''}
             ${outcomesList.map(oc => {
               const on = f.outcome === oc.id;
-              return `<button type="button" onclick="setMeetingFilter('outcome','${oc.id}')" class="min-h-[40px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#1c1917]'}">${oc.label}</button>`;
+              return `<button type="button" onclick="setMeetingFilter('outcome','${oc.id}')" class="min-min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#1c1917]'}">${oc.label}</button>`;
             }).join('')}
           </div>
 
@@ -12871,7 +13053,7 @@
               const on = Boolean(ov[o.key]);
               return `
                 <button type="button" aria-pressed="${on}" onclick="toggleMeetingOverlay('${o.key}')"
-                  class="min-h-[40px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#354F52] text-white border-[#354F52]' : 'bg-white text-[#57534e] border-[#d6d3d1] hover:border-[#354F52]'}">
+                  class="min-min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#354F52] text-white border-[#354F52]' : 'bg-white text-[#57534e] border-[#d6d3d1] hover:border-[#354F52]'}">
                   ${on ? '✓ ' : '+ '}${o.label}
                 </button>`;
             }).join('')}
@@ -13382,10 +13564,10 @@
                 <!-- Intent-Based Smart Jump Pills ("Skip the Boring Parts") -->
                 <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#e7e5e4]">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e] mr-1">Smart jump:</span>
-                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-brief')" class="min-h-[40px] px-3 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-xs font-bold text-[#0f766e] cursor-pointer">Skip procedural →</button>
-                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-pub-against')" class="min-h-[40px] px-3 rounded-full bg-white hover:bg-[#fef2f2] border border-[#d6d3d1] hover:border-[#B91C1C] text-xs font-bold text-[#1c1917] cursor-pointer">Public comment (${st.forCount + st.againstCount})</button>
-                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-money')" class="min-h-[40px] px-3 rounded-full bg-white hover:bg-[#fffbeb] border border-[#d6d3d1] hover:border-[#b45309] text-xs font-bold text-[#1c1917] cursor-pointer">$ Dollar figures</button>
-                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-vote')" class="min-h-[40px] px-3 rounded-full bg-white hover:bg-[#f0fdf4] border border-[#d6d3d1] hover:border-[#15803D] text-xs font-bold text-[#1c1917] cursor-pointer">Final vote (${p.yesVotes}–${p.noVotes})</button>
+                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-brief')" class="min-min-h-[44px] px-3 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-xs font-bold text-[#0f766e] cursor-pointer">Skip procedural →</button>
+                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-pub-against')" class="min-min-h-[44px] px-3 rounded-full bg-white hover:bg-[#fef2f2] border border-[#d6d3d1] hover:border-[#B91C1C] text-xs font-bold text-[#1c1917] cursor-pointer">Public comment (${st.forCount + st.againstCount})</button>
+                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-money')" class="min-min-h-[44px] px-3 rounded-full bg-white hover:bg-[#fffbeb] border border-[#d6d3d1] hover:border-[#b45309] text-xs font-bold text-[#1c1917] cursor-pointer">$ Dollar figures</button>
+                  <button type="button" onclick="jumpMeetingMoment('${p.id}','m-vote')" class="min-min-h-[44px] px-3 rounded-full bg-white hover:bg-[#f0fdf4] border border-[#d6d3d1] hover:border-[#15803D] text-xs font-bold text-[#1c1917] cursor-pointer">Final vote (${p.yesVotes}–${p.noVotes})</button>
                 </div>
               </div>
             </section>
@@ -13421,7 +13603,7 @@
                       </div>
 
                       <button type="button" aria-pressed="${state.meetingShowAllNotes}" onclick="state.meetingShowAllNotes=!state.meetingShowAllNotes;renderAll()"
-                        class="min-h-[40px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${state.meetingShowAllNotes ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                        class="min-min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${state.meetingShowAllNotes ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
                         ${state.meetingShowAllNotes ? '✓ Showing all annotations' : 'Show all annotations'}
                       </button>
                     </div>
@@ -13489,8 +13671,8 @@
                               <p class="text-xs sm:text-sm text-[#1c1917] leading-relaxed">“${m.quote}”</p>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
-                              <button type="button" onclick="jumpMeetingMoment('${p.id}','${m.id}')" class="min-h-[40px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">▶ Jump here</button>
-                              <button type="button" onclick="state.meetingTab='transcript';renderAll()" class="min-h-[40px] px-3 rounded-lg bg-white border border-[#99f6e4] text-[#0f766e] text-xs font-bold cursor-pointer">Transcript</button>
+                              <button type="button" onclick="jumpMeetingMoment('${p.id}','${m.id}')" class="min-min-h-[44px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">▶ Jump here</button>
+                              <button type="button" onclick="state.meetingTab='transcript';renderAll()" class="min-min-h-[44px] px-3 rounded-lg bg-white border border-[#99f6e4] text-[#0f766e] text-xs font-bold cursor-pointer">Transcript</button>
                             </div>
                           </div>`).join('')}
                       </div>
@@ -13505,9 +13687,9 @@
                         </div>
                         ${activeActor ? `
                           <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="stepSpeakerMention('${p.id}',-1)" class="min-h-[40px] px-3 rounded-lg bg-[#fafaf9] border border-[#d6d3d1] text-xs font-bold text-[#1c1917] cursor-pointer">← Prev</button>
+                            <button type="button" onclick="stepSpeakerMention('${p.id}',-1)" class="min-min-h-[44px] px-3 rounded-lg bg-[#fafaf9] border border-[#d6d3d1] text-xs font-bold text-[#1c1917] cursor-pointer">← Prev</button>
                             <span class="font-mono-civic text-xs font-bold text-[#0f766e] px-1">${(state.meetingMentionIdx % activeActor.momentIds.length) + 1}/${activeActor.momentIds.length}</span>
-                            <button type="button" onclick="stepSpeakerMention('${p.id}',1)" class="min-h-[40px] px-3 rounded-lg bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer">Next mention →</button>
+                            <button type="button" onclick="stepSpeakerMention('${p.id}',1)" class="min-min-h-[44px] px-3 rounded-lg bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer">Next mention →</button>
                             <button type="button" onclick="selectMeetingSpeakerLens('${p.id}','All')" class="min-h-[40px] px-2.5 rounded-lg bg-white border border-[#e7e5e4] text-xs font-bold text-[#57534e] cursor-pointer">Reset</button>
                           </div>` : ''}
                       </div>
@@ -13557,10 +13739,10 @@
                                 <p class="text-xs text-[#44403c] line-clamp-2 leading-relaxed">“${r.quote}”</p>
                               </div>
                               <div class="flex items-center gap-2 pt-1">
-                                <button type="button" onclick="playMeetingSupercutReel('${p.id}',${ri})" class="flex-1 min-h-[40px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">
+                                <button type="button" onclick="playMeetingSupercutReel('${p.id}',${ri})" class="flex-1 min-min-h-[44px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">
                                   ${isCur ? '▶ Playing clip' : '▶ Play clip'}
                                 </button>
-                                <button type="button" onclick="showToast('Copied shareable Reel clip link (${r.range})')" class="min-h-[40px] px-3 rounded-lg bg-white border border-[#d6d3d1] text-xs font-bold text-[#44403c] cursor-pointer">
+                                <button type="button" onclick="showToast('Copied shareable Reel clip link (${r.range})')" class="min-min-h-[44px] px-3 rounded-lg bg-white border border-[#d6d3d1] text-xs font-bold text-[#44403c] cursor-pointer">
                                   Share
                                 </button>
                               </div>
@@ -13625,7 +13807,7 @@
                         return `
                           <div class="p-3.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#99f6e4] transition flex flex-col sm:flex-row sm:items-start gap-2.5">
                             <button type="button" onclick="jumpPostChapter('${p.id}',${targetPct},'${line.speaker.replace(/'/g, "\\'")}','${line.t}')"
-                              class="shrink-0 self-start min-h-[40px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white font-mono-civic text-xs font-bold border-0 cursor-pointer">
+                              class="shrink-0 self-start min-min-h-[44px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white font-mono-civic text-xs font-bold border-0 cursor-pointer">
                               ▶ ${line.t}
                             </button>
                             <div class="min-w-0 flex-1 space-y-1">
@@ -13803,8 +13985,8 @@
 
     const ovTab = document.getElementById('rec-tab-overview');
     const trTab = document.getElementById('rec-tab-transcript');
-    ovTab.className = `pb-2.5 text-sm font-bold border-b-2 transition ${state.recordTab === 'overview' ? 'border-[#0f766e] text-[#0f766e]' : 'border-transparent text-[#57534e]'}`;
-    trTab.className = `pb-2.5 text-sm font-bold border-b-2 transition ${state.recordTab === 'transcript' ? 'border-[#0f766e] text-[#0f766e]' : 'border-transparent text-[#57534e]'}`;
+    ovTab.className = `min-h-[44px] py-2 text-sm font-bold border-b-2 transition cursor-pointer ${state.recordTab === 'overview' ? 'border-[#0f766e] text-[#0f766e]' : 'border-transparent text-[#57534e]'}`;
+    trTab.className = `min-h-[44px] py-2 text-sm font-bold border-b-2 transition cursor-pointer ${state.recordTab === 'transcript' ? 'border-[#0f766e] text-[#0f766e]' : 'border-transparent text-[#57534e]'}`;
 
     const watchBtn = document.getElementById('rec-watch-btn');
     watchBtn.onclick = () => {
@@ -13967,7 +14149,6 @@
      SCALABLE NATIONAL TOWN SEARCH (5,400+ US Cities & Counties)
   ========================= */
   const NATIONAL_PLACES = [
-    { id: 'tuscaloosa', name: 'Tuscaloosa', state: 'AL', stateName: 'Alabama', zip: '35401', body: 'Tuscaloosa City Council' },
     { id: 'birmingham', name: 'Birmingham', state: 'AL', stateName: 'Alabama', zip: '35203', body: 'Birmingham City Council' },
     { id: 'montgomery', name: 'Montgomery', state: 'AL', stateName: 'Alabama', zip: '36104', body: 'Montgomery City Council' },
     { id: 'auburn', name: 'Auburn', state: 'AL', stateName: 'Alabama', zip: '36830', body: 'Auburn City Council' },
@@ -14022,11 +14203,30 @@
     return entry.id;
   }
 
+  function getTownRecordCounts(townId) {
+    const decisions = POSTS.filter(p => p.townId === townId).length;
+    const events = EVENTS.filter(e => e.townId === townId).length;
+    const officials = OFFICIALS.filter(o => o.townId === townId).length;
+    const docket = (TOWNS[townId] && Array.isArray(TOWNS[townId].docket)) ? TOWNS[townId].docket.length : 0;
+    const meetings = Math.max(events, docket);
+    return { decisions, meetings, officials, total: decisions + meetings + officials };
+  }
+
   function searchAllJurisdictions(rawQ) {
     const q = (rawQ || '').trim().toLowerCase();
     const all = getAllDirectoryPlaces();
-    if (!q) return Object.values(TOWNS).slice(0, 5);
-    return all.filter(t => [t.name, t.state, t.stateName, t.zip, t.body].join(' ').toLowerCase().includes(q)).slice(0, 7);
+    const filtered = q
+      ? all.filter(t => [t.name, t.state, t.stateName, t.zip, t.body].join(' ').toLowerCase().includes(q))
+      : Object.values(TOWNS);
+    return filtered
+      .slice()
+      .sort((a, b) => {
+        const ca = getTownRecordCounts(a.id);
+        const cb = getTownRecordCounts(b.id);
+        if (cb.decisions !== ca.decisions) return cb.decisions - ca.decisions;
+        return cb.total - ca.total;
+      })
+      .slice(0, q ? 8 : 6);
   }
 
   function resolveTownFromInput(raw) {
@@ -14052,11 +14252,13 @@
     const found = all.find(p => p.id === id);
     if (!found) return;
     const townId = ensureTownLoaded(found);
+    hideFeedTownDropdown();
     selectTown(townId);
   }
 
   function selectCustomTown(raw) {
     const id = resolveTownFromInput(raw);
+    hideFeedTownDropdown();
     selectTown(id);
   }
 
@@ -14072,33 +14274,39 @@
     const q = (rawQ || '').trim();
     const matches = searchAllJurisdictions(q);
     const header = q
-      ? `<div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#57534e]">Matching jurisdictions (${matches.length} shown · 5,400+ indexed)</div>`
-      : `<div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#57534e]">Type any US city, county, or ZIP · Sample local archives</div>`;
+      ? `<div class="px-2 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#57534e]">Matching towns &amp; counties (${matches.length} shown · towns with live records first)</div>`
+      : `<div class="px-2 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#57534e]">Towns with live records · Type any US city, county, or ZIP</div>`;
 
     let rows = matches.map(t => {
-      const isCur = t.id === state.townId;
-      const hasRich = Boolean(POSTS.some(p => p.townId === t.id));
+      const isFollowed = Boolean(state.followedTowns[t.id]);
+      const isCur = Boolean(state.townChosen && t.id === state.townId);
+      const cnt = getTownRecordCounts(t.id);
+      const countLine = cnt.total > 0
+        ? `${cnt.decisions} decision${cnt.decisions === 1 ? '' : 's'} · ${cnt.meetings} meeting${cnt.meetings === 1 ? '' : 's'} · ${cnt.officials} official${cnt.officials === 1 ? '' : 's'}`
+        : '0 records loaded in prototype yet';
       return `
-        <button type="button" onclick="selectDirectoryPlace('${t.id}')" class="w-full min-h-[44px] text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 cursor-pointer ${isCur ? 'bg-[#f0fdfa] border-[#0f766e]' : 'bg-white border-[#e5e1d8] hover:border-[#0f766e] hover:bg-[#fafaf9]'}">
+        <button type="button" onclick="selectDirectoryPlace('${t.id}')" class="w-full min-h-[48px] text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 cursor-pointer ${isCur ? 'bg-[#f0fdfa] border-[#0f766e]' : 'bg-white border-[#e5e1d8] hover:border-[#0f766e] hover:bg-[#fafaf9]'}">
           <div class="min-w-0">
-            <div class="font-bold text-sm text-[#1c1917] truncate">${t.name}, ${t.state}</div>
-            <div class="text-xs text-[#57534e] truncate">ZIP ${t.zip} · ${t.body}</div>
+            <div class="font-bold text-sm text-[#1c1917] truncate">${t.name}, ${t.state} <span class="font-normal text-xs text-[#78716c]">${t.zip && t.zip !== '00000' ? '· ' + t.zip : ''}</span></div>
+            <div class="text-xs truncate ${cnt.total > 0 ? 'text-[#0f766e] font-semibold' : 'text-[#78716c]'}">${countLine}</div>
           </div>
-          ${isCur
-            ? '<span class="text-xs font-bold text-[#0f766e] shrink-0">Active ✓</span>'
-            : hasRich
-            ? '<span class="text-[11px] font-semibold text-[#0f766e] shrink-0">Select →</span>'
-            : '<span class="text-[11px] font-semibold text-[#57534e] shrink-0">Open →</span>'}
+          ${isFollowed
+            ? '<span class="text-xs font-bold text-[#0f766e] shrink-0">Following ✓</span>'
+            : isCur
+            ? '<span class="text-xs font-bold text-[#0f766e] shrink-0">Selected ✓</span>'
+            : cnt.total > 0
+            ? '<span class="text-xs font-bold text-[#0f766e] shrink-0">Select →</span>'
+            : '<span class="text-xs font-semibold text-[#57534e] shrink-0">Preview →</span>'}
         </button>`;
     }).join('');
 
     if (q && matches.length === 0) {
       const safeQ = q.replace(/'/g, "\\'").replace(/"/g, '&quot;');
       rows = `
-        <button type="button" onclick="selectCustomTown('${safeQ}')" class="w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl bg-[#f0fdfa] border border-[#0d9488] flex items-center justify-between gap-2 cursor-pointer">
+        <button type="button" onclick="selectCustomTown('${safeQ}')" class="w-full min-h-[48px] text-left px-3.5 py-2.5 rounded-xl bg-[#f0fdfa] border border-[#0d9488] flex items-center justify-between gap-2 cursor-pointer">
           <div>
             <div class="font-bold text-sm text-[#0f766e]">Open “${q}”</div>
-            <div class="text-xs text-[#44403c]">Load local council feed &amp; Our Town Weekly for this area</div>
+            <div class="text-xs text-[#44403c]">0 prototype records yet — follow for notifications when coverage posts</div>
           </div>
           <span class="text-xs font-bold text-[#0f766e] shrink-0">Go →</span>
         </button>`;
@@ -14162,19 +14370,39 @@
     renderAll();
   }
   function useMyLocation() {
-    state.townId = 'phenix';
-    state.townConfirmed = true;
-    state.followedTowns.phenix = true;
-    state.reelIndex = 0;
-    state.feedLimit = 4;
-    state.onboardStep = 2;
-    // Keep topic tray closed until requested to avoid clutter
-    triggerPop('follow-phenix');
-    hideFeedTownDropdown();
-    closeTownPicker();
-    savePersistedPrefs();
-    showToast('✓ Location confirmed: Following Phenix City, AL (36867)');
-    renderAll();
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      showToast('Location not supported — type your town or ZIP instead');
+      openTownPicker();
+      return;
+    }
+    showToast('Looking up your area (coordinates are never stored)…');
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos && pos.coords ? pos.coords.latitude : NaN;
+        const lon = pos && pos.coords ? pos.coords.longitude : NaN;
+        const res = await queryUsCensusCoordinatesJsonp(lat, lon);
+        if (res) {
+          let targetId = res.townId || '';
+          if (!targetId) {
+            const countyClean = (res.county || '').replace(/\s+County$/i, '').trim();
+            const qStr = [countyClean || res.county, res.state].filter(Boolean).join(', ');
+            const matches = searchAllJurisdictions(countyClean || res.county || res.state);
+            const exact = matches.find(m => (!res.state || m.state === res.state));
+            targetId = exact ? ensureTownLoaded(exact) : resolveTownFromInput(qStr || 'Your Area');
+          }
+          selectTown(targetId);
+          showToast(`✓ Found ${TOWNS[targetId].name}, ${TOWNS[targetId].state} · coordinates discarded`);
+        } else {
+          showToast('Could not match your location — pick your town below');
+          openTownPicker();
+        }
+      },
+      () => {
+        showToast('Location permission denied — type your town or ZIP');
+        openTownPicker();
+      },
+      { enableHighAccuracy: false, timeout: 9000, maximumAge: 60000 }
+    );
   }
 
   function openUxModal() { document.getElementById('ux-modal').classList.remove('hidden'); }
@@ -14231,8 +14459,8 @@
             <button type="button" onclick="toggleSavePost('${p.id}');renderAlertsModal()" aria-label="Remove saved item" class="w-8 h-8 rounded-full text-xs text-[#78716c] hover:text-[#991b1b] font-bold bg-transparent border-0 cursor-pointer">✕</button>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="closeAlertsModal();openRecordModal('${p.id}','overview')" class="min-h-[40px] px-3.5 rounded-full bg-[#0f766e] text-white text-xs font-bold cursor-pointer">Decision record</button>
-            <button type="button" onclick="closeAlertsModal();setView('reels',{reelIndex:0})" class="min-h-[40px] px-3.5 rounded-full bg-white border border-[#d6d3d1] text-[#1c1917] text-xs font-bold cursor-pointer">Watch Reel ▶</button>
+            <button type="button" onclick="closeAlertsModal();openRecordModal('${p.id}','overview')" class="min-min-h-[44px] px-3.5 rounded-full bg-[#0f766e] text-white text-xs font-bold cursor-pointer">Decision record</button>
+            <button type="button" onclick="closeAlertsModal();setView('reels',{reelIndex:0})" class="min-min-h-[44px] px-3.5 rounded-full bg-white border border-[#d6d3d1] text-[#1c1917] text-xs font-bold cursor-pointer">Watch Reel ▶</button>
           </div>
         </div>`).join('');
     } else {
@@ -14295,7 +14523,7 @@
                     <div class="text-[11px] text-[#57534e] truncate">${t.nextMeeting || 'No upcoming meeting date loaded yet'}</div>
                   </div>
                   <button type="button" onclick="state.reminders['${t.id}']=!state.reminders['${t.id}'];showToast(state.reminders['${t.id}']?'Reminder set for ${t.name}':'Reminder removed');renderAll();renderAlertsModal()"
-                    class="shrink-0 min-h-[40px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1]'}">
+                    class="shrink-0 min-min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1]'}">
                     ${on ? '✓ Reminded' : '+ Remind'}
                   </button>
                 </div>`;
