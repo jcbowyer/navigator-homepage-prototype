@@ -9883,23 +9883,23 @@
                       <button id="reel-clear-filter-btn" type="button" onclick="clearReelQueueOverride()" aria-label="Clear filter"
                         class="min-h-[34px] px-2.5 rounded-full bg-black/65 hover:bg-black/90 text-[11.5px] font-bold text-white border border-white/25 cursor-pointer shrink-0">✕</button>
                     </div>` : `
-                    <div class="flex items-center gap-3.5 sm:gap-4 px-1" role="tablist" aria-label="Reels feed">
+                    <div class="flex items-center gap-2.5 sm:gap-4 px-1" role="tablist" aria-label="Reels feed">
                       <button id="reel-tab-following" type="button" role="tab" aria-selected="${state.reelTab === 'following'}"
                         onclick="state.reelTab='following';state.reelIndex=0;state.reelSearchOpen=false;state.reelQueueOverride=null;savePersistedPrefs();renderAll()"
-                        class="relative min-h-[38px] px-0.5 inline-flex items-center gap-1 text-[14px] font-bold tracking-[-0.01em] transition bg-transparent border-0 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${state.reelTab === 'following' ? 'text-white' : 'text-white/70 hover:text-white'}">
-                        <span>Following</span>
+                        class="relative min-h-[38px] px-0.5 inline-flex items-center gap-1 text-[13.5px] sm:text-[14px] font-bold tracking-[-0.01em] transition bg-transparent border-0 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${state.reelTab === 'following' ? 'text-white' : 'text-white/70 hover:text-white'}">
+                        <span>My towns</span>
                         ${followingCount > 0 ? `<span class="text-[10.5px] font-mono-civic opacity-80">${followingCount}</span>` : ''}
                         ${state.reelTab === 'following' ? '<span class="absolute left-1 right-1 bottom-0.5 h-[2.5px] rounded-full bg-white"></span>' : ''}
                       </button>
                       <button id="reel-tab-national" type="button" role="tab" aria-selected="${state.reelTab === 'national'}"
                         onclick="state.reelTab='national';state.reelIndex=0;state.reelSearchOpen=false;state.reelQueueOverride=null;savePersistedPrefs();renderAll()"
-                        class="relative min-h-[38px] px-0.5 inline-flex items-center gap-1 text-[14px] font-bold tracking-[-0.01em] transition bg-transparent border-0 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${state.reelTab === 'national' ? 'text-white' : 'text-white/70 hover:text-white'}">
-                        <span>National</span>
+                        class="relative min-h-[38px] px-0.5 inline-flex items-center gap-1 text-[13.5px] sm:text-[14px] font-bold tracking-[-0.01em] transition bg-transparent border-0 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${state.reelTab === 'national' ? 'text-white' : 'text-white/70 hover:text-white'}">
+                        <span>All towns</span>
                         ${state.reelTab === 'national' ? '<span class="absolute left-1 right-1 bottom-0.5 h-[2.5px] rounded-full bg-white"></span>' : ''}
                       </button>
                       <button id="reel-hud-officials-btn" type="button"
                         onclick="openReelMapOverlay({lens:'officials'})" aria-label="Filter Reels by Officials and how they voted"
-                        class="relative min-h-[38px] px-0.5 inline-flex items-center text-[14px] font-bold tracking-[-0.01em] text-white/70 hover:text-white transition bg-transparent border-0 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
+                        class="relative min-h-[38px] px-0.5 inline-flex items-center text-[13.5px] sm:text-[14px] font-bold tracking-[-0.01em] text-white/70 hover:text-white transition bg-transparent border-0 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
                         <span>Officials</span>
                       </button>
                     </div>`}
@@ -10078,17 +10078,17 @@
                 </div>
               </div>
             ` : `
-              <!-- Caught Up / Empty Following State + Exit Weekly Digest Conversion -->
+              <!-- Caught Up / Empty My towns State + Exit Weekly Digest Conversion -->
               <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 sm:p-8 space-y-3">
                 <div class="w-12 h-12 rounded-full bg-[#0f766e]/25 border border-[#5eead4]/40 flex items-center justify-center text-[#5eead4] font-bold text-lg">✓</div>
-                <h2 class="font-editorial font-bold text-2xl">${state.reelTab === 'following' && list.length === 0 ? (hasAnyFollows ? 'No clips match your follows yet' : 'Nothing in Following yet') : "You're caught up"}</h2>
+                <h2 class="font-editorial font-bold text-2xl">${state.reelTab === 'following' && list.length === 0 ? (hasAnyFollows ? 'No clips match your towns yet' : 'Nothing in My towns yet') : "You're caught up"}</h2>
                 <p class="text-sm text-[#d6d3d1] max-w-xs leading-relaxed">
                   ${state.reelTab === 'following' && list.length === 0
                     ? (!hasAnyFollows
-                        ? `Follow a town, county, topic, or official to build your Following queue — or browse all ${nationalCount} clips in National.`
+                        ? `Follow a town, county, topic, or official to build your My towns queue — or browse all ${nationalCount} clips in All towns.`
                         : reelEmptyNotices.length
                           ? reelEmptyNotices.map(n => `<strong>${n.topic}:</strong> ${n.message}`).join('<br/>')
-                          : `None in your followed places yet. ${nationalCount} clips available in National.`)
+                          : `None in your followed places yet. ${nationalCount} clips available in All towns.`)
                     : 'You watched all ' + list.length + ' clips in this queue. Register free to get Sunday’s decisions in your inbox.'}
                 </p>
                 ${state.reelTab === 'following' && list.length === 0 ? `
@@ -10106,7 +10106,7 @@
                   </div>` : `
                   <div class="text-xs font-bold text-[#5eead4]">✓ Subscribed to ${TOWNS[state.townId].name} Weekly</div>`}
                 <div class="flex flex-wrap justify-center gap-2 pt-2">
-                  <button type="button" onclick="state.reelTab='national';state.reelIndex=0;state.mutedReelIds={};savePersistedPrefs();renderAll()" onpointerdown="event.stopPropagation()" class="px-5 py-2.5 rounded-full bg-[#14b8a6] text-[#042f2e] text-sm font-bold cursor-pointer border-0">${state.reelTab === 'following' && list.length === 0 ? `Browse National (${nationalCount})` : `Watch all ${REELS.length} in National`}</button>
+                  <button type="button" onclick="state.reelTab='national';state.reelIndex=0;state.mutedReelIds={};savePersistedPrefs();renderAll()" onpointerdown="event.stopPropagation()" class="px-5 py-2.5 rounded-full bg-[#14b8a6] text-[#042f2e] text-sm font-bold cursor-pointer border-0">${state.reelTab === 'following' && list.length === 0 ? `Browse All towns (${nationalCount})` : `Watch all ${REELS.length} in All towns`}</button>
                   <button type="button" onclick="setView('feed')" onpointerdown="event.stopPropagation()" class="px-5 py-2.5 rounded-full bg-white/10 text-white text-sm font-bold border border-white/20 cursor-pointer">Back to Home</button>
                 </div>
               </div>
