@@ -1652,9 +1652,9 @@
     </div>
   </div>
 
-  <!-- Modal: Register / Login (Matches communityone.com OAuth flow — no separate Create Account page) -->
+  <!-- Modal: Register / Login + Registration Personalization Funnel -->
   <div id="auth-modal" class="hidden fixed inset-0 z-[110] bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeAuthModal()">
-    <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl border border-[#e7e5e4] overflow-hidden max-h-[92vh] flex flex-col">
+    <div class="w-full max-w-[460px] bg-white rounded-2xl shadow-2xl border border-[#e7e5e4] overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 border-b border-[#e7e5e4] flex items-center justify-between gap-3 bg-[#fafaf9]">
         <div style="display:flex;align-items:center;gap:10px;color:#1c1917">
           <div aria-hidden="true" style="width:34px;height:34px;border-radius:50%;border:2px solid #0d9488;background:#ffffff;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:13px;color:#0f766e;flex-shrink:0">C1</div>
@@ -2842,11 +2842,13 @@
     'Roads, bridges and resurfacing': 'Transportation'
   };
   function isTopicActive(topicName) {
+    if (!state.user) return false;
     if (state.followedTopics[topicName]) return true;
     const alias = TOPIC_ALIASES[topicName];
     return Boolean(alias && state.followedTopics[alias]);
   }
   function getActiveTopicList() {
+    if (!state.user) return [];
     const seen = new Set();
     const out = [];
     Object.keys(state.followedTopics).forEach(k => {
@@ -2950,7 +2952,11 @@
     feedLimit: 4,
     weeklyEmail: '',
     weeklySubscribedTowns: {},
-    contextPrompt: null,     // { kind, title, body, cta, townId } shown contextually to guests after save/follow/remind
+    pendingFollowAction: null, // { kind: 'town'|'topic'|'official'|'manage', value, label } — applied & funneled during registration
+    regFunnelOpen: false,      // true right after registering/logging in to collect towns & topics inside #auth-modal
+    regFunnelDone: false,
+    regPlaceQuery: '',
+    contextPrompt: null,     // { kind, title, body, cta, townId } shown contextually to guests after save/remind
     authContextMsg: '',
     // Reels & On-Demand Game-Style World Map Overlay state
     reelViewMode: 'player',       // default clean Reels swipe experience
@@ -4174,10 +4180,41 @@
       </button>`;
   }
 
+  function requireAuthForFollow(action) {
+    state.pendingFollowAction = action || { kind: 'manage', value: '', label: 'your towns & topics' };
+    state.pendingWeeklyTownId = null;
+    state.regFunnelOpen = false;
+    state.authContextMsg = action && action.label
+      ? `Register or log in free to follow ${action.label} and customize your feed, Reels, and alerts.`
+      : 'Register or log in free to pick your towns, counties, topics, and officials.';
+    openAuthModal({ forFollow: true });
+  }
+
+  function applyPendingFollowAction(action) {
+    if (!action || !state.user) return;
+    if (action.kind === 'town' && action.value && TOWNS[action.value]) {
+      state.followedTowns[action.value] = true;
+      state.townId = action.value;
+      state.townConfirmed = true;
+    } else if (action.kind === 'topic' && action.value) {
+      state.followedTopics[action.value] = true;
+      const alias = TOPIC_ALIASES[action.value];
+      if (alias) state.followedTopics[alias] = true;
+    } else if (action.kind === 'official' && action.value) {
+      if (!state.followedOfficials) state.followedOfficials = {};
+      state.followedOfficials[action.value] = true;
+    }
+    savePersistedPrefs();
+  }
+
   function toggleFollowTown(townId) {
     const id = townId || state.townId;
     const t = TOWNS[id];
     if (!t) return;
+    if (!state.user) {
+      requireAuthForFollow({ kind: 'town', value: id, label: `${t.name}, ${t.state}` });
+      return;
+    }
     const was = Boolean(state.followedTowns[id]);
     state.followedTowns[id] = !was;
     if (!was) state.townConfirmed = true;
@@ -4191,9 +4228,14 @@
     }
     savePersistedPrefs();
     renderAll();
+    if (state.regFunnelOpen) renderAuthModal();
   }
 
   function toggleTopic(topic) {
+    if (!state.user) {
+      requireAuthForFollow({ kind: 'topic', value: topic, label: topic });
+      return;
+    }
     const was = isTopicActive(topic);
     const next = !was;
     state.followedTopics[topic] = next;
@@ -4203,6 +4245,7 @@
     showToast(was ? `Removed ${topic}` : `✓ Following ${topic} · ranked higher in Home & Reels`);
     savePersistedPrefs();
     renderAll();
+    if (state.regFunnelOpen) renderAuthModal();
   }
 
   function toggleSavePost(id) {
@@ -4246,9 +4289,14 @@
     state.user = signedIn ? { ...DEMO_USER } : null;
     state.profileMenuOpen = false;
     state.pendingWeeklyTownId = null;
+    state.pendingFollowAction = null;
+    state.regFunnelOpen = false;
     if (signedIn) {
       state.reelWeeklyOpen = false;
       state.contextPrompt = null;
+    } else {
+      if (state.view === 'following') state.view = 'feed';
+      if (state.feedFilter === 'Following') state.feedFilter = 'National';
     }
     showToast(signedIn ? `Signed in as ${DEMO_USER.name} (${DEMO_USER.initials})` : 'Signed out · showing Login / Register');
     renderAll();
@@ -4266,8 +4314,12 @@
 
   function openAuthModal(opts = {}) {
     state.profileMenuOpen = false;
+    state.regFunnelOpen = false;
     if (!(opts && opts.forWeekly)) {
       state.pendingWeeklyTownId = null;
+    }
+    if (!(opts && opts.forFollow)) {
+      state.pendingFollowAction = null;
     }
     document.getElementById('auth-modal').classList.remove('hidden');
     renderAuthModal();
@@ -4275,6 +4327,9 @@
 
   function closeAuthModal() {
     state.pendingWeeklyTownId = null;
+    state.pendingFollowAction = null;
+    state.regFunnelOpen = false;
+    state.regPlaceQuery = '';
     state.authContextMsg = '';
     document.getElementById('auth-modal').classList.add('hidden');
   }
@@ -4287,10 +4342,14 @@
     // Rules 4 & 5: ONLY turn Weekly on when logging in specifically from a Weekly prompt.
     const fromWeeklyPrompt = Boolean(opts && opts.fromWeeklyPrompt);
     const weeklyTownId = fromWeeklyPrompt ? (opts.weeklyTownId || state.pendingWeeklyTownId || state.townId) : null;
+    const pendingFollow = state.pendingFollowAction;
     state.pendingWeeklyTownId = null;
+    state.pendingFollowAction = null;
     state.authContextMsg = '';
-    document.getElementById('auth-modal').classList.add('hidden');
+
     if (fromWeeklyPrompt && weeklyTownId) {
+      state.regFunnelOpen = false;
+      document.getElementById('auth-modal').classList.add('hidden');
       subscribeWeeklyTown(null, weeklyTownId);
       if (state.chatContactOpen) renderChatContactModal();
       const alertsModal = document.getElementById('alerts-modal');
@@ -4299,8 +4358,28 @@
       if (recordModal && !recordModal.classList.contains('hidden') && state.recordPostId) renderRecordModal();
       return;
     }
-    showToast(`Signed in with ${provider} as ${state.user.name}`);
-    renderAll();
+
+    if (pendingFollow) {
+      applyPendingFollowAction(pendingFollow);
+    }
+
+    // Funnel follow collection during registration (Step 2 of 2 inside #auth-modal)
+    const shouldShowRegFunnel = Boolean(
+      !opts.skipFunnel && (opts.fromFollowPrompt || pendingFollow || !state.regFunnelDone)
+    );
+    if (shouldShowRegFunnel) {
+      state.regFunnelOpen = true;
+      state.regPlaceQuery = '';
+      document.getElementById('auth-modal').classList.remove('hidden');
+      renderAuthModal();
+      renderAll();
+      showToast(`Signed in with ${provider} — pick your towns & topics to finish`);
+    } else {
+      state.regFunnelOpen = false;
+      document.getElementById('auth-modal').classList.add('hidden');
+      showToast(`Signed in with ${provider} as ${state.user.name}`);
+      renderAll();
+    }
     if (state.chatContactOpen) renderChatContactModal();
     const alertsModal = document.getElementById('alerts-modal');
     if (alertsModal && !alertsModal.classList.contains('hidden')) renderAlertsModal();
@@ -4316,6 +4395,10 @@
     state.user = null;
     state.profileMenuOpen = false;
     state.pendingWeeklyTownId = null;
+    state.pendingFollowAction = null;
+    state.regFunnelOpen = false;
+    if (state.view === 'following') state.view = 'feed';
+    if (state.feedFilter === 'Following') state.feedFilter = 'National';
     showToast('Signed out of CommunityOne Navigator');
     renderAll();
     if (state.chatContactOpen) renderChatContactModal();
@@ -4325,18 +4408,213 @@
     if (recordModal && !recordModal.classList.contains('hidden') && state.recordPostId) renderRecordModal();
   }
 
+  // Registration Step 2 Funnel helpers (places + topics collection during registration)
+  function setRegPlaceQuery(val) {
+    state.regPlaceQuery = val || '';
+    const resEl = document.getElementById('reg-place-results');
+    if (resEl) resEl.innerHTML = renderRegPlaceResultsHtml(state.regPlaceQuery);
+  }
+
+  function renderRegPlaceResultsHtml(rawQ) {
+    const q = (rawQ || '').trim();
+    if (!q) return '';
+    const matches = searchAllJurisdictions(q);
+    if (!matches.length) {
+      return `<div class="mt-1.5 p-2.5 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] text-xs text-[#57534e]">No match for “${q}”. Try a city name, county, or 5-digit ZIP.</div>`;
+    }
+    return `
+      <div class="mt-1.5 rounded-xl bg-white border border-[#d6d3d1] divide-y divide-[#efedea] max-h-[175px] overflow-y-auto shadow-sm">
+        ${matches.slice(0, 6).map(m => {
+          const p = TOWNS[ensureTownLoaded(m)];
+          const already = Boolean(state.followedTowns[p.id]);
+          const scopeTag = isCountyPlace(p) ? 'County (includes cities)' : 'Town only';
+          return `
+            <div class="px-3 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[#1c1917] truncate">${p.name}, ${p.state}</div>
+                <div class="text-[11px] text-[#57534e] truncate">${scopeTag}</div>
+              </div>
+              <button type="button" onclick="addRegPlace('${p.id}')"
+                class="shrink-0 min-h-[38px] px-3 rounded-lg text-xs font-bold border transition cursor-pointer ${already ? 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
+                ${already ? '✓ Added' : '+ Add'}
+              </button>
+            </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  function addRegPlace(townId) {
+    if (!state.user || !TOWNS[townId]) return;
+    state.followedTowns[townId] = true;
+    state.townId = townId;
+    state.townConfirmed = true;
+    state.regPlaceQuery = '';
+    savePersistedPrefs();
+    renderAuthModal();
+    renderAll();
+  }
+
+  function removeRegPlace(townId) {
+    if (!state.user) return;
+    delete state.followedTowns[townId];
+    delete state.weeklySubscribedTowns[townId];
+    savePersistedPrefs();
+    renderAuthModal();
+    renderAll();
+  }
+
+  function useMyLocationInRegFunnel() {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      showToast('Location not supported — type your town or ZIP above');
+      return;
+    }
+    showToast('Looking up your area (coordinates are never stored)…');
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const res = await queryUsCensusCoordinatesJsonp(pos.coords.latitude, pos.coords.longitude);
+        if (res) {
+          let targetId = res.townId || '';
+          if (!targetId) {
+            const countyClean = (res.county || '').replace(/\s+County$/i, '').trim();
+            const matches = searchAllJurisdictions(countyClean || res.county || res.state);
+            const exact = matches.find(m => (!res.state || m.state === res.state));
+            targetId = exact ? ensureTownLoaded(exact) : resolveTownFromInput([countyClean || res.county, res.state].filter(Boolean).join(', '));
+          }
+          addRegPlace(targetId);
+          showToast(`✓ Added ${TOWNS[targetId].name}, ${TOWNS[targetId].state} · coordinates discarded`);
+        } else {
+          showToast('Could not match your location — type your town or ZIP');
+        }
+      },
+      () => showToast('Location permission denied — type your town or ZIP'),
+      { enableHighAccuracy: false, timeout: 9000, maximumAge: 60000 }
+    );
+  }
+
+  function finishRegFunnel(skipped = false) {
+    state.regFunnelOpen = false;
+    state.regFunnelDone = true;
+    state.regPlaceQuery = '';
+    document.getElementById('auth-modal').classList.add('hidden');
+    const hasFollows = getFollowedPlaceIds().length > 0 || getActiveTopicList().length > 0 || getFollowedOfficialsList().length > 0;
+    if (!skipped && hasFollows && state.view === 'feed') {
+      state.feedFilter = 'Following';
+    }
+    savePersistedPrefs();
+    renderAll();
+    if (!skipped && hasFollows) {
+      showToast(`✓ Personalized for ${getFollowedPlaceIds().length} place${getFollowedPlaceIds().length === 1 ? '' : 's'} & ${getActiveTopicList().length} topic${getActiveTopicList().length === 1 ? '' : 's'}`);
+    }
+  }
+
   function renderAuthModal() {
     const body = document.getElementById('auth-modal-body');
     if (!body) return;
+
+    // Step 2 of Registration Funnel: collect towns & topics right during registration
+    if (state.user && state.regFunnelOpen) {
+      const followedIds = getFollowedPlaceIds();
+      const activeTopics = getActiveTopicList();
+      const funnelTopics = CURATED_KEY_TOPICS.slice(0, 8);
+      const primaryTownId = followedIds[0] || state.townId;
+      const primaryTown = TOWNS[primaryTownId];
+      const isWeeklyOn = Boolean(primaryTown && state.weeklySubscribedTowns[primaryTown.id]);
+
+      body.innerHTML = `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Step 2 of 2 · Personalize</span>
+            <span class="text-[11px] text-[#57534e] truncate">${state.user.email}</span>
+          </div>
+          <h2 class="font-editorial font-bold text-2xl text-[#1c1917]">Choose what you follow</h2>
+          <p class="text-xs text-[#57534e] leading-snug">Pick your towns, counties, and topics. Your choices control Home, Reels, and alerts — editable anytime in your profile.</p>
+        </div>
+
+        <!-- 1. Towns & Counties (Scalable search + Use my location; no button per town) -->
+        <div class="space-y-2 pt-1">
+          <div class="text-xs font-bold text-[#1c1917]">1. Your town or county</div>
+          <div class="flex items-center gap-1.5">
+            <input id="reg-place-search" type="search" autocomplete="off"
+              value="${(state.regPlaceQuery || '').replace(/"/g, '&quot;')}"
+              oninput="setRegPlaceQuery(this.value)"
+              placeholder="City, county, or ZIP (e.g. 35401, Austin)"
+              class="flex-1 min-w-0 min-h-[44px] px-3 rounded-xl bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-sm text-[#1c1917]" />
+            <button type="button" onclick="useMyLocationInRegFunnel()"
+              class="shrink-0 min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer whitespace-nowrap">
+              Locate
+            </button>
+          </div>
+          <div id="reg-place-results">${state.regPlaceQuery ? renderRegPlaceResultsHtml(state.regPlaceQuery) : ''}</div>
+          ${followedIds.length ? `
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              ${followedIds.map(id => {
+                const pl = TOWNS[id];
+                return `
+                  <span class="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-[#f0fdfa] border border-[#0f766e] text-xs font-bold text-[#0f766e]">
+                    <span>✓ ${pl.name}, ${pl.state}</span>
+                    <button type="button" onclick="removeRegPlace('${id}')" aria-label="Remove ${pl.name}" class="w-6 h-6 rounded-full hover:bg-[#ccfbf1] text-[#0f766e] font-bold bg-transparent border-0 cursor-pointer flex items-center justify-center">✕</button>
+                  </span>`;
+              }).join('')}
+            </div>` : `<div class="text-[11px] text-[#78716c]">No town added yet — search any of 5,400+ US cities &amp; counties.</div>`}
+        </div>
+
+        <!-- 2. Topics -->
+        <div class="space-y-2 pt-2 border-t border-[#efedea]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#1c1917]">2. Topics you care about</span>
+            <span class="text-[11px] text-[#57534e]">${activeTopics.length} selected</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${funnelTopics.map(tp => {
+              const on = isTopicActive(tp);
+              const safeTp = tp.replace(/'/g, "\\'");
+              return `
+                <button type="button" onclick="toggleTopic('${safeTp}')" aria-pressed="${on}"
+                  class="min-h-[40px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                  ${on ? '✓ ' : '+ '}${tp}
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- 3. Optional Weekly Email (Strictly OFF by default per Weekly Email Rule 5; 1 tap turns on per Rule 4) -->
+        ${primaryTown ? `
+          <div class="p-3 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#1c1917] truncate">Optional: ${primaryTown.name} Weekly</div>
+              <div class="text-[11px] text-[#44403c] truncate">${isWeeklyOn ? `On · sending Sundays to ${state.user.email}` : `Off by default · sends to ${state.user.email}`}</div>
+            </div>
+            ${isWeeklyOn
+              ? `<button type="button" onclick="unsubscribeWeeklyTown('${primaryTown.id}');renderAuthModal()" class="shrink-0 min-h-[40px] px-3 rounded-lg bg-white hover:bg-[#fef2f2] border border-[#d6d3d1] text-xs font-bold text-[#b91c1c] cursor-pointer">Turn it off</button>`
+              : `<button type="button" onclick="subscribeWeeklyTown(null,'${primaryTown.id}');renderAuthModal()" class="shrink-0 min-h-[40px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">Turn on</button>`}
+          </div>` : ''}
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="reg-funnel-finish-btn" type="button" onclick="finishRegFunnel(false)" class="c1-btn-primary flex-1 !min-h-[44px] !text-sm">
+            Finish &amp; open my feed
+          </button>
+          <button type="button" onclick="finishRegFunnel(true)" class="min-h-[44px] px-3.5 rounded-xl bg-white hover:bg-[#f5f5f4] border border-[#d6d3d1] text-xs font-bold text-[#57534e] cursor-pointer">
+            Skip
+          </button>
+        </div>`;
+      return;
+    }
+
     const isWeeklyFlow = Boolean(state.pendingWeeklyTownId);
+    const isFollowFlow = Boolean(state.pendingFollowAction);
     const town = TOWNS[state.pendingWeeklyTownId || state.townId];
-    const heading = isWeeklyFlow ? `${town.name} Weekly` : 'Register / Login';
+    const heading = isWeeklyFlow
+      ? `${town.name} Weekly`
+      : isFollowFlow && state.pendingFollowAction.label
+        ? `Register to follow ${state.pendingFollowAction.label}`
+        : 'Register / Login';
     const benefitMsg = isWeeklyFlow
       ? WEEKLY_LOGIN_PROMPT_COPY
-      : (state.authContextMsg || `Use the same button to register or log in — no separate account form or password needed.`);
+      : (state.authContextMsg || `Use the same button to register or log in — then pick your towns and topics in one quick step.`);
 
     body.innerHTML = `
       <div class="space-y-1">
+        ${!isWeeklyFlow ? `<div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Step 1 of 2 · Free account</div>` : ''}
         <h2 class="font-editorial font-bold text-2xl text-[#1c1917]">${heading}</h2>
         <p class="text-sm text-[#57534e]">${benefitMsg}</p>
       </div>
@@ -4344,7 +4622,7 @@
       <div class="space-y-2.5 pt-1">
         <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Continue with</div>
         ${OAUTH_PROVIDERS.map(p => `
-          <button type="button" onclick="signInWithProvider('${p.name}', ${isWeeklyFlow ? `{ fromWeeklyPrompt: true, weeklyTownId: '${town.id}' }` : `{ fromWeeklyPrompt: false }`})" class="c1-btn-outline w-full !min-h-[44px] !justify-start !px-4 gap-3">
+          <button type="button" onclick="signInWithProvider('${p.name}', ${isWeeklyFlow ? `{ fromWeeklyPrompt: true, weeklyTownId: '${town.id}' }` : `{ fromWeeklyPrompt: false, fromFollowPrompt: ${isFollowFlow} }`})" class="c1-btn-outline w-full !min-h-[44px] !justify-start !px-4 gap-3">
             ${p.icon}
             <span class="flex-1 text-left">Continue with ${p.name}</span>
             <span class="text-[#78716c] text-xs">→</span>
@@ -4352,12 +4630,12 @@
       </div>
 
       <div class="p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-1.5 text-xs text-[#44403c]">
-        <div class="font-bold text-[#1c1917] text-[11px] uppercase tracking-wider">${isWeeklyFlow ? 'After you log in' : 'Available with your account'}</div>
+        <div class="font-bold text-[#1c1917] text-[11px] uppercase tracking-wider">${isWeeklyFlow ? 'After you log in' : 'Next step after you sign in'}</div>
         ${isWeeklyFlow
           ? `<div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>${town.name} Weekly turns on</strong> and sends to your account’s email. You can turn it off anytime.</span></div>`
-          : `<div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Synced decisions</strong> — Keep bookmarked records across phone &amp; desktop</span></div>
-             <div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Optional Our Town Weekly</strong> — Turn it on only when you ask for it; logging in never auto-subscribes you</span></div>`}
-        <div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Meeting reminders</strong> — Alerts before public hearings you follow</span></div>
+          : `<div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Choose your towns &amp; topics</strong> — personalize Home, Reels, and alerts</span></div>
+             <div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Optional Our Town Weekly</strong> — off by default; turn it on only when you ask for it</span></div>`}
+        <div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Synced decisions &amp; reminders</strong> — keep bookmarked votes across devices</span></div>
       </div>
 
       <p class="text-[11px] text-center text-[#57534e]">Browse records &amp; clips freely · 501(c)(3) nonprofit · EIN 42-2467803.</p>
@@ -4369,21 +4647,18 @@
     return `
       <div id="profile-menu-popover" role="menu" aria-label="Register or login menu" onclick="event.stopPropagation()" class="absolute right-0 top-12 w-[280px] max-w-[calc(100vw-24px)] max-h-[min(78vh,540px)] overflow-y-auto bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.14)] z-50 text-left">
         <div class="p-2.5 space-y-1.5 bg-[#fafaf9]/70">
-          <div class="px-1.5 text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Sign in with:</div>
+          <div class="px-1.5 text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Register or log in with:</div>
           ${OAUTH_PROVIDERS.map(p => `
             <button type="button" onclick="signInWithProvider('${p.name}')" class="w-full min-h-[44px] px-3 rounded-[10px] bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-sm font-semibold text-[#1c1917] flex items-center gap-2.5 transition cursor-pointer">
               ${p.icon}
               <span class="flex-1 text-left">${p.name}</span>
               <span class="text-xs text-[#78716c]">→</span>
             </button>`).join('')}
-          <p class="px-1 pt-0.5 text-[11px] text-[#57534e]">Registers or logs you in automatically — no password needed.</p>
+          <p class="px-1 pt-0.5 text-[11px] text-[#57534e]">Pick your towns &amp; topics right after signing in — no password needed.</p>
         </div>
         <div class="border-t border-[#e7e5e4] p-1.5 space-y-0.5 text-sm bg-white">
-          <button type="button" onclick="state.profileMenuOpen=false;renderAuthControls();openFollowingPage()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>What you follow</span><span class="text-xs text-[#0f766e] font-bold">→</span>
-          </button>
           <button type="button" onclick="state.profileMenuOpen=false;renderAuthControls();openAlertsModal('saved')" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>Saved &amp; Alerts</span><span class="text-xs text-[#0f766e] font-bold">→</span>
+            <span>Saved Decisions</span><span class="text-xs text-[#0f766e] font-bold">→</span>
           </button>
           <button type="button" onclick="state.profileMenuOpen=false;renderAuthControls();focusWeeklySignup()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>Our Town Weekly</span><span class="text-[11px] font-bold text-[#0f766e]">Free</span>
@@ -5661,10 +5936,12 @@
   }
 
   function getFollowedPlaceIds() {
+    if (!state.user) return [];
     return Object.keys(state.followedTowns).filter(id => state.followedTowns[id] && TOWNS[id]);
   }
 
   function getFollowedOfficialsList() {
+    if (!state.user) return [];
     return Object.keys(state.followedOfficials || {}).filter(name => state.followedOfficials[name]);
   }
 
@@ -5691,6 +5968,10 @@
   }
 
   function setTopicScope(topic, scope) {
+    if (!state.user) {
+      requireAuthForFollow({ kind: 'topic', value: topic, label: topic });
+      return;
+    }
     const canon = getCanonicalTopicName(topic);
     const cleanScope = scope === 'everywhere' ? 'everywhere' : 'places';
     if (!state.topicScopes) state.topicScopes = {};
@@ -5705,6 +5986,10 @@
 
   function toggleFollowOfficial(name) {
     if (!name) return;
+    if (!state.user) {
+      requireAuthForFollow({ kind: 'official', value: name, label: name });
+      return;
+    }
     if (!state.followedOfficials) state.followedOfficials = {};
     const was = Boolean(state.followedOfficials[name]);
     state.followedOfficials[name] = !was;
@@ -5917,6 +6202,10 @@
 
   function openFollowingPage() {
     state.profileMenuOpen = false;
+    if (!state.user) {
+      requireAuthForFollow({ kind: 'manage', value: '', label: 'your towns, topics & officials' });
+      return;
+    }
     state.view = 'following';
     if (window.location.hash !== '#following') {
       try { history.pushState(null, '', '#following'); } catch (_) { window.location.hash = 'following'; }
@@ -5982,7 +6271,7 @@
     const isPlaying = state.playingPostId === p.id;
     const isSaved = Boolean(state.savedPosts[p.id]);
     const isTopicFollowed = isTopicActive(p.topic);
-    const isPostTownFollowed = Boolean(state.followedTowns[p.townId]);
+    const isPostTownFollowed = Boolean(state.user && state.followedTowns[p.townId]);
     const isSummaryOpen = Boolean(state.expandedSummaries[p.id]);
     const postTown = TOWNS[p.townId];
     const postTownName = postTown ? postTown.name : p.place.split(',')[0];
@@ -6643,7 +6932,7 @@
           </div>
           <div class="space-y-2">
             ${res.towns.map(t => {
-              const fol = Boolean(state.followedTowns[t.id]);
+              const fol = Boolean(state.user && state.followedTowns[t.id]);
               const tCount = POSTS.filter(p => p.townId === t.id).length;
               return `
                 <div class="p-3 rounded-xl bg-[#faf9f6] border border-[#efedea] flex items-center justify-between gap-3">
@@ -6654,7 +6943,7 @@
                   </div>
                   <div class="flex flex-col gap-1 shrink-0">
                     <button type="button" onclick="setView('town',{townId:'${t.id}'})" class="px-3 py-1.5 rounded-full bg-[#0f766e] text-white text-xs font-bold cursor-pointer border-0">Open town</button>
-                    <button type="button" onclick="state.followedTowns['${t.id}']=!state.followedTowns['${t.id}'];renderAll()" class="px-3 py-1 rounded-full border border-[#d6d3d1] bg-white text-[11px] font-bold text-[#44403c] cursor-pointer">${fol ? '✓ Following' : '+ Follow'}</button>
+                    <button type="button" onclick="toggleFollowTown('${t.id}')" class="px-3 py-1 rounded-full border border-[#d6d3d1] bg-white text-[11px] font-bold text-[#44403c] cursor-pointer">${fol ? '✓ Following' : '+ Follow'}</button>
                   </div>
                 </div>`;
             }).join('')}
@@ -6876,20 +7165,21 @@
 
   function renderFeedView() {
     const town = TOWNS[state.townId];
-    const isTownFollowed = Boolean(state.followedTowns[town.id]);
+    const isTownFollowed = Boolean(state.user && state.followedTowns[town.id]);
     const isWeeklySub = Boolean(state.user && state.weeklySubscribedTowns[town.id]);
     const savedCount = Object.values(state.savedPosts).filter(Boolean).length;
     const q = state.searchQuery.trim();
     const isSearchMode = Boolean(q) || state.searchScope !== 'All';
     const showSubscribePromo = !isSearchMode && !state.hideWeeklyPromo;
     const searchRes = isSearchMode ? computeSearchMatches(q) : null;
+    if (!state.user && state.feedFilter === 'Following') state.feedFilter = 'National';
     const posts = isSearchMode
       ? (state.searchScope === 'Decisions' ? searchRes.decisions : searchRes.meetings)
       : getFilteredFeed();
-    const followingPostsCount = POSTS.filter(p => evaluateFollowRule(p).isFollowedMatch).length;
+    const followingPostsCount = state.user ? POSTS.filter(p => evaluateFollowRule(p).isFollowedMatch).length : 0;
     const followingReels = getFollowingReels();
     const nationalReels = getNationalReels();
-    const useFollowingReelsShelf = state.feedFilter === 'Following' && followingReels.length > 0;
+    const useFollowingReelsShelf = Boolean(state.user) && state.feedFilter === 'Following' && followingReels.length > 0;
     const shelfReels = useFollowingReelsShelf ? followingReels : nationalReels;
     const shelfReelTab = useFollowingReelsShelf ? 'following' : 'national';
     const visiblePosts = isSearchMode ? posts : posts.slice(0, state.feedLimit);
@@ -6905,7 +7195,7 @@
       ? ['All', state.searchScope, ...primaryScopes.filter(s => s !== 'All' && s !== state.searchScope)]
       : primaryScopes;
     const filterTabs = [
-      { id: 'Following', count: followingPostsCount },
+      ...(state.user ? [{ id: 'Following', count: followingPostsCount }] : []),
       { id: 'National', count: POSTS.length },
       { id: 'Split votes', count: POSTS.filter(p => p.split).length },
       { id: 'Public discussion', count: POSTS.filter(p => p.eyebrow).length },
@@ -7090,49 +7380,58 @@
       <div class="max-w-[1280px] mx-auto px-3.5 sm:px-5 py-3 sm:py-5 app-content-pad">
         <div class="feed-grid">
 
-          <!-- LEFT RAIL (Desktop): Clean Read-Only Follow Summary + Link to "What you follow" (Rule 9) -->
+          <!-- LEFT RAIL (Desktop): Uncluttered for guests; What you follow config only when registered -->
           <aside class="feed-rail-left sticky top-[78px] space-y-4">
-            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">What you follow</span>
-                <button type="button" onclick="openFollowingPage()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Edit →</button>
-              </div>
-              <div class="space-y-2 text-xs">
-                <div>
-                  <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#78716c]">Places (${followedTownsList.length})</div>
-                  ${followedTownsList.length
-                    ? `<div class="mt-1 space-y-1">${followedTownsList.map(id => {
-                        const pl = TOWNS[id];
-                        return `<div class="flex items-center justify-between gap-1.5 text-[#1c1917] font-semibold"><span class="truncate">${pl.name}, ${pl.state}</span><span class="text-[10px] text-[#57534e] shrink-0">${isCountyPlace(pl) ? 'County' : 'Town only'}</span></div>`;
-                      }).join('')}</div>`
-                    : `<div class="text-[#57534e] mt-0.5">None yet (topics show everywhere)</div>`}
+            ${state.user ? `
+              <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">What you follow</span>
+                  <button type="button" onclick="openFollowingPage()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Edit →</button>
                 </div>
-                <div class="pt-2 border-t border-[#efedea]">
-                  <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#78716c]">Topics (${followedTopicsList.length})</div>
-                  ${followedTopicsList.length
-                    ? `<div class="mt-1 space-y-1">${followedTopicsList.slice(0, 6).map(tp => {
-                        const sc = getEffectiveTopicScope(tp);
-                        const scLabel = (!followedTownsList.length || sc === 'everywhere') ? 'All towns' : 'My towns';
-                        return `<div class="flex items-center justify-between gap-1.5"><span class="text-[#1c1917] font-semibold truncate">${tp}</span><span class="text-[10px] font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-1.5 py-0.5 rounded shrink-0">${scLabel}</span></div>`;
-                      }).join('')}</div>`
-                    : `<div class="text-[#57534e] mt-0.5">None followed yet</div>`}
-                </div>
-                ${followedOfficialsList.length ? `
+                <div class="space-y-2 text-xs">
+                  <div>
+                    <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#78716c]">Places (${followedTownsList.length})</div>
+                    ${followedTownsList.length
+                      ? `<div class="mt-1 space-y-1">${followedTownsList.map(id => {
+                          const pl = TOWNS[id];
+                          return `<div class="flex items-center justify-between gap-1.5 text-[#1c1917] font-semibold"><span class="truncate">${pl.name}, ${pl.state}</span><span class="text-[10px] text-[#57534e] shrink-0">${isCountyPlace(pl) ? 'County' : 'Town only'}</span></div>`;
+                        }).join('')}</div>`
+                      : `<div class="text-[#57534e] mt-0.5">None yet (topics show everywhere)</div>`}
+                  </div>
                   <div class="pt-2 border-t border-[#efedea]">
-                    <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#78716c]">Officials (${followedOfficialsList.length})</div>
-                    <div class="mt-1 text-[#1c1917] font-semibold truncate">${followedOfficialsList.join(', ')}</div>
-                  </div>` : ''}
-              </div>
-              <button type="button" onclick="openFollowingPage()"
-                class="w-full min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
-                Manage what you follow →
-              </button>
-              <p class="text-[11px] text-[#57534e] leading-snug m-0">Same rule controls Feed, Reels, and email alerts.</p>
-            </section>
+                    <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#78716c]">Topics (${followedTopicsList.length})</div>
+                    ${followedTopicsList.length
+                      ? `<div class="mt-1 space-y-1">${followedTopicsList.slice(0, 6).map(tp => {
+                          const sc = getEffectiveTopicScope(tp);
+                          const scLabel = (!followedTownsList.length || sc === 'everywhere') ? 'All towns' : 'My towns';
+                          return `<div class="flex items-center justify-between gap-1.5"><span class="text-[#1c1917] font-semibold truncate">${tp}</span><span class="text-[10px] font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-1.5 py-0.5 rounded shrink-0">${scLabel}</span></div>`;
+                        }).join('')}</div>`
+                      : `<div class="text-[#57534e] mt-0.5">None followed yet</div>`}
+                  </div>
+                  ${followedOfficialsList.length ? `
+                    <div class="pt-2 border-t border-[#efedea]">
+                      <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#78716c]">Officials (${followedOfficialsList.length})</div>
+                      <div class="mt-1 text-[#1c1917] font-semibold truncate">${followedOfficialsList.join(', ')}</div>
+                    </div>` : ''}
+                </div>
+                <button type="button" onclick="openFollowingPage()"
+                  class="w-full min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
+                  Manage what you follow →
+                </button>
+                <p class="text-[11px] text-[#57534e] leading-snug m-0">Same rule controls Feed, Reels, and email alerts.</p>
+              </section>` : `
+              <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Personalize Navigator</div>
+                <p class="text-xs text-[#44403c] leading-relaxed m-0">Register free to follow your town, counties, topics, and officials across Home, Reels, and alerts.</p>
+                <button type="button" onclick="openAuthModal({ forFollow: true })"
+                  class="w-full min-h-[44px] px-3 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition">
+                  Register / Log in →
+                </button>
+              </section>`}
 
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2">
               <div class="flex items-center justify-between">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Saved &amp; Alerts</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Saved Decisions</div>
                 <button type="button" onclick="openAlertsModal('saved')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Open →</button>
               </div>
               <div class="text-xs text-[#57534e]">
@@ -7141,28 +7440,24 @@
             </section>
           </aside>
 
-          <!-- CENTER MAIN FEED (Rule 9: Clean Feed — NO setup steps, NO town pickers, NO button per town) -->
+          <!-- CENTER MAIN FEED (Clean editorial lead — zero guest following config clutter) -->
           <main class="min-w-0 space-y-3">
             ${state.postConversionDonate && !state.donateDismissed && state.postConversionDonate.source === 'weekly'
               ? renderDonateCardHtml({ ...state.postConversionDonate, id: 'feed-post-conversion-donate' })
               : ''}
             ${renderContextPromptBanner()}
 
-            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-3.5 sm:p-4 space-y-2.5">
-              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <h1 class="font-extrabold tracking-tight text-[21px] sm:text-[26px] leading-[1.18] text-[#0f172a]">
-                    ${isSearchMode ? (q ? `Search: “${q}”` : `Browse ${state.searchScope}`) : `What is your local government deciding?`}
-                  </h1>
-                  <p class="text-[13px] text-[#57534e] mt-1 leading-snug">
-                    ${isSearchMode
-                      ? `Filtering by <strong>${state.searchScope}</strong> · decisions shown first; switch types below.`
-                      : `Short clips, speaker quotes &amp; roll-call votes — free, no account needed.`}
-                  </p>
-                </div>
+            <section class="bg-white border border-[#e7e5e4] border-t-[3px] border-t-[#0f766e] rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <h1 class="font-editorial font-black tracking-tight text-[24px] sm:text-[31px] leading-[1.1] text-[#0f172a] m-0 min-w-0 flex-1">
+                  ${isSearchMode ? (q ? `Search: “${q}”` : `Browse ${state.searchScope}`) : `What is your local government deciding?`}
+                </h1>
                 ${isSearchMode
-                  ? `<button type="button" onclick="clearSearch()" class="min-h-[44px] px-2 text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer self-start sm:self-center">Back to Home</button>`
-                  : ''}
+                  ? `<button type="button" onclick="clearSearch()" class="min-h-[44px] px-3 text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer">Back to Home</button>`
+                  : `<button id="home-find-town-btn" type="button" onclick="openTownPicker()"
+                      class="shrink-0 min-h-[44px] px-4 sm:px-5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-bold border-0 shadow-xs cursor-pointer transition whitespace-nowrap">
+                      Find your town
+                    </button>`}
               </div>
 
               ${isSearchMode ? `
@@ -7182,45 +7477,8 @@
                   </div>
                 </div>
               ` : `
-                <!-- Inline Find Your Town Box + Use My Location + Single Follow Action (0 popups, live record counts) -->
-                <div class="relative pt-1">
-                  <div class="flex items-center gap-1.5">
-                    <form onsubmit="event.preventDefault();selectFirstTownMatch(document.getElementById('feed-town-input').value)" class="relative flex-1 min-w-0">
-                      <label for="feed-town-input" class="sr-only">Find your town, county, or ZIP</label>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"><path d="M12 21s-6-5.5-6-10a6 6 0 1112 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
-                      <input id="feed-town-input" type="text" autocomplete="off"
-                        value="${state.townConfirmed || followedTownsList.length ? `${town.name}, ${town.state}`.replace(/"/g, '&quot;') : ''}"
-                        onfocus="showFeedTownDropdown(this.value)"
-                        oninput="showFeedTownDropdown(this.value)"
-                        placeholder="City, county, or ZIP…"
-                        class="w-full min-h-[44px] pl-9 pr-3 rounded-xl bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-[14.5px] text-[#1c1917] placeholder:text-[#78716c]" />
-                    </form>
-                    <button id="home-use-location-btn" type="button" onclick="useMyLocation()" aria-label="Use my location to find my town"
-                      class="min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-[#0f766e] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition shrink-0 whitespace-nowrap">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
-                      <span class="hidden sm:inline">Use my location</span>
-                      <span class="sm:hidden">Locate</span>
-                    </button>
-                    ${(state.townConfirmed || followedTownsList.length) ? `
-                      <button id="home-follow-town-btn" type="button" onclick="toggleFollowTown('${town.id}')" aria-pressed="${isTownFollowed}"
-                        class="min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer shrink-0 whitespace-nowrap ${isTownFollowed ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-[#0f766e] hover:bg-[#115e59] text-white border-[#0f766e]'}">
-                        ${isTownFollowed ? '✓ Following' : '+ Follow'}
-                      </button>` : ''}
-                  </div>
-                  <div id="feed-town-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 bg-white border border-[#d6d3d1] rounded-2xl shadow-xl p-2 space-y-1 max-h-[340px] overflow-y-auto"></div>
-                </div>
-
-                <!-- Clean Follow Status Strip -> Links to "What you follow" page -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#efedea]">
-                  <span class="text-xs text-[#44403c] leading-snug">${followStatusLine}</span>
-                  <button type="button" onclick="openFollowingPage()"
-                    class="min-h-[44px] px-3.5 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer transition whitespace-nowrap shrink-0">
-                    What you follow →
-                  </button>
-                </div>
-
                 <!-- Single Horizontally Scrollable Feed Filter Rail (44px touch targets) -->
-                <div class="scroll-fade-wrap pt-1 border-t border-[#efedea]">
+                <div class="scroll-fade-wrap pt-2 border-t border-[#efedea]">
                   <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6" role="tablist" aria-label="Feed filter">
                     ${filterTabs.map(tab => {
                       const active = state.feedFilter === tab.id;
@@ -7424,6 +7682,20 @@
   }
 
   function renderFollowingView() {
+    if (!state.user) {
+      return `
+        <div class="max-w-[540px] mx-auto px-4 py-12 app-content-pad">
+          <section class="bg-white border border-[#e7e5e4] border-t-[3px] border-t-[#0f766e] rounded-2xl p-6 text-center space-y-3 shadow-xs">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Registered feature</div>
+            <h1 class="font-editorial font-bold text-2xl text-[#1c1917] m-0">Register or log in to choose what you follow</h1>
+            <p class="text-sm text-[#57534e] leading-relaxed">Sign in free with Google, Facebook, or GitHub to follow towns, counties, topics, and officials across Home, Reels, and alerts.</p>
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+              <button type="button" onclick="openAuthModal({ forFollow: true })" class="c1-btn-primary !min-h-[44px] !px-5">Register / Log in →</button>
+              <button type="button" onclick="setView('feed')" class="min-h-[44px] px-4 rounded-xl bg-white hover:bg-[#fafaf9] border border-[#d6d3d1] text-sm font-bold text-[#1c1917] cursor-pointer">Back to Home</button>
+            </div>
+          </section>
+        </div>`;
+    }
     const followedPlaceIds = getFollowedPlaceIds();
     const hasPlaces = followedPlaceIds.length > 0;
     const activeTopics = getActiveTopicList();
@@ -10633,8 +10905,8 @@
     const prevReel = safeIdx > 0 ? list[safeIdx - 1] : null;
     const post = reel ? POSTS.find(p => p.id === reel.postId) : null;
     const reelTown = reel ? TOWNS[reel.townId] : null;
-    const isFollowed = reel ? Boolean(state.followedTopics[reel.topic]) : false;
-    const isTownFollowed = reel ? Boolean(state.followedTowns[reel.townId]) : false;
+    const isFollowed = reel ? isTopicActive(reel.topic) : false;
+    const isTownFollowed = reel ? Boolean(state.user && state.followedTowns[reel.townId]) : false;
     const isSaved = post ? Boolean(state.savedPosts[post.id]) : false;
     const captionLine = reel ? reel.captions[state.playTick % reel.captions.length] : '';
     const nationalCount = REELS.filter(r => !state.mutedReelIds[r.id]).length;
@@ -10923,11 +11195,13 @@
                   ${state.reelTab === 'backyard' && list.length === 0
                     ? `Nothing recorded in ${state.backyardTract ? state.backyardTract.tractName + ' (GEOID ' + state.backyardTract.geoid + ')' : 'your Census tract'} yet. ${nationalCount} clips available in All towns.`
                     : state.reelTab === 'following' && list.length === 0
-                      ? (!hasAnyFollows
-                          ? `Follow a town, county, topic, or official to build your My towns queue — or browse all ${nationalCount} clips in All towns.`
-                          : reelEmptyNotices.length
-                            ? reelEmptyNotices.map(n => `<strong>${n.topic}:</strong> ${n.message}`).join('<br/>')
-                            : `None in your followed places yet. ${nationalCount} clips available in All towns.`)
+                      ? (!state.user
+                          ? `Register or log in free to follow your towns, counties, and topics — or browse all ${nationalCount} clips in All towns.`
+                          : !hasAnyFollows
+                            ? `Follow a town, county, topic, or official to build your My towns queue — or browse all ${nationalCount} clips in All towns.`
+                            : reelEmptyNotices.length
+                              ? reelEmptyNotices.map(n => `<strong>${n.topic}:</strong> ${n.message}`).join('<br/>')
+                              : `None in your followed places yet. ${nationalCount} clips available in All towns.`)
                       : 'You watched all ' + list.length + ' clips in this queue.'}
                 </p>
                 ${state.reelTab === 'backyard' && list.length === 0 ? `
@@ -10942,9 +11216,9 @@
                     </button>
                   </div>` : ''}
                 ${state.reelTab === 'following' && list.length === 0 ? `
-                  <button type="button" onclick="openFollowingPage()" onpointerdown="event.stopPropagation()"
+                  <button type="button" onclick="${state.user ? 'openFollowingPage()' : 'openAuthModal({ forFollow: true })'}" onpointerdown="event.stopPropagation()"
                     class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-[#5eead4] text-xs font-bold border border-[#5eead4]/40 cursor-pointer">
-                    ${hasAnyFollows ? 'Widen topics on What you follow →' : 'Choose what you follow →'}
+                    ${!state.user ? 'Register / Log in to follow →' : (hasAnyFollows ? 'Widen topics on What you follow →' : 'Choose what you follow →')}
                   </button>` : ''}
                 ${state.user && state.weeklySubscribedTowns[state.townId] ? `
                   <div class="w-full max-w-xs pt-1 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#042f2e]/80 border border-[#5eead4]/40">
@@ -11205,7 +11479,7 @@
     const townPosts = POSTS.filter(p => p.townId === state.townId);
     const leadPost = townPosts[0] || null;
     const morePosts = townPosts.slice(1);
-    const isFollowed = Boolean(state.followedTowns[town.id]);
+    const isFollowed = Boolean(state.user && state.followedTowns[town.id]);
     const isWeeklySub = Boolean(state.user && state.weeklySubscribedTowns[town.id]);
     const isPlaying = Boolean(leadPost && state.playingPostId === leadPost.id);
     const isReminded = Boolean(state.reminders[town.id]);
@@ -14064,8 +14338,8 @@
 
     const body = document.getElementById('rec-body');
     const postTown = TOWNS[p.townId];
-    const isTownFollowed = postTown ? Boolean(state.followedTowns[p.townId]) : false;
-    const isTopicFollowed = Boolean(state.followedTopics[p.topic]);
+    const isTownFollowed = postTown ? Boolean(state.user && state.followedTowns[p.townId]) : false;
+    const isTopicFollowed = isTopicActive(p.topic);
     if (state.recordTab === 'overview') {
       const total = p.yesVotes + p.noVotes || 1;
       const yesPct = Math.round((p.yesVotes / total) * 100);
@@ -14346,7 +14620,7 @@
       : `<div class="px-2 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#57534e]">Towns with live records · Type any US city, county, or ZIP</div>`;
 
     let rows = matches.map(t => {
-      const isFollowed = Boolean(state.followedTowns[t.id]);
+      const isFollowed = Boolean(state.user && state.followedTowns[t.id]);
       const isCur = Boolean(state.townChosen && t.id === state.townId);
       const cnt = getTownRecordCounts(t.id);
       const countLine = cnt.total > 0
@@ -14363,7 +14637,7 @@
             : isCur
             ? '<span class="text-xs font-bold text-[#0f766e] shrink-0">Selected ✓</span>'
             : cnt.total > 0
-            ? '<span class="text-xs font-bold text-[#0f766e] shrink-0">Select →</span>'
+            ? '<span class="text-xs font-bold text-[#0f766e] shrink-0">Open →</span>'
             : '<span class="text-xs font-semibold text-[#57534e] shrink-0">Preview →</span>'}
         </button>`;
     }).join('');
@@ -14421,21 +14695,28 @@
     if (!TOWNS[id]) return;
     state.townId = id;
     state.townConfirmed = true;
-    state.followedTowns[id] = true;
-    state.feedFilter = 'Following';
+    state.townChosen = true;
     state.feedLocalOnly = false;
     state.reelIndex = 0;
     state.feedLimit = 4;
-    state.onboardStep = 2;
-    // Keep topic tray closed until requested to avoid clutter
     hideFeedTownDropdown();
     closeTownPicker();
-    savePersistedPrefs();
-    const localCnt = POSTS.filter(p => p.townId === id).length;
-    showToast(localCnt
-      ? `✓ Following ${TOWNS[id].name}, ${TOWNS[id].state} — showing local records first`
-      : `✓ Following ${TOWNS[id].name} — showing nearby ${TOWNS[id].stateName || ''} & followed topics`);
+    if (state.user) {
+      state.followedTowns[id] = true;
+      state.feedFilter = 'Following';
+      savePersistedPrefs();
+      const localCnt = POSTS.filter(p => p.townId === id).length;
+      showToast(localCnt
+        ? `✓ Following ${TOWNS[id].name}, ${TOWNS[id].state} — showing local records first`
+        : `✓ Following ${TOWNS[id].name} — showing nearby ${TOWNS[id].stateName || ''} & followed topics`);
+    } else {
+      // Signed-out visitors explore their town's public edition freely; following is collected during registration
+      state.view = 'town';
+      savePersistedPrefs();
+      showToast(`Viewing ${TOWNS[id].name}, ${TOWNS[id].state} · register free to follow`);
+    }
     renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function useMyLocation() {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -14540,44 +14821,52 @@
       // Show reminders only for active town + followed/reminded towns (scales to 5,400+ towns)
       const myTownIds = Array.from(new Set([
         state.townId,
-        ...Object.keys(state.followedTowns).filter(k => state.followedTowns[k]),
+        ...(state.user ? Object.keys(state.followedTowns).filter(k => state.followedTowns[k]) : []),
         ...Object.keys(state.reminders).filter(k => state.reminders[k] && TOWNS[k])
       ])).filter(id => TOWNS[id]);
 
-      const emailMatched = getEmailAlertMatches(POSTS);
-      const emailEmptyNotices = getEmptyFollowedTopicNotices(POSTS, 'decision', 'decisions');
+      const emailMatched = state.user ? getEmailAlertMatches(POSTS) : [];
+      const emailEmptyNotices = state.user ? getEmptyFollowedTopicNotices(POSTS, 'decision', 'decisions') : [];
 
       body.innerHTML = `
         ${renderWeeklySignupCard(TOWNS[state.townId], 'hub')}
 
-        <section class="p-3.5 rounded-xl bg-[#faf9f6] border border-[#e5e1d8] space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Email alerts · Same Follow Rule (${emailMatched.length})</div>
-            <button type="button" onclick="closeAlertsModal();openFollowingPage()" class="min-h-[34px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">What you follow →</button>
-          </div>
-          ${emailEmptyNotices.length ? `
-            <div class="space-y-1">
-              ${emailEmptyNotices.map(n => `<div class="text-xs text-[#92400e] font-semibold">${n.topic}: ${n.message}</div>`).join('')}
-            </div>` : ''}
-          ${emailMatched.length ? `
-            <div class="space-y-1.5">
-              ${emailMatched.slice(0, 4).map(p => {
-                const ev = evaluateFollowRule(p);
-                return `
-                  <div class="p-2.5 rounded-lg bg-white border border-[#e7e5e4]">
-                    <div class="text-[11px] font-semibold text-[#0f766e]">${ev.plainReason}</div>
-                    <div class="text-xs font-bold text-[#1c1917] leading-snug mt-0.5">${p.headline}</div>
-                    <div class="text-[11px] text-[#57534e]">${p.place} · ${p.outcome}</div>
-                  </div>`;
-              }).join('')}
-            </div>` : `
-            <div class="text-xs text-[#57534e]">No decisions currently match your Follow Rule. Add places, topics, or officials on <strong>What you follow</strong>.</div>`}
-        </section>
+        ${state.user ? `
+          <section class="p-3.5 rounded-xl bg-[#faf9f6] border border-[#e5e1d8] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Email alerts · Same Follow Rule (${emailMatched.length})</div>
+              <button type="button" onclick="closeAlertsModal();openFollowingPage()" class="min-h-[34px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">What you follow →</button>
+            </div>
+            ${emailEmptyNotices.length ? `
+              <div class="space-y-1">
+                ${emailEmptyNotices.map(n => `<div class="text-xs text-[#92400e] font-semibold">${n.topic}: ${n.message}</div>`).join('')}
+              </div>` : ''}
+            ${emailMatched.length ? `
+              <div class="space-y-1.5">
+                ${emailMatched.slice(0, 4).map(p => {
+                  const ev = evaluateFollowRule(p);
+                  return `
+                    <div class="p-2.5 rounded-lg bg-white border border-[#e7e5e4]">
+                      <div class="text-[11px] font-semibold text-[#0f766e]">${ev.plainReason}</div>
+                      <div class="text-xs font-bold text-[#1c1917] leading-snug mt-0.5">${p.headline}</div>
+                      <div class="text-[11px] text-[#57534e]">${p.place} · ${p.outcome}</div>
+                    </div>`;
+                }).join('')}
+              </div>` : `
+              <div class="text-xs text-[#57534e]">No decisions currently match your Follow Rule. Add places, topics, or officials on <strong>What you follow</strong>.</div>`}
+          </section>` : `
+          <section class="p-3.5 rounded-xl bg-[#faf9f6] border border-[#e5e1d8] flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#1c1917]">Follow towns, topics &amp; officials</div>
+              <div class="text-[11px] text-[#57534e] mt-0.5">Register free to choose what you follow and customize alerts.</div>
+            </div>
+            <button type="button" onclick="closeAlertsModal();openAuthModal({ forFollow: true })" class="shrink-0 min-h-[40px] px-3 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">Register →</button>
+          </section>`}
 
         <section class="space-y-2.5 pt-1">
           <div class="flex items-center justify-between gap-2">
             <div class="text-xs font-bold uppercase tracking-wider text-[#57534e]">Upcoming Meeting Reminders</div>
-            <button type="button" onclick="closeAlertsModal();openFollowingPage()" class="min-h-[36px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Manage places →</button>
+            ${state.user ? `<button type="button" onclick="closeAlertsModal();openFollowingPage()" class="min-h-[36px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Manage places →</button>` : ''}
           </div>
           <div class="space-y-2">
             ${myTownIds.map(id => {
