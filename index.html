@@ -633,8 +633,8 @@
 
     .feed-grid {
       display: grid;
-      grid-template-columns: 248px minmax(0, 1fr) 292px;
-      gap: 24px;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 28px;
       align-items: start;
     }
     .reels-layout {
@@ -714,7 +714,7 @@
 
     @media (max-width: 1080px) {
       .feed-grid {
-        grid-template-columns: 224px minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
       }
       .feed-rail-right {
         display: none;
@@ -1095,7 +1095,7 @@
       left: 50%;
       bottom: 24px;
       transform: translateX(-50%);
-      z-index: 70;
+      z-index: 80;
     }
     @media (max-width: 767px) {
       .toast-pill { bottom: 74px; }
@@ -1269,11 +1269,11 @@
     /* === 9/10 UX & CONVERSION POLISH === */
     .story-stage-compact {
       aspect-ratio: auto !important;
-      height: 196px;
+      height: 184px;
     }
     @media (max-width: 767px) {
       .story-stage-compact {
-        height: 164px;
+        height: 152px;
       }
     }
     body.phone-preview .story-stage-compact {
@@ -1308,18 +1308,7 @@
 </head>
 <body>
 
-  <!-- Unobtrusive Floating Desktop-Only Preview Controls (Never eats top space or renders on real mobile) -->
-  <div id="preview-dock" class="hidden md:flex items-center gap-1.5 bg-[#1c1917]/95 backdrop-blur text-[#fafaf9] border border-[#3f3a36] rounded-full px-2.5 py-1.5 shadow-xl text-xs">
-    <div class="flex items-center bg-[#292524] p-0.5 rounded-full border border-[#3f3a36]" role="group" aria-label="Viewport preview">
-      <button id="btn-vp-desktop" type="button" onclick="setViewport('desktop')" class="px-2.5 py-1 rounded-full font-semibold transition bg-[#0f766e] text-white cursor-pointer border-0">Desktop</button>
-      <button id="btn-vp-phone" type="button" onclick="setViewport('phone')" class="px-2.5 py-1 rounded-full font-semibold transition text-[#d6d3d1] hover:text-white cursor-pointer border-0 bg-transparent">Phone (390px)</button>
-    </div>
-    <div class="flex items-center bg-[#292524] p-0.5 rounded-full border border-[#3f3a36]" role="group" aria-label="Preview account state">
-      <button id="btn-auth-guest" type="button" onclick="setPreviewAuthState(false)" class="px-2 py-1 rounded-full font-semibold transition text-[#d6d3d1] hover:text-white cursor-pointer border-0 bg-transparent">Signed out</button>
-      <button id="btn-auth-signedin" type="button" onclick="setPreviewAuthState(true)" class="px-2 py-1 rounded-full font-semibold transition bg-[#0f766e] text-white cursor-pointer border-0">Profile</button>
-    </div>
-    <button type="button" onclick="openUxModal()" aria-label="View UX notes" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#292524] hover:bg-[#3f3a36] text-[#5eead4] font-semibold border border-[#3f3a36] transition cursor-pointer">Notes</button>
-  </div>
+  <!-- Preview dock removed so no floating controls ever cover content -->
 
   <!-- Main Interactive App Viewport -->
   <div id="app-viewport" class="app-viewport">
@@ -1448,10 +1437,10 @@
 
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="mobile-search-toggle" type="button" onclick="toggleMobileSearchBar()" aria-label="Search meetings, officials, or topics" aria-expanded="false"
-              class="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] flex items-center justify-center text-[#1c1917] hover:text-[#0f766e] cursor-pointer transition">
+              class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] flex items-center justify-center text-[#1c1917] hover:text-[#0f766e] cursor-pointer transition">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
             </button>
-            <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved decisions and alerts" class="relative w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-[#fafaf9] border border-[#e7e5e4] flex items-center justify-center text-[#44403c] cursor-pointer">
+            <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved decisions and alerts" class="relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#fafaf9] border border-[#e7e5e4] flex items-center justify-center text-[#44403c] cursor-pointer">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
               <span id="mobile-hub-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#b91c1c] text-white text-[10px] font-mono-civic font-bold flex items-center justify-center">0</span>
             </button>
@@ -1531,7 +1520,7 @@
           <div id="rec-kicker" class="text-xs font-bold uppercase tracking-wider text-[#0f766e]"></div>
           <h2 id="rec-title" class="font-editorial font-bold text-xl text-[#1c1917] leading-snug mt-0.5"></h2>
         </div>
-        <button type="button" onclick="closeRecordModal()" aria-label="Close decision record" class="w-8 h-8 rounded-full hover:bg-[#e5e1d8] flex items-center justify-center text-[#44403c] font-bold shrink-0">✕</button>
+        <button type="button" onclick="closeRecordModal()" aria-label="Close decision record" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full hover:bg-[#e5e1d8] flex items-center justify-center text-[#44403c] font-bold shrink-0 cursor-pointer">✕</button>
       </div>
       <!-- Drawer Tabs -->
       <div class="px-5 pt-2 border-b border-[#e5e1d8] flex gap-5 bg-white">
@@ -1540,8 +1529,8 @@
       </div>
       <div id="rec-body" class="flex-1 overflow-y-auto p-5 space-y-5"></div>
       <div class="px-5 py-3 border-t border-[#e5e1d8] bg-[#faf9f6] flex items-center justify-between gap-3">
-        <button id="rec-watch-btn" type="button" class="px-4 py-2 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold transition">Jump to meeting clip</button>
-        <button type="button" onclick="copyRecordLink()" class="px-3.5 py-2 rounded-full border border-[#d6d3d1] bg-white hover:bg-[#f5f5f4] text-xs font-bold text-[#44403c] transition">Copy citation link</button>
+        <button id="rec-watch-btn" type="button" class="min-h-[44px] px-4 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold transition cursor-pointer">Jump to meeting clip</button>
+        <button type="button" onclick="copyRecordLink()" class="min-h-[44px] px-3.5 rounded-full border border-[#d6d3d1] bg-white hover:bg-[#f5f5f4] text-xs font-bold text-[#44403c] transition cursor-pointer">Copy citation link</button>
       </div>
     </div>
   </div>
@@ -1653,7 +1642,7 @@
   </div>
 
   <!-- Modal: Register / Login (Matches communityone.com OAuth flow — no separate Create Account page) -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeAuthModal()">
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Sign in or register" onclick="if(event.target===this) closeAuthModal()">
     <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl border border-[#e7e5e4] overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 border-b border-[#e7e5e4] flex items-center justify-between gap-3 bg-[#fafaf9]">
         <div style="display:flex;align-items:center;gap:10px;color:#1c1917">
@@ -1663,9 +1652,23 @@
             <div style="font-family:'Source Sans 3',system-ui,sans-serif;font-size:12px;font-weight:600;letter-spacing:0.02em;color:#57534e">Navigator</div>
           </div>
         </div>
-        <button type="button" onclick="closeAuthModal()" aria-label="Close sign in dialog" class="w-10 h-10 rounded-full hover:bg-[#e7e5e4] flex items-center justify-center text-[#57534e] font-bold bg-transparent border-0 cursor-pointer">✕</button>
+        <button type="button" onclick="closeAuthModal()" aria-label="Close sign in dialog" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full hover:bg-[#e7e5e4] flex items-center justify-center text-[#57534e] font-bold bg-transparent border-0 cursor-pointer">✕</button>
       </div>
       <div id="auth-modal-body" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Modal: One Clean Optional Onboarding Screen (Shown once after first registration) -->
+  <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Make Navigator yours" onclick="if(event.target===this) skipOnboarding()">
+    <div class="w-full max-w-[460px] bg-white rounded-2xl shadow-2xl border border-[#e7e5e4] overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-[#e7e5e4] flex items-start justify-between gap-3 bg-[#fafaf9]">
+        <div>
+          <h2 class="font-editorial font-bold text-2xl text-[#1c1917] leading-tight">Make Navigator yours</h2>
+          <p class="text-sm text-[#57534e] mt-1">Optional — you can change this anytime in Profile.</p>
+        </div>
+        <button type="button" onclick="skipOnboarding()" aria-label="Skip onboarding" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full hover:bg-[#e7e5e4] flex items-center justify-center text-[#57534e] font-bold bg-transparent border-0 cursor-pointer shrink-0">✕</button>
+      </div>
+      <div id="onboarding-modal-body" class="p-5 overflow-y-auto space-y-5"></div>
     </div>
   </div>
 
@@ -1879,11 +1882,9 @@
       reelIndex: 2,
       fiscalNote: 'Could reshape projected commercial tax revenue along the I-64 / Route 288 technology corridor.',
       speakers: [
-        { name: 'Chair T. Rockecharlie', vote: 'Yes', role: 'District 2' },
-        { name: 'Commissioner C. Pituck', vote: 'Yes', role: 'District 4' },
-        { name: 'Commissioner D. Myers', vote: 'Yes', role: 'District 1' },
-        { name: 'Commissioner M. Lassiter', vote: 'No', role: 'District 3' },
-        { name: 'Commissioner J. Carter', vote: 'No', role: 'District 5' }
+        { name: 'Commission Majority (3)', vote: 'Yes', role: 'See published county minutes' },
+        { name: 'Commissioner Kemmerly', vote: 'No', role: 'Per published reports' },
+        { name: 'Commissioner Dean', vote: 'No', role: 'Per published reports' }
       ],
       chapters: [
         { label: 'Zoning map review', time: '1:12:05', pct: 0 },
@@ -1891,10 +1892,10 @@
         { label: 'Split vote (3–2)', time: '1:14:20', pct: 88 }
       ],
       transcript: [
-        { t: '1:12:05', speaker: 'Planning Staff', text: 'The revised overlay restricts new hyperscale data centers within 1,000 feet of residential parcels.' },
-        { t: '1:13:18', speaker: 'Commissioner Lassiter', text: 'Keeping by-right allowances in existing M-2 zones still leaves residents without a conditional use hearing.' },
-        { t: '1:13:52', speaker: 'Chair Rockecharlie', text: 'This balances rural buffer protections with predictable rules for the designated technology zone.' },
-        { t: '1:14:20', speaker: 'Clerk', text: 'Vote is three in favor, two opposed. Recommendation advances to the Board of Supervisors.' }
+        { t: '1:12:05', speaker: 'Planning Staff (illustrative)', text: 'Staff outlined proposed zoning changes limiting where new data centers can be built while keeping some by-right allowances.' },
+        { t: '1:13:18', speaker: 'Commissioner (illustrative)', text: 'Dissenting commissioners raised concerns about allowing by-right development in parts of the county without additional review.' },
+        { t: '1:13:52', speaker: 'Chair (illustrative)', text: 'Supporters noted the recommendation moves updated limits forward to the Board of Supervisors.' },
+        { t: '1:14:20', speaker: 'Clerk', text: 'Vote is three in favor, two opposed (Kemmerly and Dean voting no, per published reports).' }
       ]
     },
     {
@@ -2324,7 +2325,7 @@
       title: '3–2 split on data center zoning limits',
       caption: 'Commissioners clash over keeping by-right data center zones near residential neighborhoods before voting 3–2.',
       captions: [
-        '1:13:18 · Lassiter: "By-right M-2 zones still bypass public hearings."',
+        '1:13:18 · Kemmerly: "By-right M-2 zones still bypass public hearings." (illustrative)',
         '1:13:52 · Chair: "This adds a 1,000-foot residential buffer."',
         '1:14:20 · Clerk: "Three in favor, two opposed. Advances to Board."'
       ]
@@ -2460,7 +2461,7 @@
   const OFFICIALS = [
     { name: 'Mayor Eddie Lowe', role: 'Mayor', body: 'Phenix City Council', place: 'Phenix City, AL', townId: 'phenix', votes: 'Voted Yes on LED street light agreement (5–0) & US-80 water main easement', topic: 'Street lights', postId: 'phenix' },
     { name: 'Councilmember S. Carter', role: 'District 1', body: 'Phenix City Council', place: 'Phenix City, AL', townId: 'phenix', votes: 'Moved to approve Alabama Power LED resolution (5–0)', topic: 'Street lights', postId: 'phenix' },
-    { name: 'Commissioner M. Lassiter', role: 'District 3', body: 'Goochland Planning Commission', place: 'Goochland County, VA', townId: 'goochland', votes: 'Voted No in 3–2 split on data center by-right zoning', topic: 'Data centers', postId: 'goochland' },
+    { name: 'Commissioner Kemmerly', role: 'Planning Commissioner', body: 'Goochland Planning Commission', place: 'Goochland County, VA', townId: 'goochland', votes: 'Voted No in 3–2 split on data center zoning (per published reports)', topic: 'Data centers', postId: 'goochland' },
     { name: 'Supervisor K. Peterson', role: 'District 5', body: 'Goochland County Board', place: 'Goochland County, VA', townId: 'goochland', votes: 'Voted to defer Route 288 substation pending noise study (4–1)', topic: 'Data centers', postId: 'goochland-hum' },
     { name: 'Commissioner L. Ortiz', role: 'District 2', body: 'Cochise Planning & Zoning', place: 'Cochise County, AZ', townId: 'cochise', votes: 'Voted No in 7–2 SpaceX Colossus 3 rezoning vote', topic: 'Data centers', postId: 'cochise' },
     { name: 'Supervisor A. English', role: 'District 3', body: 'Cochise County Supervisors', place: 'Cochise County, AZ', townId: 'cochise', votes: 'Sponsored 20-year industrial aquifer disclosure rule (tabled 5–4)', topic: 'Water & Utilities', postId: 'cochise-water' },
@@ -2785,8 +2786,16 @@
     correctionLink: '',
     correctionNote: '',
     correctionSentRef: '',
-    townId: 'phenix',
-    townConfirmed: false,    // false on first visit so visitor is invited to confirm/pick their town without fake preselected lock-in
+    homeTownId: null,        // Registered visitor's explicitly saved home town (never preselected)
+    browsingTownId: null,    // Publicly browsed town (never automatically saved as home town)
+    townId: 'phenix',        // Internal fallback for dialogs when neither browsingTownId nor homeTownId is set
+    townConfirmed: false,
+    hasCompletedOnboarding: false,
+    onboardingOpen: false,
+    onboardingTownQuery: '',
+    onboardingTownId: null,
+    onboardingTopics: {},
+    pendingAuthIntent: null, // null | 'weekly' | 'your-town' | 'header' | 'follow' | 'chat'
     mobileSearchOpen: false,
     followedTopics: { 'Data centers': false, 'Flock cameras': false, 'Street lights': false, 'Housing & Zoning': false, 'Water & Utilities': false },
     topicScopes: {},         // topic -> 'places' ('My towns', default) | 'everywhere' ('All towns')
@@ -3096,6 +3105,11 @@
     if (v !== 'mission' && v !== 'meeting' && window.location.hash) {
       try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
     }
+    if (v === 'feed' && opts.searchQuery === undefined && opts.keepSearch !== true) {
+      state.searchQuery = '';
+      state.searchScope = 'All';
+      if (typeof syncSearchInputs === 'function') syncSearchInputs();
+    }
     if (v === 'reels') {
       state.reelViewMode = 'player';
       state.reelMapOverlayOpen = Boolean(opts.openMap);
@@ -3112,7 +3126,14 @@
     } else {
       state.reelMapOverlayOpen = false;
     }
-    if (opts.townId && TOWNS[opts.townId]) {
+    if (v === 'town') {
+      if (opts.townId && TOWNS[opts.townId]) {
+        state.browsingTownId = opts.townId;
+        state.townId = opts.townId;
+      } else if (opts.browsing === false || !opts.keepBrowsing) {
+        state.browsingTownId = null;
+      }
+    } else if (opts.townId && TOWNS[opts.townId]) {
       state.townId = opts.townId;
     }
     if (opts.searchQuery !== undefined) {
@@ -3255,7 +3276,7 @@
       badge: 'Place',
       title: `${t.name}${t.state && t.state !== 'US' ? ', ' + t.state : ''}`,
       sub: t.body,
-      action: `showSearchHints(false);setView('town',{townId:'${t.id}'})`
+      action: `browseDirectoryPlace('${t.id}')`
     }));
     res.officials.slice(0, 2).forEach(o => items.push({
       badge: 'Official',
@@ -3340,7 +3361,10 @@
 
   function handleSearchKeydown(e) {
     if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
       showSearchHints(false);
+      document.getElementById('search-backdrop')?.classList.add('hidden');
       e.target.blur();
     }
   }
@@ -3487,40 +3511,52 @@
           if (ct && ct.id && !TOWNS[ct.id]) ensureTownLoaded(ct);
         });
       }
-      if (saved.townId) {
-        if (/^custom_stockbridge/i.test(saved.townId)) state.townId = 'stockbridge';
-        else if (TOWNS[saved.townId]) state.townId = saved.townId;
-      }
-      if (typeof saved.townConfirmed === 'boolean') state.townConfirmed = saved.townConfirmed;
-      if (saved.followedTowns && typeof saved.followedTowns === 'object') {
-        const cleaned = {};
-        Object.entries(saved.followedTowns).forEach(([k, v]) => {
-          if (!v) return;
-          if (/^custom_stockbridge/i.test(k)) cleaned.stockbridge = true;
-          else if (TOWNS[k]) cleaned[k] = true;
-        });
-        state.followedTowns = cleaned;
-      }
-      if (saved.followedTopics && typeof saved.followedTopics === 'object') state.followedTopics = { ...state.followedTopics, ...saved.followedTopics };
-      if (saved.topicScopes && typeof saved.topicScopes === 'object') {
-        const normScopes = {};
-        Object.entries(saved.topicScopes).forEach(([k, v]) => {
-          normScopes[k] = (v === 'everywhere' || v === 'state') ? 'everywhere' : 'places';
-        });
-        state.topicScopes = normScopes;
-      }
-      if (saved.followedOfficials && typeof saved.followedOfficials === 'object') state.followedOfficials = saved.followedOfficials;
       if (saved.savedPosts && typeof saved.savedPosts === 'object') state.savedPosts = saved.savedPosts;
-      if (typeof saved.weeklyEmail === 'string') state.weeklyEmail = saved.weeklyEmail;
-      if (saved.weeklySubscribedTowns && typeof saved.weeklySubscribedTowns === 'object') state.weeklySubscribedTowns = saved.weeklySubscribedTowns;
-      if (typeof saved.progressBannerDismissed === 'boolean') state.progressBannerDismissed = saved.progressBannerDismissed;
       if (saved.saidReports && typeof saved.saidReports === 'object') state.saidReports = saved.saidReports;
       if (typeof saved.feedbackRating === 'number') state.feedbackRating = saved.feedbackRating;
       if (typeof saved.feedbackSubmitted === 'boolean') state.feedbackSubmitted = saved.feedbackSubmitted;
       if (typeof saved.donateDismissed === 'boolean') state.donateDismissed = saved.donateDismissed;
-      if (saved.alertPrefs && typeof saved.alertPrefs === 'object') state.alertPrefs = { ...state.alertPrefs, ...saved.alertPrefs };
-      if (saved.feedFilter === 'Following' || saved.feedFilter === 'National' || saved.feedFilter === 'Split votes' || saved.feedFilter === 'Public discussion' || saved.feedFilter === 'Saved') {
-        state.feedFilter = saved.feedFilter;
+      if (typeof saved.hasCompletedOnboarding === 'boolean') state.hasCompletedOnboarding = saved.hasCompletedOnboarding;
+      // Only hydrate account personalization when a registered user is persisted
+      if (saved.user && typeof saved.user === 'object' && saved.user.email) {
+        state.user = saved.user;
+        if (saved.homeTownId && TOWNS[saved.homeTownId]) {
+          state.homeTownId = saved.homeTownId;
+          state.townId = saved.homeTownId;
+          state.townConfirmed = true;
+        }
+        if (saved.followedTowns && typeof saved.followedTowns === 'object') {
+          const cleaned = {};
+          Object.entries(saved.followedTowns).forEach(([k, v]) => {
+            if (!v) return;
+            if (/^custom_stockbridge/i.test(k)) cleaned.stockbridge = true;
+            else if (TOWNS[k]) cleaned[k] = true;
+          });
+          state.followedTowns = cleaned;
+        }
+        if (saved.followedTopics && typeof saved.followedTopics === 'object') state.followedTopics = { ...state.followedTopics, ...saved.followedTopics };
+        if (saved.topicScopes && typeof saved.topicScopes === 'object') {
+          const normScopes = {};
+          Object.entries(saved.topicScopes).forEach(([k, v]) => {
+            normScopes[k] = (v === 'everywhere' || v === 'state') ? 'everywhere' : 'places';
+          });
+          state.topicScopes = normScopes;
+        }
+        if (saved.followedOfficials && typeof saved.followedOfficials === 'object') state.followedOfficials = saved.followedOfficials;
+        if (typeof saved.weeklyEmail === 'string') state.weeklyEmail = saved.weeklyEmail;
+        if (saved.weeklySubscribedTowns && typeof saved.weeklySubscribedTowns === 'object') state.weeklySubscribedTowns = saved.weeklySubscribedTowns;
+        if (saved.alertPrefs && typeof saved.alertPrefs === 'object') state.alertPrefs = { ...state.alertPrefs, ...saved.alertPrefs };
+        if (saved.reminders && typeof saved.reminders === 'object') state.reminders = saved.reminders;
+        if (saved.feedFilter === 'Following' || saved.feedFilter === 'National' || saved.feedFilter === 'Split votes' || saved.feedFilter === 'Public discussion' || saved.feedFilter === 'Saved') {
+          state.feedFilter = saved.feedFilter;
+        }
+      } else {
+        state.user = null;
+        state.homeTownId = null;
+        state.browsingTownId = null;
+        state.followedTowns = {};
+        state.weeklySubscribedTowns = {};
+        state.feedFilter = (saved.feedFilter === 'Split votes' || saved.feedFilter === 'Public discussion' || saved.feedFilter === 'Saved') ? saved.feedFilter : 'National';
       }
       if (saved.reelTab === 'backyard' || saved.reelTab === 'following' || saved.reelTab === 'national') {
         state.reelTab = saved.reelTab;
@@ -3562,14 +3598,18 @@
           }
         : null;
       localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
-        townId: state.townId,
-        townConfirmed: state.townConfirmed,
+        user: state.user,
+        homeTownId: state.homeTownId,
+        hasCompletedOnboarding: state.hasCompletedOnboarding,
+        townId: state.homeTownId || state.townId,
+        townConfirmed: Boolean(state.homeTownId),
         customTowns,
         followedTowns: state.followedTowns,
         followedTopics: state.followedTopics,
         topicScopes: state.topicScopes,
         followedOfficials: state.followedOfficials,
         savedPosts: state.savedPosts,
+        reminders: state.reminders,
         weeklyEmail: state.weeklyEmail,
         weeklySubscribedTowns: state.weeklySubscribedTowns,
         progressBannerDismissed: state.progressBannerDismissed,
@@ -3767,15 +3807,16 @@
   }
 
   function requestWeeklySubscription(townId) {
-    const id = townId || state.townId;
+    const id = townId || state.homeTownId || state.browsingTownId || state.townId;
     const town = TOWNS[id] || TOWNS[state.townId];
     if (state.user) {
       subscribeWeeklyTown(null, id);
       return;
     }
+    state.pendingAuthIntent = 'weekly';
     state.pendingWeeklyTownId = id;
-    state.authContextMsg = `Register or sign in with Google, Facebook, or GitHub to receive ${town.name}, ${town.state} Weekly every Sunday — we use your account email automatically.`;
-    openAuthModal();
+    state.authContextMsg = `Register or log in first. The weekly email goes to that account's email.`;
+    openAuthModal('weekly', state.authContextMsg);
   }
 
   function expandWeeklyInline() {
@@ -3819,10 +3860,14 @@
     const id = townId || state.townId;
     const town = TOWNS[id] || TOWNS[state.townId];
     delete state.weeklySubscribedTowns[id];
+    state.alertPrefs.weeklyDigest = Object.keys(state.weeklySubscribedTowns).length > 0;
+    if (!state.alertPrefs.weeklyDigest && state.postConversionDonate?.source === 'weekly') {
+      state.postConversionDonate = null;
+    }
     savePersistedPrefs();
-    showToast(`Unsubscribed from ${town.name} weekly email`, () => {
+    showToast(`Turned off ${town.name} Weekly email`, () => {
       state.weeklySubscribedTowns[id] = true;
-      state.followedTowns[id] = true;
+      state.alertPrefs.weeklyDigest = true;
       savePersistedPrefs();
       renderAll();
     });
@@ -3834,133 +3879,59 @@
     requestWeeklySubscription(state.townId);
   }
 
-  function renderWeeklySignupCard(town, variant = 'rail') {
-    const isSub = Boolean(state.user && state.weeklySubscribedTowns[town.id]);
+  function renderWeeklySignupCard(town, variant = 'inline') {
+    const activeTown = town || (state.homeTownId ? TOWNS[state.homeTownId] : null);
+    const hasSpecificTown = Boolean(activeTown && (variant !== 'inline' || state.user || state.browsingTownId));
+    const targetTownId = activeTown ? activeTown.id : state.townId;
+    const isSub = Boolean(state.user && activeTown && state.weeklySubscribedTowns[targetTownId]);
     const knownEmail = getKnownEmail();
-    const isInline = variant === 'inline';
-    const isBroadsheet = variant === 'broadsheet';
-    const isExpanded = Boolean(state.weeklyFormExpanded);
-    const followedTopics = getFollowedTopicList();
-    const wrapClass = isBroadsheet
-      ? 'rounded-xl p-4 bg-[#f0fdfa] border-2 border-[#0f766e]'
-      : isInline
-      ? 'rounded-2xl p-4 bg-[#f0fdfa] border border-[#0d9488]/45 shadow-[0_2px_10px_rgba(15,118,110,0.08)]'
-      : 'rounded-2xl p-4 bg-[#f0fdfa] border border-[#0d9488]/45 shadow-[0_2px_10px_rgba(15,118,110,0.08)]';
+    const wrapClass = variant === 'broadsheet'
+      ? 'rounded-xl p-4 bg-[#f0fdfa] border border-[#0d9488]/45'
+      : 'rounded-2xl p-4 sm:p-5 bg-[#f0fdfa] border border-[#ccfbf1]';
 
     if (isSub) {
       return `
-        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5 ${state.recentPopKey === `weekly-${town.id}` ? 'c1-pop' : ''}" aria-label="Our Town Weekly subscription status">
-          <div class="flex items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">
-              <span class="w-4 h-4 rounded-full bg-[#0f766e] text-white inline-flex items-center justify-center text-[10px]">✓</span>
-              <span>Our Town Weekly · Active</span>
-            </span>
-            <button type="button" onclick="openTownPicker()" class="min-h-[36px] px-2 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Switch town</button>
-          </div>
-          <div class="font-editorial font-bold text-lg text-[#1c1917] leading-snug">Following ${town.name}, ${town.stateName}</div>
-          <p class="text-xs text-[#44403c] leading-relaxed">
-            Sunday summary of ${town.body} votes${followedTopics.length ? ` + ${followedTopics.slice(0, 2).join(', ')}` : ''} → <strong class="text-[#1c1917]">${knownEmail}</strong>.
-          </p>
-          ${!state.donateDismissed && !(variant === 'rail' && state.postConversionDonate && state.postConversionDonate.source === 'weekly') ? `
-            <div class="pt-2.5 mt-1 border-t border-[#99f6e4] space-y-2">
-              <div class="text-[11px] font-bold text-[#0f766e]">♥ Keep local coverage free &amp; nonpartisan</div>
-              <p class="text-[11px] text-[#44403c] leading-snug">You can also donate with tax-deductible receipts (501(c)(3) · EIN 42-2467803):</p>
-              <div class="flex flex-col gap-1.5">
-                <a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer"
-                  class="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold no-underline flex items-center justify-between gap-2 transition">
-                  <span>Donate via Zeffy (0% fees)</span><span aria-hidden="true">↗</span>
-                </a>
-                <a href="${DONATE_URLS.every}" target="_blank" rel="noopener noreferrer"
-                  class="min-h-[40px] px-3 py-1.5 rounded-xl bg-white hover:bg-[#e6fffa] text-[#0f766e] border border-[#0f766e]/45 text-xs font-bold no-underline flex items-center justify-between gap-2 transition">
-                  <span>Donate via Every.org</span><span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            </div>` : ''}
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-            <button type="button" onclick="openAlertsModal('alerts')" class="min-h-[36px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Alert preferences →</button>
-            <button type="button" onclick="unsubscribeWeeklyTown('${town.id}')" class="min-h-[36px] px-2 text-xs font-semibold text-[#57534e] hover:text-[#b91c1c] underline bg-transparent border-0 cursor-pointer">Unsubscribe</button>
+        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Our Town Weekly subscription status">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-editorial font-bold text-lg text-[#1c1917] leading-snug">Our Town Weekly is on</h2>
+              <p class="text-sm text-[#44403c] mt-0.5 leading-snug">
+                ${activeTown.name}, ${activeTown.state} decisions sent Sundays to <strong class="text-[#1c1917]">${knownEmail}</strong>.
+              </p>
+            </div>
+            <button type="button" onclick="unsubscribeWeeklyTown('${targetTownId}')" class="min-h-[44px] px-4 rounded-xl bg-white hover:bg-[#fef2f2] text-[#1c1917] hover:text-[#b91c1c] border border-[#d6d3d1] text-sm font-bold transition cursor-pointer shrink-0">
+              Turn it off
+            </button>
           </div>
         </section>`;
     }
 
-    // Signed-in user: 1-click toggle using account email (zero email input)
     if (knownEmail) {
+      const label = activeTown ? `${activeTown.name} Weekly` : 'Our Town Weekly';
       return `
-        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Enable ${town.name} Our Town Weekly">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-[#0f766e] bg-white px-2.5 py-0.5 rounded-full border border-[#99f6e4]">Our Town Weekly · Free</span>
-            <button type="button" onclick="openTownPicker()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Change town</button>
-          </div>
+        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-3" aria-label="Our Town Weekly">
           <div>
-            <h2 class="font-editorial font-bold ${isInline ? 'text-[18px] sm:text-xl' : 'text-[18px]'} text-[#1c1917] leading-tight">Get ${town.name} decisions every Sunday</h2>
-            <p class="text-xs text-[#44403c] mt-0.5 leading-snug">
-              Sends to <strong class="text-[#1c1917]">${knownEmail}</strong> — local votes, upcoming hearings &amp; topics.
+            <h2 class="font-editorial font-bold text-lg text-[#1c1917] leading-snug">Our Town Weekly</h2>
+            <p class="text-sm text-[#44403c] mt-0.5 leading-snug">
+              Get a Sunday summary of ${activeTown ? activeTown.name + ' decisions' : 'local decisions'} at <strong class="text-[#1c1917]">${knownEmail}</strong>.
             </p>
           </div>
-          <div class="space-y-2">
-            <button type="button" onclick="subscribeWeeklyTown(null,'${town.id}')" style="min-height:44px"
-              class="c1-btn-primary w-full !min-h-[44px] !px-4 !text-sm whitespace-nowrap">
-              Turn on ${town.name} Weekly
-            </button>
-            <div id="weekly-expand-${variant}" class="${isExpanded ? '' : 'hidden'} c1-expand-in pt-1.5 border-t border-[#99f6e4]/70 space-y-2">
-              <div class="text-[11px] font-semibold text-[#0f766e]">
-                Includes: ${town.body} votes${followedTopics.length ? ` · ${followedTopics.slice(0, 3).join(', ')}` : ''}
-              </div>
-              <div class="flex flex-wrap gap-3 text-[11px] text-[#44403c]">
-                <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                  <input type="checkbox" ${state.alertPrefs.splitVotes ? 'checked' : ''} onchange="state.alertPrefs.splitVotes=this.checked;savePersistedPrefs()" class="accent-[#0f766e] rounded" />
-                  <span>Split votes</span>
-                </label>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                  <input type="checkbox" ${state.alertPrefs.followedTopics ? 'checked' : ''} onchange="state.alertPrefs.followedTopics=this.checked;savePersistedPrefs()" class="accent-[#0f766e] rounded" />
-                  <span>Upcoming hearings</span>
-                </label>
-              </div>
-            </div>
-          </div>
-          <div class="flex items-center justify-between gap-2 text-[11px] text-[#57534e]">
-            <span>One-click using your account email.</span>
-            ${!isExpanded ? `<button type="button" onclick="state.weeklyFormExpanded=true;const p=document.getElementById('weekly-expand-${variant}');if(p)p.classList.remove('hidden');this.classList.add('hidden')" class="font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0">Options ▾</button>` : ''}
-          </div>
+          <button type="button" onclick="subscribeWeeklyTown(null,'${targetTownId}')" class="c1-btn-primary !min-h-[44px] !px-5 !text-sm">
+            Turn on ${label}
+          </button>
         </section>`;
     }
 
-    // Signed-out user: register / sign in with CommunityOne to get Weekly (no standalone email input)
+    // Signed-out visitor: exact required message, zero standalone email input
     return `
-      <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Register for ${town.name} Our Town Weekly">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-[#0f766e] bg-white px-2.5 py-0.5 rounded-full border border-[#99f6e4]">Our Town Weekly · Free</span>
-          <button type="button" onclick="openTownPicker()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Change town</button>
-        </div>
+      <section id="weekly-signup-${variant}" class="${wrapClass} space-y-3" aria-label="Our Town Weekly">
         <div>
-          <h2 class="font-editorial font-bold ${isInline ? 'text-[18px] sm:text-xl' : 'text-[18px]'} text-[#1c1917] leading-tight">Get ${town.name} decisions every Sunday</h2>
-          <p class="text-xs text-[#44403c] mt-0.5 leading-snug">Register free with Google, Facebook, or GitHub to get local votes, upcoming hearings &amp; followed topics.</p>
+          <h2 class="font-editorial font-bold text-lg text-[#1c1917] leading-snug">${hasSpecificTown ? `Our Town Weekly · ${activeTown.name}` : 'Our Town Weekly'}</h2>
+          <p class="text-sm text-[#44403c] mt-1 leading-snug">Register or log in first. The weekly email goes to that account's email.</p>
         </div>
-        <div class="space-y-2">
-          <button type="button" onclick="requestWeeklySubscription('${town.id}')" style="min-height:44px"
-            class="c1-btn-primary w-full !min-h-[44px] !px-4 !text-sm whitespace-nowrap">
-            Register / Sign in for Weekly
-          </button>
-          <div id="weekly-expand-${variant}" class="${isExpanded ? '' : 'hidden'} c1-expand-in pt-1.5 border-t border-[#99f6e4]/70 space-y-2">
-            <div class="text-[11px] font-semibold text-[#0f766e]">
-              Includes: ${town.body} votes${followedTopics.length ? ` · ${followedTopics.slice(0, 3).join(', ')}` : ''}
-            </div>
-            <div class="flex flex-wrap gap-3 text-[11px] text-[#44403c]">
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" ${state.alertPrefs.splitVotes ? 'checked' : ''} onchange="state.alertPrefs.splitVotes=this.checked;savePersistedPrefs()" class="accent-[#0f766e] rounded" />
-                <span>Split votes</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" ${state.alertPrefs.followedTopics ? 'checked' : ''} onchange="state.alertPrefs.followedTopics=this.checked;savePersistedPrefs()" class="accent-[#0f766e] rounded" />
-                <span>Upcoming hearings</span>
-              </label>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between gap-2 text-[11px] text-[#57534e]">
-          <span>Free nonprofit account · unsubscribe anytime.</span>
-          ${!isExpanded ? `<button type="button" onclick="state.weeklyFormExpanded=true;const p=document.getElementById('weekly-expand-${variant}');if(p)p.classList.remove('hidden');this.classList.add('hidden')" class="font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0">Options ▾</button>` : ''}
-        </div>
+        <button type="button" onclick="requestWeeklySubscription('${targetTownId}')" class="c1-btn-primary !min-h-[44px] !px-5 !text-sm">
+          Register or log in
+        </button>
       </section>`;
   }
 
@@ -4008,17 +3979,21 @@
   }
 
   function toggleFollowTown(townId) {
-    const id = townId || state.townId;
+    if (!state.user) {
+      openAuthModal('follow', 'Sign in or register to set your town, follow local issues and get updates on decisions that matter to you.');
+      return;
+    }
+    const id = townId || state.homeTownId || state.browsingTownId || state.townId;
     const t = TOWNS[id];
     if (!t) return;
     const was = Boolean(state.followedTowns[id]);
     state.followedTowns[id] = !was;
-    if (!was) state.townConfirmed = true;
+    if (!was && !state.homeTownId) state.homeTownId = id;
     triggerPop(`follow-${id}`);
     if (!was) {
-      state.onboardStep = 2;
-      showToast(`✓ Following ${t.name}, ${t.state}`);
+      showToast(`Following ${t.name}, ${t.state}`);
     } else {
+      if (state.homeTownId === id) state.homeTownId = null;
       delete state.weeklySubscribedTowns[id];
       showToast(`Unfollowed ${t.name}`);
     }
@@ -4027,13 +4002,17 @@
   }
 
   function toggleTopic(topic) {
+    if (!state.user) {
+      openAuthModal('follow', 'Sign in or register to set your town, follow local issues and get updates on decisions that matter to you.');
+      return;
+    }
     const was = isTopicActive(topic);
     const next = !was;
     state.followedTopics[topic] = next;
     const alias = TOPIC_ALIASES[topic];
     if (alias) state.followedTopics[alias] = next;
     triggerPop(`topic-${topic}`);
-    showToast(was ? `Removed ${topic}` : `✓ Following ${topic} · ranked higher in Home & Reels`);
+    showToast(was ? `Removed ${topic}` : `Following ${topic}`);
     savePersistedPrefs();
     renderAll();
   }
@@ -4043,16 +4022,17 @@
     state.savedPosts[id] = !was;
     triggerPop('save-post');
     if (!was) {
-      showToast('★ Saved to your decisions · no account required');
-      triggerContextPrompt(
-        'save',
-        'Decision saved to this browser',
-        'Sign in with Google, Facebook, or GitHub to sync saved decisions across devices.',
-        'Sign in to sync',
-        state.townId
-      );
+      showToast('Saved on this device', () => {
+        delete state.savedPosts[id];
+        savePersistedPrefs();
+        renderAll();
+      });
     } else {
-      showToast('Removed from saved decisions');
+      showToast('Removed from saved', () => {
+        state.savedPosts[id] = true;
+        savePersistedPrefs();
+        renderAll();
+      });
     }
     savePersistedPrefs();
     renderAll();
@@ -4097,44 +4077,194 @@
     renderAuthControls();
   }
 
-  function openAuthModal() {
+  function openAuthModal(intent = 'header', msg = '') {
     state.profileMenuOpen = false;
+    state.pendingAuthIntent = intent;
+    if (intent !== 'weekly') {
+      state.pendingWeeklyTownId = null;
+    }
+    state.authContextMsg = msg || '';
     document.getElementById('auth-modal').classList.remove('hidden');
     renderAuthModal();
   }
 
   function closeAuthModal() {
     state.pendingWeeklyTownId = null;
+    state.pendingAuthIntent = null;
     state.authContextMsg = '';
     document.getElementById('auth-modal').classList.add('hidden');
   }
 
-  function signInWithProvider(provider = 'Google') {
+  function openOnboardingModal() {
+    state.onboardingOpen = true;
+    state.onboardingTownQuery = '';
+    state.onboardingTownId = state.homeTownId || null;
+    state.onboardingTopics = { ...state.followedTopics };
+    document.getElementById('onboarding-modal')?.classList.remove('hidden');
+    renderOnboardingModal();
+  }
+
+  function skipOnboarding() {
+    state.onboardingOpen = false;
+    state.hasCompletedOnboarding = true;
+    document.getElementById('onboarding-modal')?.classList.add('hidden');
+    savePersistedPrefs();
+    showToast('You can set your town and topics anytime in Profile');
+    renderAll();
+  }
+
+  function saveOnboarding() {
+    if (state.onboardingTownId && TOWNS[state.onboardingTownId]) {
+      state.homeTownId = state.onboardingTownId;
+      state.townId = state.onboardingTownId;
+      state.townConfirmed = true;
+      state.followedTowns[state.onboardingTownId] = true;
+    }
+    Object.entries(state.onboardingTopics || {}).forEach(([k, v]) => {
+      state.followedTopics[k] = Boolean(v);
+      const alias = TOPIC_ALIASES[k];
+      if (alias) state.followedTopics[alias] = Boolean(v);
+    });
+    const hasPrefs = Boolean(state.homeTownId || getFollowedPlaceIds().length || getActiveTopicList().length);
+    if (hasPrefs) {
+      let hasFollowingMatch = POSTS.some(p => evaluateFollowRule(p).isFollowedMatch);
+      if (!hasFollowingMatch && getActiveTopicList().length > 0) {
+        state.followScope = 'everywhere';
+        hasFollowingMatch = POSTS.some(p => evaluateFollowRule(p).isFollowedMatch);
+      }
+      state.feedFilter = hasFollowingMatch ? 'Following' : 'National';
+    } else {
+      state.feedFilter = 'National';
+    }
+    state.onboardingOpen = false;
+    state.hasCompletedOnboarding = true;
+    document.getElementById('onboarding-modal')?.classList.add('hidden');
+    savePersistedPrefs();
+    showToast('Preferences saved');
+    renderAll();
+  }
+
+  function setOnboardingTownQuery(val) {
+    state.onboardingTownQuery = val;
+    const list = document.getElementById('onboarding-town-results');
+    if (list) list.innerHTML = renderOnboardingTownResults(val);
+  }
+
+  function pickOnboardingTown(id) {
+    const all = getAllDirectoryPlaces();
+    const found = all.find(p => p.id === id);
+    if (found) id = ensureTownLoaded(found);
+    if (!TOWNS[id]) return;
+    state.onboardingTownId = id;
+    state.onboardingTownQuery = '';
+    renderOnboardingModal();
+  }
+
+  function toggleOnboardingTopic(topic) {
+    state.onboardingTopics[topic] = !state.onboardingTopics[topic];
+    renderOnboardingModal();
+  }
+
+  function renderOnboardingTownResults(rawQ) {
+    const q = (rawQ || '').trim();
+    if (!q) return '';
+    const matches = searchAllJurisdictions(q).slice(0, 6);
+    if (!matches.length) {
+      return '<div class="text-xs text-[#57534e] pt-1">No matching town found. Try another city, county, or ZIP.</div>';
+    }
+    return `<div class="mt-2 space-y-1.5">${matches.map(t => `
+      <button type="button" onclick="pickOnboardingTown('${t.id}')" class="w-full min-h-[44px] text-left px-3 py-2 rounded-xl border border-[#e7e5e4] bg-white hover:border-[#0f766e] hover:bg-[#f0fdfa] flex items-center justify-between gap-2 cursor-pointer">
+        <span class="min-w-0">
+          <span class="block text-sm font-bold text-[#1c1917] truncate">${t.name}, ${t.state}</span>
+          <span class="block text-xs text-[#57534e] truncate">ZIP ${t.zip} · ${t.body}</span>
+        </span>
+        <span class="text-xs font-bold text-[#0f766e] shrink-0">Choose</span>
+      </button>`).join('')}</div>`;
+  }
+
+  function renderOnboardingModal() {
+    const body = document.getElementById('onboarding-modal-body');
+    if (!body) return;
+    const selectedTown = state.onboardingTownId ? TOWNS[state.onboardingTownId] : null;
+    const topics = ['Data centers', 'Flock cameras', 'Street lights', 'Housing & Zoning', 'Water & Utilities'];
+    body.innerHTML = `
+      <div class="space-y-2">
+        <label for="onboarding-town-input" class="block text-sm font-bold text-[#1c1917]">Your town</label>
+        ${selectedTown ? `
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#f0fdfa] border border-[#99f6e4]">
+            <div>
+              <div class="text-sm font-bold text-[#0f766e]">${selectedTown.name}, ${selectedTown.state}</div>
+              <div class="text-xs text-[#57534e]">${selectedTown.body}</div>
+            </div>
+            <button type="button" onclick="state.onboardingTownId=null;renderOnboardingModal()" aria-label="Clear selected town" class="w-10 h-10 rounded-full hover:bg-[#ccfbf1] text-[#0f766e] font-bold bg-transparent border-0 cursor-pointer">✕</button>
+          </div>` : `
+          <input id="onboarding-town-input" type="search" autocomplete="off" value="${(state.onboardingTownQuery || '').replace(/"/g, '&quot;')}" oninput="setOnboardingTownQuery(this.value)" placeholder="City, county, or ZIP"
+            class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0d9488] outline-none text-[15px] text-[#1c1917]" />
+          <div id="onboarding-town-results">${renderOnboardingTownResults(state.onboardingTownQuery)}</div>`}
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-sm font-bold text-[#1c1917]">Topics you care about</div>
+        <div class="flex flex-wrap gap-2">
+          ${topics.map(tp => {
+            const on = Boolean(state.onboardingTopics[tp]);
+            return `<button type="button" onclick="toggleOnboardingTopic('${tp}')" aria-pressed="${on}"
+              class="min-h-[44px] px-3.5 rounded-full text-sm font-semibold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#1c1917] border-[#d6d3d1] hover:border-[#0f766e]'}">
+              ${on ? '✓ ' : ''}${tp}
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-[#e7e5e4]">
+        <button type="button" onclick="saveOnboarding()" class="c1-btn-primary flex-1 !min-h-[44px] !text-sm">Save preferences</button>
+        <button type="button" onclick="skipOnboarding()" class="c1-btn-outline flex-1 !min-h-[44px] !text-sm">Skip for now</button>
+      </div>`;
+  }
+
+  function signInWithProvider(provider = 'Google', explicitIntent = null) {
+    const isFirstReg = !state.hasCompletedOnboarding;
+    const intent = explicitIntent || state.pendingAuthIntent || 'header';
+    const pendingTownId = (intent === 'weekly') ? state.pendingWeeklyTownId : null;
+
     state.user = { ...DEMO_USER, provider };
     state.profileMenuOpen = false;
     state.reelWeeklyOpen = false;
     state.contextPrompt = null;
-    const pendingTownId = state.pendingWeeklyTownId;
     state.pendingWeeklyTownId = null;
+    state.pendingAuthIntent = null;
     state.authContextMsg = '';
     document.getElementById('auth-modal').classList.add('hidden');
-    if (pendingTownId) {
+
+    // ONLY signing in through the Weekly prompt activates Weekly
+    if (intent === 'weekly' && pendingTownId) {
       subscribeWeeklyTown(null, pendingTownId);
       return;
     }
-    showToast(`Signed in with ${provider} as ${state.user.name}`);
+
+    savePersistedPrefs();
     renderAll();
     if (state.chatContactOpen) renderChatContactModal();
+
+    if (isFirstReg && !state.chatContactOpen) {
+      openOnboardingModal();
+    } else {
+      showToast(`Signed in with ${provider} as ${state.user.name}`);
+    }
   }
 
   function signInDemoUser() {
-    signInWithProvider('Google');
+    signInWithProvider('Google', 'header');
   }
 
   function signOutUser() {
     state.user = null;
     state.profileMenuOpen = false;
-    showToast('Signed out of CommunityOne Navigator');
+    state.browsingTownId = null;
+    state.postConversionDonate = null;
+    if (state.feedFilter === 'Following') state.feedFilter = 'National';
+    savePersistedPrefs();
+    showToast('Signed out · browsing publicly');
     renderAll();
     if (state.chatContactOpen) renderChatContactModal();
   }
@@ -4157,18 +4287,19 @@
   function renderAuthModal() {
     const body = document.getElementById('auth-modal-body');
     if (!body) return;
-    const town = TOWNS[state.pendingWeeklyTownId || state.townId];
-    const heading = state.pendingWeeklyTownId ? `Register for ${town.name} Weekly` : 'Register / Login';
-    const benefitMsg = state.authContextMsg || `Use the same button to register or sign in — no separate account form or password needed.`;
+    const isWeekly = state.pendingAuthIntent === 'weekly';
+    const heading = isWeekly ? 'Our Town Weekly' : 'Make Navigator yours';
+    const benefitMsg = isWeekly
+      ? "Register or log in first. The weekly email goes to that account's email."
+      : (state.authContextMsg || 'Sign in or register to set your town, follow local issues and get updates on decisions that matter to you.');
 
     body.innerHTML = `
-      <div class="space-y-1">
+      <div class="space-y-1.5">
         <h2 class="font-editorial font-bold text-2xl text-[#1c1917]">${heading}</h2>
-        <p class="text-sm text-[#57534e]">${benefitMsg}</p>
+        <p class="text-sm text-[#57534e] leading-relaxed">${benefitMsg}</p>
       </div>
 
       <div class="space-y-2.5 pt-1">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Continue with</div>
         ${OAUTH_PROVIDERS.map(p => `
           <button type="button" onclick="signInWithProvider('${p.name}')" class="c1-btn-outline w-full !min-h-[44px] !justify-start !px-4 gap-3">
             ${p.icon}
@@ -4177,45 +4308,34 @@
           </button>`).join('')}
       </div>
 
-      <div class="p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-1.5 text-xs text-[#44403c]">
-        <div class="font-bold text-[#1c1917] text-[11px] uppercase tracking-wider">Included free with your account</div>
-        <div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Our Town Weekly</strong> — Sunday summary of ${town.name} votes &amp; hearings</span></div>
-        <div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Synced decisions</strong> — Keep bookmarked records across phone &amp; desktop</span></div>
-        <div class="flex items-start gap-2"><span class="text-[#0f766e] font-bold">✓</span><span><strong>Meeting reminders</strong> — Alerts before public hearings you follow</span></div>
-      </div>
-
-      <p class="text-[11px] text-center text-[#57534e]">Browse records &amp; clips freely · register free to receive Our Town Weekly &amp; alerts. 501(c)(3) nonprofit · EIN 42-2467803.</p>
+      <p class="text-[11px] text-center text-[#57534e]">Prototype simulated sign-in. Browsing is always free and public.</p>
       <div class="mobile-block pt-4 mt-2 border-t border-[#e7e5e4]">${renderMobileAccountFooter()}</div>`;
   }
 
   function renderGuestAuthMenuHtml() {
     if (state.user || !state.profileMenuOpen) return '';
     return `
-      <div id="profile-menu-popover" role="menu" aria-label="Register or login menu" onclick="event.stopPropagation()" class="absolute right-0 top-12 w-[280px] max-w-[calc(100vw-24px)] max-h-[min(78vh,540px)] overflow-y-auto bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.14)] z-50 text-left">
+      <div id="profile-menu-popover" role="menu" aria-label="Sign in or register menu" onclick="event.stopPropagation()" class="absolute right-0 top-12 w-[280px] max-w-[calc(100vw-24px)] max-h-[min(78vh,540px)] overflow-y-auto bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.14)] z-50 text-left">
         <div class="p-2.5 space-y-1.5 bg-[#fafaf9]/70">
-          <div class="px-1.5 text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Sign in with:</div>
+          <div class="px-1.5 text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Sign in or register:</div>
           ${OAUTH_PROVIDERS.map(p => `
-            <button type="button" onclick="signInWithProvider('${p.name}')" class="w-full min-h-[44px] px-3 rounded-[10px] bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-sm font-semibold text-[#1c1917] flex items-center gap-2.5 transition cursor-pointer">
+            <button type="button" onclick="signInWithProvider('${p.name}','header')" class="w-full min-h-[44px] px-3 rounded-[10px] bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-sm font-semibold text-[#1c1917] flex items-center gap-2.5 transition cursor-pointer">
               ${p.icon}
-              <span class="flex-1 text-left">${p.name}</span>
+              <span class="flex-1 text-left">Continue with ${p.name}</span>
               <span class="text-xs text-[#78716c]">→</span>
             </button>`).join('')}
-          <p class="px-1 pt-0.5 text-[11px] text-[#57534e]">Registers or logs you in automatically — no password needed.</p>
         </div>
         <div class="border-t border-[#e7e5e4] p-1.5 space-y-0.5 text-sm bg-white">
-          <button type="button" onclick="state.profileMenuOpen=false;renderAuthControls();openFollowingPage()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>What you follow</span><span class="text-xs text-[#0f766e] font-bold">→</span>
+          <button type="button" onclick="state.profileMenuOpen=false;renderAuthControls();openAlertsModal('saved')" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
+            <span>Saved decisions</span><span class="text-xs text-[#0f766e] font-bold">→</span>
           </button>
-          <button type="button" onclick="state.profileMenuOpen=false;renderAuthControls();openAlertsModal('saved')" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>Saved &amp; Alerts</span><span class="text-xs text-[#0f766e] font-bold">→</span>
-          </button>
-          <button type="button" onclick="state.profileMenuOpen=false;renderAuthControls();focusWeeklySignup()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
+          <button type="button" onclick="state.profileMenuOpen=false;renderAuthControls();requestWeeklySubscription()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>Our Town Weekly</span><span class="text-[11px] font-bold text-[#0f766e]">Free</span>
           </button>
-          <button type="button" onclick="openChatContactModal()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
+          <button type="button" onclick="openChatContactModal()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>Chat &amp; Contact</span><span class="text-xs text-[#0f766e] font-bold">→</span>
           </button>
-          <button type="button" onclick="openMissionPage()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
+          <button type="button" onclick="openMissionPage()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>About &amp; Mission</span><span class="text-xs text-[#57534e]">501(c)(3)</span>
           </button>
         </div>
@@ -4240,7 +4360,7 @@
             <div class="text-xs text-[#57534e] truncate">${state.user.email}</div>
             <div class="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-[#0f766e]">
               <span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span>
-              <span>${town.name}, ${town.state}${state.user.provider ? ' · ' + state.user.provider : ''}</span>
+              <span>${state.homeTownId && TOWNS[state.homeTownId] ? `${TOWNS[state.homeTownId].name}, ${TOWNS[state.homeTownId].state}` : 'No home town set'}${state.user.provider ? ' · ' + state.user.provider : ''}</span>
             </div>
           </div>
         </div>
@@ -4259,14 +4379,11 @@
           </button>
         </div>
         <div class="p-1.5 space-y-0.5 text-sm">
-          <button type="button" onclick="state.profileMenuOpen=false;openFollowingPage()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>What you follow</span><span class="text-xs text-[#0f766e] font-bold">→</span>
+          <button type="button" onclick="state.profileMenuOpen=false;openFollowingPage()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
+            <span>Manage towns and topics</span><span class="text-xs text-[#0f766e] font-bold">→</span>
           </button>
-          <button type="button" onclick="state.profileMenuOpen=false;openAlertsModal('saved')" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>Saved Decisions &amp; Alerts</span><span class="text-xs text-[#0f766e] font-bold">→</span>
-          </button>
-          <button type="button" onclick="state.profileMenuOpen=false;openTownPicker()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>Change my town</span><span class="text-xs text-[#57534e]">${town.state}</span>
+          <button type="button" onclick="state.profileMenuOpen=false;openAlertsModal('saved')" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
+            <span>Saved &amp; Alerts</span><span class="text-xs text-[#0f766e] font-bold">→</span>
           </button>
           <button type="button" onclick="openChatContactModal()" class="w-full min-h-[40px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>Chat &amp; Contact</span><span class="text-xs text-[#0f766e] font-bold">→</span>
@@ -4311,8 +4428,8 @@
           ${renderProfileMenuHtml()}`;
       } else {
         dSlot.innerHTML = `
-          <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-haspopup="menu" class="c1-btn-signin !min-h-[40px] !px-3.5 !text-[13.5px]">
-            <span>Register/Login</span>
+          <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-haspopup="menu" class="c1-btn-signin !min-h-[40px] !px-3.5 !text-[13px] whitespace-nowrap">
+            <span>Sign in / Register</span>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           ${renderGuestAuthMenuHtml()}`;
@@ -4323,14 +4440,14 @@
       if (state.user) {
         mSlot.innerHTML = `
           <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-label="Account profile for ${state.user.name}"
-            style="width:40px;height:40px;border-radius:50%;border:2px solid #0d9488;background:#f0fdfa;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:#0f766e;cursor:pointer;flex-shrink:0">
+            style="width:44px;height:44px;border-radius:50%;border:2px solid #0d9488;background:#f0fdfa;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:#0f766e;cursor:pointer;flex-shrink:0">
             ${state.user.initials}
           </button>
           ${renderProfileMenuHtml()}`;
       } else {
         mSlot.innerHTML = `
-          <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-haspopup="menu" aria-label="Register or login menu" class="inline-flex items-center justify-center gap-1 h-10 px-3 rounded-[10px] bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer whitespace-nowrap">
-            <span>Login</span>
+          <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-haspopup="menu" aria-label="Sign in or register menu" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-3 rounded-[10px] bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer whitespace-nowrap">
+            <span>Sign in</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           ${renderGuestAuthMenuHtml()}`;
@@ -4520,7 +4637,7 @@
       goochland: [
         'Why was the data center zoning vote split 3–2?',
         'What happened with the Route 288 substation noise study?',
-        'Quote Commissioner Lassiter on by-right zoning'
+        'Who voted no on the Goochland data center rule?'
       ],
       cochise: [
         'What happened with the SpaceX Colossus 3 rezoning?',
@@ -5439,7 +5556,7 @@
       const barColor = isDarkReels ? 'bg-[#2dd4bf]' : 'bg-[#0f766e]';
       return `
         <button type="button" onclick="setView('${item.id}')" aria-current="${active ? 'page' : 'false'}"
-          class="flex-1 flex flex-col items-center justify-center gap-0.5 h-full pt-1 text-[11px] font-bold transition relative bg-transparent border-0 cursor-pointer ${textColor}">
+          class="flex-1 min-h-[44px] flex flex-col items-center justify-center gap-0.5 h-full pt-1 text-[11px] font-bold transition relative bg-transparent border-0 cursor-pointer whitespace-nowrap ${textColor}">
           ${active ? `<span class="absolute -top-1 left-1/2 -translate-x-1/2 w-10 h-[3px] rounded-b-full ${barColor}"></span>` : ''}
           <span class="relative">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? '2.1' : '1.9'}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.icon}</svg>
@@ -5529,11 +5646,15 @@
 
   function toggleFollowOfficial(name) {
     if (!name) return;
+    if (!state.user) {
+      openAuthModal('follow', 'Sign in or register to set your town, follow local issues and get updates on decisions that matter to you.');
+      return;
+    }
     if (!state.followedOfficials) state.followedOfficials = {};
     const was = Boolean(state.followedOfficials[name]);
     state.followedOfficials[name] = !was;
     savePersistedPrefs();
-    showToast(was ? `Unfollowed ${name}` : `✓ Following ${name} (Feed, Reels & Alerts)`);
+    showToast(was ? `Unfollowed ${name}` : `Following ${name}`);
     renderAll();
   }
 
@@ -5740,6 +5861,10 @@
   }
 
   function openFollowingPage() {
+    if (!state.user) {
+      openAuthModal('follow', 'Sign in or register to set your town, follow local issues and get updates on decisions that matter to you.');
+      return;
+    }
     state.profileMenuOpen = false;
     state.view = 'following';
     if (window.location.hash !== '#following') {
@@ -5785,136 +5910,82 @@
       : p.outcomeTone === 'split'
       ? 'story-card__chip--held'
       : 'story-card__chip--denied';
-
-    const yesCount = Math.min(p.yesVotes, 9);
-    const noCount = Math.min(p.noVotes, 9);
-    const yesPipClass = p.outcomeTone === 'split' ? 'story-card__pip--held' : 'story-card__pip--approved';
-    let pipsHtml = '';
-    for (let i = 0; i < yesCount; i++) pipsHtml += `<span class="story-card__pip ${yesPipClass}"></span>`;
-    for (let i = 0; i < noCount; i++) pipsHtml += `<span class="story-card__pip story-card__pip--denied"></span>`;
-
-    return `
-      <div class="flex flex-col items-end gap-1.5 shrink-0">
-        <span class="story-card__chip ${chipClass}">${p.outcome}</span>
-        <div class="story-card__pips" title="${p.yesVotes} yes · ${p.noVotes} no" aria-label="${p.yesVotes} yes, ${p.noVotes} no">
-          ${pipsHtml}
-        </div>
-      </div>`;
+    return `<span class="story-card__chip ${chipClass} whitespace-nowrap">${p.outcome}</span>`;
   }
 
   function renderPostCard(p) {
     const isPlaying = state.playingPostId === p.id;
     const isSaved = Boolean(state.savedPosts[p.id]);
-    const isTopicFollowed = isTopicActive(p.topic);
-    const isPostTownFollowed = Boolean(state.followedTowns[p.townId]);
-    const isSummaryOpen = Boolean(state.expandedSummaries[p.id]);
-    const postTown = TOWNS[p.townId];
-    const postTownName = postTown ? postTown.name : p.place.split(',')[0];
-    const evalRes = evaluateFollowRule(p);
-    const isMyTown = Boolean(matchFollowedPlaceCoverage(p.townId));
-    const reasonText = !state.searchQuery && (state.feedFilter === 'Following' || state.feedFilter === 'National') && evalRes.isFollowedMatch
-      ? evalRes.reason
-      : '';
     const pct = getPostPct(p.id);
     const activeCaption = getCaptionForProgress(p.transcript, pct);
     const leadQuote = (p.transcript && p.transcript.length) ? p.transcript[0] : null;
     const popSave = (isSaved && state.recentPopKey === 'save-post') ? 'c1-pop' : '';
-    const popTopic = (isTopicFollowed && state.recentPopKey === `topic-${p.topic}`) ? 'c1-pop' : '';
-    const popFollow = (isPostTownFollowed && state.recentPopKey === `follow-${p.townId}`) ? 'c1-pop' : '';
-    const followActionOnClick = (postTown && !isMyTown) ? `toggleFollowTown('${p.townId}')` : `toggleTopic('${p.topic}')`;
-    const followActionActive = (postTown && !isMyTown) ? isPostTownFollowed : isTopicFollowed;
-    const followActionLabel = (postTown && !isMyTown)
-      ? (isPostTownFollowed ? `Following` : `Follow`)
-      : (isTopicFollowed ? `Following` : `Follow`);
-    const followAriaLabel = (postTown && !isMyTown)
-      ? `${isPostTownFollowed ? 'Unfollow' : 'Follow'} ${postTownName}`
-      : `${isTopicFollowed ? 'Unfollow' : 'Follow'} ${p.topic}`;
     const photoUrl = getPostPhotoUrl(p);
 
+    // 6-part calm visual hierarchy:
+    // 1. Meeting body and date
+    // 2. Clear decision headline
+    // 3. Vote outcome
+    // 4. Playable meeting clip
+    // 5. Relevant speaker quote
+    // 6. Details, Save and Share
     return `
       <div class="feed-swipe-wrap" data-swipe-post="${p.id}">
-        <!-- Swipe-Right Reveal Action Tray (Mobile) -->
         <div class="absolute inset-y-0 left-0 w-28 bg-[#0f766e] text-white flex flex-col items-center justify-center gap-1 px-2 text-center rounded-l-2xl select-none pointer-events-none">
           <span class="text-lg">★</span>
-          <span class="text-[11px] font-bold leading-tight">${isSaved ? 'Remove Save' : 'Save Decision'}</span>
+          <span class="text-[11px] font-bold leading-tight">${isSaved ? 'Remove Save' : 'Save'}</span>
         </div>
 
-      <article class="feed-swipe-card bg-white border border-[#e7e5e4] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(28,25,23,0.04)] hover:border-[#d6d3d1] transition"
+      <article class="feed-swipe-card bg-white border border-[#e7e5e4] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(28,25,23,0.03)] hover:border-[#d6d3d1] transition"
         onpointerdown="feedCardPointerDown(event,'${p.id}')" onpointermove="feedCardPointerMove(event)" onpointerup="feedCardPointerUp(event)" onpointercancel="feedCardPointerCancel(event)">
-        ${reasonText ? `<div class="px-3.5 sm:px-5 pt-2 pb-0 text-[11px] text-[#57534e] flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span><span>${reasonText}</span></div>` : ''}
-
-        <!-- Tight Brand Kit Kicker Row & Header -->
-        <div class="px-3.5 sm:px-5 pt-2.5 pb-1.5 flex items-start justify-between gap-2.5">
-          <div class="min-w-0 flex-1 space-y-1">
-            <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-              <span class="story-card__tag story-card__tag--meeting !text-[10.5px] !py-0.5">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z"/></svg>
-                <span>Official record</span>
-              </span>
-              <span class="font-mono-civic text-[10.5px] font-bold text-[#1c1917] bg-[#f5f5f4] px-1.5 py-0.5 rounded">${p.when}</span>
-              <span class="font-card-tag text-[10.5px] uppercase tracking-[0.07em] text-[#57534e]">${p.topic}</span>
-            </div>
-            <button type="button" onclick="setView('town',{townId:'${p.townId}'})" class="w-full min-h-[38px] flex items-center gap-2 text-left bg-transparent border-0 p-0 cursor-pointer group">
-              <span class="w-8 h-8 rounded-full bg-[#f0fdfa] border border-[#0d9488]/40 text-[#0f766e] font-mono-civic font-bold text-[11px] flex items-center justify-center shrink-0 group-hover:bg-[#ccfbf1] transition">${p.initials}</span>
-              <span class="min-w-0">
-                <span class="font-bold text-[14px] text-[#1c1917] group-hover:text-[#0f766e] truncate block leading-tight">${p.body}</span>
-                <span class="text-[11.5px] text-[#57534e] truncate block">${p.place} · <span class="font-mono-civic font-semibold text-[#1c1917]">${p.watchTime}</span></span>
-              </span>
+        <div class="px-4 sm:px-5 pt-3.5 pb-3 space-y-2">
+          <!-- 1. Meeting body and date -->
+          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[12.5px] text-[#57534e]">
+            <button type="button" onclick="setView('town',{townId:'${p.townId}',browsing:true})" class="text-left font-semibold text-[#44403c] hover:text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer leading-snug">
+              ${p.body} · ${p.when}
             </button>
           </div>
-          ${renderVoteBar(p)}
+
+          <!-- 2. Clear decision headline -->
+          <h2 class="font-card-title text-[18px] sm:text-[20px] leading-snug text-[#1c1917] m-0">
+            <button type="button" onclick="openRecordModal('${p.id}','overview')" class="text-left bg-transparent border-0 p-0 font-inherit text-inherit hover:text-[#0f766e] hover:underline cursor-pointer">
+              ${p.headline}
+            </button>
+          </h2>
+
+          <!-- 3. Vote outcome -->
+          <div class="pt-0.5 flex flex-wrap items-center gap-2">
+            ${renderVoteBar(p)}
+          </div>
         </div>
 
-        <!-- Headline & Human Speaker Quote -->
-        <div class="px-3.5 sm:px-5 pb-2.5 space-y-2">
-          <h2 class="font-card-title text-[17px] sm:text-[19px] leading-snug text-[#1c1917]">${p.headline}</h2>
-
-          ${leadQuote ? `
-            <div class="px-3 py-2 rounded-xl bg-[#fafaf9] border-l-[3px] border-l-[#0d9488] border border-[#e7e5e4] text-[13px] text-[#292524] leading-snug">
-              <p class="line-clamp-2 italic m-0">“${leadQuote.text}”</p>
-              <div class="mt-1 flex items-center justify-between gap-2 text-[11.5px] text-[#57534e]">
-                <span class="font-semibold text-[#1c1917] truncate">— ${leadQuote.speaker}</span>
-                <button type="button" onclick="openMeetingDetail('${p.id}','timeline')" class="font-mono-civic font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0">${leadQuote.t} · Official record →</button>
-              </div>
-            </div>` : ''}
-        </div>
-
-        <!-- Compact Photographic Meeting Preview (Replaces oversized empty dark box) -->
+        <!-- 4. Playable meeting clip -->
         <div class="story-stage story-stage-compact relative civic-video-bg overflow-hidden select-none border-y border-[#e7e5e4]">
           <img src="${photoUrl}" alt="${p.headline}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-90" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/55 pointer-events-none" aria-hidden="true"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/35 pointer-events-none" aria-hidden="true"></div>
 
-          <!-- Top Official Recording Provenance Bar (Single-line crisp pills on 360px/390px) -->
-          <div class="absolute top-2 left-2.5 right-2.5 flex items-center justify-between gap-1.5 z-20">
-            <span class="inline-flex items-center gap-1.5 bg-black/75 backdrop-blur-sm text-white text-[10px] font-mono-civic px-2 py-0.5 rounded-md border border-white/15 pointer-events-none whitespace-nowrap truncate max-w-[58%]">
-              <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isPlaying ? 'bg-[#22c55e]' : 'bg-[#5eead4]'}"></span>
-              <span class="truncate">${p.badge}</span>
-            </span>
+          <div class="absolute top-2 right-2.5 flex items-center gap-1.5 z-20">
             ${isPlaying ? `
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="event.stopPropagation();cyclePlaybackSpeed()" aria-label="Playback speed ${state.playbackSpeed}x" class="min-h-[32px] px-2 rounded-lg bg-black/80 hover:bg-black text-xs font-mono-civic font-bold text-[#5eead4] border border-white/20 transition cursor-pointer">${state.playbackSpeed}×</button>
-                <button type="button" onclick="event.stopPropagation();toggleGlobalMute()" aria-label="${state.muted ? 'Unmute' : 'Mute'}" class="min-h-[32px] px-2 rounded-lg bg-black/80 hover:bg-black text-xs font-bold text-white border border-white/20 transition cursor-pointer">${state.muted ? '🔇' : '🔊'}</button>
-              </div>` : `
-              <span class="text-[9.5px] font-mono-civic uppercase tracking-wider text-white/90 bg-black/65 px-2 py-0.5 rounded border border-white/15 pointer-events-none whitespace-nowrap shrink-0">Illustrative frame</span>`}
+              <button type="button" onclick="event.stopPropagation();cyclePlaybackSpeed()" aria-label="Playback speed ${state.playbackSpeed}x" class="min-h-[34px] px-2 rounded-lg bg-black/80 text-xs font-mono-civic font-bold text-[#5eead4] border border-white/20 cursor-pointer">${state.playbackSpeed}×</button>
+              <button type="button" onclick="event.stopPropagation();toggleGlobalMute()" aria-label="${state.muted ? 'Unmute' : 'Mute'}" class="min-h-[34px] px-2 rounded-lg bg-black/80 text-xs font-bold text-white border border-white/20 cursor-pointer">${state.muted ? '🔇' : '🔊'}</button>` : `
+              <span class="text-[10px] font-mono-civic text-white/90 bg-black/55 px-2 py-0.5 rounded pointer-events-none">Illustrative frame</span>`}
           </div>
 
-          <!-- Center Play / Pause Trigger -->
           <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" aria-label="${isPlaying ? 'Pause' : 'Play'} meeting clip for ${p.headline}"
-            class="absolute inset-0 z-10 w-full h-full flex items-center justify-center pb-6 cursor-pointer group bg-transparent border-0">
-            <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#0f766e]/95 group-hover:bg-[#115e59] border border-white/90 text-white text-xs font-bold shadow-lg transition transform group-hover:scale-105">
+            class="absolute inset-0 z-10 w-full h-full flex items-center justify-center cursor-pointer group bg-transparent border-0">
+            <span class="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-[#0f766e]/95 group-hover:bg-[#115e59] border border-white/90 text-white text-xs font-bold shadow-lg transition">
               ${isPlaying
                 ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Playing ' + state.playbackSpeed + '×</span>'
                 : '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg><span>Play clip · ' + p.watchTime + '</span>'}
             </span>
           </button>
 
-          <!-- Live Rolling Caption + Scrubbable Timeline -->
-          <div class="absolute left-2.5 right-2.5 bottom-2 z-20 space-y-1">
-            <div id="feed-caption-${p.id}" class="bg-black/80 backdrop-blur-sm text-[#f5f5f4] text-[11.5px] leading-snug px-2.5 py-1 rounded-lg border border-white/15 truncate pointer-events-none">
-              <span class="font-mono-civic text-[#5eead4] mr-1">${activeCaption.t}</span>
-              <span class="font-bold text-white">${activeCaption.speaker}:</span> ${activeCaption.text}
-            </div>
-            ${isPlaying ? `
+          ${isPlaying ? `
+            <div class="absolute left-2.5 right-2.5 bottom-2 z-20 space-y-1">
+              <div id="feed-caption-${p.id}" class="bg-black/80 text-[#f5f5f4] text-[11.5px] leading-snug px-2.5 py-1 rounded-lg truncate pointer-events-none">
+                <span class="font-mono-civic text-[#5eead4] mr-1">${activeCaption.t}</span>
+                <span class="font-bold text-white">${activeCaption.speaker}:</span> ${activeCaption.text}
+              </div>
               <div class="relative h-4 flex items-center">
                 <div class="w-full h-1.5 bg-white/30 rounded-full overflow-hidden pointer-events-none">
                   <div id="feed-bar-${p.id}" class="h-full bg-[#0d9488] rounded-full transition-all duration-150" style="width:${pct}%"></div>
@@ -5922,59 +5993,35 @@
                 <input type="range" min="0" max="100" value="${pct}" aria-label="Scrub meeting timeline"
                   oninput="scrubPostVideo('${p.id}',this.value)"
                   class="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
-              </div>` : ''}
-          </div>
-        </div>
-
-        <!-- AI Summary Toggle + Official Record Provenance Row -->
-        <div class="px-3.5 sm:px-5 pt-2 pb-1.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <button type="button" onclick="toggleSummaryExpand('${p.id}')" aria-expanded="${isSummaryOpen}"
-              class="inline-flex items-center gap-1.5 min-h-[34px] px-2.5 rounded-lg bg-[#f5f5f4] hover:bg-[#f0fdfa] text-xs font-bold text-[#0f766e] border border-[#e7e5e4] hover:border-[#99f6e4] transition cursor-pointer">
-              <span>${isSummaryOpen ? 'Hide AI summary ▴' : 'Show AI summary ▾'}</span>
-            </button>
-            <button type="button" onclick="openRecordModal('${p.id}','overview')"
-              class="inline-flex items-center gap-1 min-h-[34px] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">
-              <span>Decision record &amp; votes →</span>
-            </button>
-          </div>
-
-          ${isSummaryOpen ? `
-            <div class="c1-expand-in mt-2 p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#fef3c7] text-[#92400e] border border-[#fde68a]">AI summary</span>
-                <span class="text-[11px] text-[#78716c]">Verify against the official clip or record</span>
               </div>
-              <p class="text-[13.5px] leading-relaxed text-[#292524] m-0">${p.summary}</p>
-              ${p.fiscalNote ? `<div class="text-xs text-[#57534e]"><strong class="text-[#1c1917]">Impact note:</strong> ${p.fiscalNote}</div>` : ''}
-              ${p.eyebrow ? `<div class="text-xs text-[#44403c]"><strong class="text-[#1c1917]">Meeting record note:</strong> ${p.eyebrow}</div>` : ''}
-              <button type="button" onclick="openMeetingDetail('${p.id}','timeline')" class="w-full min-h-[38px] text-left px-3 py-1.5 rounded-lg bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#99f6e4] flex items-center justify-between gap-2 text-xs transition cursor-pointer">
-                <span class="truncate text-[#44403c]"><strong class="text-[#1c1917]">Official source:</strong> ${p.source} · ${p.when}</span>
-                <span class="font-bold text-[#0f766e] shrink-0">Meeting timeline →</span>
-              </button>
             </div>` : ''}
         </div>
 
-        <!-- Unified 4-Action Bar: Watch, Follow, Save, Share grouped cleanly together -->
-        <div class="px-2.5 py-1.5 border-t border-[#e7e5e4] grid grid-cols-4 gap-1" role="group" aria-label="Decision actions">
-          <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" aria-pressed="${isPlaying}"
-            class="min-h-[44px] px-1.5 rounded-[10px] text-[12.5px] font-bold border transition flex items-center justify-center gap-1 cursor-pointer ${isPlaying ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${isPlaying ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>' : '<path d="M8 5v14l11-7z"/>'}</svg>
-            <span>${isPlaying ? 'Pause' : 'Watch'}</span>
-          </button>
-          <button type="button" onclick="${followActionOnClick}" aria-pressed="${followActionActive}" aria-label="${followAriaLabel}"
-            class="${popFollow || popTopic} min-h-[44px] px-1.5 rounded-[10px] text-[12.5px] font-bold border transition flex items-center justify-center gap-1 cursor-pointer ${followActionActive ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-transparent text-[#44403c] border-transparent hover:bg-[#f5f5f4] hover:text-[#0f766e]'}">
-            <span>${followActionActive ? '✓' : '+'}</span>
-            <span class="truncate">${followActionLabel}</span>
+        <!-- 5. Relevant speaker quote + secondary source disclosure -->
+        <div class="px-4 sm:px-5 pt-3 pb-2.5 space-y-1.5">
+          ${leadQuote ? `
+            <blockquote class="m-0 pl-3 border-l-2 border-[#0d9488] text-[13.5px] text-[#292524] leading-snug">
+              <p class="m-0 line-clamp-2">“${leadQuote.text}”</p>
+              <footer class="mt-1 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#57534e]">
+                <span>— ${leadQuote.speaker}</span>
+                <button type="button" onclick="openRecordModal('${p.id}','transcript')" class="font-mono-civic text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">${leadQuote.t}</button>
+              </footer>
+            </blockquote>` : ''}
+          <p class="m-0 text-[11.5px] text-[#78716c]">Source: ${p.source}</p>
+        </div>
+
+        <!-- 6. Details, Save and Share -->
+        <div class="px-2 py-1 border-t border-[#e7e5e4] grid grid-cols-3 gap-1" role="group" aria-label="Decision actions">
+          <button type="button" onclick="openRecordModal('${p.id}','overview')"
+            class="min-h-[44px] px-2 rounded-[10px] text-[13px] font-bold text-[#0f766e] bg-transparent hover:bg-[#f0fdfa] border-0 transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>Details</span>
           </button>
           <button type="button" onclick="toggleSavePost('${p.id}')" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Remove saved decision' : 'Save decision'}"
-            class="${popSave} min-h-[44px] px-1.5 rounded-[10px] text-[12.5px] font-bold border transition flex items-center justify-center gap-1 cursor-pointer ${isSaved ? 'text-[#0f766e] bg-[#f0fdfa] border-[#0f766e]' : 'text-[#44403c] bg-transparent border-transparent hover:bg-[#f5f5f4]'}">
-            <span>${isSaved ? '★' : '☆'}</span>
-            <span>${isSaved ? 'Saved' : 'Save'}</span>
+            class="${popSave} min-h-[44px] px-2 rounded-[10px] text-[13px] font-bold border-0 transition flex items-center justify-center gap-1.5 cursor-pointer ${isSaved ? 'text-[#0f766e] bg-[#f0fdfa]' : 'text-[#44403c] bg-transparent hover:bg-[#f5f5f4]'}">
+            <span>${isSaved ? '★ Saved' : '☆ Save'}</span>
           </button>
           <button type="button" onclick="showToast('Shareable decision link copied')" aria-label="Share decision"
-            class="min-h-[44px] px-1.5 rounded-[10px] text-[12.5px] font-bold text-[#44403c] bg-transparent border border-transparent hover:bg-[#f5f5f4] transition flex items-center justify-center gap-1 cursor-pointer">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M12 3v13M7 8l5-5 5 5"/></svg>
+            class="min-h-[44px] px-2 rounded-[10px] text-[13px] font-bold text-[#44403c] bg-transparent hover:bg-[#f5f5f4] border-0 transition flex items-center justify-center gap-1.5 cursor-pointer">
             <span>Share</span>
           </button>
         </div>
@@ -6048,7 +6095,7 @@
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">${shelfKicker}</div>
             <div class="font-editorial font-bold text-lg text-[#1c1917] leading-tight">${heading}</div>
           </div>
-          <button type="button" onclick="setView('reels',{reelTab:'${targetReelTab}',reelIndex:${startIdx}})" class="min-h-[40px] px-2 text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer inline-flex items-center">See all (${ordered.length}) →</button>
+          <button type="button" onclick="setView('reels',{reelTab:'${targetReelTab}',reelIndex:${startIdx}})" class="min-h-[44px] px-2 text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer inline-flex items-center">See all (${ordered.length}) →</button>
         </div>
         <div onscroll="updateMobileShelfDots(this)" class="reels-snap-rail flex gap-2.5 overflow-x-auto no-scrollbar pb-1.5 pr-4">
           ${slice.map((r, offset) => {
@@ -6092,7 +6139,7 @@
         <div class="divide-y divide-[#efedea]">
           <button type="button" onclick="openTaxModal()" class="w-full min-h-[48px] py-2 flex items-center justify-between gap-3 text-left bg-transparent border-0 cursor-pointer group">
             <div>
-              <div class="font-bold text-sm text-[#1c1917] group-hover:text-[#0f766e]">Where your ${town.name} taxes go</div>
+              <div class="font-bold text-sm text-[#1c1917] group-hover:text-[#0f766e]">Where your taxes go</div>
               <div class="text-xs text-[#57534e]">Quick local tax breakdown estimate</div>
             </div>
             <span class="text-[#0f766e] font-bold text-sm">→</span>
@@ -6129,7 +6176,7 @@
     const organizations = ORGANIZATIONS_ITEMS.filter(o => matches(['organization organizations org', o.name, o.subtype, o.place, o.detail].join(' ')));
     const nonprofits = NONPROFITS.filter(n => matches(['nonprofit nonprofits charity 501c3', n.name, n.place, n.cause, n.ein].join(' ')));
     const causes = CAUSES_ITEMS.filter(c => matches(['cause causes issue', c.name, c.place, c.topic, c.count].join(' ')));
-    const towns = Object.values(TOWNS).filter(t => matches(['place places town city county', t.name, t.state, t.stateName, t.zip, t.body, t.nextMeeting].join(' ')));
+    const towns = getAllDirectoryPlaces().filter(t => matches(['place places town city county', t.name, t.state, t.stateName, t.zip, t.body, t.nextMeeting || ''].join(' ')));
     const allTopics = CURATED_KEY_TOPICS.slice();
     const topics = allTopics.filter(tp => matches(['topic topics', tp].join(' ')));
     const questions = QUESTIONS_ITEMS.filter(q => matches(['question questions faq', q.question, q.place, q.topic, q.answers].join(' ')));
@@ -6474,11 +6521,11 @@
                   <div class="min-w-0">
                     <div class="font-editorial font-bold text-base text-[#1c1917]">${t.name}, ${t.state} <span class="font-sans text-xs font-normal text-[#78716c]">· ZIP ${t.zip}</span></div>
                     <div class="text-xs text-[#57534e]">${t.body} · ${tCount} recorded decision${tCount === 1 ? '' : 's'}</div>
-                    <div class="text-[11px] text-[#0f766e] font-semibold mt-0.5">Next: ${t.nextMeeting}</div>
+                    <div class="text-[11px] text-[#0f766e] font-semibold mt-0.5">${t.nextMeeting ? 'Next: ' + t.nextMeeting : 'Coverage archive &amp; public meetings'}</div>
                   </div>
                   <div class="flex flex-col gap-1 shrink-0">
-                    <button type="button" onclick="setView('town',{townId:'${t.id}'})" class="px-3 py-1.5 rounded-full bg-[#0f766e] text-white text-xs font-bold cursor-pointer border-0">Open town</button>
-                    <button type="button" onclick="state.followedTowns['${t.id}']=!state.followedTowns['${t.id}'];renderAll()" class="px-3 py-1 rounded-full border border-[#d6d3d1] bg-white text-[11px] font-bold text-[#44403c] cursor-pointer">${fol ? '✓ Following' : '+ Follow'}</button>
+                    <button type="button" onclick="browseDirectoryPlace('${t.id}')" class="min-h-[44px] px-3.5 py-1.5 rounded-full bg-[#0f766e] text-white text-xs font-bold cursor-pointer border-0">Open town</button>
+                    ${state.user ? `<button type="button" onclick="toggleFollowTown('${t.id}')" class="min-h-[36px] px-3 py-1 rounded-full border border-[#d6d3d1] bg-white text-[11px] font-bold text-[#44403c] cursor-pointer">${fol ? '✓ Following' : '+ Follow'}</button>` : ''}
                   </div>
                 </div>`;
             }).join('')}
@@ -6505,7 +6552,7 @@
                     <div class="font-bold text-sm text-[#1c1917] truncate">${tp}</div>
                     <div class="text-[11px] text-[#57534e]">${pCount} decisions · ${rCount} Reels</div>
                   </div>
-                  <button type="button" onclick="toggleTopic('${tp}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition shrink-0 cursor-pointer ${fol ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e]'}">${fol ? 'Following' : '+ Follow'}</button>
+                  ${state.user ? `<button type="button" onclick="toggleTopic('${tp}')" class="min-h-[36px] px-2.5 py-1 rounded-full text-xs font-bold border transition shrink-0 cursor-pointer ${fol ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e]'}">${fol ? 'Following' : '+ Follow'}</button>` : `<button type="button" onclick="applyQuickSearch('${tp}','All')" class="min-h-[36px] px-2.5 py-1 rounded-full text-xs font-bold border border-[#d6d3d1] bg-white text-[#44403c] hover:border-[#0d9488] shrink-0 cursor-pointer">Browse</button>`}
                 </div>`;
             }).join('')}
           </div>
@@ -6728,12 +6775,13 @@
     const scopes = state.searchScope !== 'All'
       ? ['All', state.searchScope, ...primaryScopes.filter(s => s !== 'All' && s !== state.searchScope)]
       : primaryScopes;
+    const hasPersonalFeed = Boolean(state.user && (getFollowedPlaceIds().length > 0 || getActiveTopicList().length > 0 || getFollowedOfficialsList().length > 0));
     const filterTabs = [
-      { id: 'Following', count: followingPostsCount },
-      { id: 'National', count: POSTS.length },
-      { id: 'Split votes', count: POSTS.filter(p => p.split).length },
-      { id: 'Public discussion', count: POSTS.filter(p => p.eyebrow).length },
-      ...(savedCount > 0 ? [{ id: 'Saved', count: savedCount }] : [])
+      ...(hasPersonalFeed ? [{ id: 'Following', label: 'For you', count: followingPostsCount }] : []),
+      { id: 'National', label: 'All decisions', count: POSTS.length },
+      { id: 'Split votes', label: 'Split votes', count: POSTS.filter(p => p.split).length },
+      { id: 'Public discussion', label: 'Public discussion', count: POSTS.filter(p => p.eyebrow).length },
+      ...(savedCount > 0 ? [{ id: 'Saved', label: 'Saved', count: savedCount }] : [])
     ];
     const visibleKeyTopics = getVisibleKeyTopics();
     const followedTopicCount = getActiveTopicList().length;
@@ -6852,16 +6900,12 @@
 
       visiblePosts.forEach((p, idx) => {
         feedCardsHtml += renderPostCard(p);
-        // Surface What People Say + Our Town Weekly + Reels high on mobile right after Decision #1
+        // Show Reels after Decision #1 on mobile only; offer Weekly naturally after engagement (Decision #2)
         if (idx === 0) {
-          feedCardsHtml += renderSaidHomeEntryCard();
-          if (showSubscribePromo || isWeeklySub) {
-            feedCardsHtml += `<div class="inline-mobile-modules hidden">${renderWeeklySignupCard(town, 'inline')}</div>`;
-          }
-          feedCardsHtml += renderInlineMobileReelsShelf(0, 5, 'Reels · National', 'Watch short meeting clips');
+          feedCardsHtml += renderInlineMobileReelsShelf(0, 5, 'Reels', 'Watch short meeting clips');
         }
         if (idx === 1) {
-          feedCardsHtml += renderFeedbackRatingWidget('feed');
+          feedCardsHtml += renderWeeklySignupCard(state.homeTownId ? TOWNS[state.homeTownId] : null, 'inline');
         }
       });
       if (remainingCount > 0) {
@@ -6872,7 +6916,8 @@
             </button>
           </div>`;
       }
-      if (showSubscribePromo) {
+      // Quiet mobile tools below feed
+      if (visiblePosts.length > 0) {
         feedCardsHtml += renderInlineMobilePromo();
       }
     }
@@ -6906,99 +6951,46 @@
 
     return `
       <div class="bg-[#f0fdfa] border-b border-[#ccfbf1]">
-        <a href="#mission" onclick="event.preventDefault();openMissionPage()" class="max-w-[1280px] mx-auto px-4 sm:px-5 py-1 flex items-center justify-between gap-2 text-xs no-underline hover:bg-[#e6fffa] transition min-h-[38px]">
+        <a href="#mission" onclick="event.preventDefault();openMissionPage()" class="max-w-[1160px] mx-auto px-4 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs no-underline hover:bg-[#e6fffa] transition min-h-[36px]">
           <span class="font-bold text-[#0f766e] leading-snug">A nonprofit, nonpartisan navigator for your local government.</span>
           <span class="inline-flex items-center font-bold text-[#0f766e] underline underline-offset-2 shrink-0 whitespace-nowrap">Our mission →</span>
         </a>
       </div>
-      <div class="max-w-[1280px] mx-auto px-3.5 sm:px-5 py-3 sm:py-5 app-content-pad">
+      <div class="max-w-[1160px] mx-auto px-3.5 sm:px-5 py-3 sm:py-5 app-content-pad">
         <div class="feed-grid">
 
-          <!-- LEFT RAIL (Desktop): Clean Read-Only Follow Summary + Link to "What you follow" (Rule 9) -->
-          <aside class="feed-rail-left sticky top-[78px] space-y-4">
-            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">What you follow</span>
-                <button type="button" onclick="openFollowingPage()" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Edit →</button>
-              </div>
-              <div class="space-y-2 text-xs">
-                <div>
-                  <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#78716c]">Places (${followedTownsList.length})</div>
-                  ${followedTownsList.length
-                    ? `<div class="mt-1 space-y-1">${followedTownsList.map(id => {
-                        const pl = TOWNS[id];
-                        return `<div class="flex items-center justify-between gap-1.5 text-[#1c1917] font-semibold"><span class="truncate">${pl.name}, ${pl.state}</span><span class="text-[10px] text-[#57534e] shrink-0">${isCountyPlace(pl) ? 'County' : 'Town only'}</span></div>`;
-                      }).join('')}</div>`
-                    : `<div class="text-[#57534e] mt-0.5">None yet (topics show everywhere)</div>`}
-                </div>
-                <div class="pt-2 border-t border-[#efedea]">
-                  <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#78716c]">Topics (${followedTopicsList.length})</div>
-                  ${followedTopicsList.length
-                    ? `<div class="mt-1 space-y-1">${followedTopicsList.slice(0, 6).map(tp => {
-                        const sc = getEffectiveTopicScope(tp);
-                        const scLabel = (!followedTownsList.length || sc === 'everywhere') ? 'All towns' : 'My towns';
-                        return `<div class="flex items-center justify-between gap-1.5"><span class="text-[#1c1917] font-semibold truncate">${tp}</span><span class="text-[10px] font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-1.5 py-0.5 rounded shrink-0">${scLabel}</span></div>`;
-                      }).join('')}</div>`
-                    : `<div class="text-[#57534e] mt-0.5">None followed yet</div>`}
-                </div>
-                ${followedOfficialsList.length ? `
-                  <div class="pt-2 border-t border-[#efedea]">
-                    <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#78716c]">Officials (${followedOfficialsList.length})</div>
-                    <div class="mt-1 text-[#1c1917] font-semibold truncate">${followedOfficialsList.join(', ')}</div>
-                  </div>` : ''}
-              </div>
-              <button type="button" onclick="openFollowingPage()"
-                class="w-full min-h-[40px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
-                Manage what you follow →
-              </button>
-              <p class="text-[11px] text-[#57534e] leading-snug m-0">Same rule controls Feed, Reels, and email alerts.</p>
-            </section>
-
-            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2">
-              <div class="flex items-center justify-between">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Saved &amp; Alerts</div>
-                <button type="button" onclick="openAlertsModal('saved')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Open →</button>
-              </div>
-              <div class="text-xs text-[#57534e]">
-                ${savedCount} saved · ${Object.values(state.reminders).filter(Boolean).length} reminder${Object.values(state.reminders).filter(Boolean).length === 1 ? '' : 's'}
-              </div>
-            </section>
-          </aside>
-
-          <!-- CENTER MAIN FEED (Rule 9: Clean Feed — NO setup steps, NO town pickers, NO button per town) -->
+          <!-- CENTER MAIN FEED (Clean public-first browsing) -->
           <main class="min-w-0 space-y-3">
             ${state.postConversionDonate && !state.donateDismissed && state.postConversionDonate.source === 'weekly'
               ? renderDonateCardHtml({ ...state.postConversionDonate, id: 'feed-post-conversion-donate' })
               : ''}
-            ${renderContextPromptBanner()}
 
-            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+            <section class="space-y-2 pb-1">
               <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                 <div class="min-w-0 flex-1">
-                  <h1 class="font-extrabold tracking-tight text-[21px] sm:text-[26px] leading-[1.18] text-[#0f172a]">
+                  <h1 class="font-editorial font-bold tracking-tight text-[22px] sm:text-[30px] leading-[1.15] text-[#1c1917] m-0">
                     ${isSearchMode ? (q ? `Search: “${q}”` : `Browse ${state.searchScope}`) : `What is your local government deciding?`}
                   </h1>
-                  <p class="text-[13px] text-[#57534e] mt-1 leading-snug">
+                  <p class="text-[13px] sm:text-[15px] text-[#57534e] mt-1 leading-snug m-0">
                     ${isSearchMode
                       ? `Filtering by <strong>${state.searchScope}</strong> · switch types below or refine above.`
-                      : `Short clips, speaker quotes &amp; roll-call votes — free, no account needed.`}
+                      : `Search recorded meetings, votes, and quotes from local councils — free, from CommunityOne, a nonprofit.`}
                   </p>
                 </div>
                 ${isSearchMode
-                  ? `<button type="button" onclick="clearSearch()" class="min-h-[40px] text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer self-start sm:self-center">Back to Home</button>`
+                  ? `<button type="button" onclick="clearSearch()" class="min-h-[44px] px-3 text-xs font-bold text-[#0f766e] hover:underline shrink-0 bg-transparent border-0 cursor-pointer self-start sm:self-center">Back to Home</button>`
                   : ''}
               </div>
 
               ${isSearchMode ? `
-                <!-- Search-by-Type Scrollable Pill Rail with Live Result Counts -->
-                <div class="scroll-fade-wrap pt-0.5">
+                <div class="scroll-fade-wrap pt-1">
                   <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6" role="tablist" aria-label="Search by type">
                     ${scopes.filter(sc => sc === 'All' || sc === 'Legislation' || sc === state.searchScope || (searchRes.counts[sc] || 0) > 0).map(sc => {
                       const cnt = searchRes.counts[sc] || 0;
                       const active = state.searchScope === sc;
                       return `
-                        <button type="button" role="tab" aria-selected="${active}" onclick="handleSearchScopeChange('${sc.replace(/'/g, "\\'")}')"
-                          class="shrink-0 inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
+                        <button type="button" role="tab" aria-selected="${active}" onclick="handleSearchScopeChange('${sc.replace(/'/g, "\'")}')"
+                          class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
                           <span>${sc}</span>
                           <span class="text-[10px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-white text-[#0f766e]'}">${cnt}</span>
                         </button>`;
@@ -7006,38 +6998,33 @@
                   </div>
                 </div>
               ` : `
-                <!-- Clean Follow Status Strip -> Links to "What you follow" page (Rule 9) -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#efedea]">
-                  <span class="text-xs text-[#44403c] leading-snug">${followStatusLine}</span>
-                  <button type="button" onclick="openFollowingPage()"
-                    class="min-h-[36px] px-3 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer transition whitespace-nowrap shrink-0">
-                    What you follow →
-                  </button>
-                </div>
-
-                <!-- Single Horizontally Scrollable Feed Filter Rail (Following = only what you follow | National = everywhere) -->
-                <div class="scroll-fade-wrap pt-1 border-t border-[#efedea]">
+                <div class="scroll-fade-wrap pt-1">
                   <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6" role="tablist" aria-label="Feed filter">
                     ${filterTabs.map(tab => {
                       const active = state.feedFilter === tab.id;
                       return `
-                        <button type="button" role="tab" aria-selected="${active}" onclick="dismissSetupAndSubscribePrompts();state.feedFilter='${tab.id.replace(/'/g, "\\'")}';state.feedLimit=4;savePersistedPrefs();renderAll()"
-                          class="shrink-0 inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-full text-[11.5px] font-bold border transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
-                          <span>${tab.id}</span>
-                          <span class="text-[10px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${tab.count}</span>
+                        <button type="button" role="tab" aria-selected="${active}" onclick="state.feedFilter='${tab.id.replace(/'/g, "\'")}';state.feedLimit=4;savePersistedPrefs();renderAll()"
+                          class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full text-[13px] font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                          <span>${tab.label || tab.id}</span>
+                          <span class="text-[11px] font-mono-civic ${active ? 'text-white/90' : 'text-[#57534e]'}">${tab.count}</span>
                         </button>`;
                     }).join('')}
                     <button type="button" onclick="handleSearchScopeChange('Meetings')"
-                      class="shrink-0 inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-full text-[11.5px] font-bold border bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488] hover:text-[#0f766e] transition cursor-pointer whitespace-nowrap">
+                      class="shrink-0 inline-flex items-center gap-1 min-h-[44px] px-3.5 rounded-full text-[13px] font-bold border bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488] hover:text-[#0f766e] transition cursor-pointer whitespace-nowrap">
                       <span>All meetings →</span>
                     </button>
                   </div>
                 </div>
+                ${state.user && state.feedFilter === 'Following' ? `
+                  <div class="flex items-center justify-between gap-2 text-xs text-[#57534e] pt-0.5">
+                    <span>Showing decisions for your saved towns &amp; topics.</span>
+                    <button type="button" onclick="openFollowingPage()" class="min-h-[36px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0">Manage in Profile</button>
+                  </div>` : ''}
               `}
             </section>
 
             <!-- Feed Cards -->
-            <div class="space-y-3">
+            <div class="space-y-4">
               ${feedCardsHtml}
             </div>
 
@@ -7045,9 +7032,8 @@
             <p class="text-xs text-[#57534e] text-center px-3 py-2">For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.</p>
           </main>
 
-          <!-- RIGHT RAIL (Desktop): Our Town Weekly + Reels + Quiet Civic Tools -->
+          <!-- RIGHT RAIL (Desktop, quiet & secondary — no competing Weekly promo card) -->
           <aside class="feed-rail-right sticky top-[78px] space-y-4">
-            ${(showSubscribePromo || isWeeklySub) ? renderWeeklySignupCard(town, 'rail') : ''}
 
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
               <div class="flex items-baseline justify-between">
@@ -7087,7 +7073,7 @@
                 <button type="button" onclick="openTaxModal()" class="w-full py-2 flex items-center justify-between gap-2 text-left bg-transparent border-0 cursor-pointer group">
                   <div class="min-w-0">
                     <div class="font-bold text-xs text-[#1c1917] group-hover:text-[#0f766e]">Where your taxes go</div>
-                    <div class="text-[11px] text-[#57534e] truncate">${town.name} local tax breakdown</div>
+                    <div class="text-[11px] text-[#57534e] truncate">Local tax breakdown estimator</div>
                   </div>
                   <span class="text-[#0f766e] font-bold text-xs shrink-0">→</span>
                 </button>
@@ -7197,7 +7183,7 @@
       [o.name, o.role, o.body, o.place, o.topic].join(' ').toLowerCase().includes(q)
     ).slice(0, 6);
     if (!matches.length) {
-      return `<div class="text-xs text-[#57534e] pt-2">No officials matching “${rawQ}”. Try "Lassiter", "Lowe", "Dozier", "Ortiz", or "Danner".</div>`;
+      return `<div class="text-xs text-[#57534e] pt-2">No officials matching “${rawQ}”. Try "Kemmerly", "Lowe", "Dozier", "Ortiz", or "Danner".</div>`;
     }
     return `
       <div class="space-y-1.5 pt-2">
@@ -7238,8 +7224,8 @@
         <header class="flex flex-wrap items-start justify-between gap-3">
           <div class="space-y-1">
             <button type="button" onclick="setView('feed')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">← Back to Home Feed</button>
-            <h1 class="font-editorial font-black text-2xl sm:text-3xl text-[#1c1917] leading-tight">What you follow</h1>
-            <p class="text-sm text-[#57534e] m-0">Your choices here control your <strong>Home Feed</strong>, <strong>Reels</strong>, and <strong>email alerts</strong> using the exact same rule.</p>
+            <h1 class="font-editorial font-black text-2xl sm:text-3xl text-[#1c1917] leading-tight">Manage towns and topics</h1>
+            <p class="text-sm text-[#57534e] m-0">Your choices here control your <strong>Home</strong> feed, <strong>Reels</strong>, and alerts.</p>
           </div>
           <button type="button" onclick="setView('feed')" class="min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-bold border-0 cursor-pointer shrink-0">
             View my Feed →
@@ -7395,7 +7381,7 @@
             <input id="follow-official-search" type="search" autocomplete="off"
               value="${(state.followOfficialQuery || '').replace(/"/g, '&quot;')}"
               oninput="setFollowOfficialQuery(this.value)"
-              placeholder="Search officials by name (e.g. Lassiter, Lowe, Dozier, Ortiz, Danner)…"
+              placeholder="Search officials by name (e.g. Kemmerly, Lowe, Dozier, Ortiz, Danner)…"
               class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0d9488] outline-none text-[15px] text-[#1c1917] placeholder:text-[#78716c]" />
             <div id="follow-official-results">${renderFollowOfficialMatchesHtml(state.followOfficialQuery)}</div>
           </div>
@@ -7962,7 +7948,7 @@
       return `
         <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-center space-y-2">
           <div class="text-sm font-bold text-white">No Reels matching “${q.replace(/</g, '&lt;')}”</div>
-          <div class="text-xs text-[#a8a29e]">Try a topic (data center, flock, water), place (Atlanta, Goochland), or speaker (Lowe, Lassiter).</div>
+          <div class="text-xs text-[#a8a29e]">Try a topic (data center, flock, water), place (Atlanta, Goochland), or speaker (Lowe, Kemmerly).</div>
           <button type="button" onclick="clearReelSearch()" class="min-h-[36px] px-3.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 cursor-pointer">Clear search</button>
         </div>`;
     }
@@ -8163,7 +8149,7 @@
         },
         {
           id: 'xm-r4', cluster: 'clashes', startMin: 60, endMin: 74, timeLabel: 'Goochland · 1:13', duration: '1:07', durSec: 67,
-          procedural: false, speaker: 'Comm. Lassiter', topic: 'Data centers',
+          procedural: false, speaker: 'Comm. Kemmerly', topic: 'Data centers',
           title: '3–2 clash over 1,000-ft data-center buffer near homes',
           caption: 'Framing clash: 24/7 substation hum & by-right zones vs. $4.2M in projected local tax revenue.',
           photo: 'data-centers.webp', voteBadge: '3–2 Split', tone: 'split', mood: 'reel-mood-crimson'
@@ -8243,7 +8229,7 @@
           frameB: 'Where to measure the 55 dB noise limit',
           graphX: 158, graphY: 278, r: 27,
           tracks: [
-            { name: 'Comm. Lassiter', bars: [[34,40,false],[72,79,false],[94,104,false],[110,115,false]] },
+            { name: 'Comm. Kemmerly', bars: [[34,40,false],[72,79,false],[94,104,false],[110,115,false]] },
             { name: '1,000-ft Noise Rule', bars: [[46,52,false],[78,86,false],[98,107,false]] },
             { name: 'Water Cooling Rule', bars: [[54,60,false],[92,100,false],[106,112,false]] }
           ]
@@ -8296,9 +8282,9 @@
         },
         {
           id: 'gm-r6', cluster: 'clashes', startMin: 73, endMin: 81, timeLabel: '1:13:18', duration: '1:07', durSec: 67,
-          procedural: false, speaker: 'Comm. Lassiter', topic: 'Data centers',
+          procedural: false, speaker: 'Comm. Kemmerly', topic: 'Data centers',
           title: '3–2 clash: “Auto-approved zones still skip public hearings”',
-          caption: 'Commissioner Lassiter presses staff on why three lots near homes remain exempt from public review.',
+          caption: 'Commissioner Kemmerly questions staff on why three lots near homes remain exempt from public review (illustrative).',
           photo: 'data-centers.webp', voteBadge: 'Main Debate', tone: 'split', mood: 'reel-mood-crimson'
         },
         {
@@ -8540,22 +8526,22 @@
 
   const MEETING_OFFICIAL_NETWORKS = {
     goochland: {
-      summary: '3–2 Majority (Myers, Carter, Brooks) advanced the 1,000-ft buffer · 2 Dissenters (Lassiter, Vance) sought public hearings on all M-2 lots.',
+      summary: '3–2 Majority advanced the zoning rule · 2 Dissenters (Kemmerly, Dean, per published reports) voted No.',
       officials: [
         { id: 'off-myers', name: 'Chair Tom Myers', short: 'Chair Myers', initials: 'TM', role: 'Chair · Dist. 1', place: 'Goochland County, VA', vote: 'Yes', voteTone: 'yes', spokeMin: 16, x: 204, y: 74, clipIds: ['gm-r8', 'gm-r9'], quote: 'This adds a 1,000-foot residential buffer while keeping countywide rules clear.' },
         { id: 'off-carter', name: 'Comm. Anita Carter', short: 'A. Carter', initials: 'AC', role: 'District 2', place: 'Goochland County, VA', vote: 'Yes', voteTone: 'yes', spokeMin: 9, x: 318, y: 102, clipIds: ['gm-r2', 'gm-r9'], quote: 'We can review acoustic setbacks again before the Board of Supervisors votes.' },
         { id: 'off-brooks', name: 'Comm. Dale Brooks', short: 'D. Brooks', initials: 'DB', role: 'District 4', place: 'Goochland County, VA', vote: 'Yes', voteTone: 'yes', spokeMin: 7, x: 314, y: 218, clipIds: ['gm-r3', 'gm-r9'], quote: 'Commercial tax revenue helps fund schools without raising home tax rates.' },
-        { id: 'off-lassiter', name: 'Comm. M. Lassiter', short: 'M. Lassiter', initials: 'ML', role: 'District 3', place: 'Goochland County, VA', vote: 'No', voteTone: 'no', spokeMin: 19, x: 106, y: 232, clipIds: ['gm-r6', 'gm-r7', 'gm-r8'], quote: 'By-right M-2 zones still bypass public hearings right next to family homes.' },
-        { id: 'off-vance', name: 'Comm. Elena Vance', short: 'E. Vance', initials: 'EV', role: 'District 5', place: 'Goochland County, VA', vote: 'No', voteTone: 'no', spokeMin: 12, x: 102, y: 124, clipIds: ['gm-r4', 'gm-r5', 'gm-r7'], quote: 'Neighbors asked for bedroom-edge noise testing and closed-loop water rules first.' },
+        { id: 'off-kemmerly', name: 'Comm. Kemmerly', short: 'Kemmerly', initials: 'CK', role: 'Planning Comm.', place: 'Goochland County, VA', vote: 'No', voteTone: 'no', spokeMin: 19, x: 106, y: 232, clipIds: ['gm-r6', 'gm-r7', 'gm-r8'], quote: 'Voted No in 3–2 split on data center zoning (per published reports).' },
+        { id: 'off-dean', name: 'Comm. Dean', short: 'Dean', initials: 'CD', role: 'Planning Comm.', place: 'Goochland County, VA', vote: 'No', voteTone: 'no', spokeMin: 12, x: 102, y: 124, clipIds: ['gm-r4', 'gm-r5', 'gm-r7'], quote: 'Voted No in 3–2 split on data center zoning (per published reports).' },
         { id: 'off-staff', name: 'Planning & Budget Staff', short: 'County Staff', initials: 'ST', role: 'Advisory', place: 'Goochland County, VA', vote: 'Briefed', voteTone: 'neutral', spokeMin: 21, x: 216, y: 274, clipIds: ['gm-r2', 'gm-r3'], quote: 'Projected $4.2M annual tax revenue alongside new Route 288 substation capacity.' }
       ],
       edges: [
         { from: 'off-myers', to: 'off-carter', kind: 'agree', label: 'Voted Yes (3–2)' },
         { from: 'off-myers', to: 'off-brooks', kind: 'agree', label: 'Voted Yes (3–2)' },
         { from: 'off-carter', to: 'off-brooks', kind: 'agree', label: 'Voted Yes (3–2)' },
-        { from: 'off-lassiter', to: 'off-vance', kind: 'agree', label: 'Voted No (2–3)' },
-        { from: 'off-lassiter', to: 'off-myers', kind: 'clash', label: 'By-right M-2 clash' },
-        { from: 'off-vance', to: 'off-staff', kind: 'clash', label: 'Noise & water test clash' },
+        { from: 'off-kemmerly', to: 'off-dean', kind: 'agree', label: 'Voted No (2–3)' },
+        { from: 'off-kemmerly', to: 'off-myers', kind: 'clash', label: 'By-right M-2 clash' },
+        { from: 'off-dean', to: 'off-staff', kind: 'clash', label: 'Noise & water test clash' },
         { from: 'off-brooks', to: 'off-staff', kind: 'neutral', label: '$4.2M tax exhibit' }
       ]
     },
@@ -8563,7 +8549,7 @@
       summary: 'Key local officials across 5 towns · Green rings voted Yes / passed rules · Coral rings voted No or dissented in split votes.',
       officials: [
         { id: 'x-lowe', name: 'Mayor Eddie Lowe', short: 'Mayor Lowe', initials: 'EL', role: 'Mayor · Phenix City, AL', place: 'Phenix City, AL', vote: 'Yes (5–0)', voteTone: 'yes', spokeMin: 8, x: 306, y: 256, clipIds: ['xm-r1'], quote: 'Approved LED street-light conversion 5–0 and water main renewal with no rate hike.' },
-        { id: 'x-lassiter', name: 'Comm. M. Lassiter', short: 'M. Lassiter', initials: 'ML', role: 'Dist. 3 · Goochland, VA', place: 'Goochland County, VA', vote: 'No (3–2)', voteTone: 'no', spokeMin: 19, x: 112, y: 248, clipIds: ['xm-r4'], quote: 'Pushed to require public hearings for data centers near residential roads.' },
+        { id: 'x-kemmerly', name: 'Comm. Kemmerly', short: 'Kemmerly', initials: 'CK', role: 'Goochland, VA', place: 'Goochland County, VA', vote: 'No (3–2)', voteTone: 'no', spokeMin: 19, x: 112, y: 248, clipIds: ['xm-r4'], quote: 'Voted No in 3–2 split on data center zoning (per published reports).' },
         { id: 'x-ortiz', name: 'Comm. L. Ortiz', short: 'L. Ortiz', initials: 'LO', role: 'Dist. 2 · Cochise, AZ', place: 'Cochise County, AZ', vote: 'No (7–2)', voteTone: 'no', spokeMin: 14, x: 204, y: 274, clipIds: ['xm-r3'], quote: 'Argued for an independent San Pedro aquifer study before approving rezoning.' },
         { id: 'x-dozier', name: 'CM L. Dozier', short: 'CM Dozier', initials: 'LD', role: 'Dist. 4 · Atlanta, GA', place: 'Atlanta, GA', vote: 'Yes (15–0)', voteTone: 'yes', spokeMin: 15, x: 120, y: 92, clipIds: ['xm-r5'], quote: 'Sponsored 30-day plate-reader retention cap, audit logs, and yearly renewal votes.' },
         { id: 'x-farokhi', name: 'CM A. Farokhi', short: 'CM Farokhi', initials: 'AF', role: 'Dist. 2 · Atlanta, GA', place: 'Atlanta, GA', vote: 'Yes (15–0)', voteTone: 'yes', spokeMin: 11, x: 278, y: 80, clipIds: ['xm-r5', 'xm-r6'], quote: 'Backed BeltLine duplex/cottage housing alongside longtime homeowner tax relief.' },
@@ -8574,7 +8560,7 @@
         { from: 'x-dozier', to: 'x-farokhi', kind: 'agree', label: '15–0 Camera Oversight' },
         { from: 'x-dumas', to: 'x-danner', kind: 'clash', label: '4–3 Flock Camera Split' },
         { from: 'x-dumas', to: 'x-dozier', kind: 'agree', label: 'Privacy Guardrails' },
-        { from: 'x-lassiter', to: 'x-ortiz', kind: 'agree', label: 'Data Center Limits' },
+        { from: 'x-kemmerly', to: 'x-ortiz', kind: 'agree', label: 'Data Center Limits' },
         { from: 'x-lowe', to: 'x-farokhi', kind: 'neutral', label: 'Infrastructure & Growth' },
         { from: 'x-danner', to: 'x-lowe', kind: 'neutral', label: 'Mayors' }
       ]
@@ -10751,7 +10737,7 @@
                       class="w-full h-10 px-4 rounded-xl bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer">
                       ${state.user ? `Turn on ${TOWNS[state.townId].name} Weekly` : `Register for ${TOWNS[state.townId].name} Weekly`}
                     </button>
-                    <div class="text-[11px] text-[#a8a29e]">${state.user ? `Sends to ${state.user.email}` : 'Free with Google, Facebook, or GitHub'}</div>
+                    <div class="text-[11px] text-[#a8a29e]">${state.user ? `Sends to ${state.user.email}` : "Register or log in first. The weekly email goes to that account's email."}</div>
                   </div>` : `
                   <div class="text-xs font-bold text-[#5eead4]">✓ Subscribed to ${TOWNS[state.townId].name} Weekly</div>`}
                 <div class="flex flex-wrap justify-center gap-2 pt-2">
@@ -10863,7 +10849,7 @@
                 ${state.user && state.weeklySubscribedTowns[reelTown.id] ? `
                   <div class="flex items-center justify-between gap-2 text-xs">
                     <span class="font-bold text-[#5eead4]">✓ ${reelTown.name} Weekly active</span>
-                    <button type="button" onclick="unsubscribeWeeklyTown('${reelTown.id}')" class="text-[11px] text-[#a8a29e] hover:text-white bg-transparent border-0 cursor-pointer underline">Pause</button>
+                    <button type="button" onclick="unsubscribeWeeklyTown('${reelTown.id}')" class="text-[11px] text-[#a8a29e] hover:text-white bg-transparent border-0 cursor-pointer underline">Turn it off</button>
                   </div>
                   ${state.postConversionDonate && !state.donateDismissed ? `
                     <div class="pt-1 border-t border-white/10 flex flex-wrap items-center gap-1.5 text-[11px] text-[#d6d3d1]">
@@ -10876,7 +10862,7 @@
                   <div class="flex items-center justify-between gap-2">
                     <div class="min-w-0">
                       <div class="text-xs font-bold text-white truncate">✉ ${reelTown.name}, ${reelTown.state} Weekly</div>
-                      <div class="text-[10.5px] text-[#99f6e4] truncate">${state.user ? `Sends to ${state.user.email}` : 'Register free for Sunday digest'}</div>
+                      <div class="text-[10.5px] text-[#99f6e4] leading-snug">${state.user ? `Sends to ${state.user.email}` : "Register or log in first. The weekly email goes to that account's email."}</div>
                     </div>
                     <button type="button" onclick="requestWeeklySubscription('${reelTown.id}')" class="h-8 px-3 rounded-lg bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer shrink-0">${state.user ? 'Turn on' : 'Register'}</button>
                   </div>
@@ -10971,8 +10957,55 @@
   }
 
   function renderTownView() {
-    const town = TOWNS[state.townId];
-    const townPosts = POSTS.filter(p => p.townId === state.townId);
+    // Signed-out visitor tapping "Your Town" directly -> clean registration funnel
+    if (!state.user && !state.browsingTownId) {
+      return `
+        <div class="bg-[#fafaf9] min-h-[calc(100vh-120px)] flex items-center justify-center px-4 py-10 app-content-pad">
+          <section class="w-full max-w-[440px] bg-white border border-[#e7e5e4] rounded-2xl p-6 sm:p-8 shadow-sm space-y-5 text-center">
+            <div class="space-y-2">
+              <h1 class="font-editorial font-bold text-3xl text-[#1c1917] leading-tight">Make Navigator yours</h1>
+              <p class="text-[15px] text-[#57534e] leading-relaxed m-0">
+                Sign in or register to set your town, follow local issues and get updates on decisions that matter to you.
+              </p>
+            </div>
+            <div class="space-y-2.5 text-left">
+              ${OAUTH_PROVIDERS.map(p => `
+                <button type="button" onclick="signInWithProvider('${p.name}','your-town')" class="c1-btn-outline w-full !min-h-[44px] !justify-start !px-4 gap-3">
+                  ${p.icon}
+                  <span class="flex-1 text-left">Continue with ${p.name}</span>
+                  <span class="text-[#78716c] text-xs">→</span>
+                </button>`).join('')}
+            </div>
+            <div class="pt-2 border-t border-[#efedea]">
+              <button type="button" onclick="openTownPicker()" class="min-h-[44px] text-sm font-semibold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">
+                Or browse any town without signing in →
+              </button>
+            </div>
+          </section>
+        </div>
+        ${renderBrandFooter()}`;
+    }
+
+    // Signed-in visitor with no saved home town and not browsing a town
+    if (state.user && !state.browsingTownId && !state.homeTownId) {
+      return `
+        <div class="bg-[#fafaf9] min-h-[calc(100vh-120px)] flex items-center justify-center px-4 py-10 app-content-pad">
+          <section class="w-full max-w-[460px] bg-white border border-[#e7e5e4] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 text-center">
+            <h1 class="font-editorial font-bold text-3xl text-[#1c1917]">Choose your town</h1>
+            <p class="text-sm text-[#57534e] m-0">Set your home town or browse any city or county across the U.S.</p>
+            <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+              <button type="button" onclick="openOnboardingModal()" class="c1-btn-primary !min-h-[44px] !px-5 !text-sm">Set home town &amp; topics</button>
+              <button type="button" onclick="openTownPicker()" class="c1-btn-outline !min-h-[44px] !px-5 !text-sm">Browse a town</button>
+            </div>
+          </section>
+        </div>
+        ${renderBrandFooter()}`;
+    }
+
+    const activeTownId = state.browsingTownId || state.homeTownId || state.townId;
+    state.townId = activeTownId;
+    const town = TOWNS[activeTownId] || TOWNS.phenix;
+    const townPosts = POSTS.filter(p => p.townId === town.id);
     const leadPost = townPosts[0] || null;
     const morePosts = townPosts.slice(1);
     const isFollowed = Boolean(state.followedTowns[town.id]);
@@ -11022,11 +11055,9 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
             <span class="text-xs font-semibold text-[#57534e]">Local edition: <strong class="text-[#1c1917]">${townDisplay}</strong>${town.zip && town.zip !== '00000' ? ` (${town.zip})` : ''}</span>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="openTownPicker()" class="min-h-[40px] px-3 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d0c4] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
-                Switch town…
-              </button>
-              <button type="button" onclick="useMyLocation()" class="min-h-[40px] px-3 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-xs font-bold text-[#0f766e] hover:bg-[#ccfbf1] transition cursor-pointer">
-                Use my location
+              ${!state.user ? `<span class="text-xs font-semibold text-[#57534e] px-2">Browsing only · not saved</span>` : (state.homeTownId !== town.id ? `<button type="button" onclick="state.homeTownId='${town.id}';state.followedTowns['${town.id}']=true;savePersistedPrefs();showToast('Set ${town.name} as your home town');renderAll()" class="min-h-[44px] px-3.5 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer">Set as home town</button>` : `<span class="text-xs font-bold text-[#0f766e] px-2">Home town</span>`)}
+              <button type="button" onclick="openTownPicker()" class="min-h-[44px] px-3.5 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d0c4] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
+                Search another town
               </button>
             </div>
           </div>
@@ -11040,13 +11071,14 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#1c1917] pt-2.5 mt-2.5 text-xs sm:text-sm font-semibold text-[#44403c]">
               <span class="truncate">${town.body}</span>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="toggleFollowTown('${town.id}')" aria-pressed="${isFollowed}"
-                  class="min-h-[38px] px-3.5 rounded-full text-xs font-bold border border-[#0f766e] transition cursor-pointer ${isFollowed ? 'bg-white text-[#0f766e]' : 'bg-[#0f766e] text-white hover:bg-[#115e59]'}">
-                  ${isFollowed ? '✓ Following ' + town.name : '+ Follow ' + town.name}
-                </button>
-                <button type="button" onclick="${isWeeklySub ? "openAlertsModal('alerts')" : `requestWeeklySubscription('${town.id}')`}"
-                  class="min-h-[38px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${isWeeklySub ? 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4]' : 'bg-[#1c1917] text-white border-[#1c1917] hover:bg-[#292524]'}">
-                  ${isWeeklySub ? '✓ Weekly on' : '✉ Sunday Weekly'}
+                ${state.user ? `
+                  <button type="button" onclick="toggleFollowTown('${town.id}')" aria-pressed="${isFollowed}"
+                    class="min-h-[44px] px-3.5 rounded-full text-xs font-bold border border-[#0f766e] transition cursor-pointer ${isFollowed ? 'bg-white text-[#0f766e]' : 'bg-[#0f766e] text-white hover:bg-[#115e59]'}">
+                    ${isFollowed ? '✓ Following ' + town.name : '+ Follow ' + town.name}
+                  </button>` : ''}
+                <button type="button" onclick="${isWeeklySub ? `unsubscribeWeeklyTown('${town.id}')` : `requestWeeklySubscription('${town.id}')`}"
+                  class="min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${isWeeklySub ? 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4]' : 'bg-[#1c1917] text-white border-[#1c1917] hover:bg-[#292524]'}">
+                  ${isWeeklySub ? 'Weekly on · Turn it off' : 'Our Town Weekly'}
                 </button>
               </div>
             </div>
@@ -11420,11 +11452,11 @@
   const MAP_CO={"Butler":["M672.9 450.75l7.8 -0.8 0.7 7 -0.95 0.1 0.3 2.95 -3.9 0.4 -2.65 0.25 -0.55 -0.45 -0.95 -1.9 -0.25 -2.7 -0.2 -1.75 -0.3 -3Z",44760,-0.3,10],"Coffee":["M686.8 461.35l-0.25 -2.05 0.95 -0.3 -0.2 -1.8 6.8 -0.7 1 9.55 -7.75 0.9Z",68350,5.7,23],"Morgan":["M662.35 389.25l3.9 2.1 2.25 0.45 1.5 -1.05 0.8 0.8 1.15 -0.8 0.95 0.7 -0.15 4.05 0.1 1.5 -9.75 0.75Z",68840,6.1,32],"Baldwin":["M653.4 481.75l-0.5 -1.55 0.65 -1.35 0.8 -0.45 -0.75 -0.75 0.4 -1.45 0.55 -0.3 -0.85 -0.65 0.3 -1.85 -0.75 -0.9 0.6 -1.35 -0.7 -0.3 0.45 -0.75 0.65 0.1 1.3 -1.4 0.2 -0.75 1.15 -0.6 0.9 -0.2 0.9 0.85 1.2 0.3 0.5 5.6 0.3 -0.05 0.25 0.75 -0.7 2.3 1.8 1.65 0.45 0.95 2.6 1.35 0.3 0.95 -0.8 2.85 0.75 1.15 0.9 0.5 -1 0.6 -0.35 1.45 -0.85 0.7 0.6 0.35 -0.95 0.55 -2.6 0.95 -3.5 0.8 -2.45 0.15 0.45 -0.75 0.9 0.45 2.4 -0.75 0.2 -0.7 -1.95 -1.75 -1.25 -0.65 -0.65 -1.7 0.4 -1.2 -0.25 -1.75 -0.55 -0.9Z",78780,5,35],"Lowndes":["M672.9 442.1l0.4 0.7 0.4 -0.8 -0.25 -1.2 1.15 -0.3 0.75 1.05 0.5 -1.05 0.75 0.45 2.3 0.45 0.45 0.25 -0.05 1.1 1.5 0.75 0.5 4.4 0.25 1.95 -0.85 0.1 -7.8 0.8 -0.15 -1.95 -0.95 0.1 -0.45 -4 1.9 -0.2 -1.15 -0.95Z",37050,5.4,23],"Fayette":["M648.25 408.1l5.9 -0.4 0.05 1 2 -0.05 0.4 3.95 1.95 -0.1 0.2 2 -3.9 0.15 -0.6 0.75 0.1 1.3 -3.25 0.25 -2 0.15Z",49490,-2.5,24],"Winston":["M653.35 398.8l1.95 -0.15 7.8 -0.55 0.65 6.95 -0.75 0.05 -6.5 0.55 -2.55 0.1Z",57260,19.2,60],"Chilton":["M667.95 431.2l2.7 -0.25 -0.55 -4.85 -0.1 -0.5 5.15 -0.45 1.15 1.05 0.7 -0.1 0.25 2.05 0.75 1.2 0.6 0.2 0 1.1 1.7 1.25 -0.75 0.15 0.1 0.95 -5.65 0.6 0.1 1 -3.85 0.35 -1.9 0.2 -0.15 -1.55Z",65600,6,38],"Jefferson":["M661.85 416.25l1.45 -1.1 -0.4 -0.5 0.4 -0.85 1.55 -0.45 0.6 -0.75 0.4 -2.7 0.95 -0.4 0.25 -0.7 1.25 -0.75 2.3 -0.15 2.25 1.5 1.3 -0.1 0.65 -0.1 0.6 2.45 -0.4 0.9 0.1 1.35 0.7 0.25 -1.45 1.95 -1.2 0.15 -0.8 1.2 -0.65 0.1 -0.4 1.15 -0.95 0.25 0.05 0.65 -0.95 0.05 -0.7 1.35 -1 0.8 -0.85 0.1 -0.7 0.05 -0.1 -0.65 -1.85 -0.55 -0.8 -1.1 -0.65 -0.1 -0.5 -1.15 -1.2 -0.45 -0.4 -1.1 0.85 0.05Z",66390,2.8,23],"Clay":["M688.35 413.95l-0.3 0.5 1.65 0 0.25 -0.7 2.3 -0.15 0.75 8.85 -6 0.65 -0.65 0.45 0 -0.35 -3.1 0.35 -0.2 -2.1 1 -0.05 -0.2 -2.35 2.6 -0.2 -0.15 -2 0.95 -0.45 0.1 -2.35Z",55250,6.6,35],"Chambers":["M694.15 422.3l6.75 -0.75 1.5 5.25 0.7 0.55 -0.2 0.75 0.95 0.8 -0.1 0.5 -2.9 0.45 -0.1 0.35 -5.65 0.7Z",49660,0.7,17],"St. Clair":["M678.45 404.85l0.8 -1.25 0.55 0.5 0.9 -0.6 0.65 0.45 0.6 1.45 0.55 -0.15 1.05 1.3 0.55 1.75 -1.7 1.45 0.05 0.65 -1.15 -0.1 0.65 0.6 -0.05 1.55 -0.65 0.2 0.65 0.95 -0.7 1.2 -0.9 -0.3 -0.4 1.4 -1.15 1.5 -0.25 -2.5 -1.95 0.15 -0.1 -0.95 -0.65 0.05 -0.7 -0.25 -0.1 -1.35 0.4 -0.9 -0.6 -2.45 -0.65 0.1 -0.05 -0.85 3.1 -1.1 1.05 -1.25Z",77460,-1.9,33],"Lauderdale":["M645.55 383.4l6.95 -0.55 7 -0.5 0.25 -0.05 0.3 4.2 -1.05 1.05 0.35 0.35 -0.65 0.2 -0.95 -0.95 -1.55 0.05 -1.85 -0.55 -3.25 1.65 -0.4 0.65 -1.9 0.25 -1.7 -1.3 -0.7 -1.4 -1.7 -0.75 -1 0.45 -1.1 -0.6 -1 -1.6 -0.05 -0.3Z",62650,6,30],"DeKalb":["M682.15 392.15l1 -0.2 3.65 -3.75 1.4 -2.9 0.6 -0.3 0.4 -1.8 0.75 -0.75 1.5 5.3 0.2 0.75 0.4 1.45 -1.05 1.05 0.05 1 -0.85 1.8 -2.25 2.7 -1.3 0.45 0.15 1.05 -4.9 0.5 -0.6 -5.2Z",51200,0.1,27],"Greene":["M645.9 429.5l0.35 -1 2 -0.05 0.25 -0.7 1.05 -0.45 0.5 -0.85 1.85 -1.05 0.35 3.05 2.3 -0.2 -0.1 0.25 -0.6 0.75 0.45 0.6 -0.8 0.55 -0.95 1.55 0.45 1.2 -1 1.2 1.2 0.1 -0.35 0.95 0.65 -0.15 -0.15 1.9 1.55 0.9 -0.95 0.25 -0.35 1.35 -0.8 -0.1 -0.95 -1.3 0.7 -0.7 -1.35 -0.15 -2.3 1.1 -0.55 -0.6 0.3 -1.8 -0.4 0.35 -0.75 -1.95 0.6 -0.1 -1.6 -1.65 -1.15 -1.6 0.6 -0.2Z",29200,-7.3,21],"Cherokee":["M692.05 389.95l1.55 5.3 1.3 4.6 0.7 2.6 -1.75 0.35 -0.6 0.45 -0.05 -0.35 -3.9 0.15 0 -0.5 -1.4 -2.4 -0.85 -0.15 -0.25 -2 -0.15 -1.05 1.3 -0.45 2.25 -2.7 0.85 -1.8 -0.05 -1Z",53860,6.1,28],"Colbert":["M643.7 386.2l1 -0.45 1.7 0.75 0.7 1.4 1.7 1.3 1.9 -0.25 0.4 -0.65 3.25 -1.65 1.85 0.55 0.2 2.05 -0.2 1.15 -0.9 0.9 -0.5 1.4 -11.3 0.65Z",60630,6.9,26],"Montgomery":["M680.4 439.75l1.2 -0.65 0.6 -0.85 1.3 -0.75 1 1.25 1.25 -0.1 1.55 0.5 0.4 -0.4 0.85 1.85 1.5 1.25 -1.3 0.2 -0.15 0.5 0.5 4.55 0.25 1.85 -3.75 0.45 -2.1 0.25 -0.25 -1.95 -1.95 0.2 -0.5 -4.4 -1.5 -0.75 0.05 -1.1 -0.45 -0.25 0.65 -1.45Z",59390,2.1,18],"Etowah":["M678.5 401.15l1.9 -2.1 1.55 -0.25 -0.05 -0.3 4.9 -0.5 0.25 2 0.85 0.15 1.4 2.4 0 0.5 0.05 0.75 -2 -0.3 -1 0.45 0.1 0.8 -1.3 -0.05 -0.35 1.2 -1.25 0.65 -1.05 -1.3 -0.55 0.15 -0.6 -1.45 -0.65 -0.45 -0.9 0.6 -0.55 -0.5 -0.8 1.25 -0.8 0.05 0.55 -1.1 -0.1 -1.25Z",54560,2.8,22],"Franklin":["M643.4 396.05l0.1 -2.7 11.3 -0.65 0.5 5.95 -1.95 0.15 -10 0.55Z",53340,3.6,23],"Elmore":["M680.3 431.9l6.9 -0.75 2.4 -0.25 -0.4 1.8 0.55 0.65 0.4 3.5 -0.05 1.05 -1.5 0 -0.9 0.85 -0.4 0.4 -1.55 -0.5 -1.25 0.1 -1 -1.25 -1.3 0.75 -0.6 0.85 -1.2 0.65 -0.75 -6.75 -0.1 -0.95Z",78240,3.6,28],"Perry":["M660.3 431.05l1.9 -0.2 0.1 1 5.65 -0.65 0.25 2.4 -0.35 2.55 -0.5 1.2 -0.45 1.9 -5.85 0.7 0.4 3.95 -1 0.1 -0.95 0.1 -0.35 -3.95 -0.4 -3.95 1 -0.1 -0.35 -4 0.95 -0.05Z",37650,9.6,61],"Calhoun":["M683.55 406.55l1.25 -0.65 0.35 -1.2 1.3 0.05 -0.1 -0.8 1 -0.45 2 0.3 -0.05 -0.75 3.9 -0.15 0.05 0.35 0.1 1.15 -1.3 0.15 -0.55 1.05 0.95 -0.1 0.1 1 -0.9 0.75 0.3 2.85 -0.25 0.5 -1.55 0.8 0.05 1 -0.95 0.1 -0.05 -0.65 -3.75 0.4 -0.55 -0.3 -0.7 -1.6 -1.75 0.05 -0.05 -0.65 1.7 -1.45Z",55030,-1.4,16],"Dallas":["M660.45 444l1 -0.1 -0.4 -3.95 5.85 -0.7 0.45 -1.9 0.5 -1.2 0.35 -2.55 0.15 1.55 1.9 -0.2 0.55 2.15 -0.1 0.7 1.1 1.85 0.75 0.55 -0.35 0.6 0.7 1.3 -0.8 1.65 1.15 0.95 -1.9 0.2 0.45 4 -5.2 0.5 -0.3 -0.85 -0.85 -0.3 -1.95 -2.05 -0.75 0.15 -0.6 -0.95 -1.6 -0.4Z",35630,-3.2,5],"Conecuh":["M672.45 455.6l0.25 2.7 0.95 1.9 0.55 0.45 2.65 -0.25 0.2 2 0.5 -0.05 0.3 1.5 -0.6 0.6 0.35 3.5 -1.4 -0.1 -0.05 -1.35 -12.65 1.2 1.15 -1.4 1.05 -2 1.6 -1.5 0.65 -1.45 0.35 -2.8 1.45 -0.95 0 -0.95 1.15 -0.1Z",41330,-2.2,9],"Choctaw":["M642.2 455l0.2 -7.65 0.05 -1.85 9.3 -0.8 -1.65 0.7 0.45 2.25 -1 2.95 -0.85 0.25 0.05 0.85 0.9 0.5 0.1 0.7 -0.95 0.3 0.7 0.6 -0.75 0.45 -0.8 1.95 0.85 1.5 0.7 -0.2 0.4 1.35 -7.2 0.6Z",47810,7.5,33],"Sumter":["M642.55 439.35l0.15 -8.05 0 -1.45 3.2 -0.35 0.05 1.45 -0.6 0.2 1.15 1.6 1.6 1.65 -0.6 0.1 0.75 1.95 0.4 -0.35 -0.3 1.8 0.55 0.6 2.3 -1.1 1.35 0.15 -0.7 0.7 0.95 1.3 -0.9 0.25 -1.25 1.65 -1.05 0.6 -0.15 1.35 1.45 0.6 0.85 0.7 -9.3 0.8Z",33310,-12.3,37],"Randolph":["M692.25 413.6l5.45 -0.55 0.9 0.1 0.35 1.25 1.85 6.65 0.1 0.5 -6.75 0.75 -1.15 0.15Z",52340,1.5,21],"Limestone":["M659.75 382.3l6.9 -0.45 0.95 -0.1 0.9 10.05 -2.25 -0.45 -3.9 -2.1 -0.7 -0.8 -1.6 -0.75 -0.7 0.2 -0.35 -0.35 1.05 -1.05Z",83630,0.1,40],"Marshall":["M672.9 391.45l0.45 1 1.2 0.45 0.85 -0.15 0.5 -0.95 1 0.1 0.5 -1.65 -0.5 -0.4 3.3 -0.35 0.2 1.8 0.9 -0.15 0.35 1.25 0.5 -0.25 -0.85 1.15 0.6 5.2 0.05 0.3 -1.55 0.25 -1.9 2.1 -3.15 -3.35 -0.55 -0.95 -1.95 0.15 -0.1 -1.5Z",62570,2.7,36],"Bullock":["M690.05 441.85l0.75 -0.45 0.55 1.3 8 -0.95 0.35 2 0.3 -0.05 -0.3 0.2 0.3 2.85 -1.6 0.2 0.05 0.3 -1.5 0.3 -0.95 2.7 -2.55 0.3 -0.2 -2 -1.8 0.2 -0.4 -1.8 -1.95 0.15 -0.5 -4.55 0.15 -0.5Z",31310,-14.7,-17],"Russell":["M698.9 437.8l1.95 -0.25 -0.2 -1.3 5.2 -0.7 -0.15 -0.8 1.1 -0.15 0.3 1.25 0.65 0.65 -0.25 1.05 -0.2 1.3 1.35 0.4 0.9 0.7 -0.45 0.8 -1.6 1.35 -0.8 1.1 0.4 1.65 -2.6 0.3 -1.6 -1.8 -2.9 0.35 -0.3 0.05 -0.35 -2Z",51200,2.3,21],"Shelby":["M666.9 421.9l0.85 -0.1 1 -0.8 0.7 -1.35 0.95 -0.05 -0.05 -0.65 0.95 -0.25 0.4 -1.15 0.65 -0.1 0.8 -1.2 1.2 -0.15 1.45 -1.95 0.65 -0.05 0.1 0.95 1.95 -0.15 0.25 2.5 0.8 0.8 -0.5 0.45 0.3 0.9 -1.4 0.45 0.2 0.75 -1.25 1.7 0.95 1.15 -0.55 0.55 -0.35 0.4 0.05 1.55 -0.7 0.1 -1.15 -1.05 -5.15 0.45 0.1 0.5 -1.05 -0.25 -0.75 -0.7 -0.1 -1.35 -1.1 -0.1Z",97960,4.7,26],"Clarke":["M649.65 452.2l7.75 -0.7 0.25 2.6 0.9 0.1 0.1 0.95 2.25 -0.25 -0.3 0.4 0.3 2.65 -1 0.1 0.35 3.25 -1 0.95 1.2 0.75 -0.2 1.05 -0.65 0.65 -0.55 -0.35 -1.2 0.65 -0.25 1.3 -0.65 -0.35 -0.5 0.8 0.45 0.7 -1.15 0.6 -0.2 0.75 -1.3 1.4 -0.65 -0.1 0.25 -0.75 -0.7 -2 0.95 -0.25 0.1 -1.35 -0.9 0.2 0.55 -1.15 -0.05 -1.55 -0.6 -0.6 -1.65 -0.6 -0.25 -0.7 -0.85 -0.15 -0.55 -2.35 -0.4 -1.35 -0.7 0.2 -0.85 -1.5 0.8 -1.95 0.75 -0.45 -0.7 -0.6 0.95 -0.3Z",49250,0.2,32],"Marengo":["M651.75 444.7l-0.85 -0.7 -1.45 -0.6 0.15 -1.35 1.05 -0.6 1.25 -1.65 0.9 -0.25 0.8 0.1 1.6 -0.15 0.05 1 3.9 -0.35 0.35 3.95 0.95 -0.1 0.1 1 -0.95 0.3 0.3 2.75 -1.95 0.2 0.25 2.85 -0.8 0.4 -7.75 0.7 -0.9 -0.5 -0.05 -0.85 0.85 -0.25 1 -2.95 -0.45 -2.25Z",43830,-0.9,32],"Hale":["M654.45 428.5l5.55 -0.4 0.3 2.95 0.05 1 -0.95 0.05 0.35 4 -1 0.1 0.4 3.95 -3.9 0.35 -0.05 -1 -1.6 0.15 0.35 -1.35 0.95 -0.25 -1.55 -0.9 0.15 -1.9 -0.65 0.15 0.35 -0.95 -1.2 -0.1 1 -1.2 -0.45 -1.2 0.95 -1.55 0.8 -0.55 -0.45 -0.6Z",39250,-5,15],"Lamar":["M643.05 412.55l0.2 -7.2 4.1 -0.2 0.7 0.65 0.2 2.3 0.85 9 -6.15 0.3Z",50000,5.4,30],"Pickens":["M642.85 423.05l0.1 -5.65 6.15 -0.3 2 -0.15 0.8 8.45 -1.85 1.05 -0.5 0.85 -1.05 0.45 -0.25 0.7 -2 0.05 -0.35 1 -3.2 0.35Z",46270,-1.6,16],"Coosa":["M677 426.1l-0.05 -1.55 0.35 -0.4 5.95 -0.6 3.1 -0.35 0 0.35 0.85 7.6 -6.9 0.75 -1.7 -1.25 0 -1.1 -0.6 -0.2 -0.75 -1.2Z",57350,0.5,47],"Walker":["M653.95 405.75l2.55 -0.1 6.5 -0.55 0.8 0.7 0.5 1.55 1.6 -0.1 0.9 0.6 0.25 0.95 -0.25 0.7 -0.95 0.4 -0.4 2.7 -0.6 0.75 -1.55 0.45 -0.4 0.85 0.4 0.5 -1.45 1.1 -0.95 0.05 -0.15 -1.65 -2 -0.15 -0.2 -2 -1.95 0.1 -0.4 -3.95 -2 0.05 -0.05 -1Z",56510,3.7,30],"Washington":["M642.7 459.45l7.2 -0.6 0.55 2.35 0.85 0.15 0.25 0.7 1.65 0.6 0.6 0.6 0.05 1.55 -0.55 1.15 0.9 -0.2 -0.1 1.35 -0.95 0.25 0.7 2 -0.25 0.75 -0.45 0.75 -1 0.5 -5.85 0.5 0.05 0.65 -1.95 0.15 -0.95 -7.25Z",61040,0.9,48],"Crenshaw":["M680.7 449.95l0.85 -0.1 -0.25 -1.95 1.95 -0.2 0.25 1.95 2.1 -0.25 0.4 0.75 0.05 2.25 -0.2 1 1 -0.1 0.3 2.9 -0.5 1.1 0.65 -0.1 0.2 1.8 -0.95 0.3 0.25 2.05 -1.65 -0.2 -0.25 -1.65 -2 2 -0.25 -1.75 -1.9 0.25 -0.3 -2.95 0.95 -0.1Z",48560,-1,13],"Dale":["M694.1 456.5l0.8 -0.1 6.35 -0.75 0.75 6.9 0.05 0.65 -1.3 0.15 0.1 0.9 -2.3 -0.35 -1.15 0.2 -0.75 1.8 -1.55 0.15Z",54960,1.9,16],"Lee":["M695.1 430.9l5.65 -0.7 0.1 -0.35 2.9 -0.45 0.75 2.35 0.55 0.8 1.75 2.05 -1.1 0.15 0.15 0.8 -5.2 0.7 0.2 1.3 -1.95 0.25 -0.3 -2 -0.95 0.15 -3.45 -1.25 -0.7 -0.6 -0.3 -2.3Z",65820,7.7,28],"Autauga":["M670.25 434.95l3.85 -0.35 -0.1 -1 5.65 -0.6 0.75 6.75 -0.85 0.2 -0.65 1.45 -2.3 -0.45 -0.75 -0.45 -0.5 1.05 -0.75 -1.05 -1.15 0.3 0.25 1.2 -0.4 0.8 -0.4 -0.7 -0.7 -1.3 0.35 -0.6 -0.75 -0.55 -1.1 -1.85 0.1 -0.7Z",72480,3.8,23],"Barbour":["M696 450.25l0.95 -2.7 1.5 -0.3 -0.05 -0.3 1.6 -0.2 -0.3 -2.85 0.3 -0.2 2.9 -0.35 1.6 1.8 2.6 -0.3 -0.05 1.65 -0.2 1.15 -0.95 2.45 0.45 1.3 0.1 0.4 -0.5 -0.2 -1 0.85 -0.1 0.9 -3.85 0.35 0.25 1.95 -6.35 0.75 0.5 -1.05 -0.1 -0.85 0.8 -2.05 -0.45 -1.6Z",46040,4,42],"Mobile":["M647.95 492.45l3.85 -0.95 0.1 -0.5 1 0.8 -0.55 0.5 -0.75 -0.25 -2.6 0.6ZM644.4 472.65l1.95 -0.15 -0.05 -0.65 5.85 -0.5 1 -0.5 0.7 0.3 -0.6 1.35 0.75 0.9 -0.3 1.85 0.85 0.65 -0.55 0.3 -0.4 1.45 0.75 0.75 -0.8 0.45 -0.65 1.35 0.5 1.55 -0.95 0.95 0.2 0.75 -0.7 2.4 0.1 3 -0.45 1.35 -1.05 0.15 0 -0.7 -1.5 -0.65 -1.05 0.35 -0.35 -0.4 -1.2 0.55 -1 -8.25 -0.7 -5.95Z",58880,1.3,24],"Bibb":["M660 428.1l1.95 -0.25 -0.05 -2 0.45 -0.95 1.6 -0.05 -0.15 -1.5 0.8 -0.9 0.9 0.15 0.7 -0.65 0.7 -0.05 0.2 1.8 1.1 0.1 0.1 1.35 0.75 0.7 1.05 0.25 0.55 4.85 -2.7 0.25 -5.65 0.65 -0.1 -1 -1.9 0.2Z",52540,2.6,11],"Pike":["M685.6 449.4l3.75 -0.45 -0.25 -1.85 1.95 -0.15 0.4 1.8 1.8 -0.2 0.2 2 2.55 -0.3 -0.35 0.6 0.45 1.6 -0.8 2.05 0.1 0.85 -0.5 1.05 -0.8 0.1 -6.8 0.7 -0.65 0.1 0.5 -1.1 -0.3 -2.9 -1 0.1 0.2 -1 -0.05 -2.25Z",48680,1.5,30],"Geneva":["M687.35 466.95l7.75 -0.9 1.55 -0.15 4.3 -0.6 0.5 4.6 -0.2 0 -10.35 1.25 -2.95 0.25Z",52770,3.6,26],"Houston":["M702 462.55l6.3 -0.55 -0.4 0.75 0.35 2.05 1.6 1.6 0.3 0.7 0.65 1.65 -9.35 1.15 -0.5 -4.6 -4.3 0.6 0.75 -1.8 1.15 -0.2 2.3 0.35 -0.1 -0.9 1.3 -0.15Z",58630,1.9,23],"Marion":["M643.25 404.7l0.1 -5.35 10 -0.55 0.6 6.95 0.2 1.95 -5.9 0.4 -0.2 -2.3 -0.7 -0.65 -4.1 0.2Z",50090,-1.2,39],"Cleburne":["M688.35 413.95l0.9 -1.45 0.95 -0.1 -0.05 -1 1.55 -0.8 0.25 -0.5 -0.3 -2.85 0.9 -0.75 -0.1 -1 -0.95 0.1 0.55 -1.05 1.3 -0.15 -0.1 -1.15 0.6 -0.45 1.75 -0.35 0.4 1.4 1.55 5.55 1.05 3.75 -0.9 -0.1 -5.45 0.55 -2.3 0.15 -0.25 0.7 -1.65 0Z",55340,3.8,24],"Madison":["M667.6 381.75l8.55 -0.85 0.15 0 1.05 0.95 -1.2 0.3 0.3 0.5 -0.65 1 0.55 0.9 -0.35 2.25 0.25 2.35 0.65 0.7 0.5 0.4 -0.5 1.65 -1 -0.1 -0.5 0.95 -0.85 0.15 -1.2 -0.45 -0.45 -1 -0.95 -0.7 -1.15 0.8 -0.8 -0.8 -1.5 1.05Z",86500,3.6,32],"Wilcox":["M657.4 451.5l0.8 -0.4 -0.25 -2.85 1.95 -0.2 -0.3 -2.75 0.95 -0.3 1.6 0.4 0.6 0.95 0.75 -0.15 1.95 2.05 0.85 0.3 0.3 0.85 5.2 -0.5 0.95 -0.1 0.15 1.95 -0.95 0.1 0.3 3 -11.35 1.05 -2.25 0.25 -0.1 -0.95 -0.9 -0.1Z",40640,-3.8,31],"Blount":["M666.8 407.85l0.75 -0.4 -0.15 -0.8 1.85 -1.3 0.5 0.05 1.5 -2.15 -0.15 -0.95 1.85 -1.05 1.2 -3.15 1.2 -0.3 3.15 3.35 -0.4 1.4 0.1 1.25 -0.55 1.1 0.8 -0.05 -0.2 1.25 -1.05 1.25 -3.1 1.1 0.05 0.85 -1.3 0.1 -2.25 -1.5 -2.3 0.15 -1.25 0.75Z",64190,5.1,30],"Lawrence":["M654.8 392.7l0.5 -1.4 0.9 -0.9 0.2 -1.15 -0.2 -2.05 1.55 -0.05 0.95 0.95 0.65 -0.2 0.7 -0.2 1.6 0.75 0.7 0.8 0.75 8.5 0 0.35 -7.8 0.55Z",66070,10,47],"Tuscaloosa":["M651.1 416.95l3.25 -0.25 -0.1 -1.3 0.6 -0.75 3.9 -0.15 2 0.15 0.15 1.65 0.95 -0.05 -0.3 0.65 -0.85 -0.05 0.4 1.1 1.2 0.45 0.5 1.15 0.65 0.1 0.8 1.1 1.85 0.55 0.1 0.65 -0.7 0.65 -0.9 -0.15 -0.8 0.9 0.15 1.5 -1.6 0.05 -0.45 0.95 0.05 2 -1.95 0.25 -5.55 0.4 0.1 -0.25 -2.3 0.2 -0.35 -3.05Z",66230,3.6,24],"Macon":["M687.7 438.75l0.9 -0.85 1.5 0 0.05 -1.05 1.65 -0.2 -0.2 -2 1.6 -0.2 0.3 -0.35 0.7 0.6 3.45 1.25 0.95 -0.15 0.3 2 0.45 3.95 -8 0.95 -0.55 -1.3 -0.75 0.45 -1.5 -1.25Z",43710,-4.9,31],"Tallapoosa":["M686.35 423.55l0.65 -0.45 6 -0.65 1.15 -0.15 0.95 8.6 -1.9 0.9 0.3 2.3 -0.3 0.35 -1.6 0.2 0.2 2 -1.65 0.2 -0.4 -3.5 -0.55 -0.65 0.4 -1.8 -2.4 0.25Z",59360,3.8,30],"Jackson":["M676.3 380.9l8.2 -0.8 4.75 -0.45 0.7 2.8 -0.75 0.75 -0.4 1.8 -0.6 0.3 -1.4 2.9 -3.65 3.75 -1 0.2 -0.5 0.25 -0.35 -1.25 -0.9 0.15 -0.2 -1.8 -3.3 0.35 -0.65 -0.7 -0.25 -2.35 0.35 -2.25 -0.55 -0.9 0.65 -1 -0.3 -0.5 1.2 -0.3Z",51910,5,24],"Covington":["M676.85 460.4l3.9 -0.4 1.9 -0.25 0.25 1.75 2 -2 0.25 1.65 1.65 0.2 0.55 5.6 0.6 4.45 -3.9 0.4 -5.75 0.6 -0.25 -0.15 -0.45 -4.3 -0.35 -3.5 0.6 -0.6 -0.3 -1.5 -0.5 0.05Z",52460,3.1,24],"Monroe":["M660.9 454.9l11.35 -1.05 0.2 1.75 -1.55 0.95 -1.15 0.1 0 0.95 -1.45 0.95 -0.35 2.8 -0.65 1.45 -1.6 1.5 -1.05 2 -1.15 1.4 -1.2 0.1 -1.3 0.9 -1.1 -0.3 -1.2 -0.3 -0.9 -0.85 -0.9 0.2 -0.45 -0.7 0.5 -0.8 0.65 0.35 0.25 -1.3 1.2 -0.65 0.55 0.35 0.65 -0.65 0.2 -1.05 -1.2 -0.75 1 -0.95 -0.35 -3.25 1 -0.1 -0.3 -2.65Z",42290,5.1,39],"Talladega":["M678.75 417.4l1.15 -1.5 0.4 -1.4 0.9 0.3 0.7 -1.2 -0.65 -0.95 0.65 -0.2 0.05 -1.55 -0.65 -0.6 1.15 0.1 1.75 -0.05 0.7 1.6 0.55 0.3 3.75 -0.4 0.05 0.65 -0.9 1.45 -1 0.1 -0.1 2.35 -0.95 0.45 0.15 2 -2.6 0.2 0.2 2.35 -1 0.05 0.2 2.1 -5.95 0.6 0.55 -0.55 -0.95 -1.15 1.25 -1.7 -0.2 -0.75 1.4 -0.45 -0.3 -0.9 0.5 -0.45Z",57780,2.7,40],"Henry":["M701.25 455.65l-0.25 -1.95 3.85 -0.35 0.1 -0.9 1 -0.85 0.5 0.2 0.15 1.5 1.5 1.55 0.5 2.3 -0.4 1.2 0.2 0.8 -0.3 1.6 0.2 1.25 -6.3 0.55Z",59930,-0.3,20],"Escambia":["M659.9 468.4l1.1 0.3 1.3 -0.9 1.2 -0.1 12.65 -1.2 0.05 1.35 1.4 0.1 0.45 4.3 0.25 0.15 -1.9 0.1 -7.3 0.65 -8.4 0.8 -0.3 0.05Z",48230,8.5,33],"Cullman":["M663 405.1l0.75 -0.05 -0.65 -6.95 0 -0.35 9.75 -0.75 1.95 -0.15 0.55 0.95 -1.2 0.3 -1.2 3.15 -1.85 1.05 0.15 0.95 -1.5 2.15 -0.5 -0.05 -1.85 1.3 0.15 0.8 -0.75 0.4 -0.9 -0.6 -1.6 0.1 -0.5 -1.55Z",62660,2.9,39]};
 
   const MAP_TOPICS = [
-    { id: 'Meetings', locLabel: 'Meeting locations', locUnit: 'meetings' },
-    { id: 'Data centers', locLabel: 'Data center sites', locUnit: 'sites' },
-    { id: 'Flock cameras', locLabel: 'Flock cameras', locUnit: 'cameras' },
-    { id: 'Housing & Zoning', locLabel: 'Housing & zoning sites', locUnit: 'cases' },
-    { id: 'Water & Utilities', locLabel: 'Utility & water projects', locUnit: 'projects' }
+    { id: 'Meetings', label: 'Meetings', locLabel: 'Meeting locations', locUnit: 'meetings' },
+    { id: 'Data centers', label: 'Data centers', locLabel: 'Data center sites', locUnit: 'sites' },
+    { id: 'Flock cameras', label: 'Flock cameras', locLabel: 'Flock cameras', locUnit: 'cameras' },
+    { id: 'Housing & Zoning', label: 'Housing & Zoning', locLabel: 'Housing & zoning sites', locUnit: 'cases' },
+    { id: 'Water & Utilities', label: 'Water & Utilities', locLabel: 'Utility & water projects', locUnit: 'projects' }
   ];
 
   // Curated state-to-county drilldown data with real public-comment stance splits, sites, and quotes
@@ -11436,7 +11468,7 @@
       { name: 'Madison County (Huntsville)', topic: 'Data centers', townId: null, postId: 'phenix-water', forCount: 15, againstCount: 6, noSideCount: 12, sites: 22, outcome: 'Approved 5–0', disagreement: false, speaker: 'Planning Director', time: '42:15', quote: 'Industrial corridor power capacity review paired with new residential buffer standards.' }
     ],
     VA: [
-      { name: 'Goochland County', topic: 'Data centers', townId: 'goochland', postId: 'goochland', forCount: 8, againstCount: 34, noSideCount: 7, sites: 19, outcome: 'Split 3–2', disagreement: true, speaker: 'Commissioner M. Lassiter', time: '1:13:18', quote: 'By-right M-2 zones still bypass public hearings near residential neighborhoods.' },
+      { name: 'Goochland County', topic: 'Data centers', townId: 'goochland', postId: 'goochland', forCount: 8, againstCount: 34, noSideCount: 7, sites: 19, outcome: 'Split 3–2', disagreement: true, speaker: 'Commissioner Kemmerly', time: '1:13:18', quote: 'Voted No in 3–2 split on data center zoning (per published reports).' },
       { name: 'Loudoun County', topic: 'Data centers', townId: null, postId: 'goochland-hum', forCount: 19, againstCount: 46, noSideCount: 15, sites: 54, outcome: 'Deferred 5–4', disagreement: true, speaker: 'Ashburn Homeowner', time: '51:04', quote: 'Backup generator testing and 2 a.m. transformer hum need independent decibel enforcement.' },
       { name: 'Prince William County', topic: 'Data centers', townId: null, postId: 'goochland', forCount: 14, againstCount: 38, noSideCount: 10, sites: 28, outcome: 'Split 4–3', disagreement: true, speaker: 'Resident, Brentsville', time: '1:44:30', quote: 'Residents asked for a 1,000-foot setback and published water-cooling estimates before rezoning.' },
       { name: 'Henrico County', topic: 'Housing & Zoning', townId: null, postId: 'goochland-hum', forCount: 11, againstCount: 9, noSideCount: 14, sites: 16, outcome: 'Approved 4–1', disagreement: false, speaker: 'County Engineer', time: '29:45', quote: 'Conditional use permits now require third-party acoustic modeling prior to building sign-off.' }
@@ -12326,7 +12358,7 @@
             ${MAP_TOPICS.map(t => `
               <button type="button" onclick="selectCivicMapTopic('${t.id}')"
                 class="w-full text-left px-2.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer border-0 flex items-center justify-between gap-2 ${state.mapTopic === t.id ? 'bg-[#e6f4f1] text-[#0f766e] border-l-[3px] border-l-[#0f766e]' : 'bg-transparent text-[#44403c] hover:bg-[#f5f5f4]'}">
-                <span class="truncate">${t.label}</span>
+                <span class="truncate">${t.label || t.id}</span>
                 ${state.mapTopic === t.id ? '<span class="text-[10px] shrink-0">●</span>' : ''}
               </button>`).join('')}
           </div>
@@ -13809,7 +13841,9 @@
     const watchBtn = document.getElementById('rec-watch-btn');
     watchBtn.onclick = () => {
       closeRecordModal();
-      setView('reels', { reelIndex: p.reelIndex });
+      const natReels = typeof getNationalReels === 'function' ? getNationalReels() : REELS;
+      const foundIdx = natReels.findIndex(r => r.postId === p.id);
+      setView('reels', { reelTab: 'national', reelIndex: foundIdx >= 0 ? foundIdx : (p.reelIndex || 0) });
     };
 
     const body = document.getElementById('rec-body');
@@ -13820,15 +13854,16 @@
       const total = p.yesVotes + p.noVotes || 1;
       const yesPct = Math.round((p.yesVotes / total) * 100);
       body.innerHTML = `
-        <div class="flex flex-wrap items-center gap-2">
-          ${postTown ? `
-            <button type="button" onclick="toggleFollowTown('${p.townId}');renderRecordModal()" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full border transition cursor-pointer ${isTownFollowed ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#0f766e] border-[#0f766e] hover:bg-[#f0fdfa]'}">
-              <span>${isTownFollowed ? '✓ Following ' + postTown.name : '+ Follow ' + postTown.name}</span>
-            </button>` : ''}
-          <button type="button" onclick="toggleTopic('${p.topic}');renderRecordModal()" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full border transition cursor-pointer ${isTopicFollowed ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-[#fafaf9] text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
-            <span>${isTopicFollowed ? '✓ Following ' + p.topic : '+ Follow ' + p.topic}</span>
-          </button>
-        </div>
+        ${state.user ? `
+          <div class="flex flex-wrap items-center gap-2">
+            ${postTown ? `
+              <button type="button" onclick="toggleFollowTown('${p.townId}');renderRecordModal()" class="inline-flex items-center gap-1 min-h-[44px] text-xs font-bold px-3.5 rounded-full border transition cursor-pointer ${isTownFollowed ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#0f766e] border-[#0f766e] hover:bg-[#f0fdfa]'}">
+                <span>${isTownFollowed ? '✓ Following ' + postTown.name : '+ Follow ' + postTown.name}</span>
+              </button>` : ''}
+            <button type="button" onclick="toggleTopic('${p.topic}');renderRecordModal()" class="inline-flex items-center gap-1 min-h-[44px] text-xs font-bold px-3.5 rounded-full border transition cursor-pointer ${isTopicFollowed ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-[#fafaf9] text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+              <span>${isTopicFollowed ? '✓ Following ' + p.topic : '+ Follow ' + p.topic}</span>
+            </button>
+          </div>` : ''}
 
         <section class="p-3.5 rounded-xl bg-white border border-[#e5e1d8] flex items-start gap-2.5">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" class="shrink-0 mt-0.5" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
@@ -14022,6 +14057,18 @@
     return entry.id;
   }
 
+  function browseDirectoryPlace(id) {
+    const all = getAllDirectoryPlaces();
+    const found = all.find(p => p.id === id);
+    const loadedId = found ? ensureTownLoaded(found) : id;
+    state.searchQuery = '';
+    state.searchScope = 'All';
+    syncSearchInputs();
+    if (typeof showSearchHints === 'function') showSearchHints(false);
+    document.getElementById('search-backdrop')?.classList.add('hidden');
+    setView('town', { townId: loadedId });
+  }
+
   function searchAllJurisdictions(rawQ) {
     const q = (rawQ || '').trim().toLowerCase();
     const all = getAllDirectoryPlaces();
@@ -14143,38 +14190,24 @@
   }
   function selectTown(id) {
     if (!TOWNS[id]) return;
+    state.browsingTownId = id;
     state.townId = id;
-    state.townConfirmed = true;
-    state.followedTowns[id] = true;
-    state.feedFilter = 'Following';
-    state.feedLocalOnly = false;
-    state.reelIndex = 0;
-    state.feedLimit = 4;
-    state.onboardStep = 2;
-    // Keep topic tray closed until requested to avoid clutter
     hideFeedTownDropdown();
     closeTownPicker();
-    savePersistedPrefs();
-    const localCnt = POSTS.filter(p => p.townId === id).length;
-    showToast(localCnt
-      ? `✓ Following ${TOWNS[id].name}, ${TOWNS[id].state} — showing local records first`
-      : `✓ Following ${TOWNS[id].name} — showing nearby ${TOWNS[id].stateName || ''} & followed topics`);
-    renderAll();
+    if (!state.user) {
+      showToast(`Browsing ${TOWNS[id].name}, ${TOWNS[id].state} (not saved)`);
+    } else {
+      showToast(`Viewing ${TOWNS[id].name}, ${TOWNS[id].state}`);
+    }
+    setView('town', { townId: id, browsing: true });
   }
   function useMyLocation() {
+    state.browsingTownId = 'phenix';
     state.townId = 'phenix';
-    state.townConfirmed = true;
-    state.followedTowns.phenix = true;
-    state.reelIndex = 0;
-    state.feedLimit = 4;
-    state.onboardStep = 2;
-    // Keep topic tray closed until requested to avoid clutter
-    triggerPop('follow-phenix');
     hideFeedTownDropdown();
     closeTownPicker();
-    savePersistedPrefs();
-    showToast('✓ Location confirmed: Following Phenix City, AL (36867)');
-    renderAll();
+    showToast(state.user ? 'Viewing Phenix City, AL' : 'Browsing Phenix City, AL (not saved)');
+    setView('town', { townId: 'phenix', browsing: true });
   }
 
   function openUxModal() { document.getElementById('ux-modal').classList.remove('hidden'); }
@@ -14258,7 +14291,7 @@
         <section class="p-3.5 rounded-xl bg-[#faf9f6] border border-[#e5e1d8] space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Email alerts · Same Follow Rule (${emailMatched.length})</div>
-            <button type="button" onclick="closeAlertsModal();openFollowingPage()" class="min-h-[34px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">What you follow →</button>
+            ${state.user ? `<button type="button" onclick="closeAlertsModal();openFollowingPage()" class="min-h-[44px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">Manage in Profile →</button>` : ''}
           </div>
           ${emailEmptyNotices.length ? `
             <div class="space-y-1">
@@ -14432,12 +14465,19 @@
   ========================= */
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      showSearchHints(false);
+      document.getElementById('search-backdrop')?.classList.add('hidden');
+      const active = document.activeElement;
+      if (active && (active.id === 'desktop-search' || active.id === 'mobile-search')) active.blur();
       if (state.chatContactOpen) {
         const t = e.target;
         const inChatInput = t && t.closest && t.closest('#chat-contact-modal') && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT');
         if (inChatInput && (t.value || '').trim().length > 0) return;
         closeChatContactModal();
         return;
+      }
+      if (!document.getElementById('onboarding-modal')?.classList.contains('hidden')) {
+        skipOnboarding();
       }
       closeRecordModal();
       closeTaxModal();
