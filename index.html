@@ -7987,7 +7987,7 @@
                   <div>
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-[#1c1917] hover:bg-[#0f766e] text-white text-[12.5px] font-bold no-underline shadow-sm border border-white/10 transition">
-                      <span>Version 1.8</span>
+                      <span>Version 1.9</span>
                       <span class="opacity-60" aria-hidden="true">·</span>
                       <span>Dec 28</span>
                       <span class="opacity-60" aria-hidden="true">·</span>
@@ -12086,11 +12086,11 @@
 
   function renderTownView() {
     const followedPlaceIds = getFollowedPlaceIds();
-    const isSignedOutGate = !state.user && !state.browsingPublicTownId;
+    const isSignedOutSample = !state.user && !state.browsingPublicTownId;
     const isPublicBrowse = !state.user && Boolean(state.browsingPublicTownId);
     const isDefaultAfterSetup = Boolean(state.user && !state.townConfirmed && followedPlaceIds.length === 0);
 
-    const activeTownId = isSignedOutGate
+    const activeTownId = isSignedOutSample
       ? 'tuscaloosa'
       : state.user
         ? (followedPlaceIds[0] && !state.townChosen ? followedPlaceIds[0] : state.townId)
@@ -12137,69 +12137,66 @@
       { id: 'town-community', label: 'Community' }
     ];
 
-    const editionLabel = isPublicBrowse
-      ? 'Browsing public edition (not saved):'
-      : isDefaultAfterSetup
-        ? 'Default local edition:'
-        : 'Local edition:';
+    const editionLabel = isSignedOutSample
+      ? 'Sample local edition (not saved):'
+      : isPublicBrowse
+        ? 'Browsing public edition (not saved):'
+        : isDefaultAfterSetup
+          ? 'Default local edition:'
+          : 'Local edition:';
 
-    const gateOverlayHtml = isSignedOutGate ? `
-      <div class="relative z-20 max-w-[540px] mx-auto px-4 py-8 sm:py-12 space-y-4">
-        <section id="your-town-auth-gate" class="bg-white/95 backdrop-blur-md border border-[#d6d3d1] border-t-[3px] border-t-[#0f766e] rounded-2xl p-6 sm:p-8 space-y-5 shadow-[0_24px_60px_rgba(28,25,23,0.18)]">
-          <div class="space-y-2">
-            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2.5 py-0.5 rounded-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span>
-              Sample preview · ${townDisplay}
-            </span>
-            <h1 class="font-editorial font-black text-3xl sm:text-4xl text-[#1c1917] leading-tight m-0">Make Navigator yours</h1>
-            <p class="text-sm sm:text-base text-[#57534e] leading-relaxed m-0">Sign in or register to set your town, follow local issues and get updates on decisions that matter to you.</p>
+    const signedOutSampleBannerHtml = isSignedOutSample ? `
+      <section id="your-town-sample-banner" aria-label="Sample Your Town edition"
+        class="mb-4 sm:mb-5 bg-white border border-[#d6d0c4] border-t-[3px] border-t-[#0f766e] rounded-2xl p-4 sm:p-5 shadow-[0_6px_22px_rgba(28,25,23,0.06)]">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3.5">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2.5 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span>
+                Sample town edition · Not saved
+              </span>
+              <span class="text-xs font-semibold text-[#57534e]">Real public records from ${townDisplay}</span>
+            </div>
+            <h2 class="font-editorial font-extrabold text-[20px] sm:text-[24px] leading-tight text-[#1c1917] m-0">
+              See what Your Town looks like — try ${townDisplay} below
+            </h2>
+            <p class="text-[13px] sm:text-[14px] text-[#57534e] leading-snug m-0">
+              Browse real council votes, video clips, upcoming meetings, elected officials, and local taxes freely. Sign in when you want to set your own town and turn on Our Town Weekly.
+            </p>
           </div>
-
-          <div class="space-y-2.5">
-            ${OAUTH_PROVIDERS.map(p => `
-              <button type="button" onclick="signInWithProvider('${p.name}', { fromWeeklyPrompt: false })"
-                class="c1-btn-outline w-full !min-h-[48px] !justify-start !px-4 gap-3 text-sm font-bold bg-white">
-                ${p.icon}
-                <span class="flex-1 text-left">Continue with ${p.name}</span>
-                <span class="text-[#78716c] text-xs">→</span>
-              </button>`).join('')}
-          </div>
-
-          <p class="text-xs text-[#57534e] text-center m-0">Free, nonpartisan 501(c)(3) nonprofit · no password required.</p>
-        </section>
-
-        <!-- Public browsing & sample preview without signing in (never saves as user's town) -->
-        <section class="bg-white/95 backdrop-blur-md border border-[#d6d3d1] rounded-2xl p-4 sm:p-5 space-y-3 shadow-[0_14px_34px_rgba(28,25,23,0.12)]">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold text-[#1c1917]">Just browsing? Search any town or open a sample</div>
-          </div>
-          <input id="public-town-search" type="search" autocomplete="off"
-            value="${(state.publicTownSearchQuery || '').replace(/"/g, '&quot;')}"
-            oninput="setPublicTownSearch(this.value)"
-            placeholder="Search city, county, or ZIP…"
-            class="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-sm text-[#1c1917]" />
-          <div id="public-town-search-results">${state.publicTownSearchQuery ? renderPublicTownBrowseResultsHtml(state.publicTownSearchQuery) : ''}</div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-            <button type="button" onclick="setView('town',{townId:'tuscaloosa'})"
-              class="min-h-[44px] px-3.5 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] transition cursor-pointer">
-              Explore sample: Tuscaloosa, AL →
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="town-sample-register-cta" type="button"
+              onclick="openAuthModal('Sign in or register to set your own town, follow local issues, and turn on Our Town Weekly.', { fromWeeklyPrompt: false })"
+              class="min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-bold border-0 cursor-pointer transition whitespace-nowrap">
+              Set your own town →
             </button>
-            <span class="text-[11px] text-[#78716c]">Public view · never saved as your town</span>
+            <button type="button" onclick="openTownPicker()"
+              class="min-h-[44px] px-3.5 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d0c4] hover:border-[#0f766e] text-xs sm:text-sm font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer whitespace-nowrap">
+              Try another town…
+            </button>
+            <button type="button" onclick="useMyLocation()"
+              class="min-h-[44px] px-3.5 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs sm:text-sm font-bold text-[#0f766e] transition cursor-pointer whitespace-nowrap">
+              Use my location
+            </button>
           </div>
-        </section>
-      </div>` : '';
+        </div>
+      </section>` : '';
 
     return `
-      <div class="relative bg-[#faf7f0] min-h-[calc(100vh-104px)] text-[#1c1917] app-content-pad overflow-hidden">
-        ${isSignedOutGate ? `
-          <div class="relative z-20">${gateOverlayHtml}</div>
-          <div aria-hidden="true" class="absolute inset-0 z-10 bg-gradient-to-b from-[#faf7f0]/30 via-[#faf7f0]/55 to-[#faf7f0]/80 backdrop-blur-[1.5px] pointer-events-none"></div>` : ''}
-        <div ${isSignedOutGate ? 'aria-hidden="true" inert' : ''} class="${isSignedOutGate ? 'absolute inset-x-0 top-0 pointer-events-none select-none opacity-80 blur-[1.5px] max-h-[880px] overflow-hidden' : ''} max-w-[1120px] mx-auto px-3.5 sm:px-7 py-4 sm:py-6">
+      <div class="relative bg-[#faf7f0] min-h-[calc(100vh-104px)] text-[#1c1917] app-content-pad">
+        <div class="max-w-[1120px] mx-auto px-3.5 sm:px-7 py-4 sm:py-6">
+          ${signedOutSampleBannerHtml}
 
           <!-- Scalable Edition Switcher (5,400+ US cities & counties) -->
+          ${!isSignedOutSample ? `
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
             <span class="text-xs font-semibold text-[#57534e]">${editionLabel} <strong class="text-[#1c1917]">${townDisplay}</strong>${town.zip && town.zip !== '00000' ? ` (${town.zip})` : ''}</span>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              ${isPublicBrowse ? `
+                <button type="button" onclick="openAuthModal('Sign in or register to save ${townDisplay} as your town.', { fromWeeklyPrompt: false })"
+                  class="min-h-[44px] px-3.5 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 transition cursor-pointer">
+                  Save as your town
+                </button>` : ''}
               <button type="button" onclick="openTownPicker()" class="min-h-[44px] px-3 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d0c4] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
                 Switch town…
               </button>
@@ -12207,7 +12204,7 @@
                 Use my location
               </button>
             </div>
-          </div>
+          </div>` : ''}
 
           ${state.contextPrompt && !state.user ? `<div class="mb-4">${renderContextPromptBanner()}</div>` : ''}
 
@@ -15620,7 +15617,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v1.8 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v1.9 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -15640,7 +15637,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v1.8) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v1.9) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -15653,7 +15650,7 @@
             </nav>
           </div>
           <p style="font-size:12.5px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v1.8</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v1.9</a>
           </p>
         </div>
       </footer>`;

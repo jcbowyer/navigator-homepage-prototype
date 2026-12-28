@@ -23,26 +23,44 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v1.8"
+LATEST_VERSION = "v1.9"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v1.8",
+        "tag": "v1.9",
         "sha": None,
         "date": "2026-12-28",
         "badge": "Latest",
+        "title": "Anonymous Your Town: Live Interactive Sample Edition (Tuscaloosa, AL) Instead of Blur Wall",
+        "summary": (
+            "Replaced the blurred sign-in wall on anonymous Your Town with a full, live, unblurred "
+            "Sample Town Edition (Tuscaloosa, AL) topped by a crisp 'Sample town edition · Not saved' "
+            "banner with 'Set your own town →', 'Try another town…', and 'Use my location' controls — "
+            "eliminating the duplicate search input and letting guests explore every section freely."
+        ),
+        "highlights": [
+            "Full interactive Tuscaloosa, AL sample edition visible immediately when signed out",
+            "Clean non-blocking Sample banner with Set your own town, Try another town, and Use my location",
+            "Exactly 1 visible search box on Your Town (in header), zero blur walls, nothing auto-saved",
+        ],
+    },
+    {
+        "tag": "v1.8",
+        "sha": "cc54ae9",
+        "date": "2026-12-28",
+        "badge": None,
         "title": "Classic 3-Bubbles 'What People Say' Card, Peeking Quote/Reels Carousel & Version Pill",
         "summary": (
-            "Matched the beloved classic homepage aesthetic on signed-out Home: iconic 3-bubbles "
+            "Matched the classic homepage aesthetic on signed-out Home: iconic 3-bubbles "
             "'What people say at meetings' link card, horizontal peeking spoken quote cards with "
             "'Hear it at <timestamp>' (Reels) and 'See the meeting' actions + 'Watch Reels (13) →', "
-            "plain AI & captions transparency note, and a clean 'Version 1.8 · Dec 28 · See all' pill."
+            "plain AI & captions transparency note, and an in-flow 'Version 1.8 · Dec 28 · See all' pill."
         ),
         "highlights": [
             "Iconic 3-bubbles graphic & teal left-border link card for What people say at meetings",
             "Peeking horizontal quote carousel with direct Hear it (Reels) & See the meeting links",
-            "Clean in-flow 'Version 1.8 · Dec 28 · See all' pill linking to the Version Archive",
+            "Clean in-flow Version Archive pill below the AI transparency note",
         ],
     },
     {
