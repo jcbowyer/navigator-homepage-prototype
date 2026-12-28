@@ -2906,7 +2906,7 @@
     correctionLink: '',
     correctionNote: '',
     correctionSentRef: '',
-    townId: 'phenix',
+    townId: 'tuscaloosa',
     townConfirmed: false,    // false on first visit so visitor is invited to confirm/pick their town without fake preselected lock-in
     mobileSearchOpen: false,
     followedTopics: { 'Data centers': false, 'Flock cameras': false, 'Street lights': false, 'Housing & Zoning': false, 'Water & Utilities': false },
@@ -6260,6 +6260,7 @@
     const leadQuote = (p.transcript && p.transcript.length) ? p.transcript[0] : null;
     const popSave = (isSaved && state.recentPopKey === 'save-post') ? 'c1-pop' : '';
     const photoUrl = getPostPhotoUrl(p);
+    const clipMood = (p.reelIndex != null && REELS[p.reelIndex] && REELS[p.reelIndex].mood) ? REELS[p.reelIndex].mood : 'civic-video-bg';
     const outcomeTone = p.split
       ? 'bg-[#fef3c7] text-[#92400e] border-[#fde68a]'
       : /reject|denied|failed/i.test(p.outcome)
@@ -6301,21 +6302,29 @@
           </div>
         </div>
 
-        <!-- 4. Playable meeting clip -->
-        <div class="story-stage story-stage-compact relative civic-video-bg overflow-hidden select-none border-y border-[#efedea]">
-          <img src="${photoUrl}" alt="${p.headline}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-90" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/35 pointer-events-none" aria-hidden="true"></div>
+        <!-- 4. Playable meeting clip (Atmospheric backdrop + frosted-glass overlay) -->
+        <div class="story-stage story-stage-compact relative ${clipMood} overflow-hidden select-none border-y border-[#efedea]">
+          <img src="${photoUrl}" alt="${p.headline}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-85" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/45 pointer-events-none" aria-hidden="true"></div>
+
+          ${!isPlaying && p.badge ? `
+            <div class="absolute top-2.5 left-2.5 z-20 max-w-[60%] pointer-events-none">
+              <span class="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-white bg-black/65 backdrop-blur-sm border border-white/15 px-2.5 py-1 rounded-full truncate max-w-full shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#5eead4] shrink-0"></span>
+                <span class="truncate">${p.badge}</span>
+              </span>
+            </div>` : ''}
 
           <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-20">
             ${isPlaying ? `
-              <button type="button" onclick="event.stopPropagation();cyclePlaybackSpeed()" aria-label="Playback speed ${state.playbackSpeed}x" class="min-h-[44px] min-w-[44px] px-2 rounded-lg bg-black/80 hover:bg-black text-xs font-mono-civic font-bold text-[#5eead4] border border-white/20 transition cursor-pointer">${state.playbackSpeed}×</button>
-              <button type="button" onclick="event.stopPropagation();toggleGlobalMute()" aria-label="${state.muted ? 'Unmute' : 'Mute'}" class="min-h-[44px] min-w-[44px] px-2 rounded-lg bg-black/80 hover:bg-black text-xs font-bold text-white border border-white/20 transition cursor-pointer">${state.muted ? '🔇' : '🔊'}</button>` : `
-              <span class="text-[10px] font-mono-civic text-white/85 bg-black/55 px-2 py-0.5 rounded pointer-events-none">Illustrative frame</span>`}
+              <button type="button" onclick="event.stopPropagation();cyclePlaybackSpeed()" aria-label="Playback speed ${state.playbackSpeed}x" class="min-h-[44px] min-w-[44px] px-2 rounded-lg bg-black/80 backdrop-blur-sm hover:bg-black text-xs font-mono-civic font-bold text-[#5eead4] border border-white/20 transition cursor-pointer">${state.playbackSpeed}×</button>
+              <button type="button" onclick="event.stopPropagation();toggleGlobalMute()" aria-label="${state.muted ? 'Unmute' : 'Mute'}" class="min-h-[44px] min-w-[44px] px-2 rounded-lg bg-black/80 backdrop-blur-sm hover:bg-black text-xs font-bold text-white border border-white/20 transition cursor-pointer">${state.muted ? '🔇' : '🔊'}</button>` : `
+              <span class="text-[10px] font-mono-civic text-white/90 bg-black/60 backdrop-blur-sm border border-white/10 px-2 py-0.5 rounded-full pointer-events-none">Illustrative frame</span>`}
           </div>
 
           <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" aria-label="${isPlaying ? 'Pause' : 'Play'} meeting clip for ${p.headline}"
             class="absolute inset-0 z-10 w-full h-full flex items-center justify-center cursor-pointer group bg-transparent border-0">
-            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0f766e]/95 group-hover:bg-[#115e59] border border-white/90 text-white text-xs font-bold shadow-lg transition transform group-hover:scale-105">
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0f766e]/90 backdrop-blur-sm group-hover:bg-[#115e59] border border-white/85 text-white text-xs font-bold shadow-lg transition transform group-hover:scale-105">
               ${isPlaying
                 ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Playing ' + state.playbackSpeed + '×</span>'
                 : '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg><span>Play clip · ' + p.watchTime + '</span>'}
@@ -7245,18 +7254,100 @@
         }
       }
 
+      const followedTownsForEvents = state.user ? getFollowedPlaceIds() : [];
+      const featuredEvents = (() => {
+        if (followedTownsForEvents.length) {
+          const local = EVENTS.filter(ev => followedTownsForEvents.includes(ev.townId));
+          if (local.length >= 3) return local.slice(0, 3);
+          const rest = EVENTS.filter(ev => !followedTownsForEvents.includes(ev.townId));
+          return [...local, ...rest].slice(0, 3);
+        }
+        // Curated mix of Civic & Community events with Brand Kit badges
+        const picks = [
+          EVENTS.find(e => e.id === 'evt-tuscaloosa-council'),
+          EVENTS.find(e => e.id === 'evt-goochland-hearing'),
+          EVENTS.find(e => e.id === 'evt-atlanta-townhall')
+        ].filter(Boolean);
+        return picks.length ? picks : EVENTS.slice(0, 3);
+      })();
+
+      const renderHomeEventsCard = () => `
+        <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Upcoming Events</span>
+            <button type="button" onclick="handleSearchScopeChange('Events')" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">See all (${EVENTS.length})</button>
+          </div>
+          <div class="space-y-2">
+            ${featuredEvents.map(ev => {
+              const isCivic = ev.category === 'civic';
+              const badgeIcon = isCivic
+                ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>'
+                : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>';
+              const badgeTone = isCivic
+                ? 'bg-[#e6f7f5] text-[#0f766e]'
+                : 'bg-[#fef3e2] text-[#a16207]';
+              const dateAccent = isCivic ? 'border-l-[#0f766e]' : 'border-l-[#b45309]';
+              return `
+                <button type="button" onclick="setView('town',{townId:'${ev.townId}'})"
+                  class="w-full min-h-[44px] text-left p-2.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#efedea] hover:border-[#99f6e4] transition flex items-start gap-2.5 cursor-pointer group">
+                  <div class="w-11 shrink-0 rounded-lg bg-white border border-[#e7e5e4] border-l-[3px] ${dateAccent} py-1 text-center shadow-[0_1px_1px_rgba(0,0,0,0.03)]">
+                    <div class="text-[9px] font-bold uppercase tracking-wider text-[#57534e] leading-none">${ev.month}</div>
+                    <div class="font-editorial font-extrabold text-[17px] text-[#1c1917] leading-tight">${ev.day}</div>
+                  </div>
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex flex-wrap items-center gap-1">
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeTone}">${badgeIcon}<span>${ev.categoryLabel}</span></span>
+                      ${ev.publicComment ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-white text-[#0f766e] border border-[#99f6e4]">Comment open</span>' : ''}
+                    </div>
+                    <div class="font-bold text-xs text-[#1c1917] group-hover:text-[#0f766e] leading-snug line-clamp-2">${ev.title}</div>
+                    <div class="text-[11px] text-[#57534e] truncate">${ev.place} · ${ev.timeLabel}</div>
+                  </div>
+                </button>`;
+            }).join('')}
+          </div>
+        </section>`;
+
+      const renderSignedOutFollowOverlayCard = () => !state.user ? `
+        <section id="signed-out-follow-card" class="relative rounded-2xl overflow-hidden civic-video-bg border border-[#0f766e]/25 shadow-[0_8px_24px_rgba(15,23,42,0.10)] p-3.5">
+          <img src="${STORY_PHOTO_BASE}city-hall.webp" alt="" aria-hidden="true" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-35 blur-[1.5px] scale-105 pointer-events-none select-none" />
+          <div class="absolute inset-0 bg-gradient-to-b from-[#042f2e]/70 via-[#0f172a]/55 to-[#042f2e]/85 pointer-events-none" aria-hidden="true"></div>
+          <div class="relative z-10 rounded-xl bg-white/95 backdrop-blur-md border border-white/80 p-4 space-y-3 shadow-sm">
+            <div class="space-y-1">
+              <span class="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span>
+                Free · Nonpartisan
+              </span>
+              <h2 class="font-editorial font-black text-[20px] leading-tight text-[#1c1917] m-0">Make Navigator yours</h2>
+              <p class="text-xs text-[#44403c] leading-relaxed m-0">Follow your town and local issues to see council votes, upcoming hearings, and clips that affect you.</p>
+            </div>
+            <div class="space-y-1.5">
+              <button type="button" onclick="openAuthModal({ forFollow: true })"
+                class="c1-btn-primary w-full !min-h-[44px] text-xs font-bold">
+                Register free to follow →
+              </button>
+              <button type="button" onclick="setView('town',{townId:'tuscaloosa'})"
+                class="w-full min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] transition cursor-pointer">
+                Preview sample: Tuscaloosa, AL →
+              </button>
+            </div>
+          </div>
+        </section>` : '';
+
       visiblePosts.forEach((p, idx) => {
         feedCardsHtml += renderPostCard(p);
-        // On mobile only, offer a compact horizontal Reels strip after Decision #1
+        // On mobile only, offer a compact horizontal Reels strip after Decision #1, followed by the clean signed-out frosted overlay card
         if (idx === 0) {
           feedCardsHtml += renderInlineMobileReelsShelf(0, 5, 'Reels', 'Watch short meeting clips');
+          if (!state.user) {
+            feedCardsHtml += `<div class="inline-mobile-modules hidden">${renderSignedOutFollowOverlayCard()}</div>`;
+          }
         }
         // Present Our Town Weekly naturally after visitors have engaged with 2 real decisions (zero competing top promo)
         if (idx === 1 && (showSubscribePromo || isWeeklySub)) {
           feedCardsHtml += renderWeeklySignupCard(town, 'inline');
         }
         if (idx === 2) {
-          feedCardsHtml += `<div class="inline-mobile-modules hidden">${renderSaidHomeEntryCard()}</div>`;
+          feedCardsHtml += `<div class="inline-mobile-modules hidden space-y-4">${renderHomeEventsCard()}${renderSaidHomeEntryCard()}</div>`;
         }
       });
       if (remainingCount > 0) {
@@ -7282,6 +7373,44 @@
     }
 
     const followedTownsList = getFollowedPlaceIds();
+    const rightRailEventsList = (() => {
+      if (state.user && followedTownsList.length) {
+        const local = EVENTS.filter(ev => followedTownsList.includes(ev.townId));
+        const rest = EVENTS.filter(ev => !followedTownsList.includes(ev.townId));
+        return [...local, ...rest].slice(0, 3);
+      }
+      const picks = [
+        EVENTS.find(e => e.id === 'evt-tuscaloosa-council'),
+        EVENTS.find(e => e.id === 'evt-goochland-hearing'),
+        EVENTS.find(e => e.id === 'evt-atlanta-townhall')
+      ].filter(Boolean);
+      return picks.length ? picks : EVENTS.slice(0, 3);
+    })();
+    const desktopSignedOutCardHtml = !state.user ? `
+      <section id="desktop-signed-out-follow-card" class="relative rounded-2xl overflow-hidden civic-video-bg border border-[#0f766e]/25 shadow-[0_8px_24px_rgba(15,23,42,0.10)] p-3">
+        <img src="${STORY_PHOTO_BASE}city-hall.webp" alt="" aria-hidden="true" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-35 blur-[1.5px] scale-105 pointer-events-none select-none" />
+        <div class="absolute inset-0 bg-gradient-to-b from-[#042f2e]/70 via-[#0f172a]/55 to-[#042f2e]/85 pointer-events-none" aria-hidden="true"></div>
+        <div class="relative z-10 rounded-xl bg-white/95 backdrop-blur-md border border-white/80 p-3.5 space-y-2.5 shadow-sm">
+          <div class="space-y-1">
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0f766e]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span>
+              Free · Nonpartisan
+            </span>
+            <h2 class="font-editorial font-black text-[19px] leading-tight text-[#1c1917] m-0">Make Navigator yours</h2>
+            <p class="text-xs text-[#44403c] leading-snug m-0">Follow your town and local issues to see votes, hearings, and clips that affect you.</p>
+          </div>
+          <div class="space-y-1.5">
+            <button type="button" onclick="openAuthModal({ forFollow: true })"
+              class="c1-btn-primary w-full !min-h-[44px] text-xs font-bold">
+              Register free to follow →
+            </button>
+            <button type="button" onclick="setView('town',{townId:'tuscaloosa'})"
+              class="w-full min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] transition cursor-pointer">
+              Preview sample: Tuscaloosa, AL →
+            </button>
+          </div>
+        </div>
+      </section>` : '';
 
     return `
       <div class="bg-[#f0fdfa] border-b border-[#ccfbf1]">
@@ -7290,6 +7419,7 @@
           <span class="inline-flex items-center font-bold text-[#0f766e] underline underline-offset-2 shrink-0 whitespace-nowrap">Our mission →</span>
         </a>
       </div>
+      <div class="bg-gradient-to-b from-[#f0fdfa]/50 via-[#fafaf9] to-[#fafaf9]">
       <div class="max-w-[1120px] mx-auto px-3.5 sm:px-5 py-3.5 sm:py-6 app-content-pad">
         <div class="feed-grid">
 
@@ -7363,8 +7493,9 @@
             <p class="text-xs text-[#57534e] text-center px-3 py-2">For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.</p>
           </main>
 
-          <!-- RIGHT RAIL (Desktop): Reels + Quiet Civic Tools (No permanent onboarding or competing promo cards) -->
+          <!-- RIGHT RAIL (Desktop): Signed-out Frosted Overlay Invitation + Reels + Upcoming Events (Brand Kit Badges) + Quiet Civic Tools -->
           <aside class="feed-rail-right sticky top-[78px] space-y-4">
+            ${desktopSignedOutCardHtml}
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3">
               <div class="flex items-baseline justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels · ${useFollowingReelsShelf ? 'My towns' : 'All towns'}</span>
@@ -7376,8 +7507,8 @@
                     <img src="${getReelPhotoUrl(r)}" alt="${r.title}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/50 pointer-events-none" aria-hidden="true"></div>
                     <div class="relative z-10 flex items-center justify-between w-full">
-                      <span class="font-mono-civic text-[10px] font-bold bg-black/70 text-white px-1.5 py-0.5 rounded">${r.duration}</span>
-                      <span class="w-6 h-6 rounded-full bg-black/45 group-hover:bg-[#0f766e] border border-white/50 flex items-center justify-center transition">
+                      <span class="font-mono-civic text-[10px] font-bold bg-black/70 backdrop-blur-sm border border-white/15 text-white px-1.5 py-0.5 rounded">${r.duration}</span>
+                      <span class="w-6 h-6 rounded-full bg-black/45 backdrop-blur-sm group-hover:bg-[#0f766e] border border-white/50 flex items-center justify-center transition">
                         <svg width="9" height="9" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
                       </span>
                     </div>
@@ -7386,6 +7517,42 @@
                       <div class="text-[11px] font-bold text-white leading-snug line-clamp-3 mt-0.5">${r.title}</div>
                     </div>
                   </button>`).join('')}
+              </div>
+            </section>
+
+            <!-- Upcoming Events with Brand Kit Badges -->
+            <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Upcoming Events</span>
+                <button type="button" onclick="handleSearchScopeChange('Events')" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">See all (${EVENTS.length})</button>
+              </div>
+              <div class="space-y-2">
+                ${rightRailEventsList.map(ev => {
+                  const isCivic = ev.category === 'civic';
+                  const badgeIcon = isCivic
+                    ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>'
+                    : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>';
+                  const badgeTone = isCivic
+                    ? 'bg-[#e6f7f5] text-[#0f766e]'
+                    : 'bg-[#fef3e2] text-[#a16207]';
+                  const dateAccent = isCivic ? 'border-l-[#0f766e]' : 'border-l-[#b45309]';
+                  return `
+                    <button type="button" onclick="setView('town',{townId:'${ev.townId}'})"
+                      class="w-full min-h-[44px] text-left p-2.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#efedea] hover:border-[#99f6e4] transition flex items-start gap-2.5 cursor-pointer group">
+                      <div class="w-11 shrink-0 rounded-lg bg-white border border-[#e7e5e4] border-l-[3px] ${dateAccent} py-1 text-center shadow-[0_1px_1px_rgba(0,0,0,0.03)]">
+                        <div class="text-[9px] font-bold uppercase tracking-wider text-[#57534e] leading-none">${ev.month}</div>
+                        <div class="font-editorial font-extrabold text-[17px] text-[#1c1917] leading-tight">${ev.day}</div>
+                      </div>
+                      <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex flex-wrap items-center gap-1">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeTone}">${badgeIcon}<span>${ev.categoryLabel}</span></span>
+                          ${ev.publicComment ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-white text-[#0f766e] border border-[#99f6e4]">Comment open</span>' : ''}
+                        </div>
+                        <div class="font-bold text-xs text-[#1c1917] group-hover:text-[#0f766e] leading-snug line-clamp-2">${ev.title}</div>
+                        <div class="text-[11px] text-[#57534e] truncate">${ev.place} · ${ev.timeLabel}</div>
+                      </div>
+                    </button>`;
+                }).join('')}
               </div>
             </section>
 
@@ -7424,6 +7591,7 @@
             </section>
           </aside>
         </div>
+      </div>
       </div>
       ${renderBrandFooter()}`;
   }
@@ -7544,14 +7712,29 @@
   function renderFollowingView() {
     if (!state.user) {
       return `
-        <div class="max-w-[540px] mx-auto px-4 py-12 app-content-pad">
-          <section class="bg-white border border-[#e7e5e4] border-t-[3px] border-t-[#0f766e] rounded-2xl p-6 text-center space-y-3 shadow-xs">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Registered feature</div>
-            <h1 class="font-editorial font-bold text-2xl text-[#1c1917] m-0">Register or log in to choose what you follow</h1>
-            <p class="text-sm text-[#57534e] leading-relaxed">Sign in free with Google, Facebook, or GitHub to follow towns, counties, topics, and officials across Home, Reels, and alerts.</p>
-            <div class="flex flex-wrap justify-center gap-2 pt-2">
-              <button type="button" onclick="openAuthModal({ forFollow: true })" class="c1-btn-primary !min-h-[44px] !px-5">Register / Log in →</button>
-              <button type="button" onclick="setView('feed')" class="min-h-[44px] px-4 rounded-xl bg-white hover:bg-[#fafaf9] border border-[#d6d3d1] text-sm font-bold text-[#1c1917] cursor-pointer">Back to Home</button>
+        <div class="relative min-h-[calc(100vh-120px)] civic-video-bg overflow-hidden flex items-center justify-center px-4 py-10 app-content-pad">
+          <img src="${STORY_PHOTO_BASE}city-hall.webp" alt="" aria-hidden="true" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-35 blur-[2px] scale-105 pointer-events-none select-none" />
+          <div class="absolute inset-0 bg-gradient-to-b from-[#042f2e]/70 via-[#0f172a]/55 to-[#042f2e]/85 pointer-events-none" aria-hidden="true"></div>
+          <section class="relative z-10 w-full max-w-[500px] bg-white/95 backdrop-blur-md border border-white/80 border-t-[3px] border-t-[#0f766e] rounded-2xl p-6 sm:p-8 space-y-5 shadow-[0_24px_60px_rgba(15,23,42,0.35)]">
+            <div class="space-y-2">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2.5 py-0.5 rounded-full">
+                Free · Nonpartisan
+              </span>
+              <h1 class="font-editorial font-black text-3xl text-[#1c1917] leading-tight m-0">Follow your town &amp; topics</h1>
+              <p class="text-sm text-[#57534e] leading-relaxed m-0">Sign in free to follow towns, counties, topics, and officials across Home, Reels, and alerts.</p>
+            </div>
+            <div class="space-y-2.5">
+              ${OAUTH_PROVIDERS.map(p => `
+                <button type="button" onclick="signInWithProvider('${p.name}', { fromWeeklyPrompt: false })"
+                  class="c1-btn-outline w-full !min-h-[48px] !justify-start !px-4 gap-3 text-sm font-bold bg-white">
+                  ${p.icon}
+                  <span class="flex-1 text-left">Continue with ${p.name}</span>
+                  <span class="text-[#78716c] text-xs">→</span>
+                </button>`).join('')}
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#efedea]">
+              <button type="button" onclick="setView('town',{townId:'tuscaloosa'})" class="min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-xs font-bold text-[#0f766e] border border-[#99f6e4] cursor-pointer">Preview sample: Tuscaloosa →</button>
+              <button type="button" onclick="setView('feed')" class="min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#fafaf9] border border-[#d6d3d1] text-xs font-bold text-[#44403c] cursor-pointer">Back to Home</button>
             </div>
           </section>
         </div>`;
@@ -11367,70 +11550,17 @@
   }
 
   function renderTownView() {
-    // Signed-out visitor selecting Your Town -> calm "Make Navigator yours" benefit & OAuth screen
-    if (!state.user && !state.browsingPublicTownId) {
-      return `
-        <div class="bg-[#faf7f0] min-h-[calc(100vh-104px)] text-[#1c1917] app-content-pad">
-          <div class="max-w-[540px] mx-auto px-4 py-8 sm:py-14 space-y-5">
-            <section id="your-town-auth-gate" class="bg-white border border-[#e7e5e4] border-t-[3px] border-t-[#0f766e] rounded-2xl p-6 sm:p-8 space-y-5 shadow-[0_2px_10px_rgba(28,25,23,0.04)]">
-              <div class="space-y-2">
-                <h1 class="font-editorial font-black text-3xl sm:text-4xl text-[#1c1917] leading-tight m-0">Make Navigator yours</h1>
-                <p class="text-sm sm:text-base text-[#57534e] leading-relaxed m-0">Sign in or register to set your town, follow local issues and get updates on decisions that matter to you.</p>
-              </div>
-
-              <div class="space-y-2.5">
-                ${OAUTH_PROVIDERS.map(p => `
-                  <button type="button" onclick="signInWithProvider('${p.name}', { fromWeeklyPrompt: false })"
-                    class="c1-btn-outline w-full !min-h-[48px] !justify-start !px-4 gap-3 text-sm font-bold">
-                    ${p.icon}
-                    <span class="flex-1 text-left">Continue with ${p.name}</span>
-                    <span class="text-[#78716c] text-xs">→</span>
-                  </button>`).join('')}
-              </div>
-
-              <p class="text-xs text-[#57534e] text-center m-0">Free, nonpartisan 501(c)(3) nonprofit · no password required.</p>
-            </section>
-
-            <!-- Public browsing without signing in (never saves as user's town) -->
-            <section class="bg-white/80 border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-2.5">
-              <div class="text-xs font-bold text-[#1c1917]">Just browsing? Look up any town without signing in</div>
-              <input id="public-town-search" type="search" autocomplete="off"
-                value="${(state.publicTownSearchQuery || '').replace(/"/g, '&quot;')}"
-                oninput="setPublicTownSearch(this.value)"
-                placeholder="Search city, county, or ZIP…"
-                class="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-sm text-[#1c1917]" />
-              <div id="public-town-search-results">${state.publicTownSearchQuery ? renderPublicTownBrowseResultsHtml(state.publicTownSearchQuery) : ''}</div>
-              <p class="text-[11px] text-[#78716c] m-0">Browsing a town shows its public records and never saves it as your town.</p>
-            </section>
-          </div>
-        </div>
-        ${renderBrandFooter()}`;
-    }
-
-    // Signed-in user who has not chosen a home town yet -> clean "Set your home town" prompt (NEVER hardcode Phenix City!)
     const followedPlaceIds = getFollowedPlaceIds();
-    if (state.user && !state.townConfirmed && followedPlaceIds.length === 0) {
-      return `
-        <div class="bg-[#faf7f0] min-h-[calc(100vh-104px)] text-[#1c1917] app-content-pad">
-          <div class="max-w-[540px] mx-auto px-4 py-8 sm:py-14">
-            <section class="bg-white border border-[#e7e5e4] border-t-[3px] border-t-[#0f766e] rounded-2xl p-6 sm:p-8 space-y-4 shadow-[0_2px_10px_rgba(28,25,23,0.04)]">
-              <div class="space-y-1.5">
-                <h1 class="font-editorial font-black text-3xl text-[#1c1917] leading-tight m-0">Set your home town</h1>
-                <p class="text-sm text-[#57534e] leading-relaxed m-0">Search any US city, county, or ZIP code to build your local edition with council votes, meetings, officials, and taxes.</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 pt-1">
-                <button type="button" onclick="openTownPicker()" class="c1-btn-primary !min-h-[44px] !px-5">Search your town →</button>
-                <button type="button" onclick="useMyLocation()" class="min-h-[44px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer">Use my location</button>
-              </div>
-            </section>
-          </div>
-        </div>
-        ${renderBrandFooter()}`;
-    }
+    const isSignedOutGate = !state.user && !state.browsingPublicTownId;
+    const isPublicBrowse = !state.user && Boolean(state.browsingPublicTownId);
+    const isDefaultAfterSetup = Boolean(state.user && !state.townConfirmed && followedPlaceIds.length === 0);
 
-    const activeTownId = state.user ? (followedPlaceIds[0] && !state.townChosen ? followedPlaceIds[0] : state.townId) : state.browsingPublicTownId;
-    const town = TOWNS[activeTownId] || TOWNS[state.townId];
-    const isPublicBrowse = !state.user;
+    const activeTownId = isSignedOutGate
+      ? 'tuscaloosa'
+      : state.user
+        ? (followedPlaceIds[0] && !state.townChosen ? followedPlaceIds[0] : state.townId)
+        : state.browsingPublicTownId;
+    const town = TOWNS[activeTownId] || TOWNS.tuscaloosa || TOWNS[state.townId];
     const townPosts = POSTS.filter(p => p.townId === town.id);
     const leadPost = townPosts[0] || null;
     const morePosts = townPosts.slice(1);
@@ -11472,13 +11602,68 @@
       { id: 'town-community', label: 'Community' }
     ];
 
+    const editionLabel = isPublicBrowse
+      ? 'Browsing public edition (not saved):'
+      : isDefaultAfterSetup
+        ? 'Default local edition:'
+        : 'Local edition:';
+
+    const gateOverlayHtml = isSignedOutGate ? `
+      <div class="relative z-20 max-w-[540px] mx-auto px-4 py-8 sm:py-12 space-y-4">
+        <section id="your-town-auth-gate" class="bg-white/95 backdrop-blur-md border border-[#d6d3d1] border-t-[3px] border-t-[#0f766e] rounded-2xl p-6 sm:p-8 space-y-5 shadow-[0_24px_60px_rgba(28,25,23,0.18)]">
+          <div class="space-y-2">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2.5 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span>
+              Sample preview · ${townDisplay}
+            </span>
+            <h1 class="font-editorial font-black text-3xl sm:text-4xl text-[#1c1917] leading-tight m-0">Make Navigator yours</h1>
+            <p class="text-sm sm:text-base text-[#57534e] leading-relaxed m-0">Sign in or register to set your town, follow local issues and get updates on decisions that matter to you.</p>
+          </div>
+
+          <div class="space-y-2.5">
+            ${OAUTH_PROVIDERS.map(p => `
+              <button type="button" onclick="signInWithProvider('${p.name}', { fromWeeklyPrompt: false })"
+                class="c1-btn-outline w-full !min-h-[48px] !justify-start !px-4 gap-3 text-sm font-bold bg-white">
+                ${p.icon}
+                <span class="flex-1 text-left">Continue with ${p.name}</span>
+                <span class="text-[#78716c] text-xs">→</span>
+              </button>`).join('')}
+          </div>
+
+          <p class="text-xs text-[#57534e] text-center m-0">Free, nonpartisan 501(c)(3) nonprofit · no password required.</p>
+        </section>
+
+        <!-- Public browsing & sample preview without signing in (never saves as user's town) -->
+        <section class="bg-white/95 backdrop-blur-md border border-[#d6d3d1] rounded-2xl p-4 sm:p-5 space-y-3 shadow-[0_14px_34px_rgba(28,25,23,0.12)]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-[#1c1917]">Just browsing? Search any town or open a sample</div>
+          </div>
+          <input id="public-town-search" type="search" autocomplete="off"
+            value="${(state.publicTownSearchQuery || '').replace(/"/g, '&quot;')}"
+            oninput="setPublicTownSearch(this.value)"
+            placeholder="Search city, county, or ZIP…"
+            class="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-sm text-[#1c1917]" />
+          <div id="public-town-search-results">${state.publicTownSearchQuery ? renderPublicTownBrowseResultsHtml(state.publicTownSearchQuery) : ''}</div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <button type="button" onclick="setView('town',{townId:'tuscaloosa'})"
+              class="min-h-[44px] px-3.5 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] transition cursor-pointer">
+              Explore sample: Tuscaloosa, AL →
+            </button>
+            <span class="text-[11px] text-[#78716c]">Public view · never saved as your town</span>
+          </div>
+        </section>
+      </div>` : '';
+
     return `
-      <div class="bg-[#faf7f0] min-h-[calc(100vh-104px)] text-[#1c1917] app-content-pad">
-        <div class="max-w-[1120px] mx-auto px-3.5 sm:px-7 py-4 sm:py-6">
+      <div class="relative bg-[#faf7f0] min-h-[calc(100vh-104px)] text-[#1c1917] app-content-pad overflow-hidden">
+        ${isSignedOutGate ? `
+          <div class="relative z-20">${gateOverlayHtml}</div>
+          <div aria-hidden="true" class="absolute inset-0 z-10 bg-gradient-to-b from-[#faf7f0]/30 via-[#faf7f0]/55 to-[#faf7f0]/80 backdrop-blur-[1.5px] pointer-events-none"></div>` : ''}
+        <div ${isSignedOutGate ? 'aria-hidden="true" inert' : ''} class="${isSignedOutGate ? 'absolute inset-x-0 top-0 pointer-events-none select-none opacity-80 blur-[1.5px] max-h-[880px] overflow-hidden' : ''} max-w-[1120px] mx-auto px-3.5 sm:px-7 py-4 sm:py-6">
 
           <!-- Scalable Edition Switcher (5,400+ US cities & counties) -->
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
-            <span class="text-xs font-semibold text-[#57534e]">${isPublicBrowse ? 'Browsing public edition (not saved):' : 'Local edition:'} <strong class="text-[#1c1917]">${townDisplay}</strong>${town.zip && town.zip !== '00000' ? ` (${town.zip})` : ''}</span>
+            <span class="text-xs font-semibold text-[#57534e]">${editionLabel} <strong class="text-[#1c1917]">${townDisplay}</strong>${town.zip && town.zip !== '00000' ? ` (${town.zip})` : ''}</span>
             <div class="flex items-center gap-2">
               <button type="button" onclick="openTownPicker()" class="min-h-[44px] px-3 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d0c4] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
                 Switch town…
@@ -11709,41 +11894,46 @@
               <button type="button" onclick="handleSearchScopeChange('Events')" class="text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">All events →</button>
             </div>
             ${townEvents.length ? `
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <ul class="event-list__rows bg-white border border-[#e2dccd] rounded-2xl px-4 sm:px-5 py-1">
                 ${townEvents.map(ev => {
                   const evRem = Boolean(state.reminders[ev.id]);
+                  const badgeIcon = ev.category === 'civic'
+                    ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>'
+                    : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>';
                   return `
-                    <div class="bg-white border border-[#e2dccd] rounded-xl p-4 flex items-start gap-3.5">
-                      <div class="w-13 shrink-0 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-center py-2 px-1.5">
-                        <div class="text-[10px] font-bold uppercase text-[#0f766e]">${ev.month}</div>
-                        <div class="font-editorial font-black text-xl leading-none text-[#1c1917] mt-0.5">${ev.day}</div>
-                        <div class="text-[10px] text-[#57534e] mt-0.5">${ev.weekday}</div>
+                    <li class="event-row" data-category="${ev.category}">
+                      <time class="event-row__date" datetime="${ev.isoDate}">
+                        <span class="event-row__month">${ev.month}</span>
+                        <span class="event-row__day">${ev.day}</span>
+                        <span class="event-row__weekday">${ev.weekday}</span>
+                      </time>
+                      <div class="event-row__body">
+                        <p class="event-row__meta">
+                          <span class="event-row__badge">${badgeIcon}<span>${ev.categoryLabel}</span></span>
+                          <span class="font-bold text-[11px] px-2 py-0.5 rounded-full bg-[#f5f5f4] text-[#44403c]">${ev.kind}</span>
+                          ${ev.publicComment ? '<span class="font-bold text-[11px] px-2 py-0.5 rounded-full bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4]">Public comment open</span>' : ''}
+                          <span class="event-row__time">${ev.timeLabel}</span>
+                        </p>
+                        <h3 class="event-row__title">${ev.title}</h3>
+                        <p class="event-row__where">${ev.venue}</p>
+                        <p class="event-row__host">${ev.agenda}</p>
                       </div>
-                      <div class="min-w-0 flex-1 space-y-1">
-                        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                          <span class="font-bold px-2 py-0.5 rounded-full bg-[#f5f5f4] text-[#44403c]">${ev.kind}</span>
-                          ${ev.publicComment ? '<span class="font-bold px-2 py-0.5 rounded-full bg-[#f0fdfa] text-[#0f766e]">Public comment open</span>' : ''}
-                        </div>
-                        <h3 class="font-bold text-sm text-[#1c1917] leading-snug">${ev.title}</h3>
-                        <div class="text-xs text-[#57534e]">${ev.timeLabel} · ${ev.venue}</div>
-                        <p class="text-xs text-[#44403c] leading-snug m-0">${ev.agenda}</p>
-                        <div class="pt-1.5">
-                          <button type="button" onclick="addEventReminder('${ev.id}','${ev.title.replace(/'/g, "\'")}')"
-                            class="min-h-[38px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${evRem ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#faf7f0] text-[#1c1917] border-[#d6cfc0] hover:border-[#0f766e]'}">
-                            ${evRem ? '✓ Reminder set' : '+ Remind me'}
-                          </button>
-                        </div>
+                      <div class="event-row__actions">
+                        <button type="button" onclick="addEventReminder('${ev.id}','${ev.title.replace(/'/g, "\\'")}')"
+                          class="event-row__button ${evRem ? 'event-row__button--primary' : ''} !min-h-[44px]">
+                          ${evRem ? '✓ Reminder set' : '+ Remind me'}
+                        </button>
                       </div>
-                    </div>`;
+                    </li>`;
                 }).join('')}
-              </div>` : `
+              </ul>` : `
               <div class="bg-white border border-[#e2dccd] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="space-y-1">
                   <div class="font-bold text-sm text-[#1c1917]">No upcoming ${town.name} meetings scheduled in this prototype yet</div>
                   <p class="text-xs text-[#57534e] m-0">We only list ${town.name} agendas here — never meetings from Atlanta, Phenix City, or other communities.</p>
                 </div>
-                <button type="button" onclick="addEventReminder('${town.id}','${town.name} upcoming meetings')"
-                  class="min-h-[40px] px-4 rounded-xl bg-[#faf7f0] hover:bg-[#f0fdfa] text-[#1c1917] border border-[#d6cfc0] hover:border-[#0f766e] text-xs font-bold cursor-pointer shrink-0">
+                <button type="button" onclick="addEventReminder('${town.id}','${town.name.replace(/'/g, "\\'")} upcoming meetings')"
+                  class="min-h-[44px] px-4 rounded-xl bg-[#faf7f0] hover:bg-[#f0fdfa] text-[#1c1917] border border-[#d6cfc0] hover:border-[#0f766e] text-xs font-bold cursor-pointer shrink-0">
                   ${isReminded ? '✓ Alert set' : '+ Alert me on new agendas'}
                 </button>
               </div>`}
