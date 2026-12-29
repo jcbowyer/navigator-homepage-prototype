@@ -139,7 +139,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 title: document.title,
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 signinBg: signin ? getComputedStyle(signin).backgroundColor : null,
-                donateVisible: !!(donate && donate.getBoundingClientRect().width > 0 && donate.getBoundingClientRect().height >= 40),
+                headerDonateAbsent: !donate && !/donate/i.test(document.querySelector('header')?.textContent || ''),
                 heroCtaVisible: !!(heroCta && heroCta.offsetParent !== null),
                 heroCtaText: heroCta ? heroCta.textContent.trim() : null,
                 locBtnVisible: !!(locBtn && locBtn.getBoundingClientRect().width >= 44),
@@ -171,7 +171,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(not da["overflow"], "desktop_anon: horizontal overflow detected")
         check(len(da["brokenImgs"]) == 0, f"desktop_anon: broken images {da['brokenImgs']}")
         check(da["signinBg"] == "rgba(0, 0, 0, 0)", f"desktop_anon: Sign in not quiet/transparent ({da['signinBg']})")
-        check(da["donateVisible"], "desktop_anon: header Donate link missing or hidden")
+        check(da["headerDonateAbsent"], "desktop_anon: Donate must NOT appear in the top header menu")
         check(da["footerZeffy"] and da["footerEvery"], "desktop_anon: footer Zeffy/Every.org Donate links missing")
         check(da["footerDonateImpact"], "desktop_anon: footer Donate impact statement missing")
         check(da["unlockMyBlockLink"], "desktop_anon: Unlock My Block link missing from signed-out Home")
@@ -296,6 +296,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         ma = page.evaluate("""() => {
             const signin = document.getElementById('header-signin-mobile');
             const donate = document.getElementById('header-donate-mobile');
+            const brand = document.getElementById('mobile-header-brand');
+            const actions = document.getElementById('mobile-header-actions');
             const heroCta = document.getElementById('hero-weekly-cta');
             const saidCard = document.getElementById('signed-out-what-people-say-card');
             const saidRect = saidCard ? saidCard.getBoundingClientRect() : null;
@@ -303,7 +305,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 headerH: Math.round(document.querySelector('header').getBoundingClientRect().height),
                 signinBg: signin ? getComputedStyle(signin).backgroundColor : null,
-                donateVisible: !!(donate && donate.getBoundingClientRect().width > 0),
+                headerDonateAbsent: !donate && !/donate/i.test(document.querySelector('header')?.textContent || ''),
+                brandUnclipped: !!(brand && actions && brand.getBoundingClientRect().right <= actions.getBoundingClientRect().left + 1),
                 heroCtaVisible: !!(heroCta && heroCta.offsetParent !== null),
                 heroCtaText: heroCta ? heroCta.textContent.trim() : null,
                 saidCardTop: saidRect ? Math.round(saidRect.top) : null,
@@ -323,7 +326,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(ma["headerH"] <= BASELINE_LIMITS["mobile_anon_header_h_max"],
               f"mobile_anon: header height regressed ({ma['headerH']}px > {BASELINE_LIMITS['mobile_anon_header_h_max']}px)")
         check(ma["signinBg"] == "rgba(0, 0, 0, 0)", f"mobile_anon: Sign in not quiet/transparent ({ma['signinBg']})")
-        check(ma["donateVisible"], "mobile_anon: mobile header Donate missing")
+        check(ma["headerDonateAbsent"], "mobile_anon: Donate must NOT appear in mobile top header")
+        check(ma["brandUnclipped"], "mobile_anon: CommunityOne brand overlaps mobile header actions")
         check(ma["heroCtaVisible"] and ma["heroCtaText"] == "Get weekly email",
               f"mobile_anon: hero Get weekly email CTA missing or mislabeled ({ma['heroCtaText']!r})")
         check(ma["searchInputs"] == 1, f"mobile_anon: expected 1 visible search input, got {ma['searchInputs']}")
@@ -343,9 +347,17 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         page.on("pageerror", lambda e: errors.append(f"small_mobile pageerror: {e}"))
         page.goto(base_url, wait_until="networkidle")
         page.wait_for_timeout(250)
-        sm_overflow = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
-        metrics["small_mobile_360"] = {"overflow": sm_overflow}
-        check(not sm_overflow, "small_mobile_360: horizontal overflow at 360px")
+        sm = page.evaluate("""() => {
+            const brand = document.getElementById('mobile-header-brand');
+            const actions = document.getElementById('mobile-header-actions');
+            return {
+                overflow: document.documentElement.scrollWidth > window.innerWidth,
+                brandUnclipped: !!(brand && actions && brand.getBoundingClientRect().right <= actions.getBoundingClientRect().left + 1),
+            };
+        }""")
+        metrics["small_mobile_360"] = sm
+        check(not sm["overflow"], "small_mobile_360: horizontal overflow at 360px")
+        check(sm["brandUnclipped"], "small_mobile_360: CommunityOne brand clipped at 360px")
         ctx.close()
 
         # ------------------------------------------------------------------
@@ -390,14 +402,14 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 heroGone: !document.getElementById('signed-out-home-banner'),
-                headerDonate: !!(document.getElementById('header-donate-desktop')?.getBoundingClientRect().width > 0),
+                headerDonateAbsent: !document.getElementById('header-donate-desktop'),
                 profileMenuDonate: !!document.getElementById('profile-donate-link'),
                 profileCardDonate: !!(profileCard && profileCard.textContent.includes('Donate')),
                 profileCardDonateImpact: !!(profileCard && /recordings|transcripts|nonpartisan/i.test(profileCard.textContent)),
                 footerDonate: !!document.getElementById('footer-donate-zeffy'),
                 hasEditFollows: !!(myTownBanner && myTownBanner.textContent.includes('Edit follows')),
                 myBlockPresent: !!myBlock,
-                myBlockTilesOk: /Property/.test(myBlockTxt) && /Taxes/.test(myBlockTxt) && /Services/.test(myBlockTxt) && /Next hearing/.test(myBlockTxt) && /census tract only/i.test(myBlockTxt),
+                myBlockTilesOk: /Property/.test(myBlockTxt) && /Taxes/.test(myBlockTxt) && /Services/.test(myBlockTxt) && /Next hearing/.test(myBlockTxt) && /Find my block/i.test(myBlockTxt) && !/tract/i.test(myBlockTxt),
                 myBlockBottom: myBlockRect ? Math.round(myBlockRect.bottom) : null,
                 nearHeaderPresent: !!(nearHeader && /Latest decisions near you/i.test(nearHeader.textContent)),
                 articleCount: articles.length,
@@ -427,11 +439,12 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
 
         check(not dr["overflow"], "desktop_reg: horizontal overflow")
         check(dr["heroGone"], "desktop_reg: signed-out hero banner still visible when logged in")
-        check(dr["headerDonate"] and dr["profileMenuDonate"] and dr["profileCardDonate"] and dr["footerDonate"],
-              "desktop_reg: Donate missing from header, profile menu, profile card, or footer")
+        check(dr["headerDonateAbsent"], "desktop_reg: Donate must NOT appear in desktop top header")
+        check(dr["profileMenuDonate"] and dr["profileCardDonate"] and dr["footerDonate"],
+              "desktop_reg: Donate missing from profile menu, profile card, or footer")
         check(dr["profileCardDonateImpact"], "desktop_reg: Donate impact statement missing from desktop profile card")
         check(dr["hasEditFollows"], "desktop_reg: Edit follows link missing from My town banner")
-        check(dr["myBlockPresent"] and dr["myBlockTilesOk"], "desktop_reg: practical My Block card missing or incomplete")
+        check(dr["myBlockPresent"] and dr["myBlockTilesOk"], "desktop_reg: practical My Block card missing, incomplete, or still contains tract jargon")
         check(dr["myBlockBottom"] is not None and dr["myBlockBottom"] <= BASELINE_LIMITS["desktop_reg_myblock_bottom_max"],
               f"desktop_reg: My Block card extends too low ({dr['myBlockBottom']}px > {BASELINE_LIMITS['desktop_reg_myblock_bottom_max']}px)")
         check(dr["nearHeaderPresent"], "desktop_reg: Latest decisions near you header missing")
@@ -448,7 +461,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         ctx.close()
 
         # ------------------------------------------------------------------
-        # 5. MOBILE LOGGED-IN (390x844)
+        # 5. MOBILE LOGGED-IN (390x844) + MY BLOCK LOOKUP TAB
         # ------------------------------------------------------------------
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         page = ctx.new_page()
@@ -480,6 +493,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const nearHeader = document.getElementById('latest-decisions-near-you-header');
             const profileCard = document.getElementById('signed-in-profile-card');
             const header = document.querySelector('header');
+            const brand = document.getElementById('mobile-header-brand');
+            const actions = document.getElementById('mobile-header-actions');
             const searchToggle = document.getElementById('mobile-search-toggle');
             const weeklyBtn = document.getElementById('mobile-mytown-weekly-btn');
             const weeklyRect = weeklyBtn ? weeklyBtn.getBoundingClientRect() : null;
@@ -487,15 +502,16 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 headerH: header ? Math.round(header.getBoundingClientRect().height) : 0,
+                brandUnclipped: !!(brand && actions && brand.getBoundingClientRect().right <= actions.getBoundingClientRect().left + 1),
                 searchToggleVisible: !!(searchToggle && searchToggle.offsetParent !== null && searchToggle.getBoundingClientRect().height >= 44),
                 heroGone: !document.getElementById('signed-out-home-banner'),
-                headerDonate: !!(document.getElementById('header-donate-mobile')?.getBoundingClientRect().width > 0),
+                headerDonateAbsent: !document.getElementById('header-donate-mobile') && !/donate/i.test(header?.textContent || ''),
                 mobileProfileCardDonate: !!(profileCard && profileCard.textContent.includes('Donate')),
                 mobileProfileCardDonateImpact: !!(profileCard && /recordings|transcripts|nonpartisan/i.test(profileCard.textContent)),
                 mobileWeeklyAboveFold: !!(weeklyRect && weeklyRect.width > 0 && weeklyRect.bottom <= 784),
                 mobileWeeklyBottom: weeklyRect ? Math.round(weeklyRect.bottom) : null,
                 myBlockPresent: !!myBlock,
-                myBlockTilesOk: /Property/.test(myBlockTxt) && /Taxes/.test(myBlockTxt) && /Services/.test(myBlockTxt) && /Next hearing/.test(myBlockTxt) && /census tract only/i.test(myBlockTxt),
+                myBlockTilesOk: /Property/.test(myBlockTxt) && /Taxes/.test(myBlockTxt) && /Services/.test(myBlockTxt) && /Next hearing/.test(myBlockTxt) && /Find my block/i.test(myBlockTxt) && !/tract/i.test(myBlockTxt),
                 myBlockBottom: myBlockRect ? Math.round(myBlockRect.bottom) : null,
                 nearHeaderPresent: !!(nearHeader && /Latest decisions near you/i.test(nearHeader.textContent)),
                 articleCount: articles.length,
@@ -511,18 +527,37 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         page.click("#mobile-search-toggle")
         page.wait_for_timeout(120)
         mr["searchExpandsOnTap"] = visible_search_inputs(page) == 1
+        page.click("#mobile-search-toggle")
+        page.wait_for_timeout(100)
+
+        # Open My block tab and verify 'Find my block' copy (zero 'Find tract' / 'Census tract' jargon)
+        page.evaluate("() => { state.feedFilter = 'My block'; state.backyardTract = null; renderAll(); }")
+        page.wait_for_timeout(200)
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_myblock_390.png"), full_page=False)
+        mb = page.evaluate("""() => {
+            const btn = document.getElementById('my-block-find-btn');
+            const rootTxt = document.getElementById('view-root')?.textContent || '';
+            return {
+                findBtnText: btn ? btn.textContent.trim() : null,
+                noFindTract: !/Find tract|sample Census tract/i.test(rootTxt),
+                hasSampleBlock: /Or try a sample block/i.test(rootTxt),
+            };
+        }""")
+        mr["myBlockTab"] = mb
         metrics["mobile_reg"] = mr
 
         check(not mr["overflow"], "mobile_reg: horizontal overflow at 390px")
         check(len(mr["brokenImgs"]) == 0, f"mobile_reg: broken images {mr['brokenImgs']}")
         check(mr["headerH"] <= BASELINE_LIMITS["mobile_reg_header_h_max"],
               f"mobile_reg: header height regressed ({mr['headerH']}px > {BASELINE_LIMITS['mobile_reg_header_h_max']}px)")
+        check(mr["brandUnclipped"], "mobile_reg: CommunityOne brand overlaps mobile header actions")
         check(mr["searchToggleVisible"] and mr["searchExpandsOnTap"], "mobile_reg: mobile search icon toggle failed to expand search")
         check(mr["heroGone"], "mobile_reg: signed-out hero banner still visible")
-        check(mr["headerDonate"], "mobile_reg: header Donate missing")
+        check(mr["headerDonateAbsent"], "mobile_reg: Donate must NOT appear in mobile top header")
         check(mr["mobileProfileCardDonate"] and mr["mobileProfileCardDonateImpact"], "mobile_reg: mobile signed-in profile card missing Donate or impact line")
         check(mr["mobileWeeklyAboveFold"], f"mobile_reg: 1-tap Weekly not above fold (bottom={mr['mobileWeeklyBottom']}px)")
-        check(mr["myBlockPresent"] and mr["myBlockTilesOk"], "mobile_reg: practical My Block card missing or incomplete")
+        check(mr["myBlockPresent"] and mr["myBlockTilesOk"], "mobile_reg: practical My Block card missing, incomplete, or still contains tract jargon")
         check(mr["myBlockBottom"] is not None and mr["myBlockBottom"] <= BASELINE_LIMITS["mobile_reg_myblock_bottom_max"],
               f"mobile_reg: My Block card extends too low ({mr['myBlockBottom']}px > {BASELINE_LIMITS['mobile_reg_myblock_bottom_max']}px)")
         check(mr["nearHeaderPresent"], "mobile_reg: Latest decisions near you header missing")
@@ -534,6 +569,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(mr["touch"]["under44"] <= BASELINE_LIMITS["mobile_reg_under44_max"],
               f"mobile_reg: <44px controls regressed ({mr['touch']['under44']} > {BASELINE_LIMITS['mobile_reg_under44_max']}: {mr['touch']['samples']})")
         check(not mr["hasPlayClipDot"], "mobile_reg: dishonest 'Play clip ·' returned")
+        check(mb["findBtnText"] == "Find my block" and mb["noFindTract"] and mb["hasSampleBlock"],
+              f"mobile_reg: My block tab must say 'Find my block' with no 'Find tract' jargon ({mb})")
         ctx.close()
 
         browser.close()

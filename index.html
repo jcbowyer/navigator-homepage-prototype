@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.10</title>
+  <title>CommunityOne Navigator — v2.11</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1417,7 +1417,7 @@
           </div>
         </div>
 
-        <!-- Clean Right Utility Cluster: Saved + Donate + Quiet Sign in link or Profile Badge -->
+        <!-- Clean Right Utility Cluster: Saved + Quiet Sign in link or Profile Badge -->
         <div class="flex items-center gap-2 shrink-0">
           <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved decisions" title="Saved decisions"
             class="relative inline-flex items-center gap-1.5 h-11 min-h-[44px] px-3 rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-[#fafaf9] hover:bg-[#f0fdfa] text-[13.5px] font-semibold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
@@ -1425,11 +1425,6 @@
             <span>Saved</span>
             <span id="desktop-hub-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-[#0f766e] text-white text-[10px] font-mono-civic font-bold flex items-center justify-center">0</span>
           </button>
-
-          <a id="header-donate-desktop" href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 h-11 min-h-[44px] px-3 rounded-full border border-[#99f6e4] hover:border-[#0f766e] bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[13.5px] font-bold text-[#0f766e] no-underline transition whitespace-nowrap">
-            <span>Donate</span>
-          </a>
 
           <!-- Dynamic Quiet Sign in link OR Brand-Ringed Profile Badge -->
           <div id="desktop-auth-slot" class="relative flex items-center gap-2"></div>
@@ -1439,15 +1434,15 @@
       <!-- Slim 54px Mobile Header (Single compact row; Search hidden on signed-out Home ONLY) -->
       <div class="mobile-only px-3 py-1.5 flex-col gap-2">
         <div class="flex items-center justify-between gap-1.5 w-full min-h-[44px]">
-          <button type="button" onclick="setView('feed')" aria-label="CommunityOne Navigator Home" style="display:flex;align-items:center;gap:7px;color:#1c1917;background:transparent;border:0;padding:0;cursor:pointer;min-height:44px;min-width:0">
+          <button id="mobile-header-brand" type="button" onclick="setView('feed')" aria-label="CommunityOne Navigator Home" style="display:flex;align-items:center;gap:7px;color:#1c1917;background:transparent;border:0;padding:0;cursor:pointer;min-height:44px;min-width:0">
             <div aria-hidden="true" style="width:30px;height:30px;border-radius:50%;border:2px solid #0d9488;background:#ffffff;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:11px;color:#0f766e;flex-shrink:0">C1</div>
             <div style="text-align:left;min-width:0">
-              <div style="font-family:'Playfair Display',Georgia,serif;font-size:15.5px;font-weight:700;line-height:1.05;letter-spacing:-0.02em;color:#1c1917">CommunityOne</div>
+              <div style="font-family:'Playfair Display',Georgia,serif;font-size:15.5px;font-weight:700;line-height:1.05;letter-spacing:-0.02em;color:#1c1917;white-space:nowrap">CommunityOne</div>
               <div style="font-family:'Source Sans 3',system-ui,sans-serif;font-size:10.5px;font-weight:600;letter-spacing:0.02em;color:#57534e">Navigator</div>
             </div>
           </button>
 
-          <div class="flex items-center gap-1 shrink-0">
+          <div id="mobile-header-actions" class="flex items-center gap-1.5 shrink-0">
             <button id="mobile-search-toggle" type="button" onclick="toggleMobileSearchBar()" aria-label="Search meetings, officials, or topics" aria-expanded="false"
               class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] flex items-center justify-center text-[#1c1917] hover:text-[#0f766e] cursor-pointer transition">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -1456,10 +1451,6 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
               <span id="mobile-hub-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#0f766e] text-white text-[10px] font-mono-civic font-bold flex items-center justify-center">0</span>
             </button>
-            <a id="header-donate-mobile" href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center justify-center h-11 min-h-[44px] px-2.5 rounded-full border border-[#99f6e4] bg-[#f0fdfa] text-xs font-bold text-[#0f766e] no-underline whitespace-nowrap">
-              Donate
-            </a>
             <!-- Mobile Quiet Sign in link OR #0d9488-Ringed Profile Badge -->
             <div id="mobile-auth-slot" class="relative flex items-center"></div>
           </div>
@@ -7965,21 +7956,21 @@
           feedCardsHtml += `
             <section id="my-block-active-bar" class="bg-white border border-[#99f6e4] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-[0_1px_2px_rgba(15,118,110,0.06)]">
               <div class="min-w-0">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">My block · Census tract only (address never saved)</div>
-                <div class="text-sm font-bold text-[#1c1917] truncate">${bt.tractName || ('Tract ' + bt.geoid)}${bt.county ? ` · ${bt.county}` : ''}${bt.state ? `, ${bt.state}` : ''}</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">My block · Address never saved</div>
+                <div class="text-sm font-bold text-[#1c1917] truncate">${bt.areaHint || bt.tractName || ('Block ' + bt.geoid)}${bt.county ? ` · ${bt.county}` : ''}${bt.state ? `, ${bt.state}` : ''}</div>
               </div>
-              <button type="button" onclick="openBackyardTractEditor()" class="min-h-[40px] px-3.5 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer shrink-0">
+              <button type="button" onclick="openBackyardTractEditor()" class="min-h-[44px] px-3.5 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer shrink-0">
                 Change block
               </button>
             </section>`;
           if (posts.length === 0) {
             feedCardsHtml += `
               <section class="bg-white border border-[#e7e5e4] rounded-2xl p-5 text-center space-y-2.5">
-                <div class="font-editorial font-bold text-lg text-[#1c1917]">No decisions mapped to this Census tract yet</div>
-                <p class="text-xs sm:text-sm text-[#57534e] max-w-md mx-auto m-0">Your address was not stored — only Census tract <code>${bt.geoid}</code>. Switch to <strong>My town</strong> or <strong>National</strong> to browse recorded decisions.</p>
+                <div class="font-editorial font-bold text-lg text-[#1c1917]">No decisions mapped to this block yet</div>
+                <p class="text-xs sm:text-sm text-[#57534e] max-w-md mx-auto m-0">Your home address was not stored — only neighborhood block ID <code>${bt.geoid}</code>. Switch to <strong>My town</strong> or <strong>National</strong> to browse recorded decisions.</p>
                 <div class="flex flex-wrap justify-center gap-2 pt-1">
-                  <button type="button" onclick="state.feedFilter='Following';savePersistedPrefs();renderAll()" class="min-h-[40px] px-4 rounded-full bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer">Open My town</button>
-                  <button type="button" onclick="state.feedFilter='National';savePersistedPrefs();renderAll()" class="min-h-[40px] px-4 rounded-full bg-white text-[#1c1917] text-xs font-bold border border-[#d6d3d1] cursor-pointer">See national</button>
+                  <button type="button" onclick="state.feedFilter='Following';savePersistedPrefs();renderAll()" class="min-h-[44px] px-4 rounded-full bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer">Open My town</button>
+                  <button type="button" onclick="state.feedFilter='National';savePersistedPrefs();renderAll()" class="min-h-[44px] px-4 rounded-full bg-white text-[#1c1917] text-xs font-bold border border-[#d6d3d1] cursor-pointer">See national</button>
                 </div>
               </section>`;
           }
@@ -8587,7 +8578,7 @@
               </div>
               <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                 class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12px] font-bold no-underline border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                <span>v2.10</span>
+                <span>v2.11</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
                 <span>Dec 29</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
@@ -8725,16 +8716,16 @@
                     </div>
                   </section>
 
-                  <!-- Compact Practical My Block Strip: Property, Taxes, Services & Next Hearing (Census tract only — address never saved) -->
+                  <!-- Compact Practical My Block Strip: Property, Taxes, Services & Next Hearing (Address never saved) -->
                   <section id="my-block-practical-card" aria-label="My Block practical local answers" class="bg-white border border-[#e7e5e4] rounded-2xl p-3 space-y-2 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
                     <div class="flex items-center justify-between gap-2 px-0.5">
                       <div class="flex items-center gap-2 min-w-0">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e] shrink-0">My Block</span>
-                        <span class="text-[11px] text-[#57534e] truncate">${state.backyardTract ? `${state.backyardTract.tractName || 'Tract ' + state.backyardTract.geoid} · address never stored` : '<span class="hidden sm:inline">Property, taxes &amp; services · </span>Census tract only'}</span>
+                        <span class="text-[11px] text-[#57534e] truncate">${state.backyardTract ? `${state.backyardTract.areaHint || state.backyardTract.tractName || 'Block ' + state.backyardTract.geoid} · address never saved` : '<span class="hidden sm:inline">Property, taxes &amp; services · </span>Address never saved'}</span>
                       </div>
                       <button type="button" onclick="state.feedFilter='My block';savePersistedPrefs();renderAll()"
                         class="min-h-[44px] -my-2.5 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap shrink-0">
-                        ${state.backyardTract ? 'Change block →' : 'Set my block →'}
+                        ${state.backyardTract ? 'Change block →' : 'Find my block →'}
                       </button>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
@@ -9400,8 +9391,8 @@
         <section id="following-backyard-section" class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 class="font-editorial font-bold text-xl text-[#1c1917] m-0">My backyard (Census tract)</h2>
-              <p class="text-xs sm:text-sm text-[#57534e] mt-0.5 m-0">See Reels touching the same Census tract as your home. <strong>We never store your location or home address</strong> — we look up your Census tract ID once and discard the coordinates or street address immediately.</p>
+              <h2 class="font-editorial font-bold text-xl text-[#1c1917] m-0">My Block</h2>
+              <p class="text-xs sm:text-sm text-[#57534e] mt-0.5 m-0">See decisions and Reels near your block. <strong>We never store your location or home address</strong> — we match your neighborhood block once and discard your coordinates or street address immediately.</p>
             </div>
             <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4] shrink-0">🔒 Location &amp; address never stored</span>
           </div>
@@ -9598,9 +9589,9 @@
         if (found) {
           state.backyardLookupPending = found;
           state.backyardLookupError = '';
-          showToast(`Found ${found.tractName} · location discarded`);
+          showToast(`Found ${found.areaHint || found.tractName} · location discarded`);
         } else {
-          state.backyardLookupError = 'Could not match your current location to a U.S. Census tract (you may be outside the U.S. or the Census service timed out). Enter an address below or try a sample tract.';
+          state.backyardLookupError = 'Could not match your current location to a neighborhood block right now. Enter an address or ZIP below, or try a sample block.';
         }
         renderAll();
       },
@@ -9609,13 +9600,13 @@
         state.backyardLocationBusy = false;
         const code = err && err.code;
         if (code === 1) {
-          state.backyardLookupError = 'Location permission was denied. Allow location access in your browser, or enter an address below instead.';
+          state.backyardLookupError = 'Location permission was denied. Allow location access in your browser, or enter an address or ZIP below instead.';
         } else if (code === 2) {
-          state.backyardLookupError = 'Your device could not determine your location right now. Enter an address below or pick a sample tract.';
+          state.backyardLookupError = 'Your device could not determine your location right now. Enter an address or ZIP below, or pick a sample block.';
         } else if (code === 3) {
-          state.backyardLookupError = 'Location lookup timed out. Try again or enter an address below.';
+          state.backyardLookupError = 'Location lookup timed out. Try again or enter an address or ZIP below.';
         } else {
-          state.backyardLookupError = 'Could not read your location. Enter an address below or try a sample tract.';
+          state.backyardLookupError = 'Could not read your location. Enter an address or ZIP below, or try a sample block.';
         }
         renderAll();
       },
@@ -9629,7 +9620,7 @@
     // Privacy guardrail: wipe the street address from the DOM immediately — never keep it in state or localStorage
     if (inp) inp.value = '';
     if (!rawAddr) {
-      state.backyardLookupError = 'Enter a street address, ZIP, or 11-digit Census tract GEOID to look up your tract.';
+      state.backyardLookupError = 'Enter a street address or ZIP code to find your block.';
       renderAll();
       return;
     }
@@ -9669,10 +9660,10 @@
         const tractNum = (parseInt(digits.slice(5, 9), 10) + (digits.slice(9) !== '00' ? '.' + digits.slice(9) : ''));
         found = {
           geoid: digits,
-          tractName: `Census Tract ${tractNum}`,
+          tractName: `Block area ${tractNum}`,
           county: `FIPS ${digits.slice(0, 5)}`,
           state: '',
-          areaHint: 'Entered Census tract GEOID',
+          areaHint: 'Entered block ID',
           townId: '',
           source: 'manual'
         };
@@ -9684,9 +9675,9 @@
     if (found) {
       state.backyardLookupPending = found;
       state.backyardLookupError = '';
-      showToast(`Found ${found.tractName} · street address discarded`);
+      showToast(`Found ${found.areaHint || found.tractName} · street address discarded`);
     } else {
-      state.backyardLookupError = 'Could not match that address to a Census tract right now. Enter a full street address with city & state (e.g. "2938 River Rd W, Goochland, VA 23063"), a 11-digit Census tract GEOID, or tap a sample neighborhood below.';
+      state.backyardLookupError = 'Could not match that address to a block right now. Enter a full street address with city & state (e.g. "2938 River Rd W, Goochland, VA 23063"), a ZIP code, or tap a sample block below.';
     }
     renderAll();
   }
@@ -9788,19 +9779,19 @@
           <!-- Step 2: Explicit Save / Session-Only Choice AFTER Location or Street Address Has Already Been Discarded -->
           <div id="backyard-confirm-card" class="rounded-xl p-3.5 space-y-2.5 ${isDark ? 'bg-[#042f2e]/90 border border-[#5eead4]/50' : 'bg-[#f0fdfa] border border-[#99f6e4]'}">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[10.5px] font-bold uppercase tracking-wider ${isDark ? 'text-[#5eead4]' : 'text-[#0f766e]'}">✓ Census tract found</span>
-              <span class="font-mono-civic text-[10px] px-1.5 py-0.5 rounded ${isDark ? 'bg-black/40 text-[#ccfbf1]' : 'bg-white text-[#0f766e] border border-[#99f6e4]'}">${pending.geoid}</span>
+              <span class="text-[10.5px] font-bold uppercase tracking-wider ${isDark ? 'text-[#5eead4]' : 'text-[#0f766e]'}">✓ Block found</span>
+              <span class="font-mono-civic text-[10px] px-1.5 py-0.5 rounded ${isDark ? 'bg-black/40 text-[#ccfbf1]' : 'bg-white text-[#0f766e] border border-[#99f6e4]'}">Area ${pending.geoid.slice(-6)}</span>
             </div>
             <div>
-              <div class="font-bold text-[15px] ${isDark ? 'text-white' : 'text-[#1c1917]'}">${pending.tractName}${pending.county ? ' · ' + pending.county : ''}${pending.state ? ', ' + pending.state : ''}</div>
+              <div class="font-bold text-[15px] ${isDark ? 'text-white' : 'text-[#1c1917]'}">${pending.areaHint || pending.tractName}${pending.county ? ' · ' + pending.county : ''}${pending.state ? ', ' + pending.state : ''}</div>
               <div class="text-xs ${isDark ? 'text-[#ccfbf1]' : 'text-[#44403c]'} mt-0.5">
-                ${pendingClips > 0 ? `${pendingClips} clip${pendingClips === 1 ? '' : 's'} in this Census tract.` : '0 clips in this Census tract yet (real count).'} ${discardedLabel}
+                ${pendingClips > 0 ? `${pendingClips} clip${pendingClips === 1 ? '' : 's'} near this block.` : '0 clips near this block yet (real count).'} ${discardedLabel}
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-0.5">
               <button id="backyard-save-tract-btn" type="button" onclick="confirmBackyardTract(true)"
                 class="flex-1 min-h-[44px] px-3 rounded-xl bg-[#14b8a6] hover:bg-[#5eead4] text-[#042f2e] text-xs font-extrabold border-0 cursor-pointer whitespace-nowrap">
-                Save Census tract
+                Save my block
               </button>
               <button id="backyard-session-tract-btn" type="button" onclick="confirmBackyardTract(false)"
                 class="min-h-[44px] px-3 rounded-xl text-xs font-bold border cursor-pointer whitespace-nowrap ${isDark ? 'bg-white/10 hover:bg-white/20 text-white border-white/20' : 'bg-white hover:bg-[#fafaf9] text-[#1c1917] border-[#d6d3d1]'}">
@@ -9816,33 +9807,33 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
             <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/>
           </svg>
-          <span>${state.backyardLocationBusy ? 'Finding your Census tract…' : 'Use my location'}</span>
+          <span>${state.backyardLocationBusy ? 'Finding your block…' : 'Use my location'}</span>
         </button>
 
         <!-- Step 1B: One-Time Privacy-First Address Lookup -->
         <form onsubmit="event.preventDefault();lookupBackyardCensusTract('${inputId}')" class="flex items-center gap-2">
-          <label for="${inputId}" class="sr-only">Or enter home address to look up Census tract (never stored)</label>
+          <label for="${inputId}" class="sr-only">Or enter street address or ZIP to find your block (address never stored)</label>
           <input id="${inputId}" type="text" autocomplete="off"
             placeholder="Or enter street address, ZIP…"
             ${isDark ? 'style="background:rgba(255,255,255,0.12);color:#ffffff"' : ''}
-            class="flex-1 min-w-0 min-h-[42px] px-3 rounded-xl text-[14px] outline-none border ${isDark ? 'border-white/25 focus:border-[#5eead4] placeholder:text-[#a8a29e]' : 'bg-[#fafaf9] focus:bg-white border-[#d6d3d1] focus:border-[#0d9488] text-[#1c1917] placeholder:text-[#78716c]'}" />
-          <button type="submit" ${state.backyardLookupBusy ? 'disabled' : ''}
-            class="min-h-[42px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer shrink-0 whitespace-nowrap ${isDark ? 'bg-white/12 hover:bg-white/22 text-white border-white/25' : 'bg-white hover:bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]'}">
-            ${state.backyardLookupBusy && !state.backyardLocationBusy ? 'Looking up…' : 'Find tract'}
+            class="flex-1 min-w-0 min-h-[44px] px-3 rounded-xl text-[14px] outline-none border ${isDark ? 'border-white/25 focus:border-[#5eead4] placeholder:text-[#a8a29e]' : 'bg-[#fafaf9] focus:bg-white border-[#d6d3d1] focus:border-[#0d9488] text-[#1c1917] placeholder:text-[#78716c]'}" />
+          <button id="my-block-find-btn" type="submit" ${state.backyardLookupBusy ? 'disabled' : ''}
+            class="min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition cursor-pointer shrink-0 whitespace-nowrap ${isDark ? 'bg-white/12 hover:bg-white/22 text-white border-white/25' : 'bg-white hover:bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]'}">
+            ${state.backyardLookupBusy && !state.backyardLocationBusy ? 'Looking up…' : 'Find my block'}
           </button>
         </form>
 
         ${state.backyardLookupError ? `<div id="backyard-lookup-error" class="text-xs leading-snug ${isDark ? 'text-[#fca5a5]' : 'text-[#b91c1c]'}">${state.backyardLookupError}</div>` : ''}
 
         <div class="space-y-1.5">
-          <div class="text-[10.5px] font-bold uppercase tracking-wider ${isDark ? 'text-[#a8a29e]' : 'text-[#78716c]'}">Or try a sample Census tract</div>
+          <div class="text-[10.5px] font-bold uppercase tracking-wider ${isDark ? 'text-[#a8a29e]' : 'text-[#78716c]'}">Or try a sample block</div>
           <div class="flex flex-wrap gap-1.5">
             ${PROTOTYPE_CENSUS_TRACTS.slice(0, 5).map(t => {
               const cnt = getBackyardReelsForGeoid(t.geoid).length;
               return `
                 <button type="button" onclick="selectPrototypeBackyardTract('${t.geoid}')"
-                  class="min-h-[34px] px-2.5 rounded-full text-[11px] font-bold border transition cursor-pointer ${isDark ? 'bg-white/10 hover:bg-[#0f766e] text-[#e7e5e4] hover:text-white border-white/20' : 'bg-[#fafaf9] hover:bg-[#f0fdfa] text-[#1c1917] border-[#d6d3d1] hover:border-[#0d9488]'}">
-                  ${TOWNS[t.townId]?.name || t.county} · ${t.tractName.replace('Census ', '')} (${cnt})
+                  class="min-h-[44px] px-3 rounded-full text-[12px] font-bold border transition cursor-pointer ${isDark ? 'bg-white/10 hover:bg-[#0f766e] text-[#e7e5e4] hover:text-white border-white/20' : 'bg-[#fafaf9] hover:bg-[#f0fdfa] text-[#1c1917] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                  ${t.areaHint || (TOWNS[t.townId]?.name || t.county)} (${cnt})
                 </button>`;
             }).join('')}
           </div>
@@ -9850,8 +9841,8 @@
 
         ${savedTract && state.backyardEditing ? `
           <div class="flex items-center justify-between pt-1 border-t ${isDark ? 'border-white/15' : 'border-[#efedea]'}">
-            <button type="button" onclick="state.backyardEditing=false;state.backyardLookupPending=null;renderAll()" class="text-xs font-bold ${isDark ? 'text-[#d6d3d1] hover:text-white' : 'text-[#57534e] hover:text-[#1c1917]'} bg-transparent border-0 cursor-pointer">Cancel</button>
-            <button type="button" onclick="clearBackyardTract()" class="text-xs font-bold ${isDark ? 'text-[#fca5a5] hover:underline' : 'text-[#b91c1c] hover:underline'} bg-transparent border-0 cursor-pointer">Remove saved tract</button>
+            <button type="button" onclick="state.backyardEditing=false;state.backyardLookupPending=null;renderAll()" class="min-h-[44px] text-xs font-bold ${isDark ? 'text-[#d6d3d1] hover:text-white' : 'text-[#57534e] hover:text-[#1c1917]'} bg-transparent border-0 cursor-pointer">Cancel</button>
+            <button type="button" onclick="clearBackyardTract()" class="min-h-[44px] text-xs font-bold ${isDark ? 'text-[#fca5a5] hover:underline' : 'text-[#b91c1c] hover:underline'} bg-transparent border-0 cursor-pointer">Remove saved block</button>
           </div>` : ''}
       </div>`;
   }
@@ -12686,14 +12677,14 @@
                 <div class="w-12 h-12 rounded-full bg-[#0f766e]/25 border border-[#5eead4]/40 flex items-center justify-center text-[#5eead4] font-bold text-lg">✓</div>
                 <h2 class="font-editorial font-bold text-2xl">
                   ${state.reelTab === 'backyard' && list.length === 0
-                    ? `No clips in ${state.backyardTract ? state.backyardTract.tractName : 'your Census tract'} yet`
+                    ? `No clips near ${state.backyardTract ? (state.backyardTract.areaHint || state.backyardTract.tractName) : 'your block'} yet`
                     : state.reelTab === 'following' && list.length === 0
                       ? (hasAnyFollows ? 'No clips match your towns yet' : 'Nothing in My towns yet')
                       : "You're caught up"}
                 </h2>
                 <p class="text-sm text-[#d6d3d1] max-w-xs leading-relaxed">
                   ${state.reelTab === 'backyard' && list.length === 0
-                    ? `Nothing recorded in ${state.backyardTract ? state.backyardTract.tractName + ' (GEOID ' + state.backyardTract.geoid + ')' : 'your Census tract'} yet. ${nationalCount} clips available in All towns.`
+                    ? `Nothing recorded near ${state.backyardTract ? (state.backyardTract.areaHint || state.backyardTract.tractName) : 'your block'} yet. ${nationalCount} clips available in All towns.`
                     : state.reelTab === 'following' && list.length === 0
                       ? (!state.user
                           ? `Register or log in free to follow your towns, counties, and topics — or browse all ${nationalCount} clips in All towns.`
@@ -12707,12 +12698,12 @@
                 ${state.reelTab === 'backyard' && list.length === 0 ? `
                   <div class="flex flex-wrap justify-center gap-2">
                     <button type="button" onclick="openBackyardTractEditor()" onpointerdown="event.stopPropagation()"
-                      class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-[#5eead4] text-xs font-bold border border-[#5eead4]/40 cursor-pointer">
-                      Change Census tract
+                      class="min-h-[44px] px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-[#5eead4] text-xs font-bold border border-[#5eead4]/40 cursor-pointer">
+                      Change my block
                     </button>
                     <button type="button" onclick="clearBackyardTract()" onpointerdown="event.stopPropagation()"
-                      class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-[#fca5a5] text-xs font-bold border border-white/20 cursor-pointer">
-                      Remove tract
+                      class="min-h-[44px] px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-[#fca5a5] text-xs font-bold border border-white/20 cursor-pointer">
+                      Remove block
                     </button>
                   </div>` : ''}
                 ${state.reelTab === 'following' && list.length === 0 ? `
@@ -16545,7 +16536,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.10 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.11 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -16567,7 +16558,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.10) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.11) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -16583,7 +16574,7 @@
             Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns.
           </p>
           <p style="font-size:12.5px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.10</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.11</a>
           </p>
         </div>
       </footer>`;

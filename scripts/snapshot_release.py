@@ -23,15 +23,29 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.10"
+LATEST_VERSION = "v2.11"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.10",
+        "tag": "v2.11",
         "sha": None,
         "date": "2026-12-29",
         "badge": "Latest",
+        "title": "Cleaner Top Header (No Top-Menu Donate) & Plain 'Find my block' Copy",
+        "summary": (
+            "Removed Donate from both desktop and mobile top headers so the top menu stays uncluttered "
+            "and the CommunityOne logo never clips on narrow phones (keeping Donate with its impact "
+            "statement in the footer, profile menu, and profile cards). Replaced technical 'Find tract' "
+            "and 'sample Census tract' labels across My Block with plain 'Find my block', 'Save my block', "
+            "and readable neighborhood sample chips while still keeping home addresses strictly unstored."
+        ),
+    },
+    {
+        "tag": "v2.10",
+        "sha": "1857f1d",
+        "date": "2026-12-29",
+        "badge": "Milestone",
         "title": "My Block Practical Answers, Strictly Local Decisions Near You & Donate Impact Line",
         "summary": (
             "Aligned the entire experience and release gate to the agreed product constitution: "
