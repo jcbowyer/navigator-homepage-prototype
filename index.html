@@ -2954,6 +2954,11 @@
     regFunnelOpen: false,      // true right after first registration for optional onboarding inside #auth-modal
     regFunnelDone: false,
     regPlaceQuery: '',
+    regTopicQuery: '',
+    regWeeklyOptIn: false,
+    authEmail: '',
+    authName: '',
+    authError: '',
     browsingPublicTownId: null, // public town being browsed while signed out (NEVER saved as home town)
     publicTownSearchQuery: '',
     nationalTopicFilter: '', // transient signed-out national topic browse filter (never saved as a follow)
@@ -4309,6 +4314,11 @@
               <span>${p.name}</span>
             </button>`).join('')}
         </div>
+        <button type="button" onclick="openWeeklyRegisterPrompt('${targetTownId}')"
+          class="w-full min-h-[44px] px-3 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 flex items-center justify-center gap-2 cursor-pointer transition">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>Register or sign in with email</span>
+        </button>
         <div class="text-[11px] text-[#57534e] leading-snug">Free nonprofit account · turns weekly on after login · turn it off anytime.</div>
       </section>`;
   }
@@ -4484,6 +4494,14 @@
   function openAuthModal(opts = {}) {
     state.profileMenuOpen = false;
     state.regFunnelOpen = false;
+    state.authError = '';
+    if (opts && opts.tab) {
+      state.authTab = opts.tab;
+    } else if (opts && (opts.forWeekly || opts.forFollow)) {
+      state.authTab = 'register';
+    } else if (!state.authTab) {
+      state.authTab = 'register';
+    }
     if (!(opts && opts.forWeekly)) {
       state.pendingWeeklyTownId = null;
       state.weeklySignupIntent = false;
@@ -4492,12 +4510,18 @@
       state.pendingFollowAction = null;
     }
     document.getElementById('auth-modal').classList.remove('hidden');
+    renderAuthControls();
     renderAuthModal();
+    if (opts && opts.focusEmail) {
+      setTimeout(() => document.getElementById('auth-email-input')?.focus(), 40);
+    }
   }
 
   function openWeeklyRegisterPrompt(townId = null) {
     state.profileMenuOpen = false;
     state.pendingFollowAction = null;
+    state.authError = '';
+    state.authTab = 'register';
     if (state.user) {
       const followed = getFollowedPlaceIds();
       const targetId = townId || (followed.length ? followed[0] : null);
@@ -4507,10 +4531,12 @@
         setView('town', { townId: targetId });
         return;
       }
-      // Signed in without a town picked yet -> open one-page town & topics picker with weekly intent
+      // Signed in without a town picked yet -> open one-page town, topics & newsletter picker with weekly intent
       state.weeklySignupIntent = true;
+      state.regWeeklyOptIn = true;
       state.regFunnelOpen = true;
       state.regPlaceQuery = '';
+      state.regTopicQuery = '';
       document.getElementById('auth-modal').classList.remove('hidden');
       renderAuthModal();
       return;
@@ -4528,17 +4554,90 @@
     state.weeklySignupIntent = false;
     state.regFunnelOpen = false;
     state.regPlaceQuery = '';
+    state.regTopicQuery = '';
+    state.regWeeklyOptIn = false;
     state.authContextMsg = '';
+    state.authError = '';
     document.getElementById('auth-modal').classList.add('hidden');
   }
 
+  function buildUserFromEmail(email, fullName = '') {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const rawName = String(fullName || '').trim();
+    const localPart = cleanEmail.split('@')[0] || 'Member';
+    const derivedName = rawName || localPart
+      .replace(/[._-]+/g, ' ')
+      .replace(/\b\w/g, ch => ch.toUpperCase());
+    const parts = derivedName.split(/\s+/).filter(Boolean);
+    const shortName = parts[0] || 'Member';
+    const initials = parts.length >= 2
+      ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+      : derivedName.slice(0, 2).toUpperCase();
+    return {
+      name: derivedName,
+      shortName,
+      initials: initials || 'C1',
+      email: cleanEmail,
+      provider: 'Email',
+      role: 'Resident member',
+      joined: 'December 2026'
+    };
+  }
+
+  function submitEmailAuth(e) {
+    if (e) e.preventDefault();
+    const isReg = state.authTab === 'register';
+    const emailEl = document.getElementById('auth-email-input');
+    const passEl = document.getElementById('auth-password-input');
+    const nameEl = document.getElementById('auth-name-input');
+    const email = (emailEl ? emailEl.value : state.authEmail || '').trim();
+    const pass = (passEl ? passEl.value : '').trim();
+    const fullName = (nameEl ? nameEl.value : state.authName || '').trim();
+
+    state.authEmail = email;
+    state.authName = fullName;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      state.authError = 'Please enter a valid email address.';
+      renderAuthModal();
+      document.getElementById('auth-email-input')?.focus();
+      return;
+    }
+    if (pass.length < 6) {
+      state.authError = isReg
+        ? 'Please create a password of at least 6 characters.'
+        : 'Please enter your password (6+ characters).';
+      renderAuthModal();
+      document.getElementById('auth-password-input')?.focus();
+      return;
+    }
+
+    state.authError = '';
+    const customUser = buildUserFromEmail(email, fullName);
+    const isWeeklyFlow = Boolean(state.pendingWeeklyTownId);
+    const specificTownId = (state.pendingWeeklyTownId && state.pendingWeeklyTownId !== '__choose__')
+      ? state.pendingWeeklyTownId
+      : '__choose__';
+    const isFollowFlow = Boolean(state.pendingFollowAction);
+
+    signInWithProvider('Email', {
+      customUser,
+      isNewRegistration: isReg,
+      fromWeeklyPrompt: isWeeklyFlow,
+      weeklyTownId: specificTownId,
+      fromFollowPrompt: isFollowFlow
+    });
+  }
+
   function signInWithProvider(provider = 'Google', opts = {}) {
-    state.user = { ...DEMO_USER, provider };
+    state.user = (opts && opts.customUser) ? { ...opts.customUser } : { ...DEMO_USER, provider };
     state.profileMenuOpen = false;
     state.reelWeeklyOpen = false;
     state.contextPrompt = null;
-    // Rules 4 & 5: ONLY turn Weekly on when logging in specifically from a Weekly prompt.
+    state.authError = '';
+    // Rules 4 & 5: ONLY pre-enable Weekly when signing in/registering from a Weekly prompt.
     const fromWeeklyPrompt = Boolean(opts && opts.fromWeeklyPrompt);
+    const isNewRegistration = Boolean((opts && opts.isNewRegistration) || state.authTab === 'register');
     const rawWeeklyTownId = fromWeeklyPrompt ? (opts.weeklyTownId || state.pendingWeeklyTownId || '__choose__') : null;
     const pendingFollow = state.pendingFollowAction;
     state.pendingWeeklyTownId = null;
@@ -4546,50 +4645,60 @@
     state.authContextMsg = '';
 
     if (fromWeeklyPrompt) {
-      if (rawWeeklyTownId === '__choose__' || !TOWNS[rawWeeklyTownId]) {
-        // After registering from "Get your town's weekly email": one page to pick a town and topics (can be skipped)
-        state.weeklySignupIntent = true;
-        state.regFunnelOpen = true;
-        state.regPlaceQuery = '';
-        savePersistedPrefs();
-        document.getElementById('auth-modal').classList.remove('hidden');
-        renderAuthModal();
-        renderAll();
-        showToast(`Signed in with ${provider} — pick your town to start the weekly email`);
-        return;
+      if (rawWeeklyTownId && rawWeeklyTownId !== '__choose__' && TOWNS[rawWeeklyTownId]) {
+        // Pre-add the town they requested Weekly for
+        state.followedTowns[rawWeeklyTownId] = true;
+        state.townId = rawWeeklyTownId;
+        state.townConfirmed = true;
+        if (!isNewRegistration && state.regFunnelDone) {
+          state.weeklySignupIntent = false;
+          state.regWeeklyOptIn = false;
+          state.regFunnelOpen = false;
+          document.getElementById('auth-modal').classList.add('hidden');
+          subscribeWeeklyTown(null, rawWeeklyTownId);
+          savePersistedPrefs();
+          if (state.chatContactOpen) renderChatContactModal();
+          const alertsModal = document.getElementById('alerts-modal');
+          if (alertsModal && !alertsModal.classList.contains('hidden')) renderAlertsModal();
+          const recordModal = document.getElementById('record-modal');
+          if (recordModal && !recordModal.classList.contains('hidden') && state.recordPostId) renderRecordModal();
+          return;
+        }
       }
-      // Specific town Weekly prompt (e.g. inline card on a specific town's page): subscribe that town
-      state.weeklySignupIntent = false;
-      state.regFunnelOpen = false;
-      document.getElementById('auth-modal').classList.add('hidden');
-      subscribeWeeklyTown(null, rawWeeklyTownId);
+      // Registration from "Get your town's weekly email": prompt for towns, topics & confirm newsletter
+      state.weeklySignupIntent = true;
+      state.regWeeklyOptIn = true;
+      state.regFunnelOpen = true;
+      state.regPlaceQuery = '';
+      state.regTopicQuery = '';
       savePersistedPrefs();
-      if (state.chatContactOpen) renderChatContactModal();
-      const alertsModal = document.getElementById('alerts-modal');
-      if (alertsModal && !alertsModal.classList.contains('hidden')) renderAlertsModal();
-      const recordModal = document.getElementById('record-modal');
-      if (recordModal && !recordModal.classList.contains('hidden') && state.recordPostId) renderRecordModal();
+      document.getElementById('auth-modal').classList.remove('hidden');
+      renderAuthModal();
+      renderAll();
+      showToast(`Registered with ${provider} — pick your towns, topics & newsletter`);
       return;
     }
 
-    // Signing in for any other reason must NOT turn the weekly email on
+    // Signing in for any other reason must NOT auto-turn Weekly on (user can explicitly opt in inside Step 2)
     state.weeklySignupIntent = false;
+    state.regWeeklyOptIn = false;
     if (pendingFollow) {
       applyPendingFollowAction(pendingFollow);
     }
 
-    // Funnel follow collection during registration (Step 2 of 2 inside #auth-modal)
+    // Funnel town + topic + newsletter opt-in collection during registration (Step 2 of 2 inside #auth-modal)
     const shouldShowRegFunnel = Boolean(
-      !opts.skipFunnel && (opts.fromFollowPrompt || pendingFollow || !state.regFunnelDone)
+      !opts.skipFunnel && (isNewRegistration || opts.fromFollowPrompt || pendingFollow || !state.regFunnelDone)
     );
     savePersistedPrefs();
     if (shouldShowRegFunnel) {
       state.regFunnelOpen = true;
       state.regPlaceQuery = '';
+      state.regTopicQuery = '';
       document.getElementById('auth-modal').classList.remove('hidden');
       renderAuthModal();
       renderAll();
-      showToast(`Signed in with ${provider} — pick your towns & topics to finish`);
+      showToast(`${isNewRegistration ? 'Account created' : 'Signed in'} with ${provider} — pick your towns, topics & newsletter`);
     } else {
       state.regFunnelOpen = false;
       document.getElementById('auth-modal').classList.add('hidden');
@@ -4613,6 +4722,7 @@
     state.pendingWeeklyTownId = null;
     state.pendingFollowAction = null;
     state.weeklySignupIntent = false;
+    state.regWeeklyOptIn = false;
     state.regFunnelOpen = false;
     if (state.view === 'following') state.view = 'feed';
     if (state.feedFilter === 'Following') state.feedFilter = 'National';
@@ -4626,11 +4736,28 @@
     if (recordModal && !recordModal.classList.contains('hidden') && state.recordPostId) renderRecordModal();
   }
 
-  // Registration Step 2 Funnel helpers (places + topics collection during registration)
+  // Registration Step 2 Funnel helpers (places + topics + newsletter collection during registration)
   function setRegPlaceQuery(val) {
     state.regPlaceQuery = val || '';
     const resEl = document.getElementById('reg-place-results');
     if (resEl) resEl.innerHTML = renderRegPlaceResultsHtml(state.regPlaceQuery);
+  }
+
+  function setRegTopicQuery(val) {
+    state.regTopicQuery = val || '';
+    const active = document.activeElement;
+    const pos = active && active.id === 'reg-topic-search' ? active.selectionStart : null;
+    renderAuthModal();
+    const el = document.getElementById('reg-topic-search');
+    if (el && pos !== null) {
+      el.focus();
+      try { el.setSelectionRange(pos, pos); } catch {}
+    }
+  }
+
+  function toggleRegWeeklyOptIn() {
+    state.regWeeklyOptIn = !state.regWeeklyOptIn;
+    renderAuthModal();
   }
 
   function renderRegPlaceResultsHtml(rawQ) {
@@ -4711,25 +4838,34 @@
 
   function finishRegFunnel(skipped = false) {
     const wasWeeklyIntent = Boolean(state.weeklySignupIntent);
+    const optedIntoWeekly = Boolean(state.regWeeklyOptIn);
     state.weeklySignupIntent = false;
+    state.regWeeklyOptIn = false;
     state.regFunnelOpen = false;
     state.regFunnelDone = true;
     state.regPlaceQuery = '';
+    state.regTopicQuery = '';
     document.getElementById('auth-modal').classList.add('hidden');
     const followedPlaces = getFollowedPlaceIds();
-    const hasFollows = followedPlaces.length > 0 || getActiveTopicList().length > 0 || getFollowedOfficialsList().length > 0;
+    const activeTopicsCount = getActiveTopicList().length;
+    const hasFollows = followedPlaces.length > 0 || activeTopicsCount > 0 || getFollowedOfficialsList().length > 0;
 
-    // Weekly email funnel: with a town picked, land on that town's page with the weekly email ON
-    if (!skipped && wasWeeklyIntent && followedPlaces.length > 0) {
+    // Activate Our Town Weekly ONLY when explicitly opted in (pre-checked if entered via Weekly CTA, opt-in toggle otherwise)
+    if (!skipped && optedIntoWeekly && followedPlaces.length > 0) {
       const targetTownId = followedPlaces[0];
       state.townId = targetTownId;
       state.townConfirmed = true;
-      state.weeklySubscribedTowns[targetTownId] = true;
+      followedPlaces.forEach(pid => { state.weeklySubscribedTowns[pid] = true; });
       state.weeklyEmail = getKnownEmail();
+      state.alertPrefs.weeklyDigest = true;
       state.feedFilter = 'Following';
       savePersistedPrefs();
-      setView('town', { townId: targetTownId });
-      showToast(`✓ Weekly email on for ${TOWNS[targetTownId].name}, ${TOWNS[targetTownId].state} → ${state.weeklyEmail}`);
+      if (wasWeeklyIntent) {
+        setView('town', { townId: targetTownId });
+      } else {
+        renderAll();
+      }
+      showToast(`✓ Saved ${followedPlaces.length} town${followedPlaces.length === 1 ? '' : 's'} & ${activeTopicsCount} topic${activeTopicsCount === 1 ? '' : 's'} · ${TOWNS[targetTownId].name} Weekly is ON → ${state.weeklyEmail}`);
       return;
     }
 
@@ -4739,7 +4875,7 @@
     savePersistedPrefs();
     renderAll();
     if (!skipped && hasFollows) {
-      showToast(`✓ Personalized for ${followedPlaces.length} place${followedPlaces.length === 1 ? '' : 's'} & ${getActiveTopicList().length} topic${getActiveTopicList().length === 1 ? '' : 's'}`);
+      showToast(`✓ Personalized for ${followedPlaces.length} place${followedPlaces.length === 1 ? '' : 's'} & ${activeTopicsCount} topic${activeTopicsCount === 1 ? '' : 's'}`);
     }
   }
 
@@ -4747,29 +4883,35 @@
     const body = document.getElementById('auth-modal-body');
     if (!body) return;
 
-    // Clean, optional first-registration onboarding screen (No preselected town, no required topics, no completion %, no email input)
+    // Step 2: Optional post-registration prompt for Towns, Topics & Our Town Weekly newsletter (never a second email box)
     if (state.user && state.regFunnelOpen) {
       const followedIds = getFollowedPlaceIds();
-      const funnelTopics = CURATED_KEY_TOPICS.slice(0, 8);
-      const isWeeklyIntent = Boolean(state.weeklySignupIntent);
+      const tq = (state.regTopicQuery || '').trim().toLowerCase();
+      const activeTps = getActiveTopicList();
+      const baseTopics = tq
+        ? CURATED_KEY_TOPICS.filter(t => t.toLowerCase().includes(tq)).slice(0, 12)
+        : [...activeTps, ...FEATURED_KEY_TOPICS.filter(t => !activeTps.includes(t))].slice(0, 10);
+      const isWeeklyOn = Boolean(state.regWeeklyOptIn);
+      const primaryTown = followedIds.length ? TOWNS[followedIds[0]] : null;
 
       body.innerHTML = `
         <div class="space-y-1">
-          <h2 class="font-editorial font-bold text-2xl text-[#1c1917]">${isWeeklyIntent ? 'Pick your town &amp; topics' : 'Make Navigator yours'}</h2>
-          <p class="text-xs text-[#57534e] leading-snug">${isWeeklyIntent
-            ? `Choose a town to start your weekly email to <strong class="text-[#1c1917]">${state.user.email}</strong> (optional — you can skip for now and turn it on or off anytime).`
-            : `Optional — set your town and pick any topics you care about, or skip for now. You can update these anytime in <strong>Profile → Manage towns and topics</strong>.`}</p>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Step 2 of 2 · Optional</div>
+          <h2 class="font-editorial font-bold text-2xl text-[#1c1917] leading-tight">Personalize your Navigator</h2>
+          <p class="text-xs text-[#57534e] leading-snug">
+            Signed in as <strong class="text-[#1c1917]">${state.user.email}</strong>. Pick towns to follow, topics you care about, and whether you want our Sunday newsletter.
+          </p>
         </div>
 
-        <!-- Search for your town by city, county, or ZIP (No preselected town, no list of town buttons) -->
+        <!-- 1. Towns & counties to follow -->
         <div class="space-y-2 pt-1">
-          <label for="reg-place-search" class="block text-xs font-bold text-[#1c1917]">Search for your town by city, county, or ZIP</label>
+          <label for="reg-place-search" class="block text-xs font-bold text-[#1c1917]">1. Towns or counties to follow</label>
           <div class="flex items-center gap-1.5">
             <input id="reg-place-search" type="search" autocomplete="off"
               value="${(state.regPlaceQuery || '').replace(/"/g, '&quot;')}"
               oninput="setRegPlaceQuery(this.value)"
               placeholder="City, county, or ZIP (e.g. 35401, Austin)"
-              class="flex-1 min-w-0 min-h-[44px] px-3 rounded-xl bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-sm text-[#1c1917]" />
+              class="flex-1 min-w-0 min-h-[44px] px-3 rounded-xl bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-[15px] text-[#1c1917]" />
             <button type="button" onclick="useMyLocationInRegFunnel()"
               class="shrink-0 min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer whitespace-nowrap">
               Locate
@@ -4783,31 +4925,56 @@
                 return `
                   <span class="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-[#f0fdfa] border border-[#0f766e] text-xs font-bold text-[#0f766e]">
                     <span>✓ ${pl.name}, ${pl.state}</span>
-                    <button type="button" onclick="removeRegPlace('${id}')" aria-label="Remove ${pl.name}" class="w-6 h-6 rounded-full hover:bg-[#ccfbf1] text-[#0f766e] font-bold bg-transparent border-0 cursor-pointer flex items-center justify-center">✕</button>
+                    <button type="button" onclick="removeRegPlace('${id}')" aria-label="Remove ${pl.name}" class="w-7 h-7 rounded-full hover:bg-[#ccfbf1] text-[#0f766e] font-bold bg-transparent border-0 cursor-pointer flex items-center justify-center">✕</button>
                   </span>`;
               }).join('')}
             </div>` : ''}
         </div>
 
-        <!-- Topics of interest (No required number of topics) -->
-        <div class="space-y-2 pt-2 border-t border-[#efedea]">
-          <div class="text-xs font-bold text-[#1c1917]">Select topics of interest</div>
-          <div class="flex flex-wrap gap-1.5">
-            ${funnelTopics.map(tp => {
+        <!-- 2. Standard topics to follow (searchable across all 68 standard topics) -->
+        <div class="space-y-2 pt-2.5 border-t border-[#efedea]">
+          <div class="flex items-center justify-between gap-2">
+            <label for="reg-topic-search" class="text-xs font-bold text-[#1c1917]">2. Topics to follow</label>
+            <span class="text-[11px] text-[#57534e]">${activeTps.length ? `${activeTps.length} selected` : 'All 68 standard topics'}</span>
+          </div>
+          <input id="reg-topic-search" type="search" autocomplete="off"
+            value="${(state.regTopicQuery || '').replace(/"/g, '&quot;')}"
+            oninput="setRegTopicQuery(this.value)"
+            placeholder="Filter topics (e.g. Zoning, Budget, Pickleball, Solar)…"
+            class="w-full min-h-[44px] px-3 rounded-xl bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-[14.5px] text-[#1c1917]" />
+          <div class="flex flex-wrap gap-1.5 max-h-[116px] overflow-y-auto pr-0.5">
+            ${baseTopics.length ? baseTopics.map(tp => {
               const on = isTopicActive(tp);
               const safeTp = tp.replace(/'/g, "\\'");
               return `
                 <button type="button" onclick="toggleTopic('${safeTp}')" aria-pressed="${on}"
-                  class="min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                  class="min-h-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${on ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
                   ${on ? '✓ ' : '+ '}${tp}
                 </button>`;
-            }).join('')}
+            }).join('') : `<div class="text-xs text-[#57534e] py-1">No standard topics match “${state.regTopicQuery}”.</div>`}
           </div>
         </div>
 
-        <div class="flex items-center gap-2 pt-2">
+        <!-- 3. Newsletter subscription (Our Town Weekly — uses account email, zero separate email input) -->
+        <div class="space-y-1.5 pt-2 border-t border-[#efedea]">
+          <div class="text-xs font-bold text-[#1c1917]">3. Newsletter subscription</div>
+          <button id="reg-weekly-toggle" type="button" role="switch" aria-checked="${isWeeklyOn}"
+            onclick="toggleRegWeeklyOptIn()"
+            class="w-full min-h-[52px] text-left rounded-xl p-2.5 sm:p-3 border transition cursor-pointer flex items-start gap-2.5 ${isWeeklyOn ? 'bg-[#f0fdfa] border-[#0f766e]' : 'bg-[#fafaf9] hover:bg-white border-[#d6d3d1]'}">
+            <span class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition ${isWeeklyOn ? 'bg-[#0f766e] border-[#0f766e] text-white' : 'bg-white border-[#a8a29e] text-transparent'}" aria-hidden="true">✓</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-[13.5px] font-bold text-[#1c1917] leading-snug">Subscribe to Our Town Weekly (free Sunday email)</div>
+              <div class="text-[12px] text-[#57534e] mt-0.5 leading-snug">
+                Sent to <strong class="text-[#0f766e]">${state.user.email}</strong>${primaryTown ? ` for <strong>${primaryTown.name}, ${primaryTown.state}</strong>` : ' once you pick a town above'}. Turn it off anytime.
+              </div>
+              ${isWeeklyOn && !primaryTown ? `<div class="text-[11.5px] font-semibold text-[#b45309] mt-0.5">Add a town in Step 1 above to activate your Sunday digest.</div>` : ''}
+            </div>
+          </button>
+        </div>
+
+        <div class="sticky bottom-0 bg-white pt-2.5 pb-1 -mx-5 px-5 -mb-5 pb-4 border-t border-[#efedea] flex items-center gap-2">
           <button id="reg-funnel-finish-btn" type="button" onclick="finishRegFunnel(false)" class="c1-btn-primary flex-1 !min-h-[44px] !text-sm">
-            ${isWeeklyIntent && followedIds.length ? `Start ${TOWNS[followedIds[0]].name} weekly email` : 'Save preferences'}
+            ${isWeeklyOn && primaryTown ? `Save &amp; start ${primaryTown.name} Weekly` : 'Save preferences'}
           </button>
           <button id="reg-funnel-skip-btn" type="button" onclick="finishRegFunnel(true)" class="min-h-[44px] px-4 rounded-xl bg-white hover:bg-[#f5f5f4] border border-[#d6d3d1] text-xs font-bold text-[#57534e] cursor-pointer whitespace-nowrap">
             Skip for now
@@ -4818,33 +4985,83 @@
 
     const isWeeklyFlow = Boolean(state.pendingWeeklyTownId);
     const isFollowFlow = Boolean(state.pendingFollowAction);
+    const isRegisterTab = state.authTab !== 'login';
     const specificTown = (state.pendingWeeklyTownId && state.pendingWeeklyTownId !== '__choose__') ? TOWNS[state.pendingWeeklyTownId] : null;
     const heading = isWeeklyFlow
       ? (specificTown ? `${specificTown.name} Weekly` : "Get your town's weekly email")
       : isFollowFlow && state.pendingFollowAction.label
-        ? `Sign in to follow ${state.pendingFollowAction.label}`
-        : 'Sign in or register';
+        ? `${isRegisterTab ? 'Register' : 'Sign in'} to follow ${state.pendingFollowAction.label}`
+        : (isRegisterTab ? 'Create your free account' : 'Sign in to Navigator');
     const benefitMsg = isWeeklyFlow
       ? WEEKLY_LOGIN_PROMPT_COPY
-      : (state.authContextMsg || `Sign in or register to set your town, follow local issues and get updates on decisions that matter to you.`);
+      : (state.authContextMsg || `Follow towns and topics, save decisions, and optionally get Our Town Weekly — free from CommunityOne.`);
 
     body.innerHTML = `
       <div class="space-y-1">
-        <h2 class="font-editorial font-bold text-2xl text-[#1c1917]">${heading}</h2>
-        <p class="text-sm text-[#57534e]">${benefitMsg}</p>
+        <h2 class="font-editorial font-bold text-2xl text-[#1c1917] leading-tight">${heading}</h2>
+        <p class="text-[13.5px] text-[#57534e] leading-snug">${benefitMsg}</p>
       </div>
 
-      <div class="space-y-2.5 pt-1">
+      <!-- Register / Sign in Mode Tabs -->
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-[#f5f5f4] border border-[#e7e5e4]" role="tablist" aria-label="Account mode">
+        <button id="auth-tab-register" type="button" role="tab" aria-selected="${isRegisterTab}"
+          onclick="state.authTab='register';state.authError='';renderAuthModal()"
+          class="min-h-[44px] rounded-lg text-sm font-bold border-0 cursor-pointer transition ${isRegisterTab ? 'bg-white text-[#0f766e] shadow-xs' : 'bg-transparent text-[#57534e] hover:text-[#1c1917]'}">
+          Register
+        </button>
+        <button id="auth-tab-login" type="button" role="tab" aria-selected="${!isRegisterTab}"
+          onclick="state.authTab='login';state.authError='';renderAuthModal()"
+          class="min-h-[44px] rounded-lg text-sm font-bold border-0 cursor-pointer transition ${!isRegisterTab ? 'bg-white text-[#0f766e] shadow-xs' : 'bg-transparent text-[#57534e] hover:text-[#1c1917]'}">
+          Sign in
+        </button>
+      </div>
+
+      <!-- Email Registration / Sign-in Form -->
+      <form id="auth-email-form" onsubmit="submitEmailAuth(event)" class="space-y-2.5" novalidate>
+        ${isRegisterTab ? `
+          <div>
+            <label for="auth-name-input" class="block text-xs font-bold text-[#1c1917] mb-1">Name <span class="font-normal text-[#78716c]">(optional)</span></label>
+            <input id="auth-name-input" type="text" autocomplete="name"
+              value="${(state.authName || '').replace(/"/g, '&quot;')}"
+              placeholder="e.g. Jordan Rivera"
+              class="w-full min-h-[44px] px-3 rounded-xl bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-[15px] text-[#1c1917]" />
+          </div>` : ''}
+        <div>
+          <label for="auth-email-input" class="block text-xs font-bold text-[#1c1917] mb-1">Email address</label>
+          <input id="auth-email-input" type="email" autocomplete="email" required
+            value="${(state.authEmail || '').replace(/"/g, '&quot;')}"
+            placeholder="you@example.com"
+            class="w-full min-h-[44px] px-3 rounded-xl bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-[15px] text-[#1c1917]" />
+        </div>
+        <div>
+          <label for="auth-password-input" class="block text-xs font-bold text-[#1c1917] mb-1">Password</label>
+          <input id="auth-password-input" type="password" autocomplete="${isRegisterTab ? 'new-password' : 'current-password'}" required minlength="6"
+            placeholder="${isRegisterTab ? 'Create a password (6+ characters)' : 'Enter your password'}"
+            class="w-full min-h-[44px] px-3 rounded-xl bg-[#fafaf9] focus:bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-[15px] text-[#1c1917]" />
+        </div>
+        ${state.authError ? `<div id="auth-error-msg" role="alert" class="text-xs font-semibold text-[#b91c1c] bg-[#fef2f2] border border-[#fecaca] rounded-xl px-3 py-2">${state.authError}</div>` : ''}
+        <button id="auth-email-submit" type="submit" class="c1-btn-primary w-full !min-h-[44px] !text-sm">
+          ${isRegisterTab ? (isWeeklyFlow ? 'Register with email &amp; choose town →' : 'Create free account →') : 'Sign in with email →'}
+        </button>
+      </form>
+
+      <div class="flex items-center gap-3 text-[11.5px] font-semibold text-[#78716c]">
+        <span class="flex-1 h-px bg-[#e7e5e4]"></span>
+        <span>or continue with</span>
+        <span class="flex-1 h-px bg-[#e7e5e4]"></span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
         ${OAUTH_PROVIDERS.map(p => `
-          <button type="button" onclick="signInWithProvider('${p.name}', ${isWeeklyFlow ? `{ fromWeeklyPrompt: true, weeklyTownId: '${specificTown ? specificTown.id : '__choose__'}' }` : `{ fromWeeklyPrompt: false, fromFollowPrompt: ${isFollowFlow} }`})" class="c1-btn-outline w-full !min-h-[44px] !justify-start !px-4 gap-3">
+          <button type="button" onclick="signInWithProvider('${p.name}', ${isWeeklyFlow ? `{ isNewRegistration: ${isRegisterTab}, fromWeeklyPrompt: true, weeklyTownId: '${specificTown ? specificTown.id : '__choose__'}' }` : `{ isNewRegistration: ${isRegisterTab}, fromWeeklyPrompt: false, fromFollowPrompt: ${isFollowFlow} }`})"
+            class="c1-btn-outline w-full !min-h-[44px] !px-2.5 gap-1.5 text-xs font-bold">
             ${p.icon}
-            <span class="flex-1 text-left">Continue with ${p.name}</span>
-            <span class="text-[#78716c] text-xs">→</span>
+            <span>${p.name}</span>
           </button>`).join('')}
       </div>
 
-      <p class="text-[11px] text-center text-[#57534e] pt-1">Free nonprofit account · 501(c)(3) · EIN 42-2467803.</p>
-      <div class="mobile-block pt-4 mt-2 border-t border-[#e7e5e4]">${renderMobileAccountFooter()}</div>`;
+      <p class="text-[11px] text-center text-[#57534e] pt-0.5">Free nonprofit account · 501(c)(3) · EIN 42-2467803.</p>
+      <div class="mobile-block pt-3 mt-1 border-t border-[#e7e5e4]">${renderMobileAccountFooter()}</div>`;
   }
 
   function renderGuestAuthMenuHtml() {
@@ -4852,9 +5069,15 @@
     return `
       <div id="profile-menu-popover" role="menu" aria-label="Register or login menu" onclick="event.stopPropagation()" class="absolute right-0 top-12 w-[280px] max-w-[calc(100vw-24px)] max-h-[min(78vh,540px)] overflow-y-auto bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.14)] z-50 text-left">
         <div class="p-2.5 space-y-1.5 bg-[#fafaf9]/70">
-          <div class="px-1.5 text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Sign in or register:</div>
+          <div class="px-1.5 text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Register or sign in:</div>
+          <button type="button" onclick="openAuthModal({ tab: 'register', focusEmail: true })"
+            class="w-full min-h-[44px] px-3 rounded-[10px] bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-bold border-0 flex items-center gap-2.5 transition cursor-pointer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span class="flex-1 text-left">Register with email</span>
+            <span class="text-xs text-[#99f6e4]">→</span>
+          </button>
           ${OAUTH_PROVIDERS.map(p => `
-            <button type="button" onclick="signInWithProvider('${p.name}')" class="w-full min-h-[44px] px-3 rounded-[10px] bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-sm font-semibold text-[#1c1917] flex items-center gap-2.5 transition cursor-pointer">
+            <button type="button" onclick="signInWithProvider('${p.name}', { isNewRegistration: true })" class="w-full min-h-[44px] px-3 rounded-[10px] bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-sm font-semibold text-[#1c1917] flex items-center gap-2.5 transition cursor-pointer">
               ${p.icon}
               <span class="flex-1 text-left">Continue with ${p.name}</span>
               <span class="text-xs text-[#78716c]">→</span>
@@ -5679,6 +5902,12 @@
               Sign in to use it; you'll come straight back here.
             </p>
             <div class="space-y-2 pt-1">
+              <button type="button" onclick="openAuthModal({ tab: 'register', focusEmail: true })"
+                class="c1-btn-primary w-full !min-h-[44px] !justify-start !px-4 gap-3 text-sm">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <span class="flex-1 text-left">Register or sign in with email</span>
+                <span class="text-[#99f6e4] text-xs">→</span>
+              </button>
               ${OAUTH_PROVIDERS.map(p => `
                 <button type="button" onclick="signInFromChat('${p.name}')"
                   class="c1-btn-outline w-full !min-h-[44px] !justify-start !px-4 gap-3">
@@ -8224,7 +8453,7 @@
                   <div>
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-[#1c1917] hover:bg-[#0f766e] text-white text-[12.5px] font-bold no-underline shadow-sm border border-white/10 transition">
-                      <span>Version 2.3</span>
+                      <span>Version 2.4</span>
                       <span class="opacity-60" aria-hidden="true">·</span>
                       <span>Dec 28</span>
                       <span class="opacity-60" aria-hidden="true">·</span>
@@ -8503,8 +8732,14 @@
               <p class="text-sm text-[#57534e] leading-relaxed m-0">Sign in free to follow towns, counties, topics, and officials across Home, Reels, and alerts.</p>
             </div>
             <div class="space-y-2.5">
+              <button type="button" onclick="openAuthModal({ tab: 'register', focusEmail: true })"
+                class="c1-btn-primary w-full !min-h-[48px] !justify-start !px-4 gap-3 text-sm font-bold">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <span class="flex-1 text-left">Register with email</span>
+                <span class="text-[#99f6e4] text-xs">→</span>
+              </button>
               ${OAUTH_PROVIDERS.map(p => `
-                <button type="button" onclick="signInWithProvider('${p.name}', { fromWeeklyPrompt: false })"
+                <button type="button" onclick="signInWithProvider('${p.name}', { isNewRegistration: true, fromWeeklyPrompt: false })"
                   class="c1-btn-outline w-full !min-h-[48px] !justify-start !px-4 gap-3 text-sm font-bold bg-white">
                   ${p.icon}
                   <span class="flex-1 text-left">Continue with ${p.name}</span>
@@ -15861,7 +16096,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.3 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.4 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -15881,7 +16116,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.3) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.4) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -15894,7 +16129,7 @@
             </nav>
           </div>
           <p style="font-size:12.5px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.3</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.4</a>
           </p>
         </div>
       </footer>`;

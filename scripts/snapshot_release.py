@@ -23,15 +23,34 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.3"
+LATEST_VERSION = "v2.4"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.3",
+        "tag": "v2.4",
         "sha": None,
         "date": "2026-12-28",
         "badge": "Latest",
+        "title": "Email Registration + Guided Towns, 68-Topic & Newsletter Onboarding",
+        "summary": (
+            "Added full email + password registration and sign-in alongside Google, Facebook, and "
+            "GitHub across the auth modal, header dropdown, Weekly email cards, Following gate, and "
+            "Chat sign-in. Upgraded Step 2 registration onboarding so every new account is prompted to "
+            "pick towns/counties to follow, search & select from all 68 standard topics, and toggle "
+            "Our Town Weekly newsletter delivery to their registered account email (no separate email box)."
+        ),
+        "highlights": [
+            "Email + password Register & Sign in tabs with inline validation alongside Google, Facebook & GitHub",
+            "Step 2 registration prompts for (1) towns/counties to follow, (2) searchable 68 standard topics, and (3) Our Town Weekly newsletter toggle",
+            "Respects Weekly Email Rules: uses registered account email with zero extra email boxes; pre-checked only from Weekly CTA, opt-in otherwise",
+        ],
+    },
+    {
+        "tag": "v2.3",
+        "sha": "83de99a",
+        "date": "2026-12-28",
+        "badge": None,
         "title": "All 68 Standard Topics on 'What People Say at Meetings' with Live Verified Counts",
         "summary": (
             "Expanded 'What people say at meetings' (#said) from 3 hardcoded topics to all 68 official "
