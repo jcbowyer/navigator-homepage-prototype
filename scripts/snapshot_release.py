@@ -23,15 +23,35 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.4"
+LATEST_VERSION = "v2.5"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.4",
+        "tag": "v2.5",
         "sha": None,
-        "date": "2026-12-28",
+        "date": "2026-12-29",
         "badge": "Latest",
+        "title": "Unified First-Time Registration Flow Across Google, Facebook, GitHub & Email",
+        "summary": (
+            "Fixed the confusing Register/Sign-in split by unifying Step 1 into a single 'Sign in or "
+            "create your account' modal (Google, Facebook, GitHub + Email/Password) with per-provider "
+            "first-time account tracking. The first time someone uses ANY provider (Google, Facebook, "
+            "GitHub, or Email — from header, Weekly CTA, Following, or Chat), they always complete "
+            "Step 2 registration (Name, Towns to follow, 68 searchable Topics, and Our Town Weekly "
+            "newsletter opt-in). Returning users on a registered provider sign straight in."
+        ),
+        "highlights": [
+            "First-time sign-in with ANY provider (Google, Facebook, GitHub, or Email) always prompts Step 2 registration",
+            "Step 2 collects Name, Towns/Counties to follow, searchable 68 standard Topics, and Our Town Weekly newsletter toggle",
+            "Returning users on an already-registered provider/email sign straight in without re-prompting",
+        ],
+    },
+    {
+        "tag": "v2.4",
+        "sha": "d83c241",
+        "date": "2026-12-28",
+        "badge": None,
         "title": "Email Registration + Guided Towns, 68-Topic & Newsletter Onboarding",
         "summary": (
             "Added full email + password registration and sign-in alongside Google, Facebook, and "
