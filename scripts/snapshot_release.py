@@ -23,15 +23,37 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.8"
+LATEST_VERSION = "v2.9"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.8",
+        "tag": "v2.9",
         "sha": None,
         "date": "2026-12-29",
         "badge": "Latest",
+        "title": "Focused Signed-Out Home: Simple Call to Action & 6 National Topics (No Random Local News)",
+        "summary": (
+            "Simplified the signed-out homepage to match the calm, single-viewport focus of Claude v63: "
+            "removed random irrelevant local news cards and the right rail for signed-out visitors, "
+            "leading purely with the search bar (+ 1-tap Use my location), plain-email Get weekly email "
+            "and See a sample email CTAs, and one clean 'What people are talking about' card featuring "
+            "6 verified national topics (Data centers, License plate cameras, Short-term rentals, Gun "
+            "control, Pickleball, Water fluoridation). Preserved the end-to-end Sunday email preview + "
+            "one-click unsubscribe flow, 1-click Donate, quiet Sign in, 57px mobile headers, 0 sub-44px "
+            "mobile targets, and the local-first logged-in feed."
+        ),
+        "highlights": [
+            "Signed-out Home fits in one calm viewport: Hero search + Get weekly email + 6-topic 'What people are talking about' card (no random local news)",
+            "Plain-email Weekly + delivered Sunday email preview + working one-click unsubscribe + resubscribe preserved end-to-end",
+            "Logged-in Home keeps local-first My town feed, 57px mobile header, above-the-fold 1-tap Weekly & 0 sub-44px targets",
+        ],
+    },
+    {
+        "tag": "v2.8",
+        "sha": "89da99a",
+        "date": "2026-12-29",
+        "badge": None,
         "title": "End-to-End Weekly Email + Unsubscribe, Single-Row 57px Mobile Header & Zero Sub-44px Mobile Targets",
         "summary": (
             "Closed the remaining UX and conversion gaps toward 9/10 across all four views and added "
