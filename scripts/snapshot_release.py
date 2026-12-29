@@ -23,15 +23,35 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.6"
+LATEST_VERSION = "v2.7"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.6",
+        "tag": "v2.7",
         "sha": None,
         "date": "2026-12-29",
         "badge": "Latest",
+        "title": "Release-Gated Polish: Logged-in My Town & Weekly Above Fold, Tighter 390px Feed & Automated Regression Gate",
+        "summary": (
+            "First release gated by scripts/release_gate.py and versions/SCORECARD.md so future "
+            "updates cannot regress. Moved the logged-in My Town + 1-tap Weekly + Donate card to the "
+            "top of the desktop right rail so logged-in conversion beats anonymous above the fold, "
+            "added 1-click Donate to the mobile logged-in profile card, and tightened the signed-out "
+            "Recent local decisions heading row so 'All meetings →' no longer wraps onto a second "
+            "line at 390px (bringing the full first decision card and source above the bottom bar)."
+        ),
+        "highlights": [
+            "Automated Playwright release gate (scripts/release_gate.py) + versioned scorecard (versions/SCORECARD.md) blocking regressions",
+            "Desktop logged-in: My Town + 1-tap Weekly + Donate moved to top of right rail (above the fold)",
+            "Mobile 390px anon: single-row Recent local decisions header keeps the entire first card + source above the bottom nav",
+        ],
+    },
+    {
+        "tag": "v2.6",
+        "sha": "d726595",
+        "date": "2026-12-29",
+        "badge": None,
         "title": "Regression Fix & Simplification: Feed First, Plain-Email Weekly, Quiet Sign In & One-Click Donate",
         "summary": (
             "Fixed the Dec 29 regression without adding bloat: removed the stale clipped quote wall "

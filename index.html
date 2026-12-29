@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.6</title>
+  <title>CommunityOne Navigator — v2.7</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8036,6 +8036,13 @@
                   Turn on ${activeT.name} Weekly
                 </button>`}
             </div>
+            <div class="pt-2 border-t border-[#efedea] flex items-center justify-between gap-2 text-xs">
+              <span class="text-[#57534e]">501(c)(3) nonprofit</span>
+              <a href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
+                class="min-h-[44px] -my-2 inline-flex items-center font-bold text-[#0f766e] hover:underline no-underline">
+                Donate (tax-deductible) ↗
+              </a>
+            </div>
           </section>`;
       };
 
@@ -8505,15 +8512,18 @@
               <!-- Signed-out Home: FEED FIRST (Fresh Dec 2026 examples first, next meeting, then plain-email weekly) -->
               <div id="signed-out-home-links" class="space-y-3.5">
                 <section id="signed-out-national-feed" aria-label="Recent local decision examples" class="space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <h2 class="font-editorial font-bold text-[19px] sm:text-[21px] text-[#1c1917] m-0">Recent local decisions</h2>
-                      <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#f5f5f4] border border-[#e7e5e4] text-[#57534e]">Examples · Nov–Dec 2026</span>
+                  <div class="space-y-0.5 px-0.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <h2 class="font-editorial font-bold text-[19px] sm:text-[21px] text-[#1c1917] m-0 truncate">Recent local decisions</h2>
+                        <span class="hidden sm:inline-flex text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#f5f5f4] border border-[#e7e5e4] text-[#57534e] shrink-0">Examples · Nov–Dec 2026</span>
+                      </div>
+                      <button type="button" onclick="handleSearchScopeChange('Meetings')"
+                        class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap shrink-0">
+                        All meetings →
+                      </button>
                     </div>
-                    <button type="button" onclick="handleSearchScopeChange('Meetings')"
-                      class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap">
-                      All meetings →
-                    </button>
+                    <div class="sm:hidden text-[11px] font-semibold uppercase tracking-wider text-[#57534e]">Examples · Nov–Dec 2026</div>
                   </div>
 
                   <div class="scroll-fade-wrap">
@@ -8575,7 +8585,7 @@
                   <div>
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-1.5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12.5px] font-bold no-underline shadow-xs border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                      <span>v2.6</span>
+                      <span>v2.7</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
                       <span>Dec 29</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
@@ -8596,40 +8606,10 @@
             <p class="text-xs text-[#57534e] text-center px-3 py-2">For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.</p>
           </main>
 
-          <!-- RIGHT RAIL (Desktop): Next meetings + Plain-email Weekly + Explore (anon); Reels + Coming Up + My Town & Weekly (signed in) -->
+          <!-- RIGHT RAIL (Desktop): Next meetings + Plain-email Weekly + Explore (anon); My Town & Weekly + Coming Up + Reels (signed in) -->
           <aside class="feed-rail-right sticky top-[78px] space-y-4">
             ${state.user ? `
-              <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
-                <div class="flex items-baseline justify-between">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels</span>
-                  <button type="button" onclick="setView('reels',{reelTab:'${shelfReels.length >= 2 ? shelfReelTab : 'national'}',reelIndex:0})" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">See all ${shelfReels.length >= 2 ? shelfReels.length : REELS.length}</button>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  ${(() => {
-                    const pair = shelfReels.length >= 2
-                      ? shelfReels.slice(0, 2)
-                      : [...shelfReels, ...REELS.filter(x => !shelfReels.some(s => s.id === x.id))].slice(0, 2);
-                    return pair.map((r) => {
-                      const natIdx = Math.max(0, REELS.findIndex(x => x.id === r.id));
-                      return `
-                    <button type="button" onclick="setView('reels',{reelTab:'national',reelIndex:${natIdx}})" class="relative aspect-[9/14] rounded-xl ${r.mood || 'civic-video-bg'} overflow-hidden text-left p-2.5 flex flex-col justify-between group border border-black/10 cursor-pointer shadow-sm">
-                      <img src="${getReelPhotoUrl(r)}" alt="${r.title}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" />
-                      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/50 pointer-events-none" aria-hidden="true"></div>
-                      <div class="relative z-10 flex items-center justify-between w-full">
-                        <span class="font-mono-civic text-[10px] font-bold bg-black/70 backdrop-blur-sm border border-white/15 text-white px-1.5 py-0.5 rounded">${r.duration}</span>
-                        <span class="w-6 h-6 rounded-full bg-black/45 backdrop-blur-sm group-hover:bg-[#0f766e] border border-white/50 flex items-center justify-center transition">
-                          <svg width="9" height="9" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
-                        </span>
-                      </div>
-                      <div class="relative z-10">
-                        <div class="text-[9.5px] font-bold text-[#5eead4] truncate">${r.place.split(',')[0]}</div>
-                        <div class="text-[11px] font-bold text-white leading-snug line-clamp-3 mt-0.5">${r.title}</div>
-                      </div>
-                    </button>`;
-                    }).join('');
-                  })()}
-                </div>
-              </section>
+              ${desktopProfileCardHtml}
 
               <!-- Coming Up with Public meeting & Event Badges -->
               <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
@@ -8666,36 +8646,41 @@
                   }).join('')}
                 </div>
               </section>
-              ${desktopProfileCardHtml}
-            ` : `
-              <!-- Signed-out Desktop Right Rail: 1) Next meetings -> 2) Plain-email Weekly -->
+
               <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Next meetings</span>
-                  <button type="button" onclick="handleSearchScopeChange('Events')" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">See all</button>
+                <div class="flex items-baseline justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels</span>
+                  <button type="button" onclick="setView('reels',{reelTab:'${shelfReels.length >= 2 ? shelfReelTab : 'national'}',reelIndex:0})" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">See all ${shelfReels.length >= 2 ? shelfReels.length : REELS.length}</button>
                 </div>
-                <div class="space-y-2">
-                  ${rightRailEventsList.slice(0, 2).map(ev => {
-                    const isCivic = ev.category === 'civic';
-                    const badgeLabel = isCivic ? 'Public meeting' : 'Event';
-                    const badgeTone = isCivic ? 'bg-[#e6f7f5] text-[#0f766e]' : 'bg-[#fef3e2] text-[#a16207]';
-                    const dateAccent = isCivic ? 'border-l-[#0f766e]' : 'border-l-[#b45309]';
-                    return `
-                      <button type="button" onclick="setView('town',{townId:'${ev.townId}'})"
-                        class="w-full min-h-[44px] text-left p-2.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#efedea] hover:border-[#99f6e4] transition flex items-start gap-2.5 cursor-pointer group">
-                        <div class="w-11 shrink-0 rounded-lg bg-white border border-[#e7e5e4] border-l-[3px] ${dateAccent} py-1 text-center">
-                          <div class="text-[9px] font-bold uppercase tracking-wider text-[#57534e] leading-none">${ev.month}</div>
-                          <div class="font-editorial font-extrabold text-[17px] text-[#1c1917] leading-tight">${ev.day}</div>
-                        </div>
-                        <div class="min-w-0 flex-1 space-y-0.5">
-                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeTone}">${badgeLabel}</span>
-                          <div class="font-bold text-xs text-[#1c1917] group-hover:text-[#0f766e] leading-snug line-clamp-2">${ev.title}</div>
-                          <div class="text-[11px] text-[#57534e] truncate">${ev.place} · ${ev.timeLabel}</div>
-                        </div>
-                      </button>`;
-                  }).join('')}
+                <div class="grid grid-cols-2 gap-2">
+                  ${(() => {
+                    const pair = shelfReels.length >= 2
+                      ? shelfReels.slice(0, 2)
+                      : [...shelfReels, ...REELS.filter(x => !shelfReels.some(s => s.id === x.id))].slice(0, 2);
+                    return pair.map((r) => {
+                      const natIdx = Math.max(0, REELS.findIndex(x => x.id === r.id));
+                      return `
+                    <button type="button" onclick="setView('reels',{reelTab:'national',reelIndex:${natIdx}})" class="relative aspect-[9/14] rounded-xl ${r.mood || 'civic-video-bg'} overflow-hidden text-left p-2.5 flex flex-col justify-between group border border-black/10 cursor-pointer shadow-sm">
+                      <img src="${getReelPhotoUrl(r)}" alt="${r.title}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105" />
+                      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/50 pointer-events-none" aria-hidden="true"></div>
+                      <div class="relative z-10 flex items-center justify-between w-full">
+                        <span class="font-mono-civic text-[10px] font-bold bg-black/70 backdrop-blur-sm border border-white/15 text-white px-1.5 py-0.5 rounded">${r.duration}</span>
+                        <span class="w-6 h-6 rounded-full bg-black/45 backdrop-blur-sm group-hover:bg-[#0f766e] border border-white/50 flex items-center justify-center transition">
+                          <svg width="9" height="9" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+                        </span>
+                      </div>
+                      <div class="relative z-10">
+                        <div class="text-[9.5px] font-bold text-[#5eead4] truncate">${r.place.split(',')[0]}</div>
+                        <div class="text-[11px] font-bold text-white leading-snug line-clamp-3 mt-0.5">${r.title}</div>
+                      </div>
+                    </button>`;
+                    }).join('');
+                  })()}
                 </div>
               </section>
+            ` : `
+              <!-- Signed-out Desktop Right Rail: 1) Next meetings -> 2) Plain-email Weekly -->
+              ${nextMeetingsCardHtml}
 
               ${renderWeeklySignupCard(null, 'rail')}
             `}
@@ -16241,7 +16226,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.6 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.7 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -16263,7 +16248,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.6) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.7) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -16276,7 +16261,7 @@
             </nav>
           </div>
           <p style="font-size:12.5px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.6</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.7</a>
           </p>
         </div>
       </footer>`;
