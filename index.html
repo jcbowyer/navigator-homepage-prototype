@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.9</title>
+  <title>CommunityOne Navigator — v2.10</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5306,9 +5306,12 @@
   function renderGuestAuthMenuHtml() {
     if (state.user || !state.profileMenuOpen) return '';
     return `
-      <div id="profile-menu-popover" role="menu" aria-label="Register or login menu" onclick="event.stopPropagation()" class="absolute right-0 top-12 w-[280px] max-w-[calc(100vw-24px)] max-h-[min(78vh,540px)] overflow-y-auto bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.14)] z-50 text-left">
-        <div class="p-2.5 space-y-1.5 bg-[#fafaf9]/70">
-          <div class="px-1.5 text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Sign in or register:</div>
+      <div id="profile-menu-popover" role="menu" aria-label="Register or login menu" onclick="event.stopPropagation()" class="absolute right-0 top-12 w-[296px] max-w-[calc(100vw-24px)] max-h-[min(78vh,560px)] overflow-y-auto bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.14)] z-50 text-left">
+        <div class="p-3 space-y-1.5 bg-[#fafaf9]/70">
+          <div class="px-1 space-y-0.5 pb-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Free account · Unlock My Block</div>
+            <div class="text-xs text-[#44403c] leading-snug">Get answers on your property, taxes, services &amp; local council votes (census tract only, never your address).</div>
+          </div>
           ${OAUTH_PROVIDERS.map(p => `
             <button type="button" onclick="signInWithProvider('${p.name}')" class="w-full min-h-[44px] px-3 rounded-[10px] bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-sm font-semibold text-[#1c1917] flex items-center gap-2.5 transition cursor-pointer">
               ${p.icon}
@@ -8047,19 +8050,12 @@
         }
       }
 
-      // Build Rule 5c clearly-labeled continuation feed when Following has fewer than 4 local matches
+      // Keep My town strictly local: never mix unrelated out-of-state records into "Latest decisions near you".
+      // Only show nationwide fallback when a user has 0 followed places and 0 followed topics.
       const elsewhereFallbackPosts = (() => {
-        if (!isFollowingFeed || posts.length >= 4) return [];
-        const existingIds = new Set(posts.map(p => p.id));
-        const followedStates = new Set(followedPlaceIds.map(id => TOWNS[id] && TOWNS[id].state).filter(Boolean));
-        const followedCounties = new Set(followedPlaceIds.map(id => TOWNS[id] && TOWNS[id].countyId).filter(Boolean));
-        const rest = POSTS.filter(p => !existingIds.has(p.id));
-        rest.sort((a, b) => {
-          const aCounty = followedCounties.has(a.townId) ? 2 : (followedStates.has(a.state) ? 1 : 0);
-          const bCounty = followedCounties.has(b.townId) ? 2 : (followedStates.has(b.state) ? 1 : 0);
-          if (bCounty !== aCounty) return bCounty - aCounty;
-          return (b.date || '').localeCompare(a.date || '');
-        });
+        if (!isFollowingFeed || posts.length > 0 || followedPlaceIds.length > 0) return [];
+        const rest = POSTS.slice();
+        rest.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
         return rest.slice(0, Math.max(4, state.feedLimit));
       })();
 
@@ -8168,12 +8164,15 @@
                   Turn on ${activeT.name} Weekly
                 </button>`}
             </div>
-            <div class="pt-2 border-t border-[#efedea] flex items-center justify-between gap-2 text-xs">
-              <span class="text-[#57534e]">501(c)(3) nonprofit</span>
-              <a href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
-                class="min-h-[44px] -my-2 inline-flex items-center font-bold text-[#0f766e] hover:underline no-underline">
-                Donate (tax-deductible) ↗
-              </a>
+            <div class="pt-2 border-t border-[#efedea] space-y-1 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-[#1c1917]">Support free public records</span>
+                <a href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
+                  class="min-h-[44px] -my-2 inline-flex items-center font-bold text-[#0f766e] hover:underline no-underline shrink-0">
+                  Donate (tax-deductible) ↗
+                </a>
+              </div>
+              <p class="text-[11px] text-[#57534e] leading-snug m-0">Your gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan (501(c)(3)).</p>
             </div>
           </section>`;
       };
@@ -8191,7 +8190,7 @@
             <div class="min-w-0 flex-1">
               <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Our Town Weekly · Free Sunday digest</div>
               <div class="text-[13px] text-[#1c1917] leading-snug mt-0.5">
-                Get <strong>${weeklyTargetTown.name}</strong> decisions sent to <span class="font-mono-civic text-[12px] text-[#0f766e]">${state.user.email}</span> — 1 tap, turn off anytime.
+                Votes, roll calls &amp; upcoming hearings for <strong>${weeklyTargetTown.name}</strong> to <span class="font-mono-civic text-[12px] text-[#0f766e]">${state.user.email}</span> — 1 tap, turn off anytime.
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -8206,6 +8205,15 @@
             </div>
           </section>`;
       };
+
+      if (state.user && isFollowingFeed && followedPlaceIds.length > 0 && visiblePosts.length > 0) {
+        const localPlaceLabel = followedPlaceIds.map(id => TOWNS[id]?.name).filter(Boolean).join(', ');
+        feedCardsHtml += `
+          <div id="latest-decisions-near-you-header" class="flex items-baseline justify-between gap-2 px-0.5 pt-0.5">
+            <h2 class="font-editorial font-bold text-[18px] sm:text-[19px] text-[#1c1917] m-0">Latest decisions near you</h2>
+            <span class="text-[11.5px] font-semibold text-[#57534e] shrink-0">${localPlaceLabel} · ${posts.length} local record${posts.length === 1 ? '' : 's'}</span>
+          </div>`;
+      }
 
       visiblePosts.forEach((p, idx) => {
         feedCardsHtml += renderPostCard(p);
@@ -8227,6 +8235,18 @@
           feedCardsHtml += `<div class="inline-mobile-modules hidden space-y-4">${renderHomeEventsCard()}${renderSaidHomeEntryCard()}</div>`;
         }
       });
+
+      if (state.user && isFollowingFeed && followedPlaceIds.length > 0 && visiblePosts.length > 0 && remainingCount === 0) {
+        const primaryTownName = TOWNS[followedPlaceIds[0]]?.name || 'your town';
+        feedCardsHtml += `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-[#e7e5e4] text-xs text-[#57534e]">
+            <span>Showing only genuine local records for <strong class="text-[#1c1917]">${primaryTownName}</strong>.</span>
+            <button type="button" onclick="state.feedFilter='National';savePersistedPrefs();renderAll()"
+              class="min-h-[44px] -my-2 px-1 font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">
+              Browse other states on National →
+            </button>
+          </div>`;
+      }
 
       if (elsewhereFallbackPosts.length > 0) {
         const primaryTownObj = followedPlaceIds.length ? TOWNS[followedPlaceIds[0]] : null;
@@ -8362,8 +8382,8 @@
           </div>
           <p class="text-xs text-[#44403c] leading-snug m-0">
             ${desktopWeeklyOn
-              ? `Sending Sundays to <strong class="text-[#1c1917]">${state.user.email}</strong> for ${desktopActiveTown.name}.`
-              : `Free Sunday summary of ${desktopActiveTown.name} decisions to <strong class="text-[#1c1917]">${state.user.email}</strong>.`}
+              ? `Sending Sundays to <strong class="text-[#1c1917]">${state.user.email}</strong> — votes, roll calls &amp; upcoming hearings for ${desktopActiveTown.name}.`
+              : `Votes, roll calls &amp; upcoming hearings for ${desktopActiveTown.name} sent Sundays to <strong class="text-[#1c1917]">${state.user.email}</strong> — free, 1-click off.`}
           </p>
           ${desktopWeeklyOn ? `
             <button id="desktop-preview-weekly-email" type="button" onclick="openWeeklyEmailPreview('${desktopActiveTown.id}')"
@@ -8384,12 +8404,15 @@
             </button>`}
         </div>
 
-        <div class="pt-2 border-t border-[#efedea] flex items-center justify-between gap-2 text-xs">
-          <span class="text-[#57534e]">501(c)(3) nonprofit</span>
-          <a href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
-            class="min-h-[44px] -my-2 inline-flex items-center font-bold text-[#0f766e] hover:underline no-underline">
-            Donate (tax-deductible) ↗
-          </a>
+        <div class="pt-2 border-t border-[#efedea] space-y-1 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[#1c1917]">Support free public records</span>
+            <a href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
+              class="min-h-[44px] -my-2 inline-flex items-center font-bold text-[#0f766e] hover:underline no-underline shrink-0">
+              Donate (tax-deductible) ↗
+            </a>
+          </div>
+          <p class="text-[11px] text-[#57534e] leading-snug m-0">Your gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan (501(c)(3)).</p>
         </div>
       </section>` : '';
 
@@ -8557,10 +8580,14 @@
                   class="min-h-[44px] px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap">
                   Explore 50-state Maps →
                 </button>
+                <button id="home-unlock-myblock-link" type="button" onclick="openAuthModal({ tab: 'register' })"
+                  class="min-h-[44px] px-1 text-xs font-bold text-[#1c1917] hover:text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap">
+                  Unlock My Block (free) →
+                </button>
               </div>
               <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                 class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12px] font-bold no-underline border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                <span>v2.9</span>
+                <span>v2.10</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
                 <span>Dec 29</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
@@ -8637,6 +8664,8 @@
               const singleTownMeetings = singleTown && Array.isArray(singleTown.docket) ? singleTown.docket.length : 0;
               const singleTownOfficials = singleTown ? OFFICIALS.filter(o => o.townId === singleTown.id).length : 0;
               const singleTownWeeklyOn = Boolean(singleTown && state.weeklySubscribedTowns[singleTown.id]);
+              const nextTownEvt = singleTown ? EVENTS.find(ev => ev.townId === singleTown.id) : null;
+              const firstTownPost = singleTown ? POSTS.find(p => p.townId === singleTown.id) : null;
               return `
                 <!-- Registered Home: Straight into the feed with 3-Segment Switcher (My block | My town / My towns / My topics | National) -->
                 <div id="reg-feed-switcher" class="relative lg:sticky lg:top-[72px] z-20 -mx-0.5 px-0.5 py-0.5 bg-[#fafaf9]/95 backdrop-blur-sm">
@@ -8681,18 +8710,54 @@
                     <!-- Mobile/Tablet above-the-fold 1-tap Weekly toggle (desktop shows it at top of right rail) -->
                     <div class="lg:hidden px-4 py-2 bg-black/20 border-t border-white/15 flex items-center justify-between gap-2">
                       ${singleTownWeeklyOn ? `
-                        <span class="text-xs font-semibold text-[#99f6e4] truncate">✓ ${singleTown.name} Weekly on</span>
+                        <span class="text-xs font-semibold text-[#99f6e4] truncate">✓ ${singleTown.name} Weekly on · Sundays</span>
                         <div class="flex items-center gap-2 shrink-0">
                           <button type="button" onclick="openWeeklyEmailPreview('${singleTown.id}')" class="min-h-[44px] -my-2 px-2 text-xs font-bold text-white underline underline-offset-2 bg-transparent border-0 cursor-pointer">Preview</button>
                           <button type="button" onclick="unsubscribeWeeklyTown('${singleTown.id}')" class="min-h-[44px] -my-2 px-2 text-xs font-bold text-[#fecaca] hover:underline bg-transparent border-0 cursor-pointer">Turn off</button>
                         </div>
                       ` : `
-                        <span class="text-xs text-white/90 truncate">Free Sunday email to ${state.user.email}</span>
+                        <span class="text-xs text-white/90 truncate">Free Sunday votes &amp; hearings</span>
                         <button id="mobile-mytown-weekly-btn" type="button" onclick="subscribeWeeklyTown(null,'${singleTown.id}')"
                           class="shrink-0 min-h-[44px] -my-1 px-3.5 rounded-xl bg-[#0d9488] hover:bg-[#14b8a6] text-white text-xs font-bold border border-[#5eead4]/40 cursor-pointer whitespace-nowrap transition">
                           Turn on Weekly
                         </button>
                       `}
+                    </div>
+                  </section>
+
+                  <!-- Compact Practical My Block Strip: Property, Taxes, Services & Next Hearing (Census tract only — address never saved) -->
+                  <section id="my-block-practical-card" aria-label="My Block practical local answers" class="bg-white border border-[#e7e5e4] rounded-2xl p-3 space-y-2 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
+                    <div class="flex items-center justify-between gap-2 px-0.5">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e] shrink-0">My Block</span>
+                        <span class="text-[11px] text-[#57534e] truncate">${state.backyardTract ? `${state.backyardTract.tractName || 'Tract ' + state.backyardTract.geoid} · address never stored` : '<span class="hidden sm:inline">Property, taxes &amp; services · </span>Census tract only'}</span>
+                      </div>
+                      <button type="button" onclick="state.feedFilter='My block';savePersistedPrefs();renderAll()"
+                        class="min-h-[44px] -my-2.5 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap shrink-0">
+                        ${state.backyardTract ? 'Change block →' : 'Set my block →'}
+                      </button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
+                      <button type="button" onclick="${firstTownPost ? `openRecordModal('${firstTownPost.id}','overview')` : `state.feedFilter='My block';savePersistedPrefs();renderAll()`}"
+                        class="min-h-[48px] text-left px-2.5 py-2 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#efedea] hover:border-[#99f6e4] transition cursor-pointer">
+                        <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e]">Property</div>
+                        <div class="text-xs font-bold text-[#1c1917] truncate mt-0.5">${singleTownDecisions} zoning / land item${singleTownDecisions === 1 ? '' : 's'}</div>
+                      </button>
+                      <button type="button" onclick="openTaxModal()"
+                        class="min-h-[48px] text-left px-2.5 py-2 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#efedea] hover:border-[#99f6e4] transition cursor-pointer">
+                        <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e]">Taxes</div>
+                        <div class="text-xs font-bold text-[#1c1917] truncate mt-0.5">Schools 46% · Safety 24%</div>
+                      </button>
+                      <button type="button" onclick="setView('town',{townId:'${singleTown.id}'})"
+                        class="min-h-[48px] text-left px-2.5 py-2 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#efedea] hover:border-[#99f6e4] transition cursor-pointer">
+                        <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e]">Services</div>
+                        <div class="text-xs font-bold text-[#1c1917] truncate mt-0.5">${singleTownOfficials} officials &amp; utilities</div>
+                      </button>
+                      <button type="button" onclick="setView('town',{townId:'${singleTown.id}'})"
+                        class="min-h-[48px] text-left px-2.5 py-2 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#efedea] hover:border-[#99f6e4] transition cursor-pointer">
+                        <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e]">Next hearing</div>
+                        <div class="text-xs font-bold text-[#1c1917] truncate mt-0.5">${nextTownEvt ? `${nextTownEvt.month} ${nextTownEvt.day} · ${nextTownEvt.timeLabel}` : 'Check schedule'}</div>
+                      </button>
                     </div>
                   </section>
                 ` : ''}
@@ -16456,6 +16521,10 @@
           <span class="text-[11px] font-bold text-[#0f766e] leading-snug">A nonprofit, nonpartisan navigator for your local government.</span>
         </div>
 
+        <p style="font-size:11px;color:#44403c;line-height:1.4;margin:0">
+          Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan.
+        </p>
+
         <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
           <a href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Zeffy) ↗</a>
           <a href="https://www.every.org/communityone-navigator/f/your-town-is-deciding" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Every.org) ↗</a>
@@ -16476,7 +16545,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.9 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.10 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -16486,8 +16555,8 @@
 
   function renderBrandFooter() {
     return `
-      <footer class="desktop-block" style="background:#ffffff;border-top:1px solid #e7e5e4;margin-top:24px">
-        <div class="max-w-[1280px] mx-auto px-5 py-6 space-y-3">
+      <footer class="desktop-block" style="background:#ffffff;border-top:1px solid #e7e5e4;margin-top:20px">
+        <div class="max-w-[1280px] mx-auto px-5 py-5 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2">
               <a id="footer-donate-zeffy" href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Zeffy) ↗</a>
@@ -16498,7 +16567,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.9) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.10) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -16510,8 +16579,11 @@
               <a href="https://discord.gg/uH6Dytek" target="_blank" rel="noopener noreferrer" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;color:#57534e"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.8 19.8 0 0 0-4.885-1.515.07.07 0 0 0-.074.035c-.21.375-.444.864-.608 1.25a18.3 18.3 0 0 0-5.487 0 12.6 12.6 0 0 0-.617-1.25.07.07 0 0 0-.074-.035A19.7 19.7 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.08.08 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.07.07 0 0 0 .084-.027 14 14 0 0 0 1.226-1.994.07.07 0 0 0-.041-.098 13.1 13.1 0 0 1-1.872-.892.07.07 0 0 1-.007-.117c.126-.094.252-.192.372-.291a.07.07 0 0 1 .076-.01 14.1 14.1 0 0 0 12.076 0 .07.07 0 0 1 .077.01c.12.099.246.198.373.292a.07.07 0 0 1-.006.117 12.3 12.3 0 0 1-1.873.891.07.07 0 0 0-.041.099 14.2 14.2 0 0 0 1.226 1.993.07.07 0 0 0 .084.028 19.8 19.8 0 0 0 6.002-3.03.07.07 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a>
             </nav>
           </div>
+          <p id="footer-donate-impact" style="font-size:12.5px;color:#44403c;margin:0">
+            Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns.
+          </p>
           <p style="font-size:12.5px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.9</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.10</a>
           </p>
         </div>
       </footer>`;

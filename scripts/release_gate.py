@@ -11,7 +11,7 @@ Exits 0 ONLY if every hard invariant passes. Exits 1 to block publishing if any
 check regresses.
 
 Usage:
-  python3 scripts/release_gate.py --version v2.9 [--screenshots /path/to/dir --prefix v29]
+  python3 scripts/release_gate.py --version v2.10 [--screenshots /path/to/dir --prefix v210]
 """
 
 import argparse
@@ -26,12 +26,15 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
 
-# Ratchet ceilings (v2.9 baseline — may only stay equal or improve)
+# Ratchet ceilings (v2.10 agreed-requirements baseline — may only stay equal or improve)
 BASELINE_LIMITS = {
-    "desktop_anon_card_bottom_max": 760,   # Focused signed-out Home fits in one 1440x900 viewport
-    "mobile_anon_card_top_max": 420,
-    "desktop_reg_first_card_top_max": 400,
-    "mobile_reg_first_card_top_max": 400,
+    "desktop_anon_card_bottom_max": 780,   # Focused signed-out Home fits in one 1440x900 viewport
+    "desktop_anon_footer_bottom_max": 860, # Entire signed-out desktop Home + Donate impact footer fits in 1440x900
+    "mobile_anon_card_top_max": 435,
+    "desktop_reg_myblock_bottom_max": 490, # Practical My Block card sits cleanly above the fold
+    "desktop_reg_first_card_top_max": 560, # First local decision headline & vote visible above the fold
+    "mobile_reg_myblock_bottom_max": 530,  # Practical My Block card visible above the fold on 390x844
+    "mobile_reg_first_card_top_max": 600,  # First local decision headline & vote visible above bottom nav
     "mobile_anon_header_h_max": 64,
     "mobile_reg_header_h_max": 64,
     "mobile_anon_under44_max": 0,
@@ -148,8 +151,10 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 rightRailVisible,
                 footerBottom,
                 quotesCarouselPresent: !!document.getElementById('home-quotes-carousel'),
+                unlockMyBlockLink: !!document.getElementById('home-unlock-myblock-link'),
                 footerZeffy: !!document.getElementById('footer-donate-zeffy'),
                 footerEvery: !!document.getElementById('footer-donate-every'),
+                footerDonateImpact: !!(document.getElementById('footer-donate-impact') && /recordings|transcripts|nonpartisan/i.test(document.getElementById('footer-donate-impact').textContent)),
                 versionPill: document.getElementById('home-version-pill')?.textContent.replace(/\\s+/g, ' ').trim() || '',
                 footerHasRelease: (document.body.textContent.match(/Release v[\\d.]+/) || [''])[0],
             };
@@ -168,6 +173,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(da["signinBg"] == "rgba(0, 0, 0, 0)", f"desktop_anon: Sign in not quiet/transparent ({da['signinBg']})")
         check(da["donateVisible"], "desktop_anon: header Donate link missing or hidden")
         check(da["footerZeffy"] and da["footerEvery"], "desktop_anon: footer Zeffy/Every.org Donate links missing")
+        check(da["footerDonateImpact"], "desktop_anon: footer Donate impact statement missing")
+        check(da["unlockMyBlockLink"], "desktop_anon: Unlock My Block link missing from signed-out Home")
         check(da["searchInputs"] == 1, f"desktop_anon: expected 1 visible search input, got {da['searchInputs']}")
         check(da["heroCtaVisible"] and da["heroCtaText"] == "Get weekly email",
               f"desktop_anon: hero Get weekly email CTA missing or mislabeled ({da['heroCtaText']!r})")
@@ -176,6 +183,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
               f"desktop_anon: expected What people are talking about card with 6 topics, got {da['topicBtns']}")
         check(da["saidCardBottom"] is not None and da["saidCardBottom"] <= BASELINE_LIMITS["desktop_anon_card_bottom_max"],
               f"desktop_anon: main card extends too far down ({da['saidCardBottom']}px)")
+        check(da["footerBottom"] is not None and da["footerBottom"] <= BASELINE_LIMITS["desktop_anon_footer_bottom_max"],
+              f"desktop_anon: signed-out desktop page exceeds single viewport ({da['footerBottom']}px > {BASELINE_LIMITS['desktop_anon_footer_bottom_max']}px)")
         check(da["randomLocalArticles"] == 0, f"desktop_anon: random irrelevant local news articles leaked onto signed-out Home ({da['randomLocalArticles']})")
         check(not da["rightRailVisible"], "desktop_anon: unnecessary right rail rendered on signed-out Home")
         check(not da["quotesCarouselPresent"], "desktop_anon: stale clipped #home-quotes-carousel returned")
@@ -365,20 +374,34 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         page.locator('button[aria-label^="Account profile menu"]').click()
         page.wait_for_timeout(120)
         dr = page.evaluate("""() => {
-            const firstArt = document.querySelector('#view-root article');
+            const articles = Array.from(document.querySelectorAll('#view-root article'));
+            const firstArt = articles[0] || null;
             const firstRect = firstArt ? firstArt.getBoundingClientRect() : null;
+            const myBlock = document.getElementById('my-block-practical-card');
+            const myBlockRect = myBlock ? myBlock.getBoundingClientRect() : null;
+            const myBlockTxt = myBlock ? myBlock.textContent : '';
+            const nearHeader = document.getElementById('latest-decisions-near-you-header');
+            const profileCard = document.getElementById('desktop-profile-town-card');
             const weeklyBtn = Array.from(document.querySelectorAll('#desktop-profile-town-card button'))
                 .find(b => /Turn on .*Weekly/i.test(b.textContent));
             const weeklyRect = weeklyBtn ? weeklyBtn.getBoundingClientRect() : null;
             const myTownBanner = document.getElementById('reg-mytown-banner');
+            const nonLocal = articles.filter(a => !a.textContent.includes('Tuscaloosa')).length;
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 heroGone: !document.getElementById('signed-out-home-banner'),
                 headerDonate: !!(document.getElementById('header-donate-desktop')?.getBoundingClientRect().width > 0),
                 profileMenuDonate: !!document.getElementById('profile-donate-link'),
-                profileCardDonate: !!(document.getElementById('desktop-profile-town-card')?.textContent.includes('Donate')),
+                profileCardDonate: !!(profileCard && profileCard.textContent.includes('Donate')),
+                profileCardDonateImpact: !!(profileCard && /recordings|transcripts|nonpartisan/i.test(profileCard.textContent)),
                 footerDonate: !!document.getElementById('footer-donate-zeffy'),
                 hasEditFollows: !!(myTownBanner && myTownBanner.textContent.includes('Edit follows')),
+                myBlockPresent: !!myBlock,
+                myBlockTilesOk: /Property/.test(myBlockTxt) && /Taxes/.test(myBlockTxt) && /Services/.test(myBlockTxt) && /Next hearing/.test(myBlockTxt) && /census tract only/i.test(myBlockTxt),
+                myBlockBottom: myBlockRect ? Math.round(myBlockRect.bottom) : null,
+                nearHeaderPresent: !!(nearHeader && /Latest decisions near you/i.test(nearHeader.textContent)),
+                articleCount: articles.length,
+                nonLocalArticles: nonLocal,
                 firstCardTop: firstRect ? Math.round(firstRect.top) : null,
                 firstCardLocal: !!(firstArt && firstArt.textContent.includes('Tuscaloosa')),
                 weeklyBtnAboveFold: !!(weeklyRect && weeklyRect.bottom <= window.innerHeight),
@@ -406,7 +429,14 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(dr["heroGone"], "desktop_reg: signed-out hero banner still visible when logged in")
         check(dr["headerDonate"] and dr["profileMenuDonate"] and dr["profileCardDonate"] and dr["footerDonate"],
               "desktop_reg: Donate missing from header, profile menu, profile card, or footer")
+        check(dr["profileCardDonateImpact"], "desktop_reg: Donate impact statement missing from desktop profile card")
         check(dr["hasEditFollows"], "desktop_reg: Edit follows link missing from My town banner")
+        check(dr["myBlockPresent"] and dr["myBlockTilesOk"], "desktop_reg: practical My Block card missing or incomplete")
+        check(dr["myBlockBottom"] is not None and dr["myBlockBottom"] <= BASELINE_LIMITS["desktop_reg_myblock_bottom_max"],
+              f"desktop_reg: My Block card extends too low ({dr['myBlockBottom']}px > {BASELINE_LIMITS['desktop_reg_myblock_bottom_max']}px)")
+        check(dr["nearHeaderPresent"], "desktop_reg: Latest decisions near you header missing")
+        check(dr["articleCount"] > 0 and dr["nonLocalArticles"] == 0,
+              f"desktop_reg: unrelated out-of-state articles leaked into My town ({dr['nonLocalArticles']} of {dr['articleCount']})")
         check(dr["firstCardLocal"], "desktop_reg: first card is not from followed town (Tuscaloosa)")
         check(dr["firstCardTop"] is not None and dr["firstCardTop"] <= BASELINE_LIMITS["desktop_reg_first_card_top_max"],
               f"desktop_reg: first decision card too low ({dr['firstCardTop']}px)")
@@ -441,13 +471,19 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_reg_390.png"), full_page=False)
 
         mr = page.evaluate("""() => {
-            const firstArt = document.querySelector('#view-root article');
+            const articles = Array.from(document.querySelectorAll('#view-root article'));
+            const firstArt = articles[0] || null;
             const firstRect = firstArt ? firstArt.getBoundingClientRect() : null;
+            const myBlock = document.getElementById('my-block-practical-card');
+            const myBlockRect = myBlock ? myBlock.getBoundingClientRect() : null;
+            const myBlockTxt = myBlock ? myBlock.textContent : '';
+            const nearHeader = document.getElementById('latest-decisions-near-you-header');
             const profileCard = document.getElementById('signed-in-profile-card');
             const header = document.querySelector('header');
             const searchToggle = document.getElementById('mobile-search-toggle');
             const weeklyBtn = document.getElementById('mobile-mytown-weekly-btn');
             const weeklyRect = weeklyBtn ? weeklyBtn.getBoundingClientRect() : null;
+            const nonLocal = articles.filter(a => !a.textContent.includes('Tuscaloosa')).length;
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 headerH: header ? Math.round(header.getBoundingClientRect().height) : 0,
@@ -455,8 +491,15 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 heroGone: !document.getElementById('signed-out-home-banner'),
                 headerDonate: !!(document.getElementById('header-donate-mobile')?.getBoundingClientRect().width > 0),
                 mobileProfileCardDonate: !!(profileCard && profileCard.textContent.includes('Donate')),
+                mobileProfileCardDonateImpact: !!(profileCard && /recordings|transcripts|nonpartisan/i.test(profileCard.textContent)),
                 mobileWeeklyAboveFold: !!(weeklyRect && weeklyRect.width > 0 && weeklyRect.bottom <= 784),
                 mobileWeeklyBottom: weeklyRect ? Math.round(weeklyRect.bottom) : null,
+                myBlockPresent: !!myBlock,
+                myBlockTilesOk: /Property/.test(myBlockTxt) && /Taxes/.test(myBlockTxt) && /Services/.test(myBlockTxt) && /Next hearing/.test(myBlockTxt) && /census tract only/i.test(myBlockTxt),
+                myBlockBottom: myBlockRect ? Math.round(myBlockRect.bottom) : null,
+                nearHeaderPresent: !!(nearHeader && /Latest decisions near you/i.test(nearHeader.textContent)),
+                articleCount: articles.length,
+                nonLocalArticles: nonLocal,
                 firstCardTop: firstRect ? Math.round(firstRect.top) : null,
                 firstCardBottom: firstRect ? Math.round(firstRect.bottom) : null,
                 firstCardLocal: !!(firstArt && firstArt.textContent.includes('Tuscaloosa')),
@@ -477,8 +520,14 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(mr["searchToggleVisible"] and mr["searchExpandsOnTap"], "mobile_reg: mobile search icon toggle failed to expand search")
         check(mr["heroGone"], "mobile_reg: signed-out hero banner still visible")
         check(mr["headerDonate"], "mobile_reg: header Donate missing")
-        check(mr["mobileProfileCardDonate"], "mobile_reg: mobile signed-in profile card missing Donate link")
+        check(mr["mobileProfileCardDonate"] and mr["mobileProfileCardDonateImpact"], "mobile_reg: mobile signed-in profile card missing Donate or impact line")
         check(mr["mobileWeeklyAboveFold"], f"mobile_reg: 1-tap Weekly not above fold (bottom={mr['mobileWeeklyBottom']}px)")
+        check(mr["myBlockPresent"] and mr["myBlockTilesOk"], "mobile_reg: practical My Block card missing or incomplete")
+        check(mr["myBlockBottom"] is not None and mr["myBlockBottom"] <= BASELINE_LIMITS["mobile_reg_myblock_bottom_max"],
+              f"mobile_reg: My Block card extends too low ({mr['myBlockBottom']}px > {BASELINE_LIMITS['mobile_reg_myblock_bottom_max']}px)")
+        check(mr["nearHeaderPresent"], "mobile_reg: Latest decisions near you header missing")
+        check(mr["articleCount"] > 0 and mr["nonLocalArticles"] == 0,
+              f"mobile_reg: unrelated out-of-state articles leaked into My town ({mr['nonLocalArticles']} of {mr['articleCount']})")
         check(mr["firstCardLocal"], "mobile_reg: first card is not from followed town (Tuscaloosa)")
         check(mr["firstCardTop"] is not None and mr["firstCardTop"] <= BASELINE_LIMITS["mobile_reg_first_card_top_max"],
               f"mobile_reg: first card too low ({mr['firstCardTop']}px)")

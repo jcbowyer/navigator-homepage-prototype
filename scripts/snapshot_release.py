@@ -23,15 +23,37 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.9"
+LATEST_VERSION = "v2.10"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.9",
+        "tag": "v2.10",
         "sha": None,
         "date": "2026-12-29",
         "badge": "Latest",
+        "title": "My Block Practical Answers, Strictly Local Decisions Near You & Donate Impact Line",
+        "summary": (
+            "Aligned the entire experience and release gate to the agreed product constitution: "
+            "kept the focused single-viewport Anonymous Home (banner, search, plain-email Weekly, "
+            "6 verified national topics) and elevated Registered Home with a compact My Block "
+            "practical-answers card (Property & Zoning, Where Your Taxes Go, Services, Next Hearing — "
+            "census tract only, never storing home addresses), a strictly local 'Latest decisions near "
+            "you' feed with zero unrelated out-of-state backfill, clearer Weekly benefits + 1-click "
+            "status/management, a concise Donate impact statement in the footer and profile, and "
+            "My Block value messaging in Sign in / Register."
+        ),
+        "highlights": [
+            "My Block practical card on Registered Home: Property & Zoning, Taxes, Services & Next Hearing (census tract only)",
+            "Latest decisions near you shows ONLY genuinely relevant local records (removed unrelated out-of-state backfill)",
+            "Clear Donate impact statement + My Block registration pitch + agreed-requirements release gate",
+        ],
+    },
+    {
+        "tag": "v2.9",
+        "sha": "6fd42be",
+        "date": "2026-12-29",
+        "badge": None,
         "title": "Focused Signed-Out Home: Simple Call to Action & 6 National Topics (No Random Local News)",
         "summary": (
             "Simplified the signed-out homepage to match the calm, single-viewport focus of Claude v63: "
