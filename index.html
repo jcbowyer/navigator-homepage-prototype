@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.7</title>
+  <title>CommunityOne Navigator — v2.8</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2961,8 +2961,13 @@
     heroWeeklyOpen: false,
     anonWeeklyEmail: '',
     anonWeeklyTown: '',
+    anonWeeklyTownId: '',
     anonWeeklySubscribed: false,
     anonWeeklyError: '',
+    emailPreviewMode: 'sample',    // 'sample' | 'live' | 'unsubscribed'
+    emailPreviewTownId: 'tuscaloosa',
+    emailPreviewLastEmail: '',
+    emailPreviewIsLoggedIn: false,
     pendingFollowAction: null, // { kind: 'town'|'topic'|'official'|'manage', value, label } — applied & funneled during registration
     regFunnelOpen: false,      // true right after first registration with ANY provider (Google, Facebook, GitHub, Email)
     regFunnelDone: false,
@@ -3572,23 +3577,28 @@
   });
 
   function updateHeaderSearchVisibility() {
-    // Exactly one search box on every page: in the banner on signed-out Home, in the header everywhere else.
+    // Exactly one search entry point per page: in the banner on signed-out Home; in the header everywhere else.
+    // On mobile, show the 44x44 search icon button in the 57px single-row header and expand the search bar on tap (or while a query is active).
     const isSignedOutHome = !state.user && state.view === 'feed';
     const dWrap = document.getElementById('desktop-search-wrap');
     const mToggle = document.getElementById('mobile-search-toggle');
     const mBar = document.getElementById('mobile-search-bar');
     const mChips = document.getElementById('mobile-search-chips');
     if (dWrap) dWrap.classList.toggle('hidden', isSignedOutHome);
-    if (mToggle) mToggle.classList.add('hidden');
+    const allowMobileSearch = !isSignedOutHome && state.view !== 'reels';
+    const showMobBar = allowMobileSearch && (Boolean(state.mobileSearchOpen) || Boolean((state.searchQuery || '').trim()));
+    if (mToggle) {
+      mToggle.classList.toggle('hidden', !allowMobileSearch);
+      mToggle.setAttribute('aria-expanded', String(showMobBar));
+    }
     if (mBar) {
-      const showMobBar = !isSignedOutHome && state.view !== 'reels';
-      state.mobileSearchOpen = showMobBar;
       mBar.classList.toggle('hidden', !showMobBar);
       if (mChips && !state.searchQuery.trim() && document.activeElement?.id !== 'mobile-search') {
         mChips.classList.add('hidden');
       }
     }
     if (isSignedOutHome) {
+      state.mobileSearchOpen = false;
       const pop = document.getElementById('search-hints-popover');
       if (pop) pop.classList.add('hidden');
       const scrim = document.getElementById('search-backdrop');
@@ -3600,12 +3610,64 @@
     if (!townId || !TOWNS[townId]) return;
     state.searchQuery = '';
     state.searchScope = 'All';
+    state.mobileSearchOpen = false;
     showSearchHints(false);
     const heroTa = document.getElementById('hero-search-typeahead');
     if (heroTa) heroTa.classList.add('hidden');
     syncSearchInputs();
     // Public browsing via setView('town', { townId }) NEVER saves the town when signed out
     setView('town', { townId });
+  }
+
+  function useLocationPreview() {
+    // 1-tap local preview without saving or requiring sign-up (resolves nearest covered town in prototype)
+    const openNearest = (townId, note) => {
+      openTownFromSearch(townId);
+      const t = TOWNS[townId];
+      if (t) {
+        showToast(state.user
+          ? `Showing ${t.name}, ${t.state}${note ? ' · ' + note : ''}`
+          : `Viewing ${t.name}, ${t.state} (not saved)${note ? ' · ' + note : ''}`);
+      }
+    };
+    if (navigator.geolocation) {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (!settled) { settled = true; openNearest('tuscaloosa', 'nearest covered town'); }
+      }, 900);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          const lat = pos.coords.latitude, lng = pos.coords.longitude;
+          const coords = {
+            tuscaloosa: [33.2098, -87.5692],
+            goochland: [37.6849, -77.8842],
+            atlanta: [33.749, -84.388],
+            cochise: [31.879, -109.751],
+            greer: [34.9387, -82.2271],
+            phenix: [32.471, -85.0008]
+          };
+          let best = 'tuscaloosa', bestD = Infinity;
+          Object.entries(coords).forEach(([id, [la, lo]]) => {
+            if (!TOWNS[id]) return;
+            const d = Math.hypot(lat - la, lng - lo);
+            if (d < bestD) { bestD = d; best = id; }
+          });
+          openNearest(best, 'near your location');
+        },
+        () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          openNearest('tuscaloosa', 'location preview');
+        },
+        { timeout: 800, maximumAge: 60000 }
+      );
+    } else {
+      openNearest('tuscaloosa', 'location preview');
+    }
   }
 
   function renderHeroSearchTypeaheadHtml(rawQ) {
@@ -3862,6 +3924,7 @@
       if (typeof saved.weeklyEmail === 'string') state.weeklyEmail = saved.weeklyEmail;
       if (typeof saved.anonWeeklyEmail === 'string') state.anonWeeklyEmail = saved.anonWeeklyEmail;
       if (typeof saved.anonWeeklyTown === 'string') state.anonWeeklyTown = saved.anonWeeklyTown;
+      if (typeof saved.anonWeeklyTownId === 'string') state.anonWeeklyTownId = saved.anonWeeklyTownId;
       if (typeof saved.anonWeeklySubscribed === 'boolean') state.anonWeeklySubscribed = saved.anonWeeklySubscribed;
       if (saved.weeklySubscribedTowns && typeof saved.weeklySubscribedTowns === 'object') state.weeklySubscribedTowns = saved.weeklySubscribedTowns;
       if (typeof saved.progressBannerDismissed === 'boolean') state.progressBannerDismissed = saved.progressBannerDismissed;
@@ -3927,6 +3990,7 @@
         weeklyEmail: state.weeklyEmail,
         anonWeeklyEmail: state.anonWeeklyEmail,
         anonWeeklyTown: state.anonWeeklyTown,
+        anonWeeklyTownId: state.anonWeeklyTownId,
         anonWeeklySubscribed: Boolean(state.anonWeeklySubscribed),
         weeklySubscribedTowns: state.weeklySubscribedTowns,
         progressBannerDismissed: state.progressBannerDismissed,
@@ -4250,6 +4314,11 @@
           <p class="text-xs text-[#44403c] leading-relaxed">
             Sending Sundays to <strong class="text-[#1c1917]">${knownEmail}</strong> (${subTown.body} votes${followedTopics.length ? ` + ${followedTopics.slice(0, 2).join(', ')}` : ''}).
           </p>
+          <button type="button" onclick="openWeeklyEmailPreview('${subTown.id}')"
+            class="w-full min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#e6fffa] border border-[#0f766e]/40 text-xs font-bold text-[#0f766e] flex items-center justify-between cursor-pointer transition">
+            <span>Preview your Sunday email</span>
+            <span>→</span>
+          </button>
           ${!state.donateDismissed && !(variant === 'rail' && state.postConversionDonate && state.postConversionDonate.source === 'weekly') ? `
             <div class="pt-2.5 mt-1 border-t border-[#99f6e4] space-y-2">
               <div class="text-[11px] font-bold text-[#0f766e]">♥ Keep local coverage free &amp; nonpartisan</div>
@@ -4324,7 +4393,7 @@
     const anonHeading = knownTownForCard ? `Get ${knownTownForCard.name} weekly email` : 'Get weekly email';
     if (state.anonWeeklySubscribed && state.anonWeeklyEmail) {
       return `
-        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2" aria-label="Weekly email active">
+        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Weekly email active">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e] bg-white px-2.5 py-0.5 rounded-full border border-[#99f6e4]">✓ Weekly email on</span>
             <button type="button" onclick="unsubscribeAnonWeekly()" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#b91c1c] hover:underline bg-transparent border-0 cursor-pointer">Unsubscribe</button>
@@ -4332,6 +4401,11 @@
           <p class="text-xs text-[#1c1917] leading-snug m-0">
             Sending free Sunday summaries${state.anonWeeklyTown ? ` for <strong>${state.anonWeeklyTown}</strong>` : ''} to <strong class="text-[#0f766e]">${state.anonWeeklyEmail}</strong>.
           </p>
+          <button id="weekly-preview-email-btn-${variant}" type="button" onclick="openWeeklyEmailPreview('${state.anonWeeklyTownId || 'tuscaloosa'}')"
+            class="w-full min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#e6fffa] border border-[#0f766e]/40 text-xs font-bold text-[#0f766e] flex items-center justify-between cursor-pointer transition">
+            <span>Preview your Sunday email</span>
+            <span>→</span>
+          </button>
         </section>`;
     }
     return `
@@ -4382,11 +4456,13 @@
     state.anonWeeklySubscribed = true;
     state.weeklyEmail = email;
     state.heroWeeklyOpen = false;
+    state.anonWeeklyTownId = '';
     if (townRaw) {
       const matches = searchAllJurisdictions(townRaw);
       if (matches && matches.length) {
         const tid = ensureTownLoaded(matches[0]);
         state.anonWeeklyTown = `${TOWNS[tid].name}, ${TOWNS[tid].state}`;
+        state.anonWeeklyTownId = tid;
       }
     }
     if (!state.donateDismissed) {
@@ -4398,15 +4474,71 @@
       };
     }
     savePersistedPrefs();
-    showToast(`✓ Weekly email on for ${email}${state.anonWeeklyTown ? ' (' + state.anonWeeklyTown + ')' : ''} — unsubscribe anytime`);
+    showToast(`✓ Weekly email on for ${email}${state.anonWeeklyTown ? ' (' + state.anonWeeklyTown + ')' : ''} — preview or unsubscribe anytime`);
+    if (prefix === 'sample') {
+      openWeeklyEmailPreview(state.anonWeeklyTownId || 'tuscaloosa');
+      return;
+    }
     renderAll();
   }
 
   function unsubscribeAnonWeekly() {
+    state.emailPreviewLastEmail = state.anonWeeklyEmail || state.weeklyEmail || '';
+    state.emailPreviewTownId = state.anonWeeklyTownId || 'tuscaloosa';
+    state.emailPreviewIsLoggedIn = false;
     state.anonWeeklySubscribed = false;
     state.anonWeeklyError = '';
     savePersistedPrefs();
     showToast('Unsubscribed from weekly email');
+    renderAll();
+  }
+
+  function openSampleIssueView() {
+    state.emailPreviewMode = 'sample';
+    state.emailPreviewTownId = 'tuscaloosa';
+    setView('sample');
+  }
+
+  function openWeeklyEmailPreview(townId) {
+    const tid = (townId && TOWNS[townId]) ? townId : (state.anonWeeklyTownId && TOWNS[state.anonWeeklyTownId] ? state.anonWeeklyTownId : (state.townId && TOWNS[state.townId] ? state.townId : 'tuscaloosa'));
+    state.emailPreviewTownId = tid;
+    state.emailPreviewIsLoggedIn = Boolean(state.user);
+    state.emailPreviewLastEmail = state.user ? state.user.email : (state.anonWeeklyEmail || state.weeklyEmail || 'resident@example.com');
+    state.emailPreviewMode = 'live';
+    setView('sample');
+  }
+
+  function unsubscribeFromEmailPreview() {
+    const tid = state.emailPreviewTownId || state.anonWeeklyTownId || state.townId || 'tuscaloosa';
+    if (state.user) {
+      state.emailPreviewIsLoggedIn = true;
+      state.emailPreviewLastEmail = state.user.email;
+      delete state.weeklySubscribedTowns[tid];
+    } else {
+      state.emailPreviewIsLoggedIn = false;
+      state.emailPreviewLastEmail = state.anonWeeklyEmail || state.emailPreviewLastEmail || 'resident@example.com';
+      state.anonWeeklySubscribed = false;
+      state.anonWeeklyError = '';
+    }
+    state.emailPreviewMode = 'unsubscribed';
+    savePersistedPrefs();
+    showToast(`✓ Unsubscribed ${state.emailPreviewLastEmail} from weekly email`);
+    renderAll();
+  }
+
+  function resubscribeFromEmailPreview() {
+    const tid = state.emailPreviewTownId || state.anonWeeklyTownId || state.townId || 'tuscaloosa';
+    if (state.user) {
+      state.weeklySubscribedTowns[tid] = true;
+    } else if (state.emailPreviewLastEmail) {
+      state.anonWeeklyEmail = state.emailPreviewLastEmail;
+      state.anonWeeklyTownId = tid;
+      if (TOWNS[tid]) state.anonWeeklyTown = `${TOWNS[tid].name}, ${TOWNS[tid].state}`;
+      state.anonWeeklySubscribed = true;
+    }
+    state.emailPreviewMode = 'live';
+    savePersistedPrefs();
+    showToast(`✓ Resubscribed ${state.emailPreviewLastEmail} to weekly email`);
     renderAll();
   }
 
@@ -6954,7 +7086,7 @@
             </h2>
             <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12.5px] sm:text-[13px] text-white/90 leading-snug">
               <button type="button" onclick="setView('town',{townId:'${p.townId}'})"
-                class="bg-transparent border-0 p-0 text-white font-semibold underline underline-offset-2 decoration-white/60 hover:text-[#99f6e4] cursor-pointer transition">
+                class="min-h-[44px] -my-3 inline-flex items-center bg-transparent border-0 p-0 text-white font-semibold underline underline-offset-2 decoration-white/60 hover:text-[#99f6e4] cursor-pointer transition">
                 ${p.place}
               </button>
               <span aria-hidden="true" class="opacity-70">·</span>
@@ -8174,7 +8306,7 @@
       <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5" aria-label="Next meetings">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Next meetings</span>
-          <button type="button" onclick="handleSearchScopeChange('Events')" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">See all</button>
+          <button type="button" onclick="handleSearchScopeChange('Events')" class="min-w-[44px] min-h-[44px] -my-2 px-1.5 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">See all</button>
         </div>
         <div class="space-y-2">
           ${rightRailEventsList.slice(0, 2).map(ev => {
@@ -8234,6 +8366,11 @@
               : `Free Sunday summary of ${desktopActiveTown.name} decisions to <strong class="text-[#1c1917]">${state.user.email}</strong>.`}
           </p>
           ${desktopWeeklyOn ? `
+            <button id="desktop-preview-weekly-email" type="button" onclick="openWeeklyEmailPreview('${desktopActiveTown.id}')"
+              class="w-full min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] flex items-center justify-between cursor-pointer transition">
+              <span>Preview Sunday email</span>
+              <span>→</span>
+            </button>
             <div class="flex items-center justify-between gap-2">
               <button type="button" onclick="openAlertsModal('alerts')" class="min-h-[44px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Preferences →</button>
               <button type="button" onclick="unsubscribeWeeklyTown('${desktopActiveTown.id}')"
@@ -8275,7 +8412,7 @@
               </p>
             </div>
 
-            <!-- Single Search Box on Signed-Out Home -->
+            <!-- Single Search Box on Signed-Out Home (+ 1-tap Use my location preview) -->
             <div id="hero-search-wrap" class="relative">
               <form onsubmit="handleHeroSearchSubmit(event)" class="flex items-center bg-white rounded-xl border-2 border-white/90 focus-within:border-[#5eead4] shadow-[0_8px_24px_rgba(0,0,0,0.28)] overflow-hidden h-[46px] sm:h-[50px]">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#44403c" stroke-width="2.2" class="ml-3 sm:ml-3.5 shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -8289,6 +8426,10 @@
                   class="flex-1 min-w-0 h-full bg-transparent border-0 outline-none px-2.5 sm:px-3 text-[15px] sm:text-[16px] font-medium text-[#0f172a] placeholder:text-[#57534e]" />
                 <button id="hero-search-clear" type="button" onclick="clearHeroSearch()" aria-label="Clear search"
                   class="${state.searchQuery.trim() ? '' : 'hidden'} min-w-[44px] min-h-[44px] h-full text-sm font-bold text-[#57534e] hover:text-[#1c1917] bg-transparent border-0 cursor-pointer shrink-0">✕</button>
+                <button id="hero-use-location-btn" type="button" onclick="useLocationPreview()" aria-label="Use my location to preview local decisions" title="Use my location"
+                  class="min-w-[44px] min-h-[44px] h-full inline-flex items-center justify-center text-[#0f766e] hover:bg-[#f0fdfa] bg-transparent border-0 border-l border-[#efedea] cursor-pointer shrink-0 transition">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+                </button>
                 <button type="submit"
                   class="min-h-[44px] h-full px-4 sm:px-5 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-bold border-0 cursor-pointer shrink-0 transition">
                   Search
@@ -8297,17 +8438,20 @@
               <div id="hero-search-typeahead" class="hidden absolute left-0 right-0 top-[52px] sm:top-[56px] bg-white text-[#1c1917] border border-[#e7e5e4] rounded-2xl shadow-[0_18px_40px_rgba(15,23,42,0.28)] p-3 z-40 max-h-[60vh] overflow-y-auto space-y-2.5"></div>
             </div>
 
-            <!-- Primary Anon Weekly Offer: Plain Email + 1 Button (No account, no social wall, never says "your town's" before town is known) -->
+            <!-- Anon Weekly Offer: Mobile/tablet shows hero Get weekly email button (desktop uses the expanded right-rail plain-email box to avoid duplicate offers) -->
             ${state.anonWeeklySubscribed && state.anonWeeklyEmail ? `
-              <div id="hero-weekly-confirmed" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/10 border border-[#5eead4]/40 px-3.5 py-2 text-xs text-white">
+              <div id="hero-weekly-confirmed" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/10 border border-[#5eead4]/40 px-3.5 py-1.5 text-xs text-white">
                 <span>✓ Weekly email on for <strong>${state.anonWeeklyEmail}</strong>${state.anonWeeklyTown ? ` (${state.anonWeeklyTown})` : ''} · Free every Sunday</span>
-                <button type="button" onclick="unsubscribeAnonWeekly()" class="min-h-[36px] px-2 text-xs font-bold text-[#fecaca] hover:underline bg-transparent border-0 cursor-pointer">Unsubscribe</button>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button id="hero-preview-email-btn" type="button" onclick="openWeeklyEmailPreview('${state.anonWeeklyTownId || 'tuscaloosa'}')" class="min-h-[44px] -my-1 px-2 text-xs font-bold text-[#99f6e4] hover:text-white underline underline-offset-2 bg-transparent border-0 cursor-pointer">Preview email →</button>
+                  <button type="button" onclick="unsubscribeAnonWeekly()" class="min-h-[44px] -my-1 px-2 text-xs font-bold text-[#fecaca] hover:underline bg-transparent border-0 cursor-pointer">Unsubscribe</button>
+                </div>
               </div>
             ` : state.heroWeeklyOpen ? `
               <form id="hero-plain-weekly-form" onsubmit="submitPlainWeeklyEmail(event, 'hero')" class="rounded-xl bg-white text-[#1c1917] p-3 space-y-2 shadow-lg border border-[#5eead4]/60" novalidate>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-bold text-[#0f766e]">Get weekly email · Free · Unsubscribe anytime · No account needed</span>
-                  <button type="button" onclick="state.heroWeeklyOpen=false;state.anonWeeklyError='';renderAll()" aria-label="Close weekly email form" class="min-w-[36px] min-h-[36px] text-xs font-bold text-[#57534e] hover:text-[#1c1917] bg-transparent border-0 cursor-pointer">✕</button>
+                  <button type="button" onclick="state.heroWeeklyOpen=false;state.anonWeeklyError='';renderAll()" aria-label="Close weekly email form" class="min-w-[44px] min-h-[44px] -my-2 text-xs font-bold text-[#57534e] hover:text-[#1c1917] bg-transparent border-0 cursor-pointer">✕</button>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2">
                   <label for="plain-weekly-email-hero" class="sr-only">Email address</label>
@@ -8329,14 +8473,14 @@
             ` : `
               <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <button id="hero-weekly-cta" type="button" onclick="state.heroWeeklyOpen=true;state.anonWeeklyError='';renderAll();setTimeout(()=>document.getElementById('plain-weekly-email-hero')?.focus(),30)"
-                  class="min-h-[44px] px-4 sm:px-5 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-[13.5px] sm:text-sm font-bold border border-[#5eead4]/40 shadow-sm transition cursor-pointer">
+                  class="lg:hidden min-h-[44px] px-4 sm:px-5 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-[13.5px] sm:text-sm font-bold border border-[#5eead4]/40 shadow-sm transition cursor-pointer">
                   Get weekly email
                 </button>
-                <button id="hero-sample-link" type="button" onclick="setView('sample')"
+                <button id="hero-sample-link" type="button" onclick="openSampleIssueView()"
                   class="min-h-[44px] px-1 text-[13.5px] sm:text-sm font-semibold text-[#99f6e4] hover:text-white underline underline-offset-4 bg-transparent border-0 cursor-pointer transition whitespace-nowrap">
-                  See a sample
+                  See a sample email
                 </button>
-                <span class="hidden sm:inline text-xs text-white/75">Free · Weekly · No account needed</span>
+                <span class="hidden sm:inline text-xs text-white/75">Free · Weekly · Unsubscribe anytime · No account needed</span>
               </div>
             `}
           </div>
@@ -8411,6 +8555,7 @@
               const singleTownDecisions = singleTown ? POSTS.filter(p => p.townId === singleTown.id).length : 0;
               const singleTownMeetings = singleTown && Array.isArray(singleTown.docket) ? singleTown.docket.length : 0;
               const singleTownOfficials = singleTown ? OFFICIALS.filter(o => o.townId === singleTown.id).length : 0;
+              const singleTownWeeklyOn = Boolean(singleTown && state.weeklySubscribedTowns[singleTown.id]);
               return `
                 <!-- Registered Home: Straight into the feed with 3-Segment Switcher (My block | My town / My towns / My topics | National) -->
                 <div id="reg-feed-switcher" class="relative lg:sticky lg:top-[72px] z-20 -mx-0.5 px-0.5 py-0.5 bg-[#fafaf9]/95 backdrop-blur-sm">
@@ -8434,17 +8579,41 @@
                 </div>
 
                 ${isMidTab && singleTown ? `
-                  <button type="button" onclick="setView('town',{townId:'${singleTown.id}'})"
-                    class="w-full text-left rounded-2xl bg-gradient-to-r from-[#0b2e2c] via-[#0f4c47] to-[#115e59] text-white px-4 py-3 flex items-center justify-between gap-3 border border-[#0f766e]/40 shadow-xs cursor-pointer group transition hover:brightness-105">
-                    <div class="min-w-0">
-                      <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#99f6e4]">My town</div>
-                      <div class="font-editorial font-bold text-[19px] sm:text-[21px] leading-tight text-white truncate">${singleTown.name}, ${singleTown.stateName || singleTown.state}</div>
-                      <div class="text-[12px] text-white/80 mt-0.5">${singleTownDecisions} decision${singleTownDecisions === 1 ? '' : 's'} · ${singleTownMeetings} meeting${singleTownMeetings === 1 ? '' : 's'} · ${singleTownOfficials} official${singleTownOfficials === 1 ? '' : 's'}</div>
+                  <section id="reg-mytown-banner" class="rounded-2xl bg-gradient-to-r from-[#0b2e2c] via-[#0f4c47] to-[#115e59] text-white border border-[#0f766e]/40 shadow-xs overflow-hidden">
+                    <div class="px-4 py-3 flex items-center justify-between gap-2">
+                      <button type="button" onclick="setView('town',{townId:'${singleTown.id}'})" class="min-w-0 flex-1 text-left bg-transparent border-0 p-0 text-white cursor-pointer group">
+                        <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#99f6e4]">My town</div>
+                        <div class="font-editorial font-bold text-[19px] sm:text-[21px] leading-tight text-white group-hover:text-[#ccfbf1] truncate transition">${singleTown.name}, ${singleTown.stateName || singleTown.state}</div>
+                        <div class="text-[12px] text-white/80 mt-0.5">${singleTownDecisions} decision${singleTownDecisions === 1 ? '' : 's'} · ${singleTownMeetings} meeting${singleTownMeetings === 1 ? '' : 's'} · ${singleTownOfficials} official${singleTownOfficials === 1 ? '' : 's'}</div>
+                      </button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="setView('following')"
+                          class="hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-xl bg-transparent hover:bg-white/10 text-xs font-semibold text-[#99f6e4] hover:text-white border border-white/20 whitespace-nowrap cursor-pointer transition">
+                          Edit follows
+                        </button>
+                        <button type="button" onclick="setView('town',{townId:'${singleTown.id}'})"
+                          class="inline-flex items-center gap-1 min-h-[44px] px-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white border-0 whitespace-nowrap cursor-pointer transition">
+                          Open ›
+                        </button>
+                      </div>
                     </div>
-                    <span class="shrink-0 inline-flex items-center gap-1 min-h-[44px] px-3.5 rounded-xl bg-white/15 group-hover:bg-white/25 text-xs font-bold text-white whitespace-nowrap transition">
-                      Open ›
-                    </span>
-                  </button>
+                    <!-- Mobile/Tablet above-the-fold 1-tap Weekly toggle (desktop shows it at top of right rail) -->
+                    <div class="lg:hidden px-4 py-2 bg-black/20 border-t border-white/15 flex items-center justify-between gap-2">
+                      ${singleTownWeeklyOn ? `
+                        <span class="text-xs font-semibold text-[#99f6e4] truncate">✓ ${singleTown.name} Weekly on</span>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button type="button" onclick="openWeeklyEmailPreview('${singleTown.id}')" class="min-h-[44px] -my-2 px-2 text-xs font-bold text-white underline underline-offset-2 bg-transparent border-0 cursor-pointer">Preview</button>
+                          <button type="button" onclick="unsubscribeWeeklyTown('${singleTown.id}')" class="min-h-[44px] -my-2 px-2 text-xs font-bold text-[#fecaca] hover:underline bg-transparent border-0 cursor-pointer">Turn off</button>
+                        </div>
+                      ` : `
+                        <span class="text-xs text-white/90 truncate">Free Sunday email to ${state.user.email}</span>
+                        <button id="mobile-mytown-weekly-btn" type="button" onclick="subscribeWeeklyTown(null,'${singleTown.id}')"
+                          class="shrink-0 min-h-[44px] -my-1 px-3.5 rounded-xl bg-[#0d9488] hover:bg-[#14b8a6] text-white text-xs font-bold border border-[#5eead4]/40 cursor-pointer whitespace-nowrap transition">
+                          Turn on Weekly
+                        </button>
+                      `}
+                    </div>
+                  </section>
                 ` : ''}
 
                 ${isMidTab && fp.length > 1 ? `
@@ -8585,7 +8754,7 @@
                   <div>
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-1.5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12.5px] font-bold no-underline shadow-xs border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                      <span>v2.7</span>
+                      <span>v2.8</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
                       <span>Dec 29</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
@@ -16226,7 +16395,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.7 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.8 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -16248,7 +16417,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.7) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.8) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -16261,7 +16430,7 @@
             </nav>
           </div>
           <p style="font-size:12.5px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.7</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.8</a>
           </p>
         </div>
       </footer>`;
@@ -17404,34 +17573,132 @@
   }
 
   /* =========================
-     VIEW 7: SAMPLE WEEKLY EMAIL ISSUE (Real Tuscaloosa records, open without account)
+     VIEW 7: END-TO-END WEEKLY EMAIL EXPERIENCE (Sample / Delivered Email Preview / One-Click Unsubscribe)
   ========================= */
   function renderSampleIssueView() {
-    const sampleTown = TOWNS.tuscaloosa;
-    const sampleDecisions = POSTS.filter(p => p.townId === 'tuscaloosa');
-    const sampleEvents = EVENTS.filter(ev => ev.townId === 'tuscaloosa');
+    const mode = state.emailPreviewMode || 'sample';
+    const targetTownId = (state.emailPreviewTownId && TOWNS[state.emailPreviewTownId])
+      ? state.emailPreviewTownId
+      : (state.anonWeeklyTownId && TOWNS[state.anonWeeklyTownId])
+        ? state.anonWeeklyTownId
+        : 'tuscaloosa';
+    const emailTown = TOWNS[targetTownId] || TOWNS.tuscaloosa;
+    const townDecisions = POSTS.filter(p => p.townId === emailTown.id);
+    const sampleDecisions = townDecisions.length ? townDecisions : POSTS.filter(p => p.townId === 'tuscaloosa');
+    const townEvents = EVENTS.filter(ev => ev.townId === emailTown.id);
+    const sampleEvents = townEvents.length ? townEvents : EVENTS.filter(ev => ev.townId === 'tuscaloosa');
+    const recipientEmail = state.user
+      ? state.user.email
+      : (state.anonWeeklyEmail || state.emailPreviewLastEmail || 'you@example.com');
+    const isLive = mode === 'live';
+    const isUnsub = mode === 'unsubscribed';
+
+    if (isUnsub) {
+      return `
+        <div class="bg-[#fef2f2] border-b border-[#fecaca]">
+          <div class="max-w-[780px] mx-auto px-4 sm:px-5 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-[#991b1b] leading-snug">One-click unsubscribe confirmed · No login required</span>
+            <button type="button" onclick="setView('feed')" class="min-h-[44px] -my-2 px-2 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0 whitespace-nowrap">← Back to Home</button>
+          </div>
+        </div>
+
+        <div class="max-w-[640px] mx-auto px-3.5 sm:px-5 py-8 sm:py-12 app-content-pad space-y-5">
+          <section id="email-unsubscribed-card" class="bg-white border border-[#e7e5e4] border-t-[4px] border-t-[#0f766e] rounded-2xl p-6 sm:p-8 shadow-sm text-center space-y-4">
+            <div class="w-12 h-12 mx-auto rounded-full bg-[#f0fdfa] border border-[#99f6e4] flex items-center justify-center text-[#0f766e] text-xl font-bold" aria-hidden="true">✓</div>
+            <div class="space-y-1.5">
+              <h1 class="font-editorial font-black text-2xl sm:text-3xl text-[#1c1917] m-0">You’re unsubscribed</h1>
+              <p class="text-sm text-[#44403c] leading-relaxed m-0">
+                <strong class="text-[#1c1917]">${recipientEmail}</strong> has been removed from <strong>${emailTown.name}, ${emailTown.state} Weekly</strong>. You will receive <strong>0</strong> future emails.
+              </p>
+            </div>
+
+            <div class="rounded-xl bg-[#fafaf9] border border-[#efedea] p-3.5 text-xs text-[#57534e] text-left space-y-1">
+              <div class="font-bold text-[#1c1917]">End-to-end email status</div>
+              <div>1. Subscribed: <span class="font-mono-civic">${recipientEmail}</span></div>
+              <div>2. Unsubscribed via one-click link: <span class="font-mono-civic text-[#0f766e] font-bold">Done (saved in browser)</span></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+              <button id="email-resubscribe-btn" type="button" onclick="resubscribeFromEmailPreview()"
+                class="min-h-[44px] px-5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-bold border-0 cursor-pointer transition">
+                Resubscribe in 1 click
+              </button>
+              <button type="button" onclick="setView('feed')"
+                class="min-h-[44px] px-5 rounded-xl bg-white hover:bg-[#f5f5f4] text-[#1c1917] text-sm font-bold border border-[#d6d3d1] cursor-pointer transition">
+                Back to Home
+              </button>
+            </div>
+          </section>
+        </div>
+        ${renderBrandFooter()}`;
+    }
 
     return `
       <div class="bg-[#f0fdfa] border-b border-[#ccfbf1]">
         <div class="max-w-[780px] mx-auto px-4 sm:px-5 py-2.5 flex items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-[#0f766e] leading-snug">Sample issue. Built from real records in this mockup. We haven't sent this one.</span>
+          <span class="font-bold text-[#0f766e] leading-snug">
+            ${isLive
+              ? `End-to-end weekly email preview · Simulated Sunday delivery to ${recipientEmail}`
+              : `Sample issue. Built from real records in this mockup. We haven't sent this one.`}
+          </span>
           <button type="button" onclick="setView('feed')" class="min-h-[44px] -my-2 px-2 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0 whitespace-nowrap">← Back to Home</button>
         </div>
       </div>
 
-      <div class="max-w-[780px] mx-auto px-3.5 sm:px-5 py-5 sm:py-8 app-content-pad space-y-6">
-        <article class="bg-white border border-[#e2dccd] border-t-[4px] border-t-[#0f766e] rounded-2xl shadow-sm overflow-hidden">
-          <!-- Sample Email Masthead -->
+      <div class="max-w-[780px] mx-auto px-3.5 sm:px-5 py-5 sm:py-8 app-content-pad space-y-5">
+        ${isLive ? `
+          <!-- End-to-End Lifecycle Stepper -->
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white border border-[#e7e5e4] px-4 py-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2 font-semibold">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#dcfce7] text-[#14532d]">✓ 1. Subscribed</span>
+              <span class="text-[#a8a29e]" aria-hidden="true">→</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0f766e] text-white">2. Sunday email</span>
+              <span class="text-[#a8a29e]" aria-hidden="true">→</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f5f5f4] text-[#57534e]">3. One-click unsubscribe below</span>
+            </div>
+            <button type="button" onclick="unsubscribeFromEmailPreview()"
+              class="min-h-[44px] -my-2 px-2 text-xs font-bold text-[#b91c1c] hover:underline bg-transparent border-0 cursor-pointer">
+              Test unsubscribe ↓
+            </button>
+          </div>
+        ` : ''}
+
+        <article id="weekly-email-envelope" class="bg-white border border-[#e2dccd] border-t-[4px] border-t-[#0f766e] rounded-2xl shadow-sm overflow-hidden">
+          <!-- Realistic Email Envelope Header -->
+          <div class="px-5 sm:px-7 py-3.5 bg-[#f5f5f4] border-b border-[#e7e5e4] text-xs space-y-1">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span class="font-bold text-[#57534e] w-16 shrink-0">From:</span>
+              <span class="text-[#1c1917] font-semibold">CommunityOne Navigator &lt;weekly@communityone.com&gt;</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span class="font-bold text-[#57534e] w-16 shrink-0">To:</span>
+              <span class="font-mono-civic text-[#0f766e] font-semibold">${isLive ? recipientEmail : 'you@example.com (sample preview)'}</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span class="font-bold text-[#57534e] w-16 shrink-0">Subject:</span>
+              <span class="text-[#1c1917] font-bold">${emailTown.name} Weekly — ${sampleDecisions.length} recorded decision${sampleDecisions.length === 1 ? '' : 's'} &amp; ${sampleEvents.length} upcoming meeting${sampleEvents.length === 1 ? '' : 's'}</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#57534e]">
+              <span>Delivered Sundays · Free · Ad-free 501(c)(3)</span>
+              ${isLive ? `
+                <button type="button" onclick="unsubscribeFromEmailPreview()"
+                  class="min-h-[44px] -my-3 px-1 text-[11px] font-bold text-[#0f766e] underline underline-offset-2 bg-transparent border-0 cursor-pointer">
+                  List-Unsubscribe (1 click)
+                </button>` : ''}
+            </div>
+          </div>
+
+          <!-- Email Masthead -->
           <header class="px-5 sm:px-7 py-5 bg-[#faf7f0] border-b border-[#e2dccd] space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">
-              <span>Our Town Weekly · Sample Issue</span>
-              <span class="font-mono-civic text-[#57534e]">Tuscaloosa, AL (35401)</span>
+              <span>Our Town Weekly · ${isLive ? 'Sunday Edition' : 'Sample Issue'}</span>
+              <span class="font-mono-civic text-[#57534e]">${emailTown.name}, ${emailTown.state}${emailTown.zip ? ` (${emailTown.zip})` : ''}</span>
             </div>
             <h1 class="font-editorial font-black text-2xl sm:text-4xl text-[#1c1917] leading-tight m-0">
-              ${sampleTown.name}, ${sampleTown.stateName}
+              ${emailTown.name}, ${emailTown.stateName || emailTown.state}
             </h1>
             <p class="text-sm text-[#44403c] m-0">
-              Latest recorded decisions and upcoming public meetings from the ${sampleTown.body}.
+              Latest recorded decisions and upcoming public meetings from the ${emailTown.body || 'local council'}.
             </p>
           </header>
 
@@ -17509,14 +17776,69 @@
             </ul>
           </section>
 
-          <!-- Single Action: Get one for your town -->
-          <footer class="px-5 sm:px-7 py-6 bg-[#f0fdfa] text-center space-y-3">
-            <p class="text-sm text-[#44403c] m-0">Want a free weekly summary like this for your own city or county?</p>
-            <button id="sample-get-yours-btn" type="button" onclick="openWeeklyRegisterPrompt()"
-              class="c1-btn-primary !min-h-[48px] !px-6 !text-sm">
-              Get one for your town
-            </button>
-          </footer>
+          ${isLive ? `
+            <!-- Realistic Delivered Email Footer with Working One-Click Unsubscribe -->
+            <footer class="px-5 sm:px-7 py-5 bg-[#fafaf9] space-y-3 text-xs text-[#57534e]">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#e7e5e4]">
+                <span>CommunityOne Navigator is a free, nonpartisan 501(c)(3) nonprofit (EIN 42-2467803).</span>
+                <div class="flex items-center gap-3 shrink-0">
+                  <a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0f766e] underline underline-offset-2">Donate (Zeffy) ↗</a>
+                  <a href="${DONATE_URLS.every}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0f766e] underline underline-offset-2">Every.org ↗</a>
+                </div>
+              </div>
+              <p class="m-0 leading-relaxed">
+                You are receiving this weekly digest at <strong class="text-[#1c1917]">${recipientEmail}</strong> because you subscribed on CommunityOne Navigator.
+                No account is required to stop receiving these emails.
+              </p>
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button id="email-preview-unsubscribe-btn" type="button" onclick="unsubscribeFromEmailPreview()"
+                  class="min-h-[44px] px-4 rounded-xl bg-white hover:bg-[#fef2f2] border border-[#fca5a5] text-xs font-bold text-[#b91c1c] cursor-pointer transition">
+                  One-click unsubscribe
+                </button>
+                <button type="button" onclick="setView('town',{townId:'${emailTown.id}'})"
+                  class="min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] text-xs font-bold text-[#0f766e] cursor-pointer transition">
+                  View ${emailTown.name} page →
+                </button>
+              </div>
+            </footer>
+          ` : `
+            <!-- Sample Footer: Plain-Email Subscribe (Anon) or 1-Tap Subscribe (Logged-in) -> Immediately Shows Delivered Email + Unsubscribe -->
+            <footer class="px-5 sm:px-7 py-6 bg-[#f0fdfa] space-y-3">
+              ${state.user ? `
+                <div class="text-center space-y-2.5">
+                  <p class="text-sm text-[#44403c] m-0">Turn on this free Sunday email for <strong class="text-[#1c1917]">${state.user.email}</strong> — 1 tap, turn off anytime.</p>
+                  <button id="sample-get-yours-btn" type="button" onclick="subscribeWeeklyTown(null,'${emailTown.id}');openWeeklyEmailPreview('${emailTown.id}')"
+                    class="c1-btn-primary !min-h-[48px] !px-6 !text-sm">
+                    Turn on ${emailTown.name} Weekly &amp; preview email
+                  </button>
+                </div>
+              ` : `
+                <div class="max-w-[520px] mx-auto space-y-2.5">
+                  <div class="text-center">
+                    <h2 class="font-editorial font-bold text-xl text-[#1c1917] m-0">Get weekly email</h2>
+                    <p class="text-xs text-[#44403c] mt-1 m-0">Free · Weekly · One-click unsubscribe anytime · No account needed.</p>
+                  </div>
+                  <form id="sample-plain-weekly-form" onsubmit="submitPlainWeeklyEmail(event, 'sample')" class="flex flex-col sm:flex-row gap-2" novalidate>
+                    <label for="plain-weekly-email-sample" class="sr-only">Email address</label>
+                    <input id="plain-weekly-email-sample" type="email" autocomplete="email" required
+                      value="${(state.anonWeeklyEmail || '').replace(/"/g, '&quot;')}"
+                      placeholder="you@example.com"
+                      class="flex-1 min-w-0 min-h-[44px] px-3 rounded-xl bg-white border border-[#99f6e4] focus:border-[#0f766e] outline-none text-[15px] text-[#0f172a]" />
+                    <label for="plain-weekly-town-sample" class="sr-only">Town or ZIP (optional)</label>
+                    <input id="plain-weekly-town-sample" type="text" autocomplete="off"
+                      value="${(state.anonWeeklyTown || '').replace(/"/g, '&quot;')}"
+                      placeholder="Town or ZIP (optional)"
+                      class="sm:w-[175px] min-h-[44px] px-3 rounded-xl bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-[14.5px] text-[#0f172a]" />
+                    <button id="sample-get-yours-btn" type="submit"
+                      class="c1-btn-primary !min-h-[44px] !px-5 !text-sm whitespace-nowrap shrink-0">
+                      Subscribe free
+                    </button>
+                  </form>
+                  ${state.anonWeeklyError ? `<div role="alert" class="text-xs font-semibold text-[#b91c1c] text-center">${state.anonWeeklyError}</div>` : ''}
+                </div>
+              `}
+            </footer>
+          `}
         </article>
 
         <p class="text-xs text-[#57534e] text-center">

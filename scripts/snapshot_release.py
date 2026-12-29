@@ -23,15 +23,37 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.7"
+LATEST_VERSION = "v2.8"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.7",
+        "tag": "v2.8",
         "sha": None,
         "date": "2026-12-29",
         "badge": "Latest",
+        "title": "End-to-End Weekly Email + Unsubscribe, Single-Row 57px Mobile Header & Zero Sub-44px Mobile Targets",
+        "summary": (
+            "Closed the remaining UX and conversion gaps toward 9/10 across all four views and added "
+            "a complete end-to-end Weekly email experience: subscribe (plain email for anon, 1-tap for "
+            "logged-in) -> open realistic delivered Sunday email addressed to your inbox -> click "
+            "one-click unsubscribe in the email footer -> confirmed unsubscribed with 1-click "
+            "resubscribe. Also removed the duplicate desktop hero Weekly CTA, added 1-tap Use my "
+            "location preview in search, shrank the mobile logged-in header from 115px to 57px with "
+            "expandable search, surfaced 1-tap Weekly + Edit follows directly on the My town banner, "
+            "and eliminated every sub-44px touch target on mobile."
+        ),
+        "highlights": [
+            "End-to-end Weekly email lifecycle: subscribe -> delivered email preview -> working one-click unsubscribe -> resubscribe",
+            "Mobile logged-in header cut from 115px to 57px + 1-tap Weekly above the fold + 0 mobile touch targets under 44px",
+            "Zero duplicate desktop Weekly offers + 1-tap Use my location local preview without forcing sign-up",
+        ],
+    },
+    {
+        "tag": "v2.7",
+        "sha": "6c2af00",
+        "date": "2026-12-29",
+        "badge": None,
         "title": "Release-Gated Polish: Logged-in My Town & Weekly Above Fold, Tighter 390px Feed & Automated Regression Gate",
         "summary": (
             "First release gated by scripts/release_gate.py and versions/SCORECARD.md so future "

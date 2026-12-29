@@ -3,19 +3,20 @@
 CommunityOne Navigator — Automated Release Gate (Ratchet Check)
 
 Runs Playwright regression assertions across Desktop (1440x900), Mobile (390x844),
-and Small Mobile (360x800) in both Anonymous and Logged-in states.
+and Small Mobile (360x800) in both Anonymous and Logged-in states, including the
+full end-to-end Weekly email lifecycle (Subscribe -> Delivered Email Preview ->
+One-Click Unsubscribe -> Resubscribe).
 
 Exits 0 ONLY if every hard invariant passes. Exits 1 to block publishing if any
 check regresses.
 
 Usage:
-  python3 scripts/release_gate.py --version v2.7 [--screenshots /path/to/dir --prefix v27]
+  python3 scripts/release_gate.py --version v2.8 [--screenshots /path/to/dir --prefix v28]
 """
 
 import argparse
 import http.server
 import json
-import os
 import re
 import socketserver
 import sys
@@ -25,15 +26,16 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
 
-# Ratchet ceilings from v2.6 baseline (may only stay equal or improve)
+# Ratchet ceilings (v2.8 baseline — may only stay equal or improve)
 BASELINE_LIMITS = {
     "desktop_anon_first_card_top_max": 480,
-    "mobile_anon_first_card_top_max": 480,
+    "mobile_anon_first_card_top_max": 470,
     "desktop_reg_first_card_top_max": 400,
-    "mobile_reg_first_card_top_max": 420,
+    "mobile_reg_first_card_top_max": 400,
     "mobile_anon_header_h_max": 64,
-    "mobile_anon_under44_max": 5,
-    "mobile_reg_under44_max": 3,
+    "mobile_reg_header_h_max": 64,
+    "mobile_anon_under44_max": 0,
+    "mobile_reg_under44_max": 0,
 }
 
 
@@ -106,7 +108,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         browser = p.chromium.launch()
 
         # ------------------------------------------------------------------
-        # 1. DESKTOP ANON (1440x900)
+        # 1. DESKTOP ANON (1440x900) + END-TO-END EMAIL & UNSUBSCRIBE FLOW
         # ------------------------------------------------------------------
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         page = ctx.new_page()
@@ -122,15 +124,24 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const signin = document.getElementById('header-signin-desktop');
             const donate = document.getElementById('header-donate-desktop');
             const heroCta = document.getElementById('hero-weekly-cta');
+            const railWeekly = document.getElementById('weekly-signup-rail');
+            const locBtn = document.getElementById('hero-use-location-btn');
             const firstArt = document.querySelector('#view-root article');
             const firstRect = firstArt ? firstArt.getBoundingClientRect() : null;
             const artsText = Array.from(document.querySelectorAll('#view-root article')).map(a => a.textContent);
+            const railTxt = railWeekly ? railWeekly.textContent : '';
             return {
                 title: document.title,
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 signinBg: signin ? getComputedStyle(signin).backgroundColor : null,
                 donateVisible: !!(donate && donate.getBoundingClientRect().width > 0 && donate.getBoundingClientRect().height >= 40),
-                heroCtaText: heroCta ? heroCta.textContent.trim() : null,
+                heroCtaVisibleOnDesktop: !!(heroCta && heroCta.offsetParent !== null),
+                railWeeklyVisible: !!(railWeekly && railWeekly.offsetParent !== null),
+                railWeeklyHasPlainInput: !!document.getElementById('plain-weekly-email-rail'),
+                railWeeklyNoSocialWall: !/Google|Facebook|GitHub/.test(railTxt),
+                railWeeklyNoYourTowns: !railTxt.toLowerCase().includes("your town's"),
+                railWeeklyStatesTerms: /Free/i.test(railTxt) && /Unsubscribe/i.test(railTxt) && /No account/i.test(railTxt),
+                locBtnVisible: !!(locBtn && locBtn.getBoundingClientRect().width >= 44),
                 quotesCarouselPresent: !!document.getElementById('home-quotes-carousel'),
                 firstCardTop: firstRect ? Math.round(firstRect.top) : null,
                 firstCardBottom: firstRect ? Math.round(firstRect.bottom) : null,
@@ -160,53 +171,89 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(da["donateVisible"], "desktop_anon: header Donate link missing or hidden")
         check(da["footerZeffy"] and da["footerEvery"], "desktop_anon: footer Zeffy/Every.org Donate links missing")
         check(da["searchInputs"] == 1, f"desktop_anon: expected 1 visible search input, got {da['searchInputs']}")
+        check(not da["heroCtaVisibleOnDesktop"], "desktop_anon: duplicate hero Weekly CTA visible alongside right-rail Weekly box")
+        check(da["railWeeklyVisible"] and da["railWeeklyHasPlainInput"], "desktop_anon: right-rail plain-email Weekly box missing")
+        check(da["railWeeklyNoSocialWall"], "desktop_anon: social login wall detected in anon Weekly card")
+        check(da["railWeeklyNoYourTowns"], "desktop_anon: says 'your town\\'s' before town is known")
+        check(da["railWeeklyStatesTerms"], "desktop_anon: missing Free / Unsubscribe / No account notice")
+        check(da["locBtnVisible"], "desktop_anon: 1-tap Use my location button missing")
         check(not da["quotesCarouselPresent"], "desktop_anon: stale clipped #home-quotes-carousel returned")
         check(da["firstCardTop"] is not None and da["firstCardTop"] <= BASELINE_LIMITS["desktop_anon_first_card_top_max"],
-              f"desktop_anon: first decision card too low ({da['firstCardTop']}px > {BASELINE_LIMITS['desktop_anon_first_card_top_max']}px)")
+              f"desktop_anon: first decision card too low ({da['firstCardTop']}px)")
         check(not da["hasMay2026"], "desktop_anon: stale May 2026 card present on front feed")
         check(da["hasExamplesDateBadge"], "desktop_anon: missing 'Examples · Nov–Dec 2026' label")
         check(not da["hasPlayClipDot"], "desktop_anon: dishonest 'Play clip ·' label returned")
         check(da["hasJumpToMeeting"], "desktop_anon: honest 'Jump to <time> in meeting' label missing")
-        check(da["heroCtaText"] == "Get weekly email", f"desktop_anon: hero CTA should be 'Get weekly email', got {da['heroCtaText']!r}")
         if ver:
             check(ver in da["title"], f"version mismatch in <title>: expected {ver}, got {da['title']!r}")
             check(ver in da["versionPill"], f"version mismatch in #home-version-pill: expected {ver}, got {da['versionPill']!r}")
             check(f"Release {ver}" == da["footerHasRelease"], f"version mismatch in footer: expected Release {ver}, got {da['footerHasRelease']!r}")
 
-        # Plain-email anon weekly flow (< 30s, no social wall, persists on reload)
-        page.click("#hero-weekly-cta")
-        page.wait_for_timeout(150)
-        wf = page.evaluate("""() => {
-            const f = document.getElementById('hero-plain-weekly-form');
-            const txt = f ? f.textContent.replace(/\\s+/g, ' ').trim() : '';
-            return {
-                opened: !!f,
-                hasEmail: !!document.getElementById('plain-weekly-email-hero'),
-                hasSocialWall: /Google|Facebook|GitHub/.test(txt),
-                statesTerms: /Free/i.test(txt) && /Unsubscribe/i.test(txt) && /No account/i.test(txt),
-            };
-        }""")
-        page.fill("#plain-weekly-email-hero", "gate-test@example.com")
-        page.fill("#plain-weekly-town-hero", "Tuscaloosa")
-        page.click("#hero-plain-weekly-submit")
-        page.wait_for_timeout(150)
+        # End-to-end Anon Email Lifecycle: Subscribe -> Reload -> Preview Delivered Email -> Unsubscribe -> Reload -> Resubscribe
+        page.fill("#plain-weekly-email-rail", "gate-e2e@example.com")
+        page.fill("#plain-weekly-town-rail", "Tuscaloosa")
+        page.locator("#weekly-signup-rail button[type='submit']").click()
+        page.wait_for_timeout(200)
         sub_ok = page.evaluate("""() => {
             const t = document.getElementById('view-root').textContent;
-            return t.includes('gate-test@example.com') && t.includes('Unsubscribe');
+            return t.includes('gate-e2e@example.com') && !!document.getElementById('weekly-preview-email-btn-rail');
         }""")
         page.reload(wait_until="networkidle")
         page.wait_for_timeout(200)
-        persist_ok = page.evaluate("""() => document.getElementById('view-root').textContent.includes('gate-test@example.com')""")
-        metrics["plain_email_flow"] = {**wf, "confirmed": sub_ok, "persisted": persist_ok}
+        persist_sub = page.evaluate("""() => document.getElementById('view-root').textContent.includes('gate-e2e@example.com')""")
 
-        check(wf["opened"] and wf["hasEmail"], "plain_email: hero CTA failed to open plain email form")
-        check(not wf["hasSocialWall"], "plain_email: social login wall detected in anon weekly form")
-        check(wf["statesTerms"], "plain_email: missing Free / Unsubscribe / No account notice")
-        check(sub_ok and persist_ok, "plain_email: subscription did not confirm or persist across reload")
+        # Open delivered Sunday email preview
+        page.click("#weekly-preview-email-btn-rail")
+        page.wait_for_timeout(250)
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_email_preview_1440.png"), full_page=False)
+        preview_ok = page.evaluate("""() => {
+            const env = document.getElementById('weekly-email-envelope');
+            const txt = env ? env.textContent : '';
+            return {
+                hasEnvelope: !!env,
+                addressedToUser: txt.includes('gate-e2e@example.com'),
+                hasTuscaloosa: txt.includes('Tuscaloosa Weekly'),
+                hasUnsubBtn: !!document.getElementById('email-preview-unsubscribe-btn'),
+            };
+        }""")
+
+        # Click One-click unsubscribe inside email footer
+        page.click("#email-preview-unsubscribe-btn")
+        page.wait_for_timeout(200)
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_email_unsub_1440.png"), full_page=False)
+        unsub_ok = page.evaluate("""() => {
+            const card = document.getElementById('email-unsubscribed-card');
+            const txt = card ? card.textContent : '';
+            return {
+                hasCard: !!card,
+                showsEmail: txt.includes('gate-e2e@example.com'),
+                stateCleared: !state.anonWeeklySubscribed,
+                hasResubBtn: !!document.getElementById('email-resubscribe-btn'),
+            };
+        }""")
+
+        # Resubscribe in 1 click
+        page.click("#email-resubscribe-btn")
+        page.wait_for_timeout(150)
+        resub_ok = page.evaluate("""() => state.anonWeeklySubscribed && !!document.getElementById('weekly-email-envelope')""")
+
+        metrics["e2e_email_flow"] = {
+            "subscribed": sub_ok,
+            "persistedAfterReload": persist_sub,
+            "preview": preview_ok,
+            "unsubscribed": unsub_ok,
+            "resubscribed": resub_ok,
+        }
+        check(sub_ok and persist_sub, "e2e_email: plain-email subscribe failed or did not persist")
+        check(all(preview_ok.values()), f"e2e_email: delivered email preview incomplete {preview_ok}")
+        check(all(unsub_ok.values()), f"e2e_email: one-click unsubscribe failed {unsub_ok}")
+        check(resub_ok, "e2e_email: 1-click resubscribe failed")
 
         # Hash routes: #mission, #said, #sample
         routes = {}
-        for h, expect_substr in [("mission", "Our Impact"), ("said", "What people say at meetings"), ("sample", "Sample issue")]:
+        for h, expect_substr in [("mission", "Our Impact"), ("said", "What people say at meetings"), ("sample", "Tuscaloosa")]:
             page.goto(f"{base_url}#{h}", wait_until="networkidle")
             page.wait_for_timeout(200)
             ok = page.evaluate("(s) => document.getElementById('view-root').textContent.includes(s)", expect_substr)
@@ -231,6 +278,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         ma = page.evaluate("""() => {
             const signin = document.getElementById('header-signin-mobile');
             const donate = document.getElementById('header-donate-mobile');
+            const heroCta = document.getElementById('hero-weekly-cta');
             const firstArt = document.querySelector('#view-root article');
             const firstRect = firstArt ? firstArt.getBoundingClientRect() : null;
             return {
@@ -238,6 +286,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 headerH: Math.round(document.querySelector('header').getBoundingClientRect().height),
                 signinBg: signin ? getComputedStyle(signin).backgroundColor : null,
                 donateVisible: !!(donate && donate.getBoundingClientRect().width > 0),
+                heroCtaVisible: !!(heroCta && heroCta.offsetParent !== null),
+                heroCtaText: heroCta ? heroCta.textContent.trim() : null,
                 firstCardTop: firstRect ? Math.round(firstRect.top) : null,
                 firstCardBottom: firstRect ? Math.round(firstRect.bottom) : null,
                 quotesCarouselPresent: !!document.getElementById('home-quotes-carousel'),
@@ -254,12 +304,14 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
               f"mobile_anon: header height regressed ({ma['headerH']}px > {BASELINE_LIMITS['mobile_anon_header_h_max']}px)")
         check(ma["signinBg"] == "rgba(0, 0, 0, 0)", f"mobile_anon: Sign in not quiet/transparent ({ma['signinBg']})")
         check(ma["donateVisible"], "mobile_anon: mobile header Donate missing")
+        check(ma["heroCtaVisible"] and ma["heroCtaText"] == "Get weekly email",
+              f"mobile_anon: hero Get weekly email CTA missing or mislabeled ({ma['heroCtaText']!r})")
         check(ma["searchInputs"] == 1, f"mobile_anon: expected 1 visible search input, got {ma['searchInputs']}")
         check(not ma["quotesCarouselPresent"], "mobile_anon: stale #home-quotes-carousel returned")
         check(ma["firstCardTop"] is not None and ma["firstCardTop"] <= BASELINE_LIMITS["mobile_anon_first_card_top_max"],
-              f"mobile_anon: first decision card too low ({ma['firstCardTop']}px > {BASELINE_LIMITS['mobile_anon_first_card_top_max']}px)")
+              f"mobile_anon: first decision card too low ({ma['firstCardTop']}px)")
         check(ma["touch"]["under44"] <= BASELINE_LIMITS["mobile_anon_under44_max"],
-              f"mobile_anon: <44px controls regressed ({ma['touch']['under44']} > {BASELINE_LIMITS['mobile_anon_under44_max']})")
+              f"mobile_anon: <44px controls regressed ({ma['touch']['under44']} > {BASELINE_LIMITS['mobile_anon_under44_max']}: {ma['touch']['samples']})")
         ctx.close()
 
         # ------------------------------------------------------------------
@@ -306,6 +358,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const weeklyBtn = Array.from(document.querySelectorAll('#desktop-profile-town-card button'))
                 .find(b => /Turn on .*Weekly/i.test(b.textContent));
             const weeklyRect = weeklyBtn ? weeklyBtn.getBoundingClientRect() : null;
+            const myTownBanner = document.getElementById('reg-mytown-banner');
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 heroGone: !document.getElementById('signed-out-home-banner'),
@@ -313,6 +366,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 profileMenuDonate: !!document.getElementById('profile-donate-link'),
                 profileCardDonate: !!(document.getElementById('desktop-profile-town-card')?.textContent.includes('Donate')),
                 footerDonate: !!document.getElementById('footer-donate-zeffy'),
+                hasEditFollows: !!(myTownBanner && myTownBanner.textContent.includes('Edit follows')),
                 firstCardTop: firstRect ? Math.round(firstRect.top) : null,
                 firstCardLocal: !!(firstArt && firstArt.textContent.includes('Tuscaloosa')),
                 weeklyBtnAboveFold: !!(weeklyRect && weeklyRect.bottom <= window.innerHeight),
@@ -322,14 +376,17 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         }""")
         page.locator('button[aria-label^="Account profile menu"]').click()
         page.wait_for_timeout(80)
-        one_tap_ok = page.evaluate("""() => {
-            const btn = Array.from(document.querySelectorAll('#desktop-profile-town-card button'))
-                .find(b => /Turn on .*Weekly/i.test(b.textContent));
-            if (!btn) return false;
-            btn.click();
-            return !!state.weeklySubscribedTowns.tuscaloosa;
-        }""")
-        dr["oneTapWeekly"] = one_tap_ok
+        # Test logged-in 1-tap Weekly -> Preview Sunday email -> One-click unsubscribe
+        page.locator('#desktop-profile-town-card button', has_text='Turn on Tuscaloosa Weekly').click()
+        page.wait_for_timeout(150)
+        dr["oneTapWeekly"] = page.evaluate("() => !!state.weeklySubscribedTowns.tuscaloosa && !!document.getElementById('desktop-preview-weekly-email')")
+        page.click("#desktop-preview-weekly-email")
+        page.wait_for_timeout(200)
+        page.click("#email-preview-unsubscribe-btn")
+        page.wait_for_timeout(150)
+        dr["loggedInEmailUnsub"] = page.evaluate("() => !state.weeklySubscribedTowns.tuscaloosa && !!document.getElementById('email-unsubscribed-card')")
+        page.evaluate("() => setView('feed')")
+        page.wait_for_timeout(150)
         dr["searchInputs"] = visible_search_inputs(page)
         dr["brokenImgs"] = broken_images(page)
         metrics["desktop_reg"] = dr
@@ -338,11 +395,13 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(dr["heroGone"], "desktop_reg: signed-out hero banner still visible when logged in")
         check(dr["headerDonate"] and dr["profileMenuDonate"] and dr["profileCardDonate"] and dr["footerDonate"],
               "desktop_reg: Donate missing from header, profile menu, profile card, or footer")
+        check(dr["hasEditFollows"], "desktop_reg: Edit follows link missing from My town banner")
         check(dr["firstCardLocal"], "desktop_reg: first card is not from followed town (Tuscaloosa)")
         check(dr["firstCardTop"] is not None and dr["firstCardTop"] <= BASELINE_LIMITS["desktop_reg_first_card_top_max"],
               f"desktop_reg: first decision card too low ({dr['firstCardTop']}px)")
         check(dr["weeklyBtnAboveFold"], f"desktop_reg: 1-tap Weekly button fell below fold (bottom={dr['weeklyBtnBottom']}px > 900px)")
-        check(dr["oneTapWeekly"], "desktop_reg: 1-tap Weekly toggle failed")
+        check(dr["oneTapWeekly"], "desktop_reg: 1-tap Weekly toggle or Preview link failed")
+        check(dr["loggedInEmailUnsub"], "desktop_reg: logged-in email preview unsubscribe failed")
         check(not dr["hasPlayClipDot"], "desktop_reg: dishonest 'Play clip ·' returned")
         check(dr["searchInputs"] == 1, f"desktop_reg: expected 1 visible search input, got {dr['searchInputs']}")
         ctx.close()
@@ -374,32 +433,47 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const firstArt = document.querySelector('#view-root article');
             const firstRect = firstArt ? firstArt.getBoundingClientRect() : null;
             const profileCard = document.getElementById('signed-in-profile-card');
+            const header = document.querySelector('header');
+            const searchToggle = document.getElementById('mobile-search-toggle');
+            const weeklyBtn = document.getElementById('mobile-mytown-weekly-btn');
+            const weeklyRect = weeklyBtn ? weeklyBtn.getBoundingClientRect() : null;
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
+                headerH: header ? Math.round(header.getBoundingClientRect().height) : 0,
+                searchToggleVisible: !!(searchToggle && searchToggle.offsetParent !== null && searchToggle.getBoundingClientRect().height >= 44),
                 heroGone: !document.getElementById('signed-out-home-banner'),
                 headerDonate: !!(document.getElementById('header-donate-mobile')?.getBoundingClientRect().width > 0),
                 mobileProfileCardDonate: !!(profileCard && profileCard.textContent.includes('Donate')),
+                mobileWeeklyAboveFold: !!(weeklyRect && weeklyRect.width > 0 && weeklyRect.bottom <= 784),
+                mobileWeeklyBottom: weeklyRect ? Math.round(weeklyRect.bottom) : null,
                 firstCardTop: firstRect ? Math.round(firstRect.top) : null,
                 firstCardBottom: firstRect ? Math.round(firstRect.bottom) : null,
                 firstCardLocal: !!(firstArt && firstArt.textContent.includes('Tuscaloosa')),
                 hasPlayClipDot: document.body.textContent.includes('Play clip ·'),
             };
         }""")
-        mr["searchInputs"] = visible_search_inputs(page)
         mr["brokenImgs"] = broken_images(page)
         mr["touch"] = count_under44(page)
+        # Test expandable search toggle on mobile logged-in
+        page.click("#mobile-search-toggle")
+        page.wait_for_timeout(120)
+        mr["searchExpandsOnTap"] = visible_search_inputs(page) == 1
         metrics["mobile_reg"] = mr
 
         check(not mr["overflow"], "mobile_reg: horizontal overflow at 390px")
         check(len(mr["brokenImgs"]) == 0, f"mobile_reg: broken images {mr['brokenImgs']}")
+        check(mr["headerH"] <= BASELINE_LIMITS["mobile_reg_header_h_max"],
+              f"mobile_reg: header height regressed ({mr['headerH']}px > {BASELINE_LIMITS['mobile_reg_header_h_max']}px)")
+        check(mr["searchToggleVisible"] and mr["searchExpandsOnTap"], "mobile_reg: mobile search icon toggle failed to expand search")
         check(mr["heroGone"], "mobile_reg: signed-out hero banner still visible")
         check(mr["headerDonate"], "mobile_reg: header Donate missing")
         check(mr["mobileProfileCardDonate"], "mobile_reg: mobile signed-in profile card missing Donate link")
+        check(mr["mobileWeeklyAboveFold"], f"mobile_reg: 1-tap Weekly not above fold (bottom={mr['mobileWeeklyBottom']}px)")
         check(mr["firstCardLocal"], "mobile_reg: first card is not from followed town (Tuscaloosa)")
         check(mr["firstCardTop"] is not None and mr["firstCardTop"] <= BASELINE_LIMITS["mobile_reg_first_card_top_max"],
               f"mobile_reg: first card too low ({mr['firstCardTop']}px)")
         check(mr["touch"]["under44"] <= BASELINE_LIMITS["mobile_reg_under44_max"],
-              f"mobile_reg: <44px controls regressed ({mr['touch']['under44']} > {BASELINE_LIMITS['mobile_reg_under44_max']})")
+              f"mobile_reg: <44px controls regressed ({mr['touch']['under44']} > {BASELINE_LIMITS['mobile_reg_under44_max']}: {mr['touch']['samples']})")
         check(not mr["hasPlayClipDot"], "mobile_reg: dishonest 'Play clip ·' returned")
         ctx.close()
 
@@ -423,8 +497,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
 
 def main():
     parser = argparse.ArgumentParser(description="CommunityOne Navigator release regression gate")
-    parser.add_argument("--version", help="Expected release version string (e.g. v2.7)")
-    parser.add_argument("--screenshots", help="Optional directory to save 4-quadrant screenshots")
+    parser.add_argument("--version", help="Expected release version string (e.g. v2.8)")
+    parser.add_argument("--screenshots", help="Optional directory to save screenshots")
     parser.add_argument("--prefix", default="gate", help="Filename prefix for saved screenshots")
     args = parser.parse_args()
     sys.exit(run_gate(args.version, args.screenshots, args.prefix))
