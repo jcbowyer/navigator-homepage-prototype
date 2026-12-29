@@ -1459,7 +1459,7 @@
 
         <!-- Clean Unified Mobile Search Bar (Opens on tap or while searching — type immediately, then refine with live-count scope pills) -->
         <div id="mobile-search-bar" class="hidden w-full space-y-1.5 pb-1">
-          <form onsubmit="handleSearchSubmit(event)" class="c1-search-pill !h-[44px] !rounded-[12px] !bg-[#fafaf9] !border-[#d6d3d1]">
+          <form onsubmit="handleSearchSubmit(event)" class="c1-search-pill !h-[46px] !rounded-[12px] !bg-[#fafaf9] !border-[#d6d3d1] overflow-hidden">
             <select id="mobile-search-type" onchange="handleSearchScopeChange(this.value)" class="sr-only" aria-label="Search type">
               <option value="All">All</option>
               <option value="Decisions">Decisions</option>
@@ -1492,8 +1492,8 @@
             </select>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57534e" stroke-width="2.2" class="ml-3 shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
             <input id="mobile-search" type="text" inputmode="search" autocomplete="off" oninput="handleSearchInput(this.value)" onfocus="showSearchHints(true);document.getElementById('mobile-search-chips')?.classList.remove('hidden')" onkeydown="handleSearchKeydown(event)" placeholder="Town, ZIP, topic or decision" class="w-full min-w-0 bg-transparent border-0 outline-none text-[15px] text-[#0f172a] placeholder:text-[#57534e] pl-2.5 pr-1" />
-            <button id="mobile-search-clear" type="button" onclick="clearOrCloseMobileSearch()" aria-label="Clear or close search" class="text-xs font-bold text-[#78716c] hover:text-[#1c1917] px-2 min-h-[42px] bg-transparent border-0 cursor-pointer shrink-0">✕</button>
-            <button type="submit" aria-label="Search" class="h-[34px] px-3 mr-1 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer shrink-0">Search</button>
+            <button id="mobile-search-clear" type="button" onclick="clearOrCloseMobileSearch()" aria-label="Clear or close search" class="text-xs font-bold text-[#78716c] hover:text-[#1c1917] min-w-[44px] min-h-[44px] inline-flex items-center justify-center bg-transparent border-0 cursor-pointer shrink-0">✕</button>
+            <button type="submit" aria-label="Search" class="min-h-[44px] h-full px-3.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer shrink-0">Search</button>
           </form>
           <div id="mobile-search-typeahead" class="hidden bg-white border border-[#e7e5e4] rounded-xl shadow-[0_10px_28px_rgba(15,23,42,0.14)] p-2.5 max-h-[55vh] overflow-y-auto space-y-2"></div>
           <div id="mobile-search-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
@@ -2949,6 +2949,7 @@
     feedLimit: 4,
     weeklyEmail: '',
     weeklySubscribedTowns: {},
+    weeklyStripDismissed: false,
     pendingFollowAction: null, // { kind: 'town'|'topic'|'official'|'manage', value, label } — applied & funneled during registration
     regFunnelOpen: false,      // true right after first registration for optional onboarding inside #auth-modal
     regFunnelDone: false,
@@ -6659,7 +6660,7 @@
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" aria-label="Play meeting clip for ${p.headline}"
-                  class="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-full bg-black/55 hover:bg-[#0f766e] backdrop-blur-sm border border-white/30 text-white text-xs font-bold cursor-pointer transition">
+                  class="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-black/55 hover:bg-[#0f766e] backdrop-blur-sm border border-white/30 text-white text-xs font-bold cursor-pointer transition">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                   <span>Play clip · ${p.watchTime}</span>
                 </button>
@@ -6695,7 +6696,7 @@
             </button>
           </div>
           <button type="button" onclick="openMeetingDetail('${p.id}','timeline')"
-            class="min-h-[38px] text-[12px] text-[#57534e] hover:text-[#0f766e] bg-transparent border-0 p-0 cursor-pointer truncate max-w-full">
+            class="min-h-[44px] text-[12px] text-[#57534e] hover:text-[#0f766e] bg-transparent border-0 p-0 cursor-pointer truncate max-w-full">
             Source: <span class="underline underline-offset-2">${p.source}</span>
           </button>
         </div>
@@ -7520,7 +7521,7 @@
             <div class="text-xs sm:text-[13px] text-[#1c1917] leading-snug">
               <strong class="text-[#0f766e]">No places followed yet</strong> — showing your followed topics from <strong>everywhere</strong>. Follow a town or county to narrow to your places.
             </div>
-            <button type="button" onclick="openFollowingPage()" class="min-h-[38px] px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer shrink-0">
+            <button type="button" onclick="openFollowingPage()" class="min-h-[44px] px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer shrink-0">
               What you follow →
             </button>
           </section>`;
@@ -7533,18 +7534,18 @@
           <section id="follow-empty-topic-notices" class="bg-[#f0fdfa] border border-[#99f6e4] rounded-2xl px-3.5 py-2.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-[#0f766e]">None in ${placeLabel} yet for your followed topics</span>
-              <button type="button" onclick="openFollowingPage()" class="min-h-[36px] -my-1 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0 whitespace-nowrap">Edit follows →</button>
+              <button type="button" onclick="openFollowingPage()" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0 whitespace-nowrap">Edit follows →</button>
             </div>
             <div class="flex flex-wrap gap-1.5">
               ${emptyTopicNotices.map(n => {
                 const safeT = n.topic.replace(/'/g, "\\'");
                 return n.elsewhere > 0 && n.effectiveScope !== 'everywhere'
                   ? `<button type="button" onclick="setTopicScope('${safeT}','everywhere')"
-                      class="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-white hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] cursor-pointer transition">
+                      class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-white hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] cursor-pointer transition">
                       <span>${n.topic}: <span class="text-[#0f766e]">${n.elsewhere} elsewhere</span></span>
                       <span class="text-[11px] font-bold text-[#0f766e]">· Show all</span>
                     </button>`
-                  : `<span class="inline-flex items-center min-h-[34px] px-3 rounded-full bg-white border border-[#e7e5e4] text-xs font-semibold text-[#57534e]">${n.topic}: 0 yet</span>`;
+                  : `<span class="inline-flex items-center min-h-[36px] px-3 rounded-full bg-white border border-[#e7e5e4] text-xs font-semibold text-[#57534e]">${n.topic}: 0 yet</span>`;
               }).join('')}
             </div>
           </section>`;
@@ -7559,7 +7560,7 @@
               <div class="text-xs sm:text-[13px] text-[#1c1917] leading-snug">
                 <strong class="text-[#0f766e]">No follows picked yet</strong> — showing recent decisions nationwide below.
               </div>
-              <button type="button" onclick="openFollowingPage()" class="min-h-[40px] px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer shrink-0">
+              <button type="button" onclick="openFollowingPage()" class="min-h-[44px] px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer shrink-0">
                 What you follow →
               </button>
             </section>`;
@@ -7570,7 +7571,7 @@
               <div class="text-xs sm:text-[13px] text-[#1c1917] leading-snug">
                 <strong class="text-[#0f766e]">None in ${placeNames}</strong> in the past 90 days yet — showing clearly labeled nearby &amp; U.S. decisions below.
               </div>
-              <button type="button" onclick="openFollowingPage()" class="min-h-[40px] px-3 rounded-xl bg-white hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer shrink-0">
+              <button type="button" onclick="openFollowingPage()" class="min-h-[44px] px-3.5 rounded-xl bg-white hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer shrink-0">
                 Edit follows →
               </button>
             </section>`;
@@ -7701,6 +7702,35 @@
           </section>`;
       };
 
+      // Slim, dismissible 1-tap Weekly toggle strip for signed-in users whose Weekly is still OFF (zero email inputs)
+      const weeklyTargetTown = (followedPlaceIds.length && TOWNS[followedPlaceIds[0]]) ? TOWNS[followedPlaceIds[0]] : town;
+      let inFeedWeeklyInserted = false;
+      const renderInFeedWeeklyStrip = () => {
+        if (inFeedWeeklyInserted || !state.user || state.weeklyStripDismissed || !weeklyTargetTown) return '';
+        if (state.weeklySubscribedTowns[weeklyTargetTown.id]) return '';
+        inFeedWeeklyInserted = true;
+        return `
+          <section id="infeed-weekly-strip" aria-label="Our Town Weekly email opt-in"
+            class="bg-[#f0fdfa] border border-[#99f6e4] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 shadow-[0_1px_2px_rgba(15,118,110,0.06)]">
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Our Town Weekly · Free Sunday digest</div>
+              <div class="text-[13px] text-[#1c1917] leading-snug mt-0.5">
+                Get <strong>${weeklyTargetTown.name}</strong> decisions sent to <span class="font-mono-civic text-[12px] text-[#0f766e]">${state.user.email}</span> — 1 tap, turn off anytime.
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="subscribeWeeklyTown(null,'${weeklyTargetTown.id}')"
+                class="min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer whitespace-nowrap transition">
+                Turn on ${weeklyTargetTown.name} Weekly
+              </button>
+              <button type="button" onclick="state.weeklyStripDismissed=true;renderAll()" aria-label="Dismiss Weekly email suggestion"
+                class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[#57534e] hover:text-[#1c1917] hover:bg-white/80 bg-transparent border-0 cursor-pointer text-sm font-bold transition">
+                ✕
+              </button>
+            </div>
+          </section>`;
+      };
+
       visiblePosts.forEach((p, idx) => {
         feedCardsHtml += renderPostCard(p);
         // On mobile only, offer a compact horizontal Reels strip after Decision #1 (and My Town card only when signed in)
@@ -7709,10 +7739,13 @@
           if (state.user) {
             feedCardsHtml += `<div class="inline-mobile-modules hidden">${renderSignedInProfileCard()}</div>`;
           }
+          if (visiblePosts.length === 1) {
+            feedCardsHtml += renderInFeedWeeklyStrip();
+          }
         }
-        // Only show inline Weekly status card when signed in (signed-out Home makes ONE offer in the top banner)
-        if (idx === 1 && state.user && (showSubscribePromo || isWeeklySub)) {
-          feedCardsHtml += renderWeeklySignupCard(town, 'inline');
+        // After Card #2, show slim dismissible 1-tap Weekly toggle if Weekly is still off
+        if (idx === 1 && state.user) {
+          feedCardsHtml += renderInFeedWeeklyStrip();
         }
         if (idx === 2) {
           feedCardsHtml += `<div class="inline-mobile-modules hidden space-y-4">${renderHomeEventsCard()}${renderSaidHomeEntryCard()}</div>`;
@@ -7737,7 +7770,7 @@
               <div class="text-[11.5px] text-[#57534e]">${dividerSub}</div>
             </div>
             <button type="button" onclick="state.feedFilter='National';savePersistedPrefs();renderAll()"
-              class="min-h-[36px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0">
+              class="min-h-[44px] -my-2 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0">
               All National (${POSTS.length}) →
             </button>
           </div>`;
@@ -7751,6 +7784,7 @@
             }
           }
           if (visiblePosts.length === 0 && eIdx === 1) {
+            feedCardsHtml += renderInFeedWeeklyStrip();
             feedCardsHtml += `<div class="inline-mobile-modules hidden space-y-4">${renderHomeEventsCard()}${renderSaidHomeEntryCard()}</div>`;
           }
         });
@@ -7850,20 +7884,20 @@
           <div class="absolute inset-0 bg-gradient-to-br from-[#071a1a]/90 via-[#0f172a]/82 to-[#042f2e]/88"></div>
         </div>
 
-        <div class="relative z-10 max-w-[1120px] mx-auto px-3.5 sm:px-5 pt-3 pb-2.5 sm:py-7">
-          <div class="max-w-[700px] space-y-2 sm:space-y-3">
-            <div class="space-y-1">
-              <h1 class="font-editorial font-black tracking-tight text-[22px] sm:text-[36px] leading-[1.1] text-white m-0">
+        <div class="relative z-10 max-w-[1120px] mx-auto px-3.5 sm:px-5 pt-2.5 pb-2 sm:py-5">
+          <div class="max-w-[700px] space-y-1.5 sm:space-y-2.5">
+            <div class="space-y-0.5 sm:space-y-1">
+              <h1 class="font-editorial font-black tracking-tight text-[22px] sm:text-[34px] leading-[1.1] text-white m-0">
                 What is your local government deciding?
               </h1>
-              <p class="text-[12.5px] sm:text-[15.5px] text-white/90 leading-snug m-0">
+              <p class="text-[12.5px] sm:text-[15px] text-white/90 leading-snug m-0">
                 Search recorded meetings, votes, and quotes from local councils — free, from CommunityOne, a nonprofit.
               </p>
             </div>
 
             <!-- Single Search Box on Signed-Out Home (Moved from header into banner) -->
             <div id="hero-search-wrap" class="relative pt-0.5">
-              <form onsubmit="handleHeroSearchSubmit(event)" class="flex items-center bg-white rounded-xl border-2 border-white/90 focus-within:border-[#5eead4] shadow-[0_8px_24px_rgba(0,0,0,0.28)] overflow-hidden h-[46px] sm:h-[52px]">
+              <form onsubmit="handleHeroSearchSubmit(event)" class="flex items-center bg-white rounded-xl border-2 border-white/90 focus-within:border-[#5eead4] shadow-[0_8px_24px_rgba(0,0,0,0.28)] overflow-hidden h-[48px] sm:h-[52px]">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#44403c" stroke-width="2.2" class="ml-3 sm:ml-3.5 shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
                 <label for="hero-home-search" class="sr-only">Town, ZIP, topic or decision</label>
                 <input id="hero-home-search" type="text" inputmode="search" autocomplete="off"
@@ -7874,13 +7908,13 @@
                   placeholder="Town, ZIP, topic or decision"
                   class="flex-1 min-w-0 h-full bg-transparent border-0 outline-none px-2.5 sm:px-3 text-[15px] sm:text-[16px] font-medium text-[#0f172a] placeholder:text-[#57534e]" />
                 <button id="hero-search-clear" type="button" onclick="clearHeroSearch()" aria-label="Clear search"
-                  class="${state.searchQuery.trim() ? '' : 'hidden'} min-w-[44px] h-full text-sm font-bold text-[#57534e] hover:text-[#1c1917] bg-transparent border-0 cursor-pointer shrink-0">✕</button>
+                  class="${state.searchQuery.trim() ? '' : 'hidden'} min-w-[44px] min-h-[44px] h-full text-sm font-bold text-[#57534e] hover:text-[#1c1917] bg-transparent border-0 cursor-pointer shrink-0">✕</button>
                 <button type="submit"
-                  class="h-full px-4 sm:px-5 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-bold border-0 cursor-pointer shrink-0 transition">
+                  class="min-h-[44px] h-full px-4 sm:px-5 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-bold border-0 cursor-pointer shrink-0 transition">
                   Search
                 </button>
               </form>
-              <div id="hero-search-typeahead" class="hidden absolute left-0 right-0 top-[52px] sm:top-[58px] bg-white text-[#1c1917] border border-[#e7e5e4] rounded-2xl shadow-[0_18px_40px_rgba(15,23,42,0.28)] p-3 z-40 max-h-[60vh] overflow-y-auto space-y-2.5"></div>
+              <div id="hero-search-typeahead" class="hidden absolute left-0 right-0 top-[54px] sm:top-[58px] bg-white text-[#1c1917] border border-[#e7e5e4] rounded-2xl shadow-[0_18px_40px_rgba(15,23,42,0.28)] p-3 z-40 max-h-[60vh] overflow-y-auto space-y-2.5"></div>
             </div>
 
             <!-- One Offer: Weekly Email Button + See a sample link beside it -->
@@ -7896,7 +7930,7 @@
             </div>
           </div>
 
-          <div class="mt-1 sm:mt-0 sm:absolute sm:right-5 sm:bottom-2.5 text-[10.5px] text-white/75 text-right pointer-events-none">
+          <div class="mt-0.5 sm:mt-0 sm:absolute sm:right-5 sm:bottom-2 text-[10px] text-white/75 text-right pointer-events-none leading-tight">
             Photo: Municipal hall illustration · CommunityOne
           </div>
         </div>
@@ -7911,7 +7945,7 @@
       </div>
       ${signedOutHeroBannerHtml}
       <div class="bg-[#fafaf9]">
-      <div class="max-w-[1120px] mx-auto px-3.5 sm:px-5 ${!state.user ? 'pt-3 pb-4 sm:py-5' : 'py-3.5 sm:py-6'} app-content-pad">
+      <div class="max-w-[1120px] mx-auto px-3.5 sm:px-5 ${!state.user ? 'pt-2.5 pb-4 sm:py-4' : 'py-3.5 sm:py-6'} app-content-pad">
         <div class="feed-grid">
 
           <!-- MAIN EDITORIAL FEED -->
@@ -7972,17 +8006,17 @@
                   <div class="grid grid-cols-3 p-1 bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_1px_3px_rgba(28,25,23,0.05)]" role="tablist" aria-label="Show decisions from">
                     <button type="button" role="tab" aria-selected="${isBlockTab}"
                       onclick="state.feedFilter='My block';state.regTownSubFilter='';state.feedLimit=6;savePersistedPrefs();renderAll()"
-                      class="min-h-[42px] rounded-xl text-[13px] sm:text-sm font-bold border-0 cursor-pointer transition ${isBlockTab ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c] hover:text-[#1c1917]'}">
+                      class="min-h-[44px] rounded-xl text-[13px] sm:text-sm font-bold border-0 cursor-pointer transition ${isBlockTab ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c] hover:text-[#1c1917]'}">
                       My block
                     </button>
                     <button type="button" role="tab" aria-selected="${isMidTab}"
                       onclick="state.feedFilter='Following';state.feedLimit=6;savePersistedPrefs();renderAll()"
-                      class="min-h-[42px] rounded-xl text-[13px] sm:text-sm font-bold border-0 cursor-pointer transition ${isMidTab ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c] hover:text-[#1c1917]'}">
+                      class="min-h-[44px] rounded-xl text-[13px] sm:text-sm font-bold border-0 cursor-pointer transition ${isMidTab ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c] hover:text-[#1c1917]'}">
                       ${midLabel}
                     </button>
                     <button type="button" role="tab" aria-selected="${isNatTab}"
                       onclick="state.feedFilter='National';state.regTownSubFilter='';state.feedLimit=6;savePersistedPrefs();renderAll()"
-                      class="min-h-[42px] rounded-xl text-[13px] sm:text-sm font-bold border-0 cursor-pointer transition ${isNatTab ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c] hover:text-[#1c1917]'}">
+                      class="min-h-[44px] rounded-xl text-[13px] sm:text-sm font-bold border-0 cursor-pointer transition ${isNatTab ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c] hover:text-[#1c1917]'}">
                       National
                     </button>
                   </div>
@@ -7996,7 +8030,7 @@
                       <div class="font-editorial font-bold text-[19px] sm:text-[21px] leading-tight text-white truncate">${singleTown.name}, ${singleTown.stateName || singleTown.state}</div>
                       <div class="text-[12px] text-white/80 mt-0.5">${singleTownDecisions} decision${singleTownDecisions === 1 ? '' : 's'} · ${singleTownMeetings} meeting${singleTownMeetings === 1 ? '' : 's'} · ${singleTownOfficials} official${singleTownOfficials === 1 ? '' : 's'}</div>
                     </div>
-                    <span class="shrink-0 inline-flex items-center gap-1 min-h-[38px] px-3 rounded-xl bg-white/15 group-hover:bg-white/25 text-xs font-bold text-white whitespace-nowrap transition">
+                    <span class="shrink-0 inline-flex items-center gap-1 min-h-[44px] px-3.5 rounded-xl bg-white/15 group-hover:bg-white/25 text-xs font-bold text-white whitespace-nowrap transition">
                       Open ›
                     </span>
                   </button>
@@ -8006,7 +8040,7 @@
                   <div class="scroll-fade-wrap">
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6" role="group" aria-label="Filter by followed town">
                       <button type="button" onclick="state.regTownSubFilter='';renderAll()"
-                        class="shrink-0 min-h-[38px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${!state.regTownSubFilter ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                        class="shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer ${!state.regTownSubFilter ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
                         All (${fp.length})
                       </button>
                       ${fp.map(tid => {
@@ -8015,7 +8049,7 @@
                         const active = state.regTownSubFilter === tid;
                         return `
                           <button type="button" onclick="state.regTownSubFilter='${tid}';renderAll()"
-                            class="shrink-0 min-h-[38px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                            class="shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
                             ${tw.name}
                           </button>`;
                       }).join('')}
@@ -8055,20 +8089,20 @@
               }).filter(Boolean);
               return `
               <!-- Signed-out Home: Classic 3-Bubbles "What people say at meetings" link card + Peeking Quotes/Reels Carousel -->
-              <div id="signed-out-home-links" class="space-y-4">
+              <div id="signed-out-home-links" class="space-y-3">
                 <section aria-label="What people say at meetings">
                   <button id="home-link-said" type="button" onclick="openSaidPage({topic:'all',entity:''})"
-                    class="w-full min-h-[84px] text-left bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3.5 transition cursor-pointer shadow-[0_1px_2px_rgba(28,25,23,0.04)] group"
+                    class="w-full min-h-[76px] text-left bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 transition cursor-pointer shadow-[0_1px_2px_rgba(28,25,23,0.04)] group"
                     style="border-left:4px solid #0f766e">
-                    <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
-                      <svg width="48" height="44" viewBox="0 0 48 44" fill="none" aria-hidden="true" class="shrink-0">
+                    <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                      <svg width="44" height="40" viewBox="0 0 48 44" fill="none" aria-hidden="true" class="shrink-0">
                         <circle cx="17" cy="18" r="13" fill="#0f766e"/>
                         <circle cx="36" cy="22" r="9.5" fill="#14b8a6" stroke="#ffffff" stroke-width="2"/>
                         <circle cx="23.5" cy="34.5" r="6.5" fill="#1c1917" stroke="#ffffff" stroke-width="2"/>
                       </svg>
                       <div class="min-w-0">
-                        <div class="font-bold text-[17px] sm:text-[18px] leading-snug text-[#0f766e] group-hover:underline">What people say at meetings</div>
-                        <div class="text-[13.5px] sm:text-[14.5px] text-[#57534e] mt-0.5 leading-snug">Water, noise, cameras, tax breaks: see what speakers brought up across recorded meetings</div>
+                        <div class="font-bold text-[16.5px] sm:text-[18px] leading-snug text-[#0f766e] group-hover:underline">What people say at meetings</div>
+                        <div class="text-[13px] sm:text-[14px] text-[#57534e] mt-0.5 leading-snug">Water, noise, cameras, tax breaks: see what speakers brought up across recorded meetings</div>
                       </div>
                     </div>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 group-hover:translate-x-0.5 transition" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
@@ -8076,17 +8110,17 @@
                 </section>
 
                 <!-- Horizontal Peeking Spoken Quote & Reels Carousel -->
-                <section id="home-quotes-carousel" aria-label="Quotes and Reels from local meetings" class="space-y-2">
+                <section id="home-quotes-carousel" aria-label="Quotes and Reels from local meetings" class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2 px-0.5">
                     <span class="text-[11.5px] font-bold uppercase tracking-wider text-[#57534e]">Heard at local meetings</span>
                     <div class="flex items-center gap-1.5">
                       <div class="hidden sm:inline-flex items-center gap-1 mr-1">
                         <button type="button" aria-label="Previous quotes"
                           onclick="document.getElementById('home-quotes-track')?.scrollBy({left:-320,behavior:'smooth'})"
-                          class="w-8 h-8 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-[#44403c] hover:text-[#0f766e] flex items-center justify-center cursor-pointer transition">‹</button>
+                          class="w-11 h-11 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-[#44403c] hover:text-[#0f766e] text-lg font-bold flex items-center justify-center cursor-pointer transition">‹</button>
                         <button type="button" aria-label="Next quotes"
                           onclick="document.getElementById('home-quotes-track')?.scrollBy({left:320,behavior:'smooth'})"
-                          class="w-8 h-8 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-[#44403c] hover:text-[#0f766e] flex items-center justify-center cursor-pointer transition">›</button>
+                          class="w-11 h-11 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-[#44403c] hover:text-[#0f766e] text-lg font-bold flex items-center justify-center cursor-pointer transition">›</button>
                       </div>
                       <button id="home-link-reels" type="button" onclick="setView('reels',{reelTab:'National',reelIndex:0})"
                         class="min-h-[44px] -my-2 px-1 inline-flex items-center gap-1 text-xs sm:text-[13px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap">
@@ -8095,30 +8129,32 @@
                       </button>
                     </div>
                   </div>
-                  <div id="home-quotes-track" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-1 px-1">
-                    ${quoteCards.map(({ p, q: qObj, speaker }) => `
-                      <article class="w-[282px] sm:w-[310px] shrink-0 snap-start bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-                        <div class="space-y-3">
-                          <blockquote class="font-editorial font-bold text-[19px] sm:text-[20px] leading-[1.28] text-[#1c1917] m-0">
-                            “${qObj.text}”
-                          </blockquote>
-                          <div>
-                            <div class="text-[13.5px] font-bold text-[#1c1917] leading-snug">${speaker}</div>
-                            <div class="text-[12.5px] text-[#57534e] mt-0.5">${p.place} · ${p.when}</div>
+                  <div class="scroll-fade-wrap">
+                    <div id="home-quotes-track" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 pr-8 -mx-1 px-1">
+                      ${quoteCards.map(({ p, q: qObj, speaker }) => `
+                        <article class="w-[286px] sm:w-[310px] shrink-0 snap-start bg-white border border-[#e7e5e4] rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
+                          <div class="space-y-2">
+                            <blockquote class="font-editorial font-bold text-[18px] sm:text-[19px] leading-[1.26] text-[#1c1917] m-0">
+                              “${qObj.text}”
+                            </blockquote>
+                            <div>
+                              <div class="text-[13px] font-bold text-[#1c1917] leading-snug">${speaker}</div>
+                              <div class="text-[12px] text-[#57534e] mt-0.5">${p.place} · ${p.when}</div>
+                            </div>
                           </div>
-                        </div>
-                        <div class="pt-3 border-t border-[#efedea] flex flex-col items-start gap-1">
-                          <button type="button" onclick="setView('reels',{reelTab:'National',reelIndex:${typeof p.reelIndex === 'number' ? p.reelIndex : 0}})"
-                            class="min-h-[44px] -my-1.5 inline-flex items-center gap-2 text-[14px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                            <span>Hear it at ${qObj.t}</span>
-                          </button>
-                          <button type="button" onclick="openMeetingDetails('${p.id}')"
-                            class="min-h-[44px] -my-1.5 inline-flex items-center text-[14px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">
-                            See the meeting
-                          </button>
-                        </div>
-                      </article>`).join('')}
+                          <div class="pt-2 border-t border-[#efedea] flex items-center justify-between gap-2">
+                            <button type="button" onclick="setView('reels',{reelTab:'National',reelIndex:${typeof p.reelIndex === 'number' ? p.reelIndex : 0}})"
+                              class="min-h-[44px] -my-1.5 inline-flex items-center gap-1.5 text-[13.5px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer whitespace-nowrap">
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                              <span>Hear it · ${qObj.t}</span>
+                            </button>
+                            <button type="button" onclick="openMeetingDetails('${p.id}')"
+                              class="min-h-[44px] -my-1.5 inline-flex items-center text-[13px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer whitespace-nowrap">
+                              See meeting →
+                            </button>
+                          </div>
+                        </article>`).join('')}
+                    </div>
                   </div>
                 </section>
 
@@ -8185,7 +8221,7 @@
                   <div>
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-[#1c1917] hover:bg-[#0f766e] text-white text-[12.5px] font-bold no-underline shadow-sm border border-white/10 transition">
-                      <span>Version 2.1</span>
+                      <span>Version 2.2</span>
                       <span class="opacity-60" aria-hidden="true">·</span>
                       <span>Dec 28</span>
                       <span class="opacity-60" aria-hidden="true">·</span>
@@ -8212,7 +8248,7 @@
               <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
                 <div class="flex items-baseline justify-between">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Reels</span>
-                  <button type="button" onclick="setView('reels',{reelTab:'${shelfReels.length >= 2 ? shelfReelTab : 'national'}',reelIndex:0})" class="min-h-[38px] -my-1 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">See all ${shelfReels.length >= 2 ? shelfReels.length : REELS.length}</button>
+                  <button type="button" onclick="setView('reels',{reelTab:'${shelfReels.length >= 2 ? shelfReelTab : 'national'}',reelIndex:0})" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">See all ${shelfReels.length >= 2 ? shelfReels.length : REELS.length}</button>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   ${(() => {
@@ -8245,7 +8281,7 @@
               <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Coming Up</span>
-                  <button type="button" onclick="handleSearchScopeChange('Events')" class="min-h-[38px] -my-1 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">See all</button>
+                  <button type="button" onclick="handleSearchScopeChange('Events')" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">See all</button>
                 </div>
                 <div class="space-y-2">
                   ${rightRailEventsList.map(ev => {
@@ -15822,7 +15858,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.1 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.2 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -15842,7 +15878,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.1) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.2) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -15855,7 +15891,7 @@
             </nav>
           </div>
           <p style="font-size:12.5px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.1</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.2</a>
           </p>
         </div>
       </footer>`;

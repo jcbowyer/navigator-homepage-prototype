@@ -23,15 +23,35 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.1"
+LATEST_VERSION = "v2.2"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.1",
+        "tag": "v2.2",
         "sha": None,
         "date": "2026-12-28",
         "badge": "Latest",
+        "title": "9+ Polish: 44px Touch Targets, Mobile Quote Clearance & 1-Tap In-Feed Weekly Strip",
+        "summary": (
+            "Closed every remaining usability and conversion gap from the v2.1 audit: tightened "
+            "signed-out hero and quote-carousel spacing so the full first quote card clears the "
+            "mobile bottom tab bar and pulls Recent decisions into view on desktop, added a right-edge "
+            "fade mask to the quote carousel, raised all remaining controls (mobile Search, switcher "
+            "tabs, Play clip, Source, carousel arrows, notice buttons) to >= 44px touch targets, and "
+            "added a slim, dismissible 1-tap Weekly toggle strip after card 2 for signed-in users with Weekly off."
+        ),
+        "highlights": [
+            "First signed-out quote card now clears the 390px bottom nav completely; soft right-edge fade mask on carousel",
+            "All primary interactive controls raised to >= 44px (mobile Search, switcher tabs, Play clip, Source, carousel arrows)",
+            "Slim, dismissible 1-tap Weekly toggle strip for logged-in users with Weekly off (zero email inputs)",
+        ],
+    },
+    {
+        "tag": "v2.1",
+        "sha": "fc1a4c3",
+        "date": "2026-12-28",
+        "badge": None,
         "title": "Registered Home Redesign: 3-Tab Switcher (My block / My town / National) & Full-Bleed Photo Hero Cards",
         "summary": (
             "Redesigned the registered Home feed to jump straight into content like Facebook, X, and "
