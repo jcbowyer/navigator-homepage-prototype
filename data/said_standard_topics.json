@@ -1,0 +1,801 @@
+{
+  "snapshotDate": "December 28, 2026",
+  "sourceApi": "https://www.communityone.com/api/search",
+  "topics": [
+    {
+      "id": "data-centers",
+      "label": "Data centers",
+      "query": "data centers",
+      "meetingCount": 1696,
+      "passages": []
+    },
+    {
+      "id": "water-fluoridation",
+      "label": "Water fluoridation",
+      "query": "fluoride",
+      "meetingCount": 10,
+      "passages": [
+        {
+          "videoId": "TQbPPgKWeno",
+          "meetingTitle": "August 7, 2025 St Clair County Board of Commissioners",
+          "place": "St. Clair, Michigan",
+          "date": "2025-08-07",
+          "meetingUrl": "https://www.youtube.com/watch?v=TQbPPgKWeno",
+          "rawText": "recent one for the call to remove the fluoride, uh he's clearly",
+          "fragments": [
+            "recent one for the call to remove the fluoride, uh he's clearly"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "short-term-rentals",
+      "label": "Short-term rentals",
+      "query": "short-term rentals",
+      "meetingCount": 69,
+      "passages": []
+    },
+    {
+      "id": "cameras",
+      "label": "Flock and license plate readers",
+      "query": "Flock cameras",
+      "meetingCount": 15,
+      "passages": []
+    },
+    {
+      "id": "guns",
+      "label": "Guns",
+      "query": "firearms",
+      "meetingCount": 17,
+      "passages": [
+        {
+          "videoId": "hFtJ0exmO5A",
+          "meetingTitle": "Zoning & Planning Committee - May 11, 2026",
+          "place": "Newton, Massachusetts",
+          "date": "2026-05-11",
+          "meetingUrl": "https://www.youtube.com/watch?v=hFtJ0exmO5A",
+          "rawText": "with firearms and data centers are now the sort of another thing in there",
+          "fragments": [
+            "with firearms and data centers are now the sort of another thing in there"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "pickleball",
+      "label": "Pickleball",
+      "query": "pickleball",
+      "meetingCount": 32,
+      "passages": []
+    },
+    {
+      "id": "violent-crime",
+      "label": "Violent crime",
+      "query": "violent crime",
+      "meetingCount": 5,
+      "passages": []
+    },
+    {
+      "id": "theft-and-break-ins",
+      "label": "Theft and break-ins",
+      "query": "theft",
+      "meetingCount": 8,
+      "passages": [
+        {
+          "videoId": "cPig-u0V4n0",
+          "meetingTitle": "Reno City Council | Special Meeting | Captions Available | Thursday, May 14, 2026",
+          "place": "Reno, Nevada",
+          "date": "2026-05-14",
+          "meetingUrl": "https://www.youtube.com/watch?v=cPig-u0V4n0",
+          "rawText": "seeing um [clears throat] water theft that is going on with data centers right now. So, we also",
+          "fragments": [
+            "seeing um [clears throat] water theft that is going on with data centers right now. So, we also"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "drugs-and-overdoses",
+      "label": "Drugs and overdoses",
+      "query": "overdose",
+      "meetingCount": 5,
+      "passages": [
+        {
+          "videoId": "yHplJQiFEYU",
+          "meetingTitle": "City Council 4/14/2026",
+          "place": "Seattle, Washington",
+          "date": "2026-04-14",
+          "meetingUrl": "https://www.youtube.com/watch?v=yHplJQiFEYU",
+          "rawText": "SWEEPS ARE MAJOR CAUSE OF THE RISE IN OVERDOSES. RECORD NUMBER",
+          "fragments": [
+            "SWEEPS ARE MAJOR CAUSE OF THE RISE IN OVERDOSES. RECORD NUMBER"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "traffic-safety",
+      "label": "Traffic safety",
+      "query": "traffic safety",
+      "meetingCount": 104,
+      "passages": []
+    },
+    {
+      "id": "police-staffing",
+      "label": "Police staffing",
+      "query": "police staffing",
+      "meetingCount": 13,
+      "passages": []
+    },
+    {
+      "id": "youth-crime",
+      "label": "Youth crime",
+      "query": "juvenile",
+      "meetingCount": 19,
+      "passages": [
+        {
+          "videoId": "CXCdPqVi0P4",
+          "meetingTitle": "Board of County Commissioners Douglas County Nebraska Administrative Services Committee meeting",
+          "place": "Douglas, Nebraska",
+          "date": "2018-08-15",
+          "meetingUrl": "https://www.youtube.com/watch?v=CXCdPqVi0P4",
+          "rawText": "collecting all the data down there in the juvenile data center thanks love thank you goodnight",
+          "fragments": [
+            "collecting all the data down there in the juvenile data center thanks love thank you goodnight"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        },
+        {
+          "videoId": "J_IASBCRkb4",
+          "meetingTitle": "Kent County Board of Commissioners' Legislative & Human Resources Committee Meeting - 10.24.2017",
+          "place": "Kent City, Michigan",
+          "date": "2017-10-24",
+          "meetingUrl": "https://www.youtube.com/watch?v=J_IASBCRkb4",
+          "rawText": "there ... circle this second data center was at juvenile detention that second circle around that crane that",
+          "fragments": [
+            "there",
+            "circle this second data center was at juvenile detention that second circle around that crane that"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "domestic-violence",
+      "label": "Domestic violence",
+      "query": "domestic violence",
+      "meetingCount": 16,
+      "passages": []
+    },
+    {
+      "id": "school-safety",
+      "label": "School safety",
+      "query": "school safety",
+      "meetingCount": 79,
+      "passages": []
+    },
+    {
+      "id": "fire-and-ems",
+      "label": "Fire and EMS",
+      "query": "fire department EMS",
+      "meetingCount": 2,
+      "passages": []
+    },
+    {
+      "id": "parks-funding",
+      "label": "Parks funding",
+      "query": "parks funding",
+      "meetingCount": 89,
+      "passages": []
+    },
+    {
+      "id": "animal-shelters",
+      "label": "Animal shelters",
+      "query": "animal shelter",
+      "meetingCount": 42,
+      "passages": []
+    },
+    {
+      "id": "homelessness-and-shelters",
+      "label": "Homelessness and shelters",
+      "query": "homeless shelter",
+      "meetingCount": 16,
+      "passages": [
+        {
+          "videoId": "-VtiIxhRulQ",
+          "meetingTitle": "Conditional Use - March 19, 2026",
+          "place": "St. Louis, Missouri",
+          "date": "2026-03-19",
+          "meetingUrl": "https://www.youtube.com/watch?v=-VtiIxhRulQ",
+          "rawText": "community rec center, a soup kitchen, a homeless shelter ... this is how we do it. given the amount ... only the wealthiest residents on the west side ... homeless outreach do to get supplies. I don't want",
+          "fragments": [
+            "community rec center, a soup kitchen, a homeless shelter",
+            "this is how we do it. given the amount",
+            "only the wealthiest residents on the west side",
+            "homeless outreach do to get supplies. I don't want"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        },
+        {
+          "videoId": "ji7xHxgkjm0",
+          "meetingTitle": "Public Safety Committee - March 12, 2026",
+          "place": "St. Louis, Missouri",
+          "date": "2026-03-12",
+          "meetingUrl": "https://www.youtube.com/watch?v=ji7xHxgkjm0",
+          "rawText": "police budget than it is to build a homeless shelter? When I get told that data centers have",
+          "fragments": [
+            "police budget than it is to build a homeless shelter? When I get told that data centers have"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "immigration-and-sanctuary",
+      "label": "Immigration and sanctuary",
+      "query": "immigration",
+      "meetingCount": 6,
+      "passages": [
+        {
+          "videoId": "dcm55JeAYWM",
+          "meetingTitle": "May 6, 2026 Commissioners Meeting",
+          "place": "Pike, Pennsylvania",
+          "date": "2026-05-06",
+          "meetingUrl": "https://www.youtube.com/watch?v=dcm55JeAYWM",
+          "rawText": "December of last year ... blood money of immigrants. Thank you. >> It will be two weeks now till",
+          "fragments": [
+            "December of last year",
+            "blood money of immigrants. Thank you. >> It will be two weeks now till"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        },
+        {
+          "videoId": "swdJyYOnYC8",
+          "meetingTitle": "MAR 17, 2026 |  City Council",
+          "place": "San Jose, California",
+          "date": "2026-03-17",
+          "meetingUrl": "https://www.youtube.com/watch?v=swdJyYOnYC8",
+          "rawText": "Reach code. Protect our parks funding. Protect our immigrants and consider the risks of data centers. Thanks",
+          "fragments": [
+            "Reach code. Protect our parks funding. Protect our immigrants and consider the risks of data centers. Thanks"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "bike-lanes",
+      "label": "Bike lanes",
+      "query": "bike lane",
+      "meetingCount": 23,
+      "passages": []
+    },
+    {
+      "id": "duplexes-and-missing-middle-housing",
+      "label": "Duplexes and missing middle housing",
+      "query": "duplex zoning",
+      "meetingCount": 19,
+      "passages": []
+    },
+    {
+      "id": "road-diets",
+      "label": "Road diets",
+      "query": "road diet",
+      "meetingCount": 6,
+      "passages": []
+    },
+    {
+      "id": "backyard-chickens",
+      "label": "Backyard chickens",
+      "query": "backyard chickens",
+      "meetingCount": 4,
+      "passages": []
+    },
+    {
+      "id": "speed-and-red-light-cameras",
+      "label": "Speed and red-light cameras",
+      "query": "speed camera",
+      "meetingCount": 3,
+      "passages": []
+    },
+    {
+      "id": "speed-bumps",
+      "label": "Speed bumps",
+      "query": "speed bump",
+      "meetingCount": 6,
+      "passages": []
+    },
+    {
+      "id": "roundabouts",
+      "label": "Roundabouts",
+      "query": "roundabout",
+      "meetingCount": 34,
+      "passages": []
+    },
+    {
+      "id": "gas-stations-and-travel-centers",
+      "label": "Gas stations and travel centers",
+      "query": "gas station",
+      "meetingCount": 27,
+      "passages": [
+        {
+          "videoId": "Gl9CuDNX1_M",
+          "meetingTitle": "City of Chandler Council Meeting 5/21/2026",
+          "place": "Chandler city, Arizona",
+          "date": "2026-05-21",
+          "meetingUrl": "https://www.youtube.com/watch?v=Gl9CuDNX1_M",
+          "rawText": "Rick reviewed countless single family subdivisions, multifamily developments, gas stations, drive-throughs, commercial centers, data centers, industrial developments",
+          "fragments": [
+            "Rick reviewed countless single family subdivisions, multifamily developments, gas stations, drive-throughs, commercial centers, data centers, industrial developments"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        },
+        {
+          "videoId": "L-rpz83M0o4",
+          "meetingTitle": "Clayton County: Commissioner Alaina Reaves District 1 Townhall April",
+          "place": "Clayton County, Georgia",
+          "date": "2026-04-15",
+          "meetingUrl": "https://www.youtube.com/watch?v=L-rpz83M0o4",
+          "rawText": "data centers, as well as a moratorium on gas stations and vape shops. I might have laundry next",
+          "fragments": [
+            "data centers, as well as a moratorium on gas stations and vape shops. I might have laundry next"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "artificial-turf-fields",
+      "label": "Artificial turf fields",
+      "query": "artificial turf",
+      "meetingCount": 6,
+      "passages": []
+    },
+    {
+      "id": "homeless-encampments",
+      "label": "Homeless encampments",
+      "query": "encampment",
+      "meetingCount": 6,
+      "passages": [
+        {
+          "videoId": "6hrhzvzDLak",
+          "meetingTitle": "Reno City Council Meeting - 4/22/26",
+          "place": "Reno, Nevada",
+          "date": "2026-04-22",
+          "meetingUrl": "https://www.youtube.com/watch?v=6hrhzvzDLak",
+          "rawText": "going to approve surveillance cameras that supposedly prevent encampments ... regulations since from the council collectively and when discussion",
+          "fragments": [
+            "going to approve surveillance cameras that supposedly prevent encampments",
+            "regulations since from the council collectively and when discussion"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "solar-farms",
+      "label": "Solar farms",
+      "query": "solar farm",
+      "meetingCount": 16,
+      "passages": [
+        {
+          "videoId": "fBPiPZlRIxo",
+          "meetingTitle": "Data Center Sub Committee Meeting (June 10, 2026)",
+          "place": "Grant County, Indiana",
+          "date": "2026-06-10",
+          "meetingUrl": "https://www.youtube.com/watch?v=fBPiPZlRIxo",
+          "rawText": "getting organized and opposing these data centers or solar farms I think etc. Why don't we just ... difference between data center and solars is they're doing purchase agreements for the land. They",
+          "fragments": [
+            "getting organized and opposing these data centers or solar farms I think etc. Why don't we just",
+            "difference between data center and solars is they're doing purchase agreements for the land. They"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        },
+        {
+          "videoId": "D9MsjlM2bVI",
+          "meetingTitle": "Town of Black Mountain Regular Town Council Meeting, May 11, 2026",
+          "place": "Black Mountain, North Carolina",
+          "date": "2026-05-11",
+          "meetingUrl": "https://www.youtube.com/watch?v=D9MsjlM2bVI",
+          "rawText": "data centers are run by wind farms or solar farms. >> Okay. Um, and we do have an obligation",
+          "fragments": [
+            "data centers are run by wind farms or solar farms. >> Okay. Um, and we do have an obligation"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "battery-storage-facilities",
+      "label": "Battery storage facilities",
+      "query": "battery storage",
+      "meetingCount": 31,
+      "passages": [
+        {
+          "videoId": "Vn6PVQVejGI",
+          "meetingTitle": "City of Alamosa Council Meeting 8/19/2026",
+          "place": "Alamosa, Colorado",
+          "date": "2026-08-19",
+          "meetingUrl": "https://www.youtube.com/watch?v=Vn6PVQVejGI",
+          "rawText": "establishing a temporary moratorium on utility-scale battery energy storage systems and large-load data centers. Thank ... establishing a temporary moratorium on utility scale battery energy storage systems and large load data centers",
+          "fragments": [
+            "establishing a temporary moratorium on utility-scale battery energy storage systems and large-load data centers. Thank",
+            "establishing a temporary moratorium on utility scale battery energy storage systems and large load data centers"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        },
+        {
+          "videoId": "Vr_4H8kdZdE",
+          "meetingTitle": "Planning Commission Meeting 06:23:2026",
+          "place": "Decatur, Alabama",
+          "date": "2026-06-24",
+          "meetingUrl": "https://www.youtube.com/watch?v=Vr_4H8kdZdE",
+          "rawText": "supporting equipment such as cooling systems, generators, battery storage systems, substations, and security infrastructure ... primary component of amendment",
+          "fragments": [
+            "supporting equipment such as cooling systems, generators, battery storage systems, substations, and security infrastructure",
+            "primary component of amendment"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "label": "Budget",
+      "query": "annual budget",
+      "meetingCount": 61,
+      "passages": []
+    },
+    {
+      "id": "debt-and-bonds",
+      "label": "Debt and bonds",
+      "query": "bond issue",
+      "meetingCount": 18,
+      "passages": []
+    },
+    {
+      "id": "water-utilities",
+      "label": "Water, sewer and stormwater",
+      "query": "stormwater sewer",
+      "meetingCount": 4,
+      "passages": []
+    },
+    {
+      "id": "alcohol-licensing",
+      "label": "Alcohol licensing",
+      "query": "liquor license",
+      "meetingCount": 219,
+      "passages": []
+    },
+    {
+      "id": "parking",
+      "label": "Parking",
+      "query": "parking ordinance",
+      "meetingCount": 99,
+      "passages": []
+    },
+    {
+      "id": "opioid-settlement",
+      "label": "Opioid settlement",
+      "query": "opioid settlement",
+      "meetingCount": 44,
+      "passages": []
+    },
+    {
+      "id": "zoning-regulations",
+      "label": "Zoning regulations",
+      "query": "zoning ordinance",
+      "meetingCount": 489,
+      "passages": []
+    },
+    {
+      "id": "land-use",
+      "label": "Land use",
+      "query": "land use",
+      "meetingCount": 1556,
+      "passages": []
+    },
+    {
+      "id": "development-projects",
+      "label": "Development projects",
+      "query": "development project",
+      "meetingCount": 328,
+      "passages": []
+    },
+    {
+      "id": "downtown-development",
+      "label": "Downtown development",
+      "query": "downtown development",
+      "meetingCount": 91,
+      "passages": []
+    },
+    {
+      "id": "annexation-process",
+      "label": "Annexation process",
+      "query": "annexation",
+      "meetingCount": 263,
+      "passages": []
+    },
+    {
+      "id": "cannabis-regulation",
+      "label": "Cannabis regulation",
+      "query": "cannabis",
+      "meetingCount": 37,
+      "passages": []
+    },
+    {
+      "id": "business-licensing",
+      "label": "Business licensing",
+      "query": "business license",
+      "meetingCount": 127,
+      "passages": []
+    },
+    {
+      "id": "building-setbacks",
+      "label": "Building setbacks",
+      "query": "setback variance",
+      "meetingCount": 67,
+      "passages": []
+    },
+    {
+      "id": "fencing-issues",
+      "label": "Fencing issues",
+      "query": "fence permit",
+      "meetingCount": 11,
+      "passages": []
+    },
+    {
+      "id": "signage-regulations",
+      "label": "Signage regulations",
+      "query": "sign ordinance",
+      "meetingCount": 42,
+      "passages": []
+    },
+    {
+      "id": "airport-operations",
+      "label": "Airport operations",
+      "query": "airport",
+      "meetingCount": 179,
+      "passages": []
+    },
+    {
+      "id": "events-and-celebrations",
+      "label": "Events and celebrations",
+      "query": "community event",
+      "meetingCount": 109,
+      "passages": []
+    },
+    {
+      "id": "public-art",
+      "label": "Public art",
+      "query": "public art",
+      "meetingCount": 30,
+      "passages": []
+    },
+    {
+      "id": "sports-facilities",
+      "label": "Sports facilities",
+      "query": "athletic field",
+      "meetingCount": 11,
+      "passages": []
+    },
+    {
+      "id": "swimming-pools",
+      "label": "Swimming pools",
+      "query": "swimming pool",
+      "meetingCount": 14,
+      "passages": [
+        {
+          "videoId": "qPp2VlwjtW8",
+          "meetingTitle": "New Prague City Council Meeting March 18th, 2019",
+          "place": "New Prague, Minnesota",
+          "date": "2019-03-18",
+          "meetingUrl": "https://www.youtube.com/watch?v=qPp2VlwjtW8",
+          "rawText": "first where the data center so the wrong swimming pool yeah is there apparently when there was snow",
+          "fragments": [
+            "first where the data center so the wrong swimming pool yeah is there apparently when there was snow"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "local-taxation",
+      "label": "Local taxation",
+      "query": "property tax",
+      "meetingCount": 181,
+      "passages": []
+    },
+    {
+      "id": "salary-and-compensation",
+      "label": "Salary and compensation",
+      "query": "salary compensation",
+      "meetingCount": 8,
+      "passages": []
+    },
+    {
+      "id": "waste-management",
+      "label": "Waste management",
+      "query": "solid waste",
+      "meetingCount": 71,
+      "passages": []
+    },
+    {
+      "id": "affordable-housing",
+      "label": "Affordable housing",
+      "query": "affordable housing",
+      "meetingCount": 146,
+      "passages": []
+    },
+    {
+      "id": "tenant-issues",
+      "label": "Tenant issues",
+      "query": "tenant landlord",
+      "meetingCount": 3,
+      "passages": []
+    },
+    {
+      "id": "public-transit",
+      "label": "Public transit",
+      "query": "public transit",
+      "meetingCount": 28,
+      "passages": []
+    },
+    {
+      "id": "sidewalk-infrastructure",
+      "label": "Sidewalk infrastructure",
+      "query": "sidewalk",
+      "meetingCount": 219,
+      "passages": []
+    },
+    {
+      "id": "street-lighting",
+      "label": "Street lighting",
+      "query": "street light",
+      "meetingCount": 67,
+      "passages": []
+    },
+    {
+      "id": "tree-management",
+      "label": "Tree management",
+      "query": "tree ordinance",
+      "meetingCount": 23,
+      "passages": [
+        {
+          "videoId": "wKheKVtvsv4",
+          "meetingTitle": "April 1, 2026 Special Called Town Council Meeting- 5:30 p.m. at Black Mountain Town Hall.",
+          "place": "Black Mountain, North Carolina",
+          "date": "2026-04-01",
+          "meetingUrl": "https://www.youtube.com/watch?v=wKheKVtvsv4",
+          "rawText": "directives on things on everything from the tree ordinance to data centers to stormwater",
+          "fragments": [
+            "directives on things on everything from the tree ordinance to data centers to stormwater"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "climate-sustainability",
+      "label": "Climate sustainability",
+      "query": "climate sustainability",
+      "meetingCount": 6,
+      "passages": [
+        {
+          "videoId": "TQmt8vE-LeE",
+          "meetingTitle": "APR 22, 2026 | Rules & Open Government/Committee of the Whole",
+          "place": "San Jose, California",
+          "date": "2026-04-22",
+          "meetingUrl": "https://www.youtube.com/watch?v=TQmt8vE-LeE",
+          "rawText": "units. And there's more to consider sustainability, flood protection, climate impacts, equity",
+          "fragments": [
+            "units. And there's more to consider sustainability, flood protection, climate impacts, equity"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    },
+    {
+      "id": "public-libraries",
+      "label": "Public libraries",
+      "query": "public library",
+      "meetingCount": 49,
+      "passages": []
+    },
+    {
+      "id": "children-youth-and-childcare",
+      "label": "Children, youth and childcare",
+      "query": "childcare",
+      "meetingCount": 8,
+      "passages": []
+    },
+    {
+      "id": "access-to-health-care",
+      "label": "Access to health care",
+      "query": "health care",
+      "meetingCount": 52,
+      "passages": []
+    },
+    {
+      "id": "jobs-and-workforce",
+      "label": "Jobs and workforce",
+      "query": "workforce development",
+      "meetingCount": 36,
+      "passages": []
+    },
+    {
+      "id": "entertainment",
+      "label": "Entertainment",
+      "query": "entertainment district",
+      "meetingCount": 19,
+      "passages": []
+    },
+    {
+      "id": "viral",
+      "label": "Viral",
+      "query": "viral",
+      "meetingCount": 1,
+      "passages": [
+        {
+          "videoId": "-UP51RbSgk8",
+          "meetingTitle": "City of Twinsburg Council Meeting - April 14, 2026",
+          "place": "Twinsburg, Ohio",
+          "date": "2026-04-14",
+          "meetingUrl": "https://www.youtube.com/watch?v=-UP51RbSgk8",
+          "rawText": "deal. The response I've gotten to my viral moment last week has been overwhelmingly positive ... wrong",
+          "fragments": [
+            "deal. The response I've gotten to my viral moment last week has been overwhelmingly positive",
+            "wrong"
+          ],
+          "speakerLabel": "Speaker not identified",
+          "speakerRole": "unknown",
+          "speakerEvidence": "Name not said in excerpt"
+        }
+      ]
+    }
+  ]
+}

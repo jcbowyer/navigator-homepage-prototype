@@ -3039,6 +3039,9 @@
     saidLiveRefreshing: false,
     saidLiveRefreshedAt: '',
     saidShowAllCompanies: false,
+    saidTopicsOpen: false,
+    saidTopicFilterQuery: '',
+    saidTopicSort: 'featured', // 'featured' | 'count' | 'alpha'
     meetingSupercutOn: false,
     meetingSupercutIdx: 0,
     meetingZoom: 'full',       // 'full' | 'debate' | 'votes'
@@ -8221,7 +8224,7 @@
                   <div>
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-[#1c1917] hover:bg-[#0f766e] text-white text-[12.5px] font-bold no-underline shadow-sm border border-white/10 transition">
-                      <span>Version 2.2</span>
+                      <span>Version 2.3</span>
                       <span class="opacity-60" aria-hidden="true">·</span>
                       <span>Dec 28</span>
                       <span class="opacity-60" aria-hidden="true">·</span>
@@ -15858,7 +15861,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.2 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.3 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -15878,7 +15881,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.2) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.3) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -15891,7 +15894,7 @@
             </nav>
           </div>
           <p style="font-size:12.5px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.2</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.3</a>
           </p>
         </div>
       </footer>`;
@@ -16102,12 +16105,40 @@
     'Bill Gates': ['Bill Gates']
   };
 
-  const SAID_TOPICS = [
-    { id: 'all', label: 'All topics' },
-    { id: 'data-centers', label: 'Data centers' },
-    { id: 'cameras', label: 'License plate cameras' },
-    { id: 'water-utilities', label: 'Water & power' }
-  ];
+  // All 68 official standard CommunityOne topics with verified meeting counts from communityone.com/api/search (Dec 28, 2026)
+  const SAID_TOPICS = [{"id": "all", "label": "All topics", "query": "", "meetingCount": null}, {"id": "data-centers", "label": "Data centers", "query": "data centers", "meetingCount": 1696}, {"id": "water-fluoridation", "label": "Water fluoridation", "query": "fluoride", "meetingCount": 10}, {"id": "short-term-rentals", "label": "Short-term rentals", "query": "short-term rentals", "meetingCount": 69}, {"id": "cameras", "label": "Flock and license plate readers", "query": "Flock cameras", "meetingCount": 15}, {"id": "guns", "label": "Guns", "query": "firearms", "meetingCount": 17}, {"id": "pickleball", "label": "Pickleball", "query": "pickleball", "meetingCount": 32}, {"id": "violent-crime", "label": "Violent crime", "query": "violent crime", "meetingCount": 5}, {"id": "theft-and-break-ins", "label": "Theft and break-ins", "query": "theft", "meetingCount": 8}, {"id": "drugs-and-overdoses", "label": "Drugs and overdoses", "query": "overdose", "meetingCount": 5}, {"id": "traffic-safety", "label": "Traffic safety", "query": "traffic safety", "meetingCount": 104}, {"id": "police-staffing", "label": "Police staffing", "query": "police staffing", "meetingCount": 13}, {"id": "youth-crime", "label": "Youth crime", "query": "juvenile", "meetingCount": 19}, {"id": "domestic-violence", "label": "Domestic violence", "query": "domestic violence", "meetingCount": 16}, {"id": "school-safety", "label": "School safety", "query": "school safety", "meetingCount": 79}, {"id": "fire-and-ems", "label": "Fire and EMS", "query": "fire department EMS", "meetingCount": 2}, {"id": "parks-funding", "label": "Parks funding", "query": "parks funding", "meetingCount": 89}, {"id": "animal-shelters", "label": "Animal shelters", "query": "animal shelter", "meetingCount": 42}, {"id": "homelessness-and-shelters", "label": "Homelessness and shelters", "query": "homeless shelter", "meetingCount": 16}, {"id": "immigration-and-sanctuary", "label": "Immigration and sanctuary", "query": "immigration", "meetingCount": 6}, {"id": "bike-lanes", "label": "Bike lanes", "query": "bike lane", "meetingCount": 23}, {"id": "duplexes-and-missing-middle-housing", "label": "Duplexes and missing middle housing", "query": "duplex zoning", "meetingCount": 19}, {"id": "road-diets", "label": "Road diets", "query": "road diet", "meetingCount": 6}, {"id": "backyard-chickens", "label": "Backyard chickens", "query": "backyard chickens", "meetingCount": 4}, {"id": "speed-and-red-light-cameras", "label": "Speed and red-light cameras", "query": "speed camera", "meetingCount": 3}, {"id": "speed-bumps", "label": "Speed bumps", "query": "speed bump", "meetingCount": 6}, {"id": "roundabouts", "label": "Roundabouts", "query": "roundabout", "meetingCount": 34}, {"id": "gas-stations-and-travel-centers", "label": "Gas stations and travel centers", "query": "gas station", "meetingCount": 27}, {"id": "artificial-turf-fields", "label": "Artificial turf fields", "query": "artificial turf", "meetingCount": 6}, {"id": "homeless-encampments", "label": "Homeless encampments", "query": "encampment", "meetingCount": 6}, {"id": "solar-farms", "label": "Solar farms", "query": "solar farm", "meetingCount": 16}, {"id": "battery-storage-facilities", "label": "Battery storage facilities", "query": "battery storage", "meetingCount": 31}, {"id": "budget", "label": "Budget", "query": "annual budget", "meetingCount": 61}, {"id": "debt-and-bonds", "label": "Debt and bonds", "query": "bond issue", "meetingCount": 18}, {"id": "water-utilities", "label": "Water, sewer and stormwater", "query": "stormwater sewer", "meetingCount": 4}, {"id": "alcohol-licensing", "label": "Alcohol licensing", "query": "liquor license", "meetingCount": 219}, {"id": "parking", "label": "Parking", "query": "parking ordinance", "meetingCount": 99}, {"id": "opioid-settlement", "label": "Opioid settlement", "query": "opioid settlement", "meetingCount": 44}, {"id": "zoning-regulations", "label": "Zoning regulations", "query": "zoning ordinance", "meetingCount": 489}, {"id": "land-use", "label": "Land use", "query": "land use", "meetingCount": 1556}, {"id": "development-projects", "label": "Development projects", "query": "development project", "meetingCount": 328}, {"id": "downtown-development", "label": "Downtown development", "query": "downtown development", "meetingCount": 91}, {"id": "annexation-process", "label": "Annexation process", "query": "annexation", "meetingCount": 263}, {"id": "cannabis-regulation", "label": "Cannabis regulation", "query": "cannabis", "meetingCount": 37}, {"id": "business-licensing", "label": "Business licensing", "query": "business license", "meetingCount": 127}, {"id": "building-setbacks", "label": "Building setbacks", "query": "setback variance", "meetingCount": 67}, {"id": "fencing-issues", "label": "Fencing issues", "query": "fence permit", "meetingCount": 11}, {"id": "signage-regulations", "label": "Signage regulations", "query": "sign ordinance", "meetingCount": 42}, {"id": "airport-operations", "label": "Airport operations", "query": "airport", "meetingCount": 179}, {"id": "events-and-celebrations", "label": "Events and celebrations", "query": "community event", "meetingCount": 109}, {"id": "public-art", "label": "Public art", "query": "public art", "meetingCount": 30}, {"id": "sports-facilities", "label": "Sports facilities", "query": "athletic field", "meetingCount": 11}, {"id": "swimming-pools", "label": "Swimming pools", "query": "swimming pool", "meetingCount": 14}, {"id": "local-taxation", "label": "Local taxation", "query": "property tax", "meetingCount": 181}, {"id": "salary-and-compensation", "label": "Salary and compensation", "query": "salary compensation", "meetingCount": 8}, {"id": "waste-management", "label": "Waste management", "query": "solid waste", "meetingCount": 71}, {"id": "affordable-housing", "label": "Affordable housing", "query": "affordable housing", "meetingCount": 146}, {"id": "tenant-issues", "label": "Tenant issues", "query": "tenant landlord", "meetingCount": 3}, {"id": "public-transit", "label": "Public transit", "query": "public transit", "meetingCount": 28}, {"id": "sidewalk-infrastructure", "label": "Sidewalk infrastructure", "query": "sidewalk", "meetingCount": 219}, {"id": "street-lighting", "label": "Street lighting", "query": "street light", "meetingCount": 67}, {"id": "tree-management", "label": "Tree management", "query": "tree ordinance", "meetingCount": 23}, {"id": "climate-sustainability", "label": "Climate sustainability", "query": "climate sustainability", "meetingCount": 6}, {"id": "public-libraries", "label": "Public libraries", "query": "public library", "meetingCount": 49}, {"id": "children-youth-and-childcare", "label": "Children, youth and childcare", "query": "childcare", "meetingCount": 8}, {"id": "access-to-health-care", "label": "Access to health care", "query": "health care", "meetingCount": 52}, {"id": "jobs-and-workforce", "label": "Jobs and workforce", "query": "workforce development", "meetingCount": 36}, {"id": "entertainment", "label": "Entertainment", "query": "entertainment district", "meetingCount": 19}, {"id": "viral", "label": "Viral", "query": "viral", "meetingCount": 1}];
+  const SAID_FEATURED_TOPIC_IDS = ['data-centers', 'cameras', 'short-term-rentals', 'water-fluoridation', 'guns', 'pickleball', 'duplexes-and-missing-middle-housing', 'water-utilities', 'street-lighting', 'traffic-safety'];
+  const SAID_STANDARD_PASSAGES = [{"id": "said_std_501", "videoId": "TQbPPgKWeno", "meetingTitle": "August 7, 2025 St Clair County Board of Commissioners", "place": "St. Clair, Michigan", "date": "2025-08-07", "meetingUrl": "https://www.youtube.com/watch?v=TQbPPgKWeno", "rawText": "recent one for the call to remove the fluoride, uh he's clearly", "fragments": ["recent one for the call to remove the fluoride, uh he's clearly"], "entities": [], "topics": ["water-fluoridation"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_502", "videoId": "hFtJ0exmO5A", "meetingTitle": "Zoning & Planning Committee - May 11, 2026", "place": "Newton, Massachusetts", "date": "2026-05-11", "meetingUrl": "https://www.youtube.com/watch?v=hFtJ0exmO5A", "rawText": "with firearms and data centers are now the sort of another thing in there", "fragments": ["with firearms and data centers are now the sort of another thing in there"], "entities": [], "topics": ["guns"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_503", "videoId": "cPig-u0V4n0", "meetingTitle": "Reno City Council | Special Meeting | Captions Available | Thursday, May 14, 2026", "place": "Reno, Nevada", "date": "2026-05-14", "meetingUrl": "https://www.youtube.com/watch?v=cPig-u0V4n0", "rawText": "seeing um [clears throat] water theft that is going on with data centers right now. So, we also", "fragments": ["seeing um [clears throat] water theft that is going on with data centers right now. So, we also"], "entities": [], "topics": ["theft-and-break-ins"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_504", "videoId": "yHplJQiFEYU", "meetingTitle": "City Council 4/14/2026", "place": "Seattle, Washington", "date": "2026-04-14", "meetingUrl": "https://www.youtube.com/watch?v=yHplJQiFEYU", "rawText": "SWEEPS ARE MAJOR CAUSE OF THE RISE IN OVERDOSES. RECORD NUMBER", "fragments": ["SWEEPS ARE MAJOR CAUSE OF THE RISE IN OVERDOSES. RECORD NUMBER"], "entities": [], "topics": ["drugs-and-overdoses"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_505", "videoId": "CXCdPqVi0P4", "meetingTitle": "Board of County Commissioners Douglas County Nebraska Administrative Services Committee meeting", "place": "Douglas, Nebraska", "date": "2018-08-15", "meetingUrl": "https://www.youtube.com/watch?v=CXCdPqVi0P4", "rawText": "collecting all the data down there in the juvenile data center thanks love thank you goodnight", "fragments": ["collecting all the data down there in the juvenile data center thanks love thank you goodnight"], "entities": [], "topics": ["youth-crime"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_506", "videoId": "J_IASBCRkb4", "meetingTitle": "Kent County Board of Commissioners' Legislative & Human Resources Committee Meeting - 10.24.2017", "place": "Kent City, Michigan", "date": "2017-10-24", "meetingUrl": "https://www.youtube.com/watch?v=J_IASBCRkb4", "rawText": "there ... circle this second data center was at juvenile detention that second circle around that crane that", "fragments": ["there", "circle this second data center was at juvenile detention that second circle around that crane that"], "entities": [], "topics": ["youth-crime"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_507", "videoId": "-VtiIxhRulQ", "meetingTitle": "Conditional Use - March 19, 2026", "place": "St. Louis, Missouri", "date": "2026-03-19", "meetingUrl": "https://www.youtube.com/watch?v=-VtiIxhRulQ", "rawText": "community rec center, a soup kitchen, a homeless shelter ... this is how we do it. given the amount ... only the wealthiest residents on the west side ... homeless outreach do to get supplies. I don't want", "fragments": ["community rec center, a soup kitchen, a homeless shelter", "this is how we do it. given the amount", "only the wealthiest residents on the west side", "homeless outreach do to get supplies. I don't want"], "entities": [], "topics": ["homelessness-and-shelters"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_508", "videoId": "ji7xHxgkjm0", "meetingTitle": "Public Safety Committee - March 12, 2026", "place": "St. Louis, Missouri", "date": "2026-03-12", "meetingUrl": "https://www.youtube.com/watch?v=ji7xHxgkjm0", "rawText": "police budget than it is to build a homeless shelter? When I get told that data centers have", "fragments": ["police budget than it is to build a homeless shelter? When I get told that data centers have"], "entities": [], "topics": ["homelessness-and-shelters"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_509", "videoId": "dcm55JeAYWM", "meetingTitle": "May 6, 2026 Commissioners Meeting", "place": "Pike, Pennsylvania", "date": "2026-05-06", "meetingUrl": "https://www.youtube.com/watch?v=dcm55JeAYWM", "rawText": "December of last year ... blood money of immigrants. Thank you. >> It will be two weeks now till", "fragments": ["December of last year", "blood money of immigrants. Thank you. >> It will be two weeks now till"], "entities": [], "topics": ["immigration-and-sanctuary"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_510", "videoId": "swdJyYOnYC8", "meetingTitle": "MAR 17, 2026 |  City Council", "place": "San Jose, California", "date": "2026-03-17", "meetingUrl": "https://www.youtube.com/watch?v=swdJyYOnYC8", "rawText": "Reach code. Protect our parks funding. Protect our immigrants and consider the risks of data centers. Thanks", "fragments": ["Reach code. Protect our parks funding. Protect our immigrants and consider the risks of data centers. Thanks"], "entities": [], "topics": ["immigration-and-sanctuary"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_511", "videoId": "Gl9CuDNX1_M", "meetingTitle": "City of Chandler Council Meeting 5/21/2026", "place": "Chandler city, Arizona", "date": "2026-05-21", "meetingUrl": "https://www.youtube.com/watch?v=Gl9CuDNX1_M", "rawText": "Rick reviewed countless single family subdivisions, multifamily developments, gas stations, drive-throughs, commercial centers, data centers, industrial developments", "fragments": ["Rick reviewed countless single family subdivisions, multifamily developments, gas stations, drive-throughs, commercial centers, data centers, industrial developments"], "entities": [], "topics": ["gas-stations-and-travel-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_512", "videoId": "L-rpz83M0o4", "meetingTitle": "Clayton County: Commissioner Alaina Reaves District 1 Townhall April", "place": "Clayton County, Georgia", "date": "2026-04-15", "meetingUrl": "https://www.youtube.com/watch?v=L-rpz83M0o4", "rawText": "data centers, as well as a moratorium on gas stations and vape shops. I might have laundry next", "fragments": ["data centers, as well as a moratorium on gas stations and vape shops. I might have laundry next"], "entities": [], "topics": ["gas-stations-and-travel-centers"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_513", "videoId": "6hrhzvzDLak", "meetingTitle": "Reno City Council Meeting - 4/22/26", "place": "Reno, Nevada", "date": "2026-04-22", "meetingUrl": "https://www.youtube.com/watch?v=6hrhzvzDLak", "rawText": "going to approve surveillance cameras that supposedly prevent encampments ... regulations since from the council collectively and when discussion", "fragments": ["going to approve surveillance cameras that supposedly prevent encampments", "regulations since from the council collectively and when discussion"], "entities": [], "topics": ["homeless-encampments"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_514", "videoId": "fBPiPZlRIxo", "meetingTitle": "Data Center Sub Committee Meeting (June 10, 2026)", "place": "Grant County, Indiana", "date": "2026-06-10", "meetingUrl": "https://www.youtube.com/watch?v=fBPiPZlRIxo", "rawText": "getting organized and opposing these data centers or solar farms I think etc. Why don't we just ... difference between data center and solars is they're doing purchase agreements for the land. They", "fragments": ["getting organized and opposing these data centers or solar farms I think etc. Why don't we just", "difference between data center and solars is they're doing purchase agreements for the land. They"], "entities": [], "topics": ["solar-farms"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_515", "videoId": "D9MsjlM2bVI", "meetingTitle": "Town of Black Mountain Regular Town Council Meeting, May 11, 2026", "place": "Black Mountain, North Carolina", "date": "2026-05-11", "meetingUrl": "https://www.youtube.com/watch?v=D9MsjlM2bVI", "rawText": "data centers are run by wind farms or solar farms. >> Okay. Um, and we do have an obligation", "fragments": ["data centers are run by wind farms or solar farms. >> Okay. Um, and we do have an obligation"], "entities": [], "topics": ["solar-farms"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_516", "videoId": "Vn6PVQVejGI", "meetingTitle": "City of Alamosa Council Meeting 8/19/2026", "place": "Alamosa, Colorado", "date": "2026-08-19", "meetingUrl": "https://www.youtube.com/watch?v=Vn6PVQVejGI", "rawText": "establishing a temporary moratorium on utility-scale battery energy storage systems and large-load data centers. Thank ... establishing a temporary moratorium on utility scale battery energy storage systems and large load data centers", "fragments": ["establishing a temporary moratorium on utility-scale battery energy storage systems and large-load data centers. Thank", "establishing a temporary moratorium on utility scale battery energy storage systems and large load data centers"], "entities": [], "topics": ["battery-storage-facilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_517", "videoId": "Vr_4H8kdZdE", "meetingTitle": "Planning Commission Meeting 06:23:2026", "place": "Decatur, Alabama", "date": "2026-06-24", "meetingUrl": "https://www.youtube.com/watch?v=Vr_4H8kdZdE", "rawText": "supporting equipment such as cooling systems, generators, battery storage systems, substations, and security infrastructure ... primary component of amendment", "fragments": ["supporting equipment such as cooling systems, generators, battery storage systems, substations, and security infrastructure", "primary component of amendment"], "entities": [], "topics": ["battery-storage-facilities"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_518", "videoId": "qPp2VlwjtW8", "meetingTitle": "New Prague City Council Meeting March 18th, 2019", "place": "New Prague, Minnesota", "date": "2019-03-18", "meetingUrl": "https://www.youtube.com/watch?v=qPp2VlwjtW8", "rawText": "first where the data center so the wrong swimming pool yeah is there apparently when there was snow", "fragments": ["first where the data center so the wrong swimming pool yeah is there apparently when there was snow"], "entities": [], "topics": ["swimming-pools"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_519", "videoId": "wKheKVtvsv4", "meetingTitle": "April 1, 2026 Special Called Town Council Meeting- 5:30 p.m. at Black Mountain Town Hall.", "place": "Black Mountain, North Carolina", "date": "2026-04-01", "meetingUrl": "https://www.youtube.com/watch?v=wKheKVtvsv4", "rawText": "directives on things on everything from the tree ordinance to data centers to stormwater", "fragments": ["directives on things on everything from the tree ordinance to data centers to stormwater"], "entities": [], "topics": ["tree-management"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_520", "videoId": "TQmt8vE-LeE", "meetingTitle": "APR 22, 2026 | Rules & Open Government/Committee of the Whole", "place": "San Jose, California", "date": "2026-04-22", "meetingUrl": "https://www.youtube.com/watch?v=TQmt8vE-LeE", "rawText": "units. And there's more to consider sustainability, flood protection, climate impacts, equity", "fragments": ["units. And there's more to consider sustainability, flood protection, climate impacts, equity"], "entities": [], "topics": ["climate-sustainability"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}, {"id": "said_std_521", "videoId": "-UP51RbSgk8", "meetingTitle": "City of Twinsburg Council Meeting - April 14, 2026", "place": "Twinsburg, Ohio", "date": "2026-04-14", "meetingUrl": "https://www.youtube.com/watch?v=-UP51RbSgk8", "rawText": "deal. The response I've gotten to my viral moment last week has been overwhelmingly positive ... wrong", "fragments": ["deal. The response I've gotten to my viral moment last week has been overwhelmingly positive", "wrong"], "entities": [], "topics": ["viral"], "speakerLabel": "Speaker not identified", "speakerRole": "unknown", "speakerEvidence": "Name not said in excerpt"}];
+  (function mergeStandardTopicPassages() {
+    const seen = new Set(SAID_VERIFIED_DATA.quotes.map(q => q.id));
+    SAID_STANDARD_PASSAGES.forEach(q => {
+      if (!seen.has(q.id)) { SAID_VERIFIED_DATA.quotes.push(q); seen.add(q.id); }
+    });
+    // Strictly tag existing verified excerpts with standard topics only when the verbatim text explicitly mentions them
+    const textRules = [
+      ['zoning-regulations', /\b(?:zoning|special use permit|rezon)/i],
+      ['land-use', /\bland use\b/i],
+      ['climate-sustainability', /\b(?:climate|sustainability|heat island)/i],
+      ['parks-funding', /\bparks\b/i],
+      ['budget', /\b(?:budget|tax|fiscal)\b/i],
+      ['development-projects', /\b(?:development|developer|construction)\b/i],
+      ['police-staffing', /\bpolicing\b/i]
+    ];
+    SAID_VERIFIED_DATA.quotes.forEach(q => {
+      const txt = q.rawText || '';
+      textRules.forEach(([tid, rx]) => {
+        if (rx.test(txt) && !q.topics.includes(tid)) q.topics.push(tid);
+      });
+    });
+  })();
+  function setSaidTopicFilterQuery(val) {
+    state.saidTopicFilterQuery = val || '';
+    const active = document.activeElement;
+    const pos = active && active.id === 'said-topic-drawer-search' ? active.selectionStart : null;
+    renderAll();
+    const el = document.getElementById('said-topic-drawer-search');
+    if (el && pos !== null) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
+  }
 
   function openSaidPage(opts = {}) {
     dismissSetupAndSubscribePrompts();
@@ -16127,6 +16158,8 @@
     state.saidSpeakerRole = 'all';
     state.saidSearch = '';
     state.saidSelectedEntity = '';
+    state.saidTopicsOpen = false;
+    state.saidTopicFilterQuery = '';
     renderAll();
   }
 
@@ -16519,36 +16552,135 @@
               Real records from communityone.com
             </span>
             <span aria-hidden="true">·</span>
-            <span>Meeting counts: ${SAID_VERIFIED_DATA.snapshotDate}</span>
+            <span>All 68 standard topics (Dec 28, 2026 counts)</span>
             <span aria-hidden="true">·</span>
             <span>Checked excerpt sample: ${allQuotes.length} transcript passages</span>
           </div>
         </header>
 
-        <!-- Unified Filters Card (Topic + Place dropdown + Speaker Type + Official Search + ONE Clear all button) -->
-        <section aria-label="Filter meeting quotes" class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-4 shadow-xs">
-          <!-- Row 1: Topic pills + Place dropdown -->
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Topic filter">
-              ${SAID_TOPICS.map(t => {
-                const active = state.saidTopic === t.id;
-                return `
-                  <button type="button" aria-pressed="${active}" onclick="state.saidTopic='${t.id}';renderAll()"
-                    class="shrink-0 min-h-[44px] px-4 rounded-full text-[15px] font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#1c1917] border-[#d6d3d1] hover:border-[#0f766e]'}">
-                    ${t.label}
-                  </button>`;
-              }).join('')}
+        <!-- Unified Filters Card (All 68 Standard Topics + Place dropdown + Speaker Type + Official Search + ONE Clear all button) -->
+        ${(() => {
+          const allStandardTopics = SAID_TOPICS.slice(1);
+          const activeTopicObj = SAID_TOPICS.find(t => t.id === state.saidTopic) || SAID_TOPICS[0];
+          const featuredObjs = SAID_FEATURED_TOPIC_IDS.map(id => SAID_TOPICS.find(t => t.id === id)).filter(Boolean);
+          const topRailTopics = [
+            SAID_TOPICS[0],
+            ...(state.saidTopic !== 'all' && !SAID_FEATURED_TOPIC_IDS.includes(state.saidTopic) ? [activeTopicObj] : []),
+            ...featuredObjs
+          ];
+          const excerptCountsByTopic = {};
+          allQuotes.forEach(q => (q.topics || []).forEach(tid => { excerptCountsByTopic[tid] = (excerptCountsByTopic[tid] || 0) + 1; }));
+          const tq = (state.saidTopicFilterQuery || '').trim().toLowerCase();
+          let drawerTopics = allStandardTopics.filter(t => !tq || t.label.toLowerCase().includes(tq) || (t.query || '').toLowerCase().includes(tq));
+          if (state.saidTopicSort === 'count') {
+            drawerTopics = [...drawerTopics].sort((a, b) => (b.meetingCount || 0) - (a.meetingCount || 0));
+          } else if (state.saidTopicSort === 'alpha') {
+            drawerTopics = [...drawerTopics].sort((a, b) => a.label.localeCompare(b.label));
+          }
+          const nonCoreEntityTopic = state.saidTopic !== 'all' && !['data-centers', 'cameras', 'water-utilities'].includes(state.saidTopic);
+          return `
+        <section aria-label="Filter meeting quotes" class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3.5 shadow-xs">
+          <!-- Row 1: Featured Standard Topic pills + All 68 Topics toggle + Place dropdown -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="scroll-fade-wrap min-w-0 flex-1">
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 pr-8" role="group" aria-label="Standard topic filter">
+                ${topRailTopics.map(t => {
+                  const active = state.saidTopic === t.id;
+                  const cntBadge = typeof t.meetingCount === 'number'
+                    ? `<span class="text-[12px] font-mono-civic px-1.5 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${t.meetingCount.toLocaleString()}</span>`
+                    : '';
+                  return `
+                    <button type="button" aria-pressed="${active}" onclick="state.saidTopic='${t.id}';state.saidTopicsOpen=false;renderAll()"
+                      class="shrink-0 min-h-[44px] px-3.5 rounded-full text-[14.5px] font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#1c1917] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                      <span>${escapeSaidHtml(t.label)}</span>
+                      ${cntBadge}
+                    </button>`;
+                }).join('')}
+              </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
-              <label for="said-place-select" class="text-[14px] font-bold text-[#57534e] shrink-0">Place</label>
-              <select id="said-place-select" onchange="state.saidPlace=this.value;renderAll()"
-                class="min-h-[44px] max-w-full sm:w-[240px] px-3 rounded-xl bg-[#fafaf9] border border-[#d6d3d1] focus:border-[#0f766e] text-[15px] font-semibold text-[#1c1917] cursor-pointer">
-                <option value="all" ${state.saidPlace === 'all' ? 'selected' : ''}>All places (${places.length})</option>
-                ${places.map(pl => `<option value="${escapeSaidHtml(pl)}" ${state.saidPlace === pl ? 'selected' : ''}>${escapeSaidHtml(pl)}</option>`).join('')}
-              </select>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="said-all-topics-btn" aria-expanded="${state.saidTopicsOpen}"
+                onclick="state.saidTopicsOpen=!state.saidTopicsOpen;renderAll()"
+                class="min-h-[44px] px-3.5 rounded-xl text-[14px] font-bold border transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap ${state.saidTopicsOpen ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border-[#99f6e4]'}">
+                <span>All ${allStandardTopics.length} topics</span>
+                <span aria-hidden="true">${state.saidTopicsOpen ? '▴' : '▾'}</span>
+              </button>
+              <div class="flex items-center gap-1.5">
+                <label for="said-place-select" class="text-[14px] font-bold text-[#57534e] shrink-0">Place</label>
+                <select id="said-place-select" onchange="state.saidPlace=this.value;renderAll()"
+                  class="min-h-[44px] max-w-[220px] sm:w-[210px] px-3 rounded-xl bg-[#fafaf9] border border-[#d6d3d1] focus:border-[#0f766e] text-[14.5px] font-semibold text-[#1c1917] cursor-pointer">
+                  <option value="all" ${state.saidPlace === 'all' ? 'selected' : ''}>All places (${places.length})</option>
+                  ${places.map(pl => `<option value="${escapeSaidHtml(pl)}" ${state.saidPlace === pl ? 'selected' : ''}>${escapeSaidHtml(pl)}</option>`).join('')}
+                </select>
+              </div>
             </div>
           </div>
+
+          ${state.saidTopicsOpen ? `
+            <!-- Searchable & Sortable All 68 Standard Topics Drawer -->
+            <div id="said-all-topics-drawer" class="rounded-2xl bg-[#fafaf9] border border-[#d6d3d1] p-3.5 sm:p-4 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="relative flex-1 min-w-0">
+                  <label for="said-topic-drawer-search" class="sr-only">Filter all 68 standard topics</label>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57534e" stroke-width="2.2" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="said-topic-drawer-search" type="search" value="${escapeSaidHtml(state.saidTopicFilterQuery)}"
+                    oninput="setSaidTopicFilterQuery(this.value)"
+                    placeholder="Filter all ${allStandardTopics.length} standard topics (e.g. Zoning, Budget, Pickleball, Solar)…"
+                    class="w-full min-h-[44px] pl-9 pr-3 rounded-xl bg-white border border-[#d6d3d1] focus:border-[#0f766e] text-[15px] text-[#1c1917] placeholder:text-[#78716c]" />
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0" role="group" aria-label="Sort standard topics">
+                  ${[
+                    { id: 'featured', label: 'Standard order' },
+                    { id: 'count', label: 'Most meetings' },
+                    { id: 'alpha', label: 'A–Z' }
+                  ].map(s => `
+                    <button type="button" aria-pressed="${state.saidTopicSort === s.id}" onclick="state.saidTopicSort='${s.id}';renderAll()"
+                      class="min-h-[44px] px-3 rounded-xl text-[13px] font-bold border transition cursor-pointer whitespace-nowrap ${state.saidTopicSort === s.id ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                      ${s.label}
+                    </button>`).join('')}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[340px] overflow-y-auto pr-1">
+                ${drawerTopics.length === 0 ? `
+                  <div class="col-span-full py-6 text-center text-[15px] text-[#57534e]">No standard topics match “${escapeSaidHtml(state.saidTopicFilterQuery)}”.</div>
+                ` : drawerTopics.map(t => {
+                  const active = state.saidTopic === t.id;
+                  const exCnt = excerptCountsByTopic[t.id] || 0;
+                  return `
+                    <button type="button" aria-pressed="${active}"
+                      onclick="state.saidTopic='${t.id}';state.saidTopicsOpen=false;renderAll()"
+                      class="min-h-[44px] px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition cursor-pointer ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white hover:bg-[#f0fdfa] text-[#1c1917] border-[#e7e5e4] hover:border-[#0f766e]'}">
+                      <span class="text-[14px] font-bold leading-snug truncate flex items-center gap-1.5 min-w-0">
+                        ${exCnt > 0 ? `<span class="w-2 h-2 rounded-full shrink-0 ${active ? 'bg-[#99f6e4]' : 'bg-[#0d9488]'}" title="${exCnt} checked transcript excerpt${exCnt === 1 ? '' : 's'} loaded"></span>` : ''}
+                        <span class="truncate">${escapeSaidHtml(t.label)}</span>
+                      </span>
+                      <span class="text-[12px] font-mono-civic font-bold px-2 py-0.5 rounded-full shrink-0 ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#44403c]'}">${(t.meetingCount || 0).toLocaleString()}</span>
+                    </button>`;
+                }).join('')}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[13px] text-[#57534e] border-t border-[#e7e5e4]">
+                <span>Showing <strong>${drawerTopics.length}</strong> of ${allStandardTopics.length} official CommunityOne standard topics · <span class="inline-block w-2 h-2 rounded-full bg-[#0d9488] align-middle mx-0.5"></span> = checked transcript excerpts loaded</span>
+                <span>Counts: communityone.com/api/search (Dec 28, 2026)</span>
+              </div>
+            </div>` : ''}
+
+          ${state.saidTopic !== 'all' ? `
+            <!-- Real Meeting Count Strip for Selected Standard Topic -->
+            <div id="said-active-topic-strip" class="rounded-xl bg-[#f0fdfa] border border-[#99f6e4] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[14px]">
+              <div class="text-[#1c1917] leading-snug">
+                <strong class="text-[#0f766e]">${escapeSaidHtml(activeTopicObj.label)}:</strong>
+                <strong>${(activeTopicObj.meetingCount || 0).toLocaleString()}</strong> matching meetings on communityone.com
+                <span class="text-[#57534e]">(query: “${escapeSaidHtml(activeTopicObj.query)}” · ${filtered.length} checked excerpt${filtered.length === 1 ? '' : 's'} loaded)</span>
+              </div>
+              <a href="https://www.communityone.com/search?q=${encodeURIComponent(activeTopicObj.query || activeTopicObj.label)}&types=meetings"
+                target="_blank" rel="noopener noreferrer"
+                class="min-h-[44px] -my-1.5 px-3 rounded-lg inline-flex items-center font-bold text-[#0f766e] hover:underline no-underline whitespace-nowrap">
+                View all ${(activeTopicObj.meetingCount || 0).toLocaleString()} meetings ↗
+              </a>
+            </div>` : ''}
 
           <!-- Row 2: Speaker Type pills + Search official/speaker/word -->
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-[#efedea]">
@@ -16589,7 +16721,7 @@
           ${hasAnyFilter ? `
             <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#efedea] text-[14px]">
               <span class="font-bold text-[#57534e]">Active filters:</span>
-              ${state.saidTopic !== 'all' ? `<span class="px-2.5 py-1 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] font-semibold">Topic: ${SAID_TOPICS.find(t=>t.id===state.saidTopic)?.label}</span>` : ''}
+              ${state.saidTopic !== 'all' ? `<span class="px-2.5 py-1 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] font-semibold">Topic: ${escapeSaidHtml(activeTopicObj.label)}</span>` : ''}
               ${state.saidPlace !== 'all' ? `<span class="px-2.5 py-1 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] font-semibold">Place: ${escapeSaidHtml(state.saidPlace)}</span>` : ''}
               ${state.saidSpeakerRole !== 'all' ? `<span class="px-2.5 py-1 rounded-full bg-[#f5f5f4] border border-[#d6d3d1] text-[#1c1917] font-semibold">Speaker: ${state.saidSpeakerRole}</span>` : ''}
               ${state.saidSelectedEntity ? `<span class="px-2.5 py-1 rounded-full bg-[#fef08a] border border-[#ca8a04] text-[#1c1917] font-bold">Named: ${escapeSaidHtml(state.saidSelectedEntity)}</span>` : ''}
@@ -16606,7 +16738,11 @@
               <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
                   <h2 class="font-editorial font-bold text-[22px] text-[#0f172a]">Who they talk about</h2>
-                  <p class="text-[15px] text-[#57534e]">Tap any bar to filter quotes below and highlight the name.</p>
+                  <p class="text-[15px] text-[#57534e]">
+                    ${nonCoreEntityTopic
+                      ? `Entity bars below are checked across data center, camera &amp; water records — tap any bar to filter checked excerpts.`
+                      : `Tap any bar to filter quotes below and highlight the name.`}
+                  </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3 text-[13px] font-bold text-[#44403c]">
                   <span class="inline-flex items-center gap-1.5">
@@ -16618,7 +16754,7 @@
                     <span>Public figures (striped)</span>
                   </span>
                 </div>
-              </div>
+              </div>`; })()}
 
               <div class="said-charts-grid">
                 <!-- Chart 1: Companies and Organizations -->
@@ -16747,16 +16883,39 @@
                 <strong>Attribution &amp; privacy:</strong> Names appear only when spoken in the recording or recorded in minutes — never guessed from voice or face. Public commenters are shown by <strong>first name and last initial only</strong>; addresses, phone numbers, and emails are removed.
               </div>
 
-              ${filtered.length === 0 ? `
-                <div class="bg-white border border-[#e7e5e4] rounded-2xl p-8 text-center space-y-3">
-                  <p class="font-editorial font-bold text-[20px] text-[#1c1917] m-0">No verified quotes match these filters</p>
-                  <p class="text-[15px] text-[#57534e] m-0">We only show real transcript excerpts and never invent missing records.</p>
-                  <button type="button" onclick="clearAllSaidFilters()"
-                    class="min-h-[44px] px-5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-[15px] font-bold border-0 cursor-pointer">
-                    Clear all filters
-                  </button>
-                </div>
-              ` : `
+              ${filtered.length === 0 ? (() => {
+                const selTopic = SAID_TOPICS.find(t => t.id === state.saidTopic);
+                const hasTopicMeetings = Boolean(selTopic && selTopic.id !== 'all' && selTopic.meetingCount > 0 && !state.saidSelectedEntity && !state.saidSearch.trim() && state.saidPlace === 'all' && state.saidSpeakerRole === 'all');
+                return `
+                <div class="bg-white border border-[#e7e5e4] rounded-2xl p-6 sm:p-8 text-center space-y-3">
+                  <p class="font-editorial font-bold text-[20px] text-[#1c1917] m-0">
+                    ${hasTopicMeetings
+                      ? `${selTopic.meetingCount.toLocaleString()} meetings match “${escapeSaidHtml(selTopic.label)}” on communityone.com`
+                      : 'No verified transcript excerpts match these filters'}
+                  </p>
+                  <p class="text-[15px] text-[#57534e] max-w-xl mx-auto m-0 leading-relaxed">
+                    ${hasTopicMeetings
+                      ? 'No checked verbatim transcript excerpts are bundled in this sample yet. We never treat AI meeting summaries as spoken quotes or invent records.'
+                      : 'We only show real transcript excerpts and never invent missing records.'}
+                  </p>
+                  <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    ${hasTopicMeetings ? `
+                      <a href="https://www.communityone.com/search?q=${encodeURIComponent(selTopic.query || selTopic.label)}&types=meetings"
+                        target="_blank" rel="noopener noreferrer"
+                        class="min-h-[44px] px-5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-[15px] font-bold inline-flex items-center no-underline">
+                        Open ${selTopic.meetingCount.toLocaleString()} meetings on communityone.com ↗
+                      </a>
+                      <button type="button" onclick="state.saidTopicsOpen=true;renderAll()"
+                        class="min-h-[44px] px-4 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-[15px] font-bold cursor-pointer">
+                        Browse all 68 topics
+                      </button>` : ''}
+                    <button type="button" onclick="clearAllSaidFilters()"
+                      class="min-h-[44px] px-5 rounded-xl ${hasTopicMeetings ? 'bg-white hover:bg-[#f5f5f4] text-[#1c1917] border border-[#d6d3d1]' : 'bg-[#0f766e] hover:bg-[#115e59] text-white border-0'} text-[15px] font-bold cursor-pointer">
+                      Clear all filters
+                    </button>
+                  </div>
+                </div>`;
+              })() : `
                 <div class="space-y-3">
                   ${filtered.map(q => {
                     const isPlaying = state.saidActiveClipId === q.id;

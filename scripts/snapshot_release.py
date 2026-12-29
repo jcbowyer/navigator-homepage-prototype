@@ -23,15 +23,34 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.2"
+LATEST_VERSION = "v2.3"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.2",
+        "tag": "v2.3",
         "sha": None,
         "date": "2026-12-28",
         "badge": "Latest",
+        "title": "All 68 Standard Topics on 'What People Say at Meetings' with Live Verified Counts",
+        "summary": (
+            "Expanded 'What people say at meetings' (#said) from 3 hardcoded topics to all 68 official "
+            "CommunityOne standard topics with real verified meeting counts from communityone.com/api/search "
+            "(Dec 28, 2026) and 21 additional verified meeting_passage transcript excerpts across 15 more "
+            "topics. Added a scrollable featured standard-topic rail, an inline searchable & sortable "
+            "'All 68 topics' drawer, real-count topic banners, and honest empty-excerpt states."
+        ),
+        "highlights": [
+            "All 68 official standard topics (matching Home, What you follow, and Maps) with real communityone.com meeting counts",
+            "Searchable & sortable 'All 68 topics' drawer (Standard order / Most meetings / A–Z) with >= 44px touch targets",
+            "21 additional verified meeting_passage spoken excerpts (Battery storage, Solar farms, Water fluoridation, Guns, etc.)",
+        ],
+    },
+    {
+        "tag": "v2.2",
+        "sha": "858910d",
+        "date": "2026-12-28",
+        "badge": None,
         "title": "9+ Polish: 44px Touch Targets, Mobile Quote Clearance & 1-Tap In-Feed Weekly Strip",
         "summary": (
             "Closed every remaining usability and conversion gap from the v2.1 audit: tightened "
