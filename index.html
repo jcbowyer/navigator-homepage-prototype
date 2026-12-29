@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — Feed + Reels</title>
+  <title>CommunityOne Navigator — v2.6</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1417,42 +1417,50 @@
           </div>
         </div>
 
-        <!-- Clean Right Utility Cluster: Saved + Sign in / Register or Profile Badge -->
-        <div class="flex items-center gap-2.5 shrink-0">
+        <!-- Clean Right Utility Cluster: Saved + Donate + Quiet Sign in link or Profile Badge -->
+        <div class="flex items-center gap-2 shrink-0">
           <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved decisions" title="Saved decisions"
-            class="relative inline-flex items-center gap-1.5 h-11 min-h-[44px] px-3.5 rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-[#fafaf9] hover:bg-[#f0fdfa] text-[13.5px] font-semibold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
+            class="relative inline-flex items-center gap-1.5 h-11 min-h-[44px] px-3 rounded-full border border-[#e7e5e4] hover:border-[#0d9488] bg-[#fafaf9] hover:bg-[#f0fdfa] text-[13.5px] font-semibold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
             <span>Saved</span>
             <span id="desktop-hub-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-[#0f766e] text-white text-[10px] font-mono-civic font-bold flex items-center justify-center">0</span>
           </button>
 
-          <!-- Dynamic Sign in / Register Dropdown OR Brand-Ringed Profile Badge -->
+          <a id="header-donate-desktop" href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 h-11 min-h-[44px] px-3 rounded-full border border-[#99f6e4] hover:border-[#0f766e] bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[13.5px] font-bold text-[#0f766e] no-underline transition whitespace-nowrap">
+            <span>Donate</span>
+          </a>
+
+          <!-- Dynamic Quiet Sign in link OR Brand-Ringed Profile Badge -->
           <div id="desktop-auth-slot" class="relative flex items-center gap-2"></div>
         </div>
       </div>
 
       <!-- Slim 54px Mobile Header (Single compact row; Search hidden on signed-out Home ONLY) -->
       <div class="mobile-only px-3 py-1.5 flex-col gap-2">
-        <div class="flex items-center justify-between gap-2 w-full min-h-[44px]">
-          <button type="button" onclick="setView('feed')" aria-label="CommunityOne Navigator Home" style="display:flex;align-items:center;gap:8px;color:#1c1917;background:transparent;border:0;padding:0;cursor:pointer;min-height:44px">
-            <div aria-hidden="true" style="width:32px;height:32px;border-radius:50%;border:2px solid #0d9488;background:#ffffff;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:12px;color:#0f766e;flex-shrink:0">C1</div>
-            <div style="text-align:left">
-              <div style="font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:700;line-height:1.05;letter-spacing:-0.02em;color:#1c1917">CommunityOne</div>
-              <div style="font-family:'Source Sans 3',system-ui,sans-serif;font-size:11px;font-weight:600;letter-spacing:0.02em;color:#57534e">Navigator</div>
+        <div class="flex items-center justify-between gap-1.5 w-full min-h-[44px]">
+          <button type="button" onclick="setView('feed')" aria-label="CommunityOne Navigator Home" style="display:flex;align-items:center;gap:7px;color:#1c1917;background:transparent;border:0;padding:0;cursor:pointer;min-height:44px;min-width:0">
+            <div aria-hidden="true" style="width:30px;height:30px;border-radius:50%;border:2px solid #0d9488;background:#ffffff;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:11px;color:#0f766e;flex-shrink:0">C1</div>
+            <div style="text-align:left;min-width:0">
+              <div style="font-family:'Playfair Display',Georgia,serif;font-size:15.5px;font-weight:700;line-height:1.05;letter-spacing:-0.02em;color:#1c1917">CommunityOne</div>
+              <div style="font-family:'Source Sans 3',system-ui,sans-serif;font-size:10.5px;font-weight:600;letter-spacing:0.02em;color:#57534e">Navigator</div>
             </div>
           </button>
 
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1 shrink-0">
             <button id="mobile-search-toggle" type="button" onclick="toggleMobileSearchBar()" aria-label="Search meetings, officials, or topics" aria-expanded="false"
               class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] flex items-center justify-center text-[#1c1917] hover:text-[#0f766e] cursor-pointer transition">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
             </button>
-            <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved decisions" class="relative h-11 min-h-[44px] px-2.5 rounded-full bg-[#fafaf9] border border-[#e7e5e4] inline-flex items-center justify-center gap-1 text-xs font-semibold text-[#1c1917] cursor-pointer">
+            <button type="button" onclick="openAlertsModal('saved')" aria-label="Saved decisions" class="relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#fafaf9] border border-[#e7e5e4] inline-flex items-center justify-center text-[#1c1917] cursor-pointer">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
-              <span>Saved</span>
-              <span id="mobile-hub-badge" class="hidden min-w-[16px] h-[16px] px-1 rounded-full bg-[#0f766e] text-white text-[10px] font-mono-civic font-bold flex items-center justify-center">0</span>
+              <span id="mobile-hub-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#0f766e] text-white text-[10px] font-mono-civic font-bold flex items-center justify-center">0</span>
             </button>
-            <!-- Mobile Sign in Dropdown OR #0d9488-Ringed Profile Badge -->
+            <a id="header-donate-mobile" href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center justify-center h-11 min-h-[44px] px-2.5 rounded-full border border-[#99f6e4] bg-[#f0fdfa] text-xs font-bold text-[#0f766e] no-underline whitespace-nowrap">
+              Donate
+            </a>
+            <!-- Mobile Quiet Sign in link OR #0d9488-Ringed Profile Badge -->
             <div id="mobile-auth-slot" class="relative flex items-center"></div>
           </div>
         </div>
@@ -2950,6 +2958,11 @@
     weeklyEmail: '',
     weeklySubscribedTowns: {},
     weeklyStripDismissed: false,
+    heroWeeklyOpen: false,
+    anonWeeklyEmail: '',
+    anonWeeklyTown: '',
+    anonWeeklySubscribed: false,
+    anonWeeklyError: '',
     pendingFollowAction: null, // { kind: 'town'|'topic'|'official'|'manage', value, label } — applied & funneled during registration
     regFunnelOpen: false,      // true right after first registration with ANY provider (Google, Facebook, GitHub, Email)
     regFunnelDone: false,
@@ -3847,6 +3860,9 @@
       if (saved.followedOfficials && typeof saved.followedOfficials === 'object') state.followedOfficials = saved.followedOfficials;
       if (saved.savedPosts && typeof saved.savedPosts === 'object') state.savedPosts = saved.savedPosts;
       if (typeof saved.weeklyEmail === 'string') state.weeklyEmail = saved.weeklyEmail;
+      if (typeof saved.anonWeeklyEmail === 'string') state.anonWeeklyEmail = saved.anonWeeklyEmail;
+      if (typeof saved.anonWeeklyTown === 'string') state.anonWeeklyTown = saved.anonWeeklyTown;
+      if (typeof saved.anonWeeklySubscribed === 'boolean') state.anonWeeklySubscribed = saved.anonWeeklySubscribed;
       if (saved.weeklySubscribedTowns && typeof saved.weeklySubscribedTowns === 'object') state.weeklySubscribedTowns = saved.weeklySubscribedTowns;
       if (typeof saved.progressBannerDismissed === 'boolean') state.progressBannerDismissed = saved.progressBannerDismissed;
       if (saved.saidReports && typeof saved.saidReports === 'object') state.saidReports = saved.saidReports;
@@ -3909,6 +3925,9 @@
         followedOfficials: state.followedOfficials,
         savedPosts: state.savedPosts,
         weeklyEmail: state.weeklyEmail,
+        anonWeeklyEmail: state.anonWeeklyEmail,
+        anonWeeklyTown: state.anonWeeklyTown,
+        anonWeeklySubscribed: Boolean(state.anonWeeklySubscribed),
         weeklySubscribedTowns: state.weeklySubscribedTowns,
         progressBannerDismissed: state.progressBannerDismissed,
         saidReports: state.saidReports,
@@ -4300,32 +4319,95 @@
         </section>`;
     }
 
-    // Rules 1, 2, 3, 4: Signed-out user -> exact copy + login buttons (NEVER an email input box; turns weekly on after login from this prompt)
+    // Signed-out visitor: plain email input + ONE button, no account, no social wall, free/weekly/unsubscribe stated
+    const knownTownForCard = (town && state.view === 'town') ? town : (state.anonWeeklyTown ? { name: state.anonWeeklyTown } : null);
+    const anonHeading = knownTownForCard ? `Get ${knownTownForCard.name} weekly email` : 'Get weekly email';
+    if (state.anonWeeklySubscribed && state.anonWeeklyEmail) {
+      return `
+        <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2" aria-label="Weekly email active">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e] bg-white px-2.5 py-0.5 rounded-full border border-[#99f6e4]">✓ Weekly email on</span>
+            <button type="button" onclick="unsubscribeAnonWeekly()" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#b91c1c] hover:underline bg-transparent border-0 cursor-pointer">Unsubscribe</button>
+          </div>
+          <p class="text-xs text-[#1c1917] leading-snug m-0">
+            Sending free Sunday summaries${state.anonWeeklyTown ? ` for <strong>${state.anonWeeklyTown}</strong>` : ''} to <strong class="text-[#0f766e]">${state.anonWeeklyEmail}</strong>.
+          </p>
+        </section>`;
+    }
     return `
-      <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Register or log in for Our Town Weekly">
+      <section id="weekly-signup-${variant}" class="${wrapClass} space-y-2.5" aria-label="Subscribe to weekly email">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-[#0f766e] bg-white px-2.5 py-0.5 rounded-full border border-[#99f6e4]">Our Town Weekly · Free</span>
-          <button type="button" onclick="openTownPicker()" class="min-h-[44px] px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">${townSwitchLabel}</button>
+          <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#0f766e] bg-white px-2.5 py-0.5 rounded-full border border-[#99f6e4]">Weekly email · Free</span>
+          ${knownTownForCard ? `<span class="text-[11px] font-semibold text-[#57534e]">${knownTownForCard.name}</span>` : ''}
         </div>
         <div>
-          <h2 class="font-editorial font-bold ${isInline ? 'text-[18px] sm:text-xl' : 'text-[18px]'} text-[#1c1917] leading-tight">${headingText}</h2>
-          <p class="text-xs text-[#1c1917] font-medium mt-1 leading-snug">${WEEKLY_LOGIN_PROMPT_COPY}</p>
+          <h2 class="font-editorial font-bold ${isInline ? 'text-[18px] sm:text-xl' : 'text-[18px]'} text-[#1c1917] leading-tight m-0">${anonHeading}</h2>
+          <p class="text-xs text-[#44403c] mt-1 leading-snug m-0">Local votes &amp; next meetings every Sunday. Free · Weekly · Unsubscribe anytime. No account needed.</p>
         </div>
-        <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Register or log in to turn on weekly email">
-          ${OAUTH_PROVIDERS.map(p => `
-            <button type="button" onclick="signInWithProvider('${p.name}', { fromWeeklyPrompt: true, weeklyTownId: '${targetTownId}' })"
-              class="min-h-[44px] px-2 rounded-xl bg-white hover:bg-[#e6fffa] border border-[#0f766e]/35 hover:border-[#0f766e] text-xs font-bold text-[#1c1917] flex items-center justify-center gap-1.5 cursor-pointer transition shadow-xs">
-              ${p.icon}
-              <span>${p.name}</span>
-            </button>`).join('')}
-        </div>
-        <button type="button" onclick="openWeeklyRegisterPrompt('${targetTownId}')"
-          class="w-full min-h-[44px] px-3 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 flex items-center justify-center gap-2 cursor-pointer transition">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-          <span>Register or sign in with email</span>
-        </button>
-        <div class="text-[11px] text-[#57534e] leading-snug">Free nonprofit account · turns weekly on after login · turn it off anytime.</div>
+        <form onsubmit="submitPlainWeeklyEmail(event, '${variant}', '${knownTownForCard ? knownTownForCard.name.replace(/'/g, "\\'") : ''}')" class="space-y-2" novalidate>
+          <label for="plain-weekly-email-${variant}" class="sr-only">Email address</label>
+          <input id="plain-weekly-email-${variant}" type="email" autocomplete="email" required
+            value="${(state.anonWeeklyEmail || '').replace(/"/g, '&quot;')}"
+            placeholder="you@example.com"
+            class="w-full min-h-[44px] px-3 rounded-xl bg-white border border-[#99f6e4] focus:border-[#0f766e] outline-none text-[15px] text-[#0f172a] placeholder:text-[#78716c]" />
+          ${!knownTownForCard ? `
+            <label for="plain-weekly-town-${variant}" class="sr-only">Town or ZIP (optional)</label>
+            <input id="plain-weekly-town-${variant}" type="text" autocomplete="off"
+              value="${(state.anonWeeklyTown || '').replace(/"/g, '&quot;')}"
+              placeholder="Town or ZIP (optional)"
+              class="w-full min-h-[44px] px-3 rounded-xl bg-white border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-[14.5px] text-[#0f172a] placeholder:text-[#78716c]" />` : ''}
+          ${state.anonWeeklyError ? `<div role="alert" class="text-xs font-semibold text-[#b91c1c]">${state.anonWeeklyError}</div>` : ''}
+          <button type="submit" class="c1-btn-primary w-full !min-h-[44px] !text-sm">
+            Subscribe free
+          </button>
+        </form>
       </section>`;
+  }
+
+  function submitPlainWeeklyEmail(e, prefix = 'hero', fixedTown = '') {
+    if (e) e.preventDefault();
+    const emailEl = document.getElementById(`plain-weekly-email-${prefix}`);
+    const townEl = document.getElementById(`plain-weekly-town-${prefix}`);
+    const email = (emailEl ? emailEl.value : state.anonWeeklyEmail || '').trim();
+    const townRaw = (fixedTown || (townEl ? townEl.value : '') || state.anonWeeklyTown || '').trim();
+    state.anonWeeklyEmail = email;
+    state.anonWeeklyTown = townRaw;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      state.anonWeeklyError = 'Enter a valid email address.';
+      renderAll();
+      document.getElementById(`plain-weekly-email-${prefix}`)?.focus();
+      return;
+    }
+    state.anonWeeklyError = '';
+    state.anonWeeklySubscribed = true;
+    state.weeklyEmail = email;
+    state.heroWeeklyOpen = false;
+    if (townRaw) {
+      const matches = searchAllJurisdictions(townRaw);
+      if (matches && matches.length) {
+        const tid = ensureTownLoaded(matches[0]);
+        state.anonWeeklyTown = `${TOWNS[tid].name}, ${TOWNS[tid].state}`;
+      }
+    }
+    if (!state.donateDismissed) {
+      state.postConversionDonate = {
+        source: 'weekly',
+        eyebrow: 'Weekly email is on ✓',
+        heading: 'Support free, nonpartisan local coverage',
+        body: 'Our weekly email is always free and ad-free. You can donate with a tax-deductible receipt via:'
+      };
+    }
+    savePersistedPrefs();
+    showToast(`✓ Weekly email on for ${email}${state.anonWeeklyTown ? ' (' + state.anonWeeklyTown + ')' : ''} — unsubscribe anytime`);
+    renderAll();
+  }
+
+  function unsubscribeAnonWeekly() {
+    state.anonWeeklySubscribed = false;
+    state.anonWeeklyError = '';
+    savePersistedPrefs();
+    showToast('Unsubscribed from weekly email');
+    renderAll();
   }
 
   let mobileScrolledPastHero = false;
@@ -5216,6 +5298,10 @@
           <button type="button" onclick="state.profileMenuOpen=false;openMissionPage()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>About &amp; Mission</span><span class="text-xs text-[#57534e]">501(c)(3)</span>
           </button>
+          <a id="profile-donate-link" href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
+            class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg bg-[#f0fdfa] hover:bg-[#ccfbf1] font-bold text-[#0f766e] flex items-center justify-between no-underline transition">
+            <span>Donate · Support this nonprofit</span><span class="text-xs font-bold">↗</span>
+          </a>
           <div class="my-1 border-t border-[#e7e5e4]"></div>
           <button type="button" onclick="signOutUser()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#fef2f2] font-bold text-[#b91c1c] bg-transparent border-0 cursor-pointer">Sign out</button>
         </div>
@@ -5252,10 +5338,12 @@
           </button>
           ${renderProfileMenuHtml()}`;
       } else {
+        // Demoted to quiet text link so Search + Get weekly email remain the clear primaries
         dSlot.innerHTML = `
-          <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-haspopup="menu" class="c1-btn-signin !min-h-[44px] !px-3.5 !text-[13.5px]">
-            <span>Sign in / Register</span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          <button id="header-signin-desktop" type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-haspopup="menu"
+            class="inline-flex items-center gap-1 h-11 min-h-[44px] px-2.5 rounded-lg bg-transparent hover:bg-[#f5f5f4] text-[#44403c] hover:text-[#0f766e] text-[13.5px] font-semibold border-0 cursor-pointer whitespace-nowrap transition">
+            <span>Sign in</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           ${renderGuestAuthMenuHtml()}`;
       }
@@ -5270,10 +5358,11 @@
           </button>
           ${renderProfileMenuHtml()}`;
       } else {
+        // Quiet text link on mobile too — never a dark black pill
         mSlot.innerHTML = `
-          <button type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-haspopup="menu" aria-label="Sign in or register menu" class="inline-flex items-center justify-center gap-1 h-11 min-h-[44px] px-3 rounded-[10px] bg-[#1c1917] hover:bg-[#292524] text-white text-xs font-bold border-0 cursor-pointer whitespace-nowrap">
+          <button id="header-signin-mobile" type="button" onclick="toggleProfileMenu(event)" aria-expanded="${state.profileMenuOpen}" aria-haspopup="menu" aria-label="Sign in or register menu"
+            class="inline-flex items-center justify-center gap-0.5 h-11 min-h-[44px] px-2 rounded-lg bg-transparent hover:bg-[#f5f5f4] text-[#44403c] hover:text-[#0f766e] text-xs font-semibold border-0 cursor-pointer whitespace-nowrap transition">
             <span>Sign in</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           ${renderGuestAuthMenuHtml()}`;
       }
@@ -6907,10 +6996,10 @@
                 ${voteDetail ? `<span class="text-[13px] sm:text-sm font-bold text-white drop-shadow-xs">${voteDetail}</span>` : ''}
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" aria-label="Play meeting clip for ${p.headline}"
-                  class="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-black/55 hover:bg-[#0f766e] backdrop-blur-sm border border-white/30 text-white text-xs font-bold cursor-pointer transition">
+                <button type="button" onclick="togglePlayPost('${p.id}','${p.watchTime}')" aria-label="Jump to ${p.watchTime} in full meeting recording for ${p.headline}"
+                  class="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-black/60 hover:bg-[#0f766e] backdrop-blur-sm border border-white/30 text-white text-xs font-bold cursor-pointer transition">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                  <span>Play clip · ${p.watchTime}</span>
+                  <span>Jump to ${p.watchTime} in meeting</span>
                 </button>
               </div>
             </div>
@@ -8074,6 +8163,34 @@
       ].filter(Boolean);
       return picks.length ? picks : EVENTS.slice(0, 3);
     })();
+    const nextMeetingsCardHtml = `
+      <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5" aria-label="Next meetings">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Next meetings</span>
+          <button type="button" onclick="handleSearchScopeChange('Events')" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">See all</button>
+        </div>
+        <div class="space-y-2">
+          ${rightRailEventsList.slice(0, 2).map(ev => {
+            const isCivic = ev.category === 'civic';
+            const badgeLabel = isCivic ? 'Public meeting' : 'Event';
+            const badgeTone = isCivic ? 'bg-[#e6f7f5] text-[#0f766e]' : 'bg-[#fef3e2] text-[#a16207]';
+            const dateAccent = isCivic ? 'border-l-[#0f766e]' : 'border-l-[#b45309]';
+            return `
+              <button type="button" onclick="setView('town',{townId:'${ev.townId}'})"
+                class="w-full min-h-[44px] text-left p-2.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#efedea] hover:border-[#99f6e4] transition flex items-start gap-2.5 cursor-pointer group">
+                <div class="w-11 shrink-0 rounded-lg bg-white border border-[#e7e5e4] border-l-[3px] ${dateAccent} py-1 text-center">
+                  <div class="text-[9px] font-bold uppercase tracking-wider text-[#57534e] leading-none">${ev.month}</div>
+                  <div class="font-editorial font-extrabold text-[17px] text-[#1c1917] leading-tight">${ev.day}</div>
+                </div>
+                <div class="min-w-0 flex-1 space-y-0.5">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeTone}">${badgeLabel}</span>
+                  <div class="font-bold text-xs text-[#1c1917] group-hover:text-[#0f766e] leading-snug line-clamp-2">${ev.title}</div>
+                  <div class="text-[11px] text-[#57534e] truncate">${ev.place} · ${ev.timeLabel}</div>
+                </div>
+              </button>`;
+          }).join('')}
+        </div>
+      </section>`;
     const desktopHomeTown = state.user && followedTownsList.length ? TOWNS[followedTownsList[0]] : null;
     const desktopActiveTown = desktopHomeTown || TOWNS[state.townId] || TOWNS.tuscaloosa;
     const desktopWeeklyOn = Boolean(state.user && desktopActiveTown && state.weeklySubscribedTowns[desktopActiveTown.id]);
@@ -8122,6 +8239,14 @@
               Turn on ${desktopActiveTown.name} Weekly
             </button>`}
         </div>
+
+        <div class="pt-2 border-t border-[#efedea] flex items-center justify-between gap-2 text-xs">
+          <span class="text-[#57534e]">501(c)(3) nonprofit</span>
+          <a href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
+            class="min-h-[44px] -my-2 inline-flex items-center font-bold text-[#0f766e] hover:underline no-underline">
+            Donate (tax-deductible) ↗
+          </a>
+        </div>
       </section>` : '';
 
     const escapedHeroQ = (state.searchQuery || '').replace(/"/g, '&quot;');
@@ -8132,20 +8257,20 @@
           <div class="absolute inset-0 bg-gradient-to-br from-[#071a1a]/90 via-[#0f172a]/82 to-[#042f2e]/88"></div>
         </div>
 
-        <div class="relative z-10 max-w-[1120px] mx-auto px-3.5 sm:px-5 pt-2.5 pb-2 sm:py-5">
-          <div class="max-w-[700px] space-y-1.5 sm:space-y-2.5">
-            <div class="space-y-0.5 sm:space-y-1">
-              <h1 class="font-editorial font-black tracking-tight text-[22px] sm:text-[34px] leading-[1.1] text-white m-0">
+        <div class="relative z-10 max-w-[1120px] mx-auto px-3.5 sm:px-5 pt-2.5 pb-2.5 sm:py-4">
+          <div class="max-w-[700px] space-y-2">
+            <div class="space-y-0.5">
+              <h1 class="font-editorial font-black tracking-tight text-[21px] sm:text-[32px] leading-[1.1] text-white m-0">
                 What is your local government deciding?
               </h1>
-              <p class="text-[12.5px] sm:text-[15px] text-white/90 leading-snug m-0">
-                Search recorded meetings, votes, and quotes from local councils — free, from CommunityOne, a nonprofit.
+              <p class="text-[12.5px] sm:text-[14.5px] text-white/90 leading-snug m-0">
+                Recorded meetings, votes, and quotes from local councils — free, from CommunityOne, a nonprofit.
               </p>
             </div>
 
-            <!-- Single Search Box on Signed-Out Home (Moved from header into banner) -->
-            <div id="hero-search-wrap" class="relative pt-0.5">
-              <form onsubmit="handleHeroSearchSubmit(event)" class="flex items-center bg-white rounded-xl border-2 border-white/90 focus-within:border-[#5eead4] shadow-[0_8px_24px_rgba(0,0,0,0.28)] overflow-hidden h-[48px] sm:h-[52px]">
+            <!-- Single Search Box on Signed-Out Home -->
+            <div id="hero-search-wrap" class="relative">
+              <form onsubmit="handleHeroSearchSubmit(event)" class="flex items-center bg-white rounded-xl border-2 border-white/90 focus-within:border-[#5eead4] shadow-[0_8px_24px_rgba(0,0,0,0.28)] overflow-hidden h-[46px] sm:h-[50px]">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#44403c" stroke-width="2.2" class="ml-3 sm:ml-3.5 shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
                 <label for="hero-home-search" class="sr-only">Town, ZIP, topic or decision</label>
                 <input id="hero-home-search" type="text" inputmode="search" autocomplete="off"
@@ -8162,23 +8287,54 @@
                   Search
                 </button>
               </form>
-              <div id="hero-search-typeahead" class="hidden absolute left-0 right-0 top-[54px] sm:top-[58px] bg-white text-[#1c1917] border border-[#e7e5e4] rounded-2xl shadow-[0_18px_40px_rgba(15,23,42,0.28)] p-3 z-40 max-h-[60vh] overflow-y-auto space-y-2.5"></div>
+              <div id="hero-search-typeahead" class="hidden absolute left-0 right-0 top-[52px] sm:top-[56px] bg-white text-[#1c1917] border border-[#e7e5e4] rounded-2xl shadow-[0_18px_40px_rgba(15,23,42,0.28)] p-3 z-40 max-h-[60vh] overflow-y-auto space-y-2.5"></div>
             </div>
 
-            <!-- One Offer: Weekly Email Button + See a sample link beside it -->
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5">
-              <button id="hero-weekly-cta" type="button" onclick="openWeeklyRegisterPrompt()"
-                class="min-h-[44px] px-4 sm:px-5 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-[13.5px] sm:text-sm font-bold border border-[#5eead4]/40 shadow-sm transition cursor-pointer">
-                Get your town's weekly email
-              </button>
-              <button id="hero-sample-link" type="button" onclick="setView('sample')"
-                class="min-h-[44px] px-1 text-[13.5px] sm:text-sm font-bold text-[#99f6e4] hover:text-white underline underline-offset-4 bg-transparent border-0 cursor-pointer transition whitespace-nowrap">
-                See a sample
-              </button>
-            </div>
+            <!-- Primary Anon Weekly Offer: Plain Email + 1 Button (No account, no social wall, never says "your town's" before town is known) -->
+            ${state.anonWeeklySubscribed && state.anonWeeklyEmail ? `
+              <div id="hero-weekly-confirmed" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/10 border border-[#5eead4]/40 px-3.5 py-2 text-xs text-white">
+                <span>✓ Weekly email on for <strong>${state.anonWeeklyEmail}</strong>${state.anonWeeklyTown ? ` (${state.anonWeeklyTown})` : ''} · Free every Sunday</span>
+                <button type="button" onclick="unsubscribeAnonWeekly()" class="min-h-[36px] px-2 text-xs font-bold text-[#fecaca] hover:underline bg-transparent border-0 cursor-pointer">Unsubscribe</button>
+              </div>
+            ` : state.heroWeeklyOpen ? `
+              <form id="hero-plain-weekly-form" onsubmit="submitPlainWeeklyEmail(event, 'hero')" class="rounded-xl bg-white text-[#1c1917] p-3 space-y-2 shadow-lg border border-[#5eead4]/60" novalidate>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-[#0f766e]">Get weekly email · Free · Unsubscribe anytime · No account needed</span>
+                  <button type="button" onclick="state.heroWeeklyOpen=false;state.anonWeeklyError='';renderAll()" aria-label="Close weekly email form" class="min-w-[36px] min-h-[36px] text-xs font-bold text-[#57534e] hover:text-[#1c1917] bg-transparent border-0 cursor-pointer">✕</button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <label for="plain-weekly-email-hero" class="sr-only">Email address</label>
+                  <input id="plain-weekly-email-hero" type="email" autocomplete="email" required
+                    value="${(state.anonWeeklyEmail || '').replace(/"/g, '&quot;')}"
+                    placeholder="you@example.com"
+                    class="flex-1 min-w-0 min-h-[44px] px-3 rounded-lg bg-[#fafaf9] border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-[15px] text-[#0f172a]" />
+                  <label for="plain-weekly-town-hero" class="sr-only">Town or ZIP (optional)</label>
+                  <input id="plain-weekly-town-hero" type="text" autocomplete="off"
+                    value="${(state.anonWeeklyTown || '').replace(/"/g, '&quot;')}"
+                    placeholder="Town or ZIP (optional)"
+                    class="sm:w-[190px] min-h-[44px] px-3 rounded-lg bg-[#fafaf9] border border-[#d6d3d1] focus:border-[#0f766e] outline-none text-[14.5px] text-[#0f172a]" />
+                  <button id="hero-plain-weekly-submit" type="submit" class="min-h-[44px] px-5 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-bold border-0 cursor-pointer whitespace-nowrap shrink-0">
+                    Subscribe free
+                  </button>
+                </div>
+                ${state.anonWeeklyError ? `<div role="alert" class="text-xs font-semibold text-[#b91c1c]">${state.anonWeeklyError}</div>` : ''}
+              </form>
+            ` : `
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <button id="hero-weekly-cta" type="button" onclick="state.heroWeeklyOpen=true;state.anonWeeklyError='';renderAll();setTimeout(()=>document.getElementById('plain-weekly-email-hero')?.focus(),30)"
+                  class="min-h-[44px] px-4 sm:px-5 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-[13.5px] sm:text-sm font-bold border border-[#5eead4]/40 shadow-sm transition cursor-pointer">
+                  Get weekly email
+                </button>
+                <button id="hero-sample-link" type="button" onclick="setView('sample')"
+                  class="min-h-[44px] px-1 text-[13.5px] sm:text-sm font-semibold text-[#99f6e4] hover:text-white underline underline-offset-4 bg-transparent border-0 cursor-pointer transition whitespace-nowrap">
+                  See a sample
+                </button>
+                <span class="hidden sm:inline text-xs text-white/75">Free · Weekly · No account needed</span>
+              </div>
+            `}
           </div>
 
-          <div class="mt-0.5 sm:mt-0 sm:absolute sm:right-5 sm:bottom-2 text-[10px] text-white/75 text-right pointer-events-none leading-tight">
+          <div class="mt-0.5 sm:mt-0 sm:absolute sm:right-5 sm:bottom-2 text-[10px] text-white/70 text-right pointer-events-none leading-tight">
             Photo: Municipal hall illustration · CommunityOne
           </div>
         </div>
@@ -8328,152 +8484,102 @@
             ` : '')}
 
             ${(!state.user && !isSearchMode) ? (() => {
-              const quoteCardIds = ['greer', 'cochise', 'atlanta', 'cochise-water', 'tuscaloosa-ymca'];
-              const quoteCards = quoteCardIds.map(id => POSTS.find(p => p.id === id)).filter(Boolean).map(p => {
-                const qObj = (p.transcript && p.transcript[0]) || null;
-                if (!qObj) return null;
-                const cleanSpeaker = /^Resident Speaker/i.test(qObj.speaker) ? 'Public speaker' : qObj.speaker;
-                return { p, q: qObj, speaker: cleanSpeaker };
-              }).filter(Boolean);
+              // Fresh recent examples only (Nov–Dec 2026) — never present stale May 2026 records as current on Home
+              const freshOrder = ['goochland', 'tuscaloosa-laundromat', 'tuscaloosa-ymca', 'cochise', 'greer', 'atlanta', 'goochland-hum', 'atlanta-housing', 'cochise-water', 'greer-signals'];
+              const freshBase = freshOrder.map(id => POSTS.find(p => p.id === id)).filter(Boolean);
+              let natList = freshBase.slice();
+              if (state.nationalTopicFilter === '__split__') natList = natList.filter(p => p.split);
+              else if (state.nationalTopicFilter) natList = natList.filter(p => p.topic === state.nationalTopicFilter);
+              const visNat = natList.slice(0, state.feedLimit);
+              const remNat = Math.max(0, natList.length - visNat.length);
+              const splitCnt = freshBase.filter(p => p.split).length;
+              const tabs = [
+                { id: '', label: 'All', count: freshBase.length },
+                { id: '__split__', label: 'Split votes', count: splitCnt },
+                { id: 'Data centers', label: 'Data centers', count: freshBase.filter(p => p.topic === 'Data centers').length },
+                { id: 'Flock cameras', label: 'Flock cameras', count: freshBase.filter(p => p.topic === 'Flock cameras').length },
+                { id: 'Housing & Zoning', label: 'Housing & Zoning', count: freshBase.filter(p => p.topic === 'Housing & Zoning').length },
+                { id: 'Water & Utilities', label: 'Water & Utilities', count: freshBase.filter(p => p.topic === 'Water & Utilities').length }
+              ];
               return `
-              <!-- Signed-out Home: Classic 3-Bubbles "What people say at meetings" link card + Peeking Quotes/Reels Carousel -->
-              <div id="signed-out-home-links" class="space-y-3">
-                <section aria-label="What people say at meetings">
-                  <button id="home-link-said" type="button" onclick="openSaidPage({topic:'all',entity:''})"
-                    class="w-full min-h-[76px] text-left bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 transition cursor-pointer shadow-[0_1px_2px_rgba(28,25,23,0.04)] group"
-                    style="border-left:4px solid #0f766e">
-                    <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                      <svg width="44" height="40" viewBox="0 0 48 44" fill="none" aria-hidden="true" class="shrink-0">
-                        <circle cx="17" cy="18" r="13" fill="#0f766e"/>
-                        <circle cx="36" cy="22" r="9.5" fill="#14b8a6" stroke="#ffffff" stroke-width="2"/>
-                        <circle cx="23.5" cy="34.5" r="6.5" fill="#1c1917" stroke="#ffffff" stroke-width="2"/>
-                      </svg>
-                      <div class="min-w-0">
-                        <div class="font-bold text-[16.5px] sm:text-[18px] leading-snug text-[#0f766e] group-hover:underline">What people say at meetings</div>
-                        <div class="text-[13px] sm:text-[14px] text-[#57534e] mt-0.5 leading-snug">Water, noise, cameras, tax breaks: see what speakers brought up across recorded meetings</div>
-                      </div>
-                    </div>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 group-hover:translate-x-0.5 transition" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-                  </button>
-                </section>
-
-                <!-- Horizontal Peeking Spoken Quote & Reels Carousel -->
-                <section id="home-quotes-carousel" aria-label="Quotes and Reels from local meetings" class="space-y-1.5">
-                  <div class="flex items-center justify-between gap-2 px-0.5">
-                    <span class="text-[11.5px] font-bold uppercase tracking-wider text-[#57534e]">Heard at local meetings</span>
-                    <div class="flex items-center gap-1.5">
-                      <div class="hidden sm:inline-flex items-center gap-1 mr-1">
-                        <button type="button" aria-label="Previous quotes"
-                          onclick="document.getElementById('home-quotes-track')?.scrollBy({left:-320,behavior:'smooth'})"
-                          class="w-11 h-11 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-[#44403c] hover:text-[#0f766e] text-lg font-bold flex items-center justify-center cursor-pointer transition">‹</button>
-                        <button type="button" aria-label="Next quotes"
-                          onclick="document.getElementById('home-quotes-track')?.scrollBy({left:320,behavior:'smooth'})"
-                          class="w-11 h-11 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-[#44403c] hover:text-[#0f766e] text-lg font-bold flex items-center justify-center cursor-pointer transition">›</button>
-                      </div>
-                      <button id="home-link-reels" type="button" onclick="setView('reels',{reelTab:'National',reelIndex:0})"
-                        class="min-h-[44px] -my-2 px-1 inline-flex items-center gap-1 text-xs sm:text-[13px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap">
-                        <span>Watch Reels (${REELS.length})</span>
-                        <span aria-hidden="true">→</span>
-                      </button>
-                    </div>
-                  </div>
-                  <div class="scroll-fade-wrap">
-                    <div id="home-quotes-track" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 pr-8 -mx-1 px-1">
-                      ${quoteCards.map(({ p, q: qObj, speaker }) => `
-                        <article class="w-[286px] sm:w-[310px] shrink-0 snap-start bg-white border border-[#e7e5e4] rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
-                          <div class="space-y-2">
-                            <blockquote class="font-editorial font-bold text-[18px] sm:text-[19px] leading-[1.26] text-[#1c1917] m-0">
-                              “${qObj.text}”
-                            </blockquote>
-                            <div>
-                              <div class="text-[13px] font-bold text-[#1c1917] leading-snug">${speaker}</div>
-                              <div class="text-[12px] text-[#57534e] mt-0.5">${p.place} · ${p.when}</div>
-                            </div>
-                          </div>
-                          <div class="pt-2 border-t border-[#efedea] flex items-center justify-between gap-2">
-                            <button type="button" onclick="setView('reels',{reelTab:'National',reelIndex:${typeof p.reelIndex === 'number' ? p.reelIndex : 0}})"
-                              class="min-h-[44px] -my-1.5 inline-flex items-center gap-1.5 text-[13.5px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer whitespace-nowrap">
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                              <span>Hear it · ${qObj.t}</span>
-                            </button>
-                            <button type="button" onclick="openMeetingDetails('${p.id}')"
-                              class="min-h-[44px] -my-1.5 inline-flex items-center text-[13px] font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer whitespace-nowrap">
-                              See meeting →
-                            </button>
-                          </div>
-                        </article>`).join('')}
-                    </div>
-                  </div>
-                </section>
-
-                <!-- Consistent Scrollable National Feed (Same card format & controls as signed-in Home) -->
-                <section id="signed-out-national-feed" aria-label="Recent decisions across the U.S." class="space-y-3 pt-2 border-t border-[#e7e5e4]">
+              <!-- Signed-out Home: FEED FIRST (Fresh Dec 2026 examples first, next meeting, then plain-email weekly) -->
+              <div id="signed-out-home-links" class="space-y-3.5">
+                <section id="signed-out-national-feed" aria-label="Recent local decision examples" class="space-y-3">
                   <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
-                    <h2 class="font-editorial font-bold text-[18px] sm:text-[20px] text-[#1c1917] m-0">Recent decisions across the U.S.</h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h2 class="font-editorial font-bold text-[19px] sm:text-[21px] text-[#1c1917] m-0">Recent local decisions</h2>
+                      <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#f5f5f4] border border-[#e7e5e4] text-[#57534e]">Examples · Nov–Dec 2026</span>
+                    </div>
                     <button type="button" onclick="handleSearchScopeChange('Meetings')"
                       class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap">
                       All meetings →
                     </button>
                   </div>
+
                   <div class="scroll-fade-wrap">
-                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6" role="tablist" aria-label="Filter national feed">
-                      ${(() => {
-                        const splitCnt = POSTS.filter(p => p.split).length;
-                        const tabs = [
-                          { id: '', label: 'All', count: POSTS.length },
-                          { id: '__split__', label: 'Split votes', count: splitCnt },
-                          { id: 'Data centers', label: 'Data centers', count: POSTS.filter(p => p.topic === 'Data centers').length },
-                          { id: 'Flock cameras', label: 'Flock cameras', count: POSTS.filter(p => p.topic === 'Flock cameras').length },
-                          { id: 'Housing & Zoning', label: 'Housing & Zoning', count: POSTS.filter(p => p.topic === 'Housing & Zoning').length },
-                          { id: 'Water & Utilities', label: 'Water & Utilities', count: POSTS.filter(p => p.topic === 'Water & Utilities').length }
-                        ];
-                        return tabs.map(t => {
-                          const active = (state.nationalTopicFilter || '') === t.id;
-                          return `
-                            <button type="button" role="tab" aria-selected="${active}" onclick="setNationalTopicFilter('${t.id.replace(/'/g, "\\'")}')"
-                              class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
-                              <span>${t.label}</span>
-                              <span class="text-[10.5px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${t.count}</span>
-                            </button>`;
-                        }).join('');
-                      })()}
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6" role="tablist" aria-label="Filter decision examples">
+                      ${tabs.map(t => {
+                        const active = (state.nationalTopicFilter || '') === t.id;
+                        return `
+                          <button type="button" role="tab" aria-selected="${active}" onclick="setNationalTopicFilter('${t.id.replace(/'/g, "\\'")}')"
+                            class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
+                            <span>${t.label}</span>
+                            <span class="text-[10.5px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${t.count}</span>
+                          </button>`;
+                      }).join('')}
                     </div>
                   </div>
-                  ${(() => {
-                    const preferredOrder = ['greer', 'atlanta', 'cochise', 'tuscaloosa-laundromat', 'phenix', 'atlanta-housing', 'cochise-water', 'tuscaloosa-ymca', 'goochland', 'greer-signals', 'phenix-water', 'goochland-hum', 'stockbridge-road'];
-                    let natList = POSTS.slice().sort((a, b) => {
-                      const ai = preferredOrder.indexOf(a.id);
-                      const bi = preferredOrder.indexOf(b.id);
-                      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
-                    });
-                    if (state.nationalTopicFilter === '__split__') natList = natList.filter(p => p.split);
-                    else if (state.nationalTopicFilter) natList = natList.filter(p => p.topic === state.nationalTopicFilter);
-                    const visNat = natList.slice(0, state.feedLimit);
-                    const remNat = Math.max(0, natList.length - visNat.length);
-                    return `
-                      <div class="space-y-4">
-                        ${visNat.map(p => renderPostCard(p)).join('')}
-                        ${remNat > 0 ? `
-                          <button type="button" onclick="state.feedLimit+=6;renderAll()" class="w-full min-h-[44px] px-4 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-sm font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
-                            Show ${remNat} more decision${remNat === 1 ? '' : 's'}
-                          </button>` : ''}
-                      </div>`;
-                  })()}
+
+                  <div class="space-y-4">
+                    ${visNat.map((p, idx) => `
+                      ${renderPostCard(p)}
+                      ${idx === 0 ? `
+                        <div class="inline-mobile-modules hidden space-y-3.5">
+                          ${nextMeetingsCardHtml}
+                          ${renderWeeklySignupCard(null, 'inline')}
+                        </div>
+                      ` : ''}
+                      ${idx === 1 ? `
+                        <section aria-label="What people say at meetings">
+                          <button id="home-link-said" type="button" onclick="openSaidPage({topic:'all',entity:''})"
+                            class="w-full min-h-[72px] text-left bg-white hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0d9488] rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 transition cursor-pointer shadow-[0_1px_2px_rgba(28,25,23,0.04)] group"
+                            style="border-left:4px solid #0f766e">
+                            <div class="flex items-center gap-3 min-w-0">
+                              <svg width="42" height="38" viewBox="0 0 48 44" fill="none" aria-hidden="true" class="shrink-0">
+                                <circle cx="17" cy="18" r="13" fill="#0f766e"/>
+                                <circle cx="36" cy="22" r="9.5" fill="#14b8a6" stroke="#ffffff" stroke-width="2"/>
+                                <circle cx="23.5" cy="34.5" r="6.5" fill="#1c1917" stroke="#ffffff" stroke-width="2"/>
+                              </svg>
+                              <div class="min-w-0">
+                                <div class="font-bold text-[16px] leading-snug text-[#0f766e] group-hover:underline">What people say at meetings</div>
+                                <div class="text-[13px] text-[#57534e] mt-0.5 leading-snug">Explore all 68 standard topics &amp; who speakers name</div>
+                              </div>
+                            </div>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 group-hover:translate-x-0.5 transition" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                          </button>
+                        </section>
+                      ` : ''}
+                    `).join('')}
+                    ${remNat > 0 ? `
+                      <button type="button" onclick="state.feedLimit+=6;renderAll()" class="w-full min-h-[44px] px-4 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-sm font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
+                        Show ${remNat} more example${remNat === 1 ? '' : 's'}
+                      </button>` : ''}
+                  </div>
                 </section>
 
                 <div class="space-y-3 px-0.5 pt-1">
                   <p class="text-[13px] text-[#57534e] leading-relaxed m-0">
-                    AI writes the summaries, and captions can mishear. Check the recording or record linked on each story.
+                    Examples above come from recorded Nov–Dec 2026 local meetings. AI writes the summaries, and captions can mishear — check the source linked on each record.
                     <button type="button" onclick="openMissionPage()" class="text-[#0f766e] font-semibold underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer">How it works</button>
                   </p>
                   <div>
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
-                      class="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-[#1c1917] hover:bg-[#0f766e] text-white text-[12.5px] font-bold no-underline shadow-sm border border-white/10 transition">
-                      <span>Version 2.5</span>
-                      <span class="opacity-60" aria-hidden="true">·</span>
-                      <span>Dec 28</span>
-                      <span class="opacity-60" aria-hidden="true">·</span>
-                      <span class="text-[#99f6e4]">See all</span>
+                      class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-1.5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12.5px] font-bold no-underline shadow-xs border border-[#d6d3d1] hover:border-[#0f766e] transition">
+                      <span>v2.6</span>
+                      <span class="opacity-50" aria-hidden="true">·</span>
+                      <span>Dec 29</span>
+                      <span class="opacity-50" aria-hidden="true">·</span>
+                      <span class="text-[#0f766e]">All versions</span>
                     </a>
                   </div>
                 </div>
@@ -8490,7 +8596,7 @@
             <p class="text-xs text-[#57534e] text-center px-3 py-2">For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.</p>
           </main>
 
-          <!-- RIGHT RAIL (Desktop): Reels (2-up) + Coming Up + My Town & Weekly when signed in; Archive & Explore links when signed out -->
+          <!-- RIGHT RAIL (Desktop): Next meetings + Plain-email Weekly + Explore (anon); Reels + Coming Up + My Town & Weekly (signed in) -->
           <aside class="feed-rail-right sticky top-[78px] space-y-4">
             ${state.user ? `
               <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
@@ -8562,15 +8668,36 @@
               </section>
               ${desktopProfileCardHtml}
             ` : `
+              <!-- Signed-out Desktop Right Rail: 1) Next meetings -> 2) Plain-email Weekly -->
               <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2.5">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Open Civic Archive</div>
-                <h3 class="font-editorial font-bold text-[17px] text-[#1c1917] leading-snug m-0">Public records, plain language</h3>
-                <p class="text-xs text-[#57534e] leading-relaxed m-0">Every quote, vote, and count links back to recorded local government meetings and official public records — free, with no account required to browse.</p>
-                <button type="button" onclick="openMissionPage()"
-                  class="min-h-[44px] -mb-1 px-0 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer">
-                  Read our mission →
-                </button>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Next meetings</span>
+                  <button type="button" onclick="handleSearchScopeChange('Events')" class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer shrink-0">See all</button>
+                </div>
+                <div class="space-y-2">
+                  ${rightRailEventsList.slice(0, 2).map(ev => {
+                    const isCivic = ev.category === 'civic';
+                    const badgeLabel = isCivic ? 'Public meeting' : 'Event';
+                    const badgeTone = isCivic ? 'bg-[#e6f7f5] text-[#0f766e]' : 'bg-[#fef3e2] text-[#a16207]';
+                    const dateAccent = isCivic ? 'border-l-[#0f766e]' : 'border-l-[#b45309]';
+                    return `
+                      <button type="button" onclick="setView('town',{townId:'${ev.townId}'})"
+                        class="w-full min-h-[44px] text-left p-2.5 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#efedea] hover:border-[#99f6e4] transition flex items-start gap-2.5 cursor-pointer group">
+                        <div class="w-11 shrink-0 rounded-lg bg-white border border-[#e7e5e4] border-l-[3px] ${dateAccent} py-1 text-center">
+                          <div class="text-[9px] font-bold uppercase tracking-wider text-[#57534e] leading-none">${ev.month}</div>
+                          <div class="font-editorial font-extrabold text-[17px] text-[#1c1917] leading-tight">${ev.day}</div>
+                        </div>
+                        <div class="min-w-0 flex-1 space-y-0.5">
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeTone}">${badgeLabel}</span>
+                          <div class="font-bold text-xs text-[#1c1917] group-hover:text-[#0f766e] leading-snug line-clamp-2">${ev.title}</div>
+                          <div class="text-[11px] text-[#57534e] truncate">${ev.place} · ${ev.timeLabel}</div>
+                        </div>
+                      </button>`;
+                  }).join('')}
+                </div>
               </section>
+
+              ${renderWeeklySignupCard(null, 'rail')}
             `}
 
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-1.5">
@@ -16095,6 +16222,8 @@
         </div>
 
         <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+          <a href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Zeffy) ↗</a>
+          <a href="https://www.every.org/communityone-navigator/f/your-town-is-deciding" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Every.org) ↗</a>
           <button type="button" onclick="closeAuthModal();state.profileMenuOpen=false;renderAuthControls();openMissionModal()" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Our mission</button>
           <button type="button" onclick="openChatContactModal()" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Chat &amp; Contact</button>
           <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
@@ -16112,7 +16241,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.5 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.6 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -16126,13 +16255,15 @@
         <div class="max-w-[1280px] mx-auto px-5 py-6 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a id="footer-donate-zeffy" href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Zeffy) ↗</a>
+              <a id="footer-donate-every" href="https://www.every.org/communityone-navigator/f/your-town-is-deciding" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Every.org) ↗</a>
               <button type="button" onclick="openChatContactModal()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Chat &amp; Contact</button>
               <button type="button" onclick="openSaidPage()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">What people say</button>
               <button type="button" onclick="openMissionModal()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Our mission</button>
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.5) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.6) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -16145,7 +16276,7 @@
             </nav>
           </div>
           <p style="font-size:12.5px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.5</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.6</a>
           </p>
         </div>
       </footer>`;

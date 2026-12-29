@@ -23,15 +23,36 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.5"
+LATEST_VERSION = "v2.6"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.5",
+        "tag": "v2.6",
         "sha": None,
         "date": "2026-12-29",
         "badge": "Latest",
+        "title": "Regression Fix & Simplification: Feed First, Plain-Email Weekly, Quiet Sign In & One-Click Donate",
+        "summary": (
+            "Fixed the Dec 29 regression without adding bloat: removed the stale clipped quote wall "
+            "from signed-out Home and restored fresh Nov–Dec 2026 decision examples first (followed by "
+            "Next meetings and Weekly email), demoted Sign in from a solid dark button to a quiet text "
+            "link, replaced the anon Weekly social wall with a plain email + one button form (free, "
+            "weekly, unsubscribe anytime, never saying 'your town's' before a town is known), added "
+            "one-click Donate links in the header, footer, and logged-in profile, labeled full-meeting "
+            "timestamps honestly ('Jump to 52:40 in meeting'), and unified all version labels to v2.6."
+        ),
+        "highlights": [
+            "Feed first: fresh Nov–Dec 2026 local decision examples above the fold, then Next meetings and plain-email Weekly",
+            "Sign in demoted to a quiet text link; Search + Get weekly email are the clear anon primaries",
+            "Plain-email Weekly (no account/social wall for anon, 1 tap for logged-in) + 1-click Donate in header, footer & profile",
+        ],
+    },
+    {
+        "tag": "v2.5",
+        "sha": "f947b0b",
+        "date": "2026-12-29",
+        "badge": None,
         "title": "Unified First-Time Registration Flow Across Google, Facebook, GitHub & Email",
         "summary": (
             "Fixed the confusing Register/Sign-in split by unifying Step 1 into a single 'Sign in or "
