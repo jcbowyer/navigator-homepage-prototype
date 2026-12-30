@@ -825,6 +825,7 @@
     body.phone-preview .mobile-only { display: flex !important; }
     body.phone-preview .desktop-block { display: none !important; }
     body.phone-preview .mobile-block { display: block !important; }
+    body.phone-preview #profile-donate-link { display: none !important; }
     .feed-header-row {
       display: flex;
       align-items: center;
@@ -5361,7 +5362,7 @@
           <button type="button" onclick="openChatContactModal()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>Chat &amp; Contact</span><span class="text-xs text-[#0f766e] font-bold">→</span>
           </button>
-          <button type="button" onclick="openMissionPage()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
+          <button type="button" onclick="state.profileMenuOpen=false;openMissionPage()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>About &amp; Mission</span><span class="text-xs text-[#57534e]">501(c)(3)</span>
           </button>
         </div>
@@ -5463,7 +5464,7 @@
             <span>About &amp; Mission</span><span class="text-xs text-[#57534e]">501(c)(3)</span>
           </button>
           <a id="profile-donate-link" href="${getGiveHref()}" target="_blank" rel="noopener noreferrer"
-            class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg bg-[#f0fdfa] hover:bg-[#ccfbf1] font-bold text-[#0f766e] flex items-center justify-between no-underline transition">
+            class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg bg-[#f0fdfa] hover:bg-[#ccfbf1] font-bold text-[#0f766e] hidden md:flex items-center justify-between no-underline transition">
             <span>Donate · ${mayAskZeffy() ? 'Support this nonprofit' : 'PayPal Giving Fund'}</span><span class="text-xs font-bold">↗</span>
           </a>
           <div class="my-1 border-t border-[#e7e5e4]"></div>
@@ -16586,7 +16587,6 @@
      - Mobile: placed under Profile & Login/Register so pages stay uncluttered above bottom nav
   ========================= */
   function renderMobileAccountFooter() {
-    const allowZeffy = mayAskZeffy();
     return `
       <footer aria-label="CommunityOne Navigator information" class="mobile-account-footer space-y-3 text-left">
         <div class="flex items-center gap-2">
@@ -16594,14 +16594,8 @@
           <span class="text-[11px] font-bold text-[#0f766e] leading-snug">A nonprofit, nonpartisan navigator for your local government.</span>
         </div>
 
-        <p style="font-size:11px;color:#44403c;line-height:1.4;margin:0">
-          Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan. ${DONATE_PAYPAL_LINE}
-        </p>
-
         <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
-          ${allowZeffy ? `<a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Zeffy) ↗</a>` : ''}
-          <a href="${DONATE_URLS.paypal}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (PayPal Giving Fund) ↗</a>
-          <button type="button" onclick="closeAuthModal();state.profileMenuOpen=false;renderAuthControls();openMissionModal()" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Our mission</button>
+          <button type="button" onclick="closeAuthModal();state.profileMenuOpen=false;renderAuthControls();openMissionPage()" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Our mission</button>
           <button type="button" onclick="openChatContactModal()" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Chat &amp; Contact</button>
           <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
           <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
