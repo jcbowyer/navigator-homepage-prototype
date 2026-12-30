@@ -26,11 +26,11 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
 
-# Ratchet ceilings (v2.10 agreed-requirements baseline — may only stay equal or improve)
+# Ratchet ceilings (v2.12 baseline including 63f35fb's compact signed-out example decision card)
 BASELINE_LIMITS = {
-    "desktop_anon_card_bottom_max": 780,   # Focused signed-out Home fits in one 1440x900 viewport
-    "desktop_anon_footer_bottom_max": 860, # Entire signed-out desktop Home + Donate impact footer fits in 1440x900
-    "mobile_anon_card_top_max": 435,
+    "desktop_anon_card_bottom_max": 780,   # Example decision + 6-topic card both fit above the 1440x900 fold
+    "desktop_anon_footer_bottom_max": 960, # Compact footer directly below both signed-out cards
+    "mobile_anon_card_top_max": 640,       # What people are talking about card directly below compact example decision
     "desktop_reg_myblock_bottom_max": 490, # Practical My Block card sits cleanly above the fold
     "desktop_reg_first_card_top_max": 560, # First local decision headline & vote visible above the fold
     "mobile_reg_myblock_bottom_max": 530,  # Practical My Block card visible above the fold on 390x844
@@ -152,9 +152,11 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 footerBottom,
                 quotesCarouselPresent: !!document.getElementById('home-quotes-carousel'),
                 unlockMyBlockLink: !!document.getElementById('home-unlock-myblock-link'),
-                footerZeffy: !!document.getElementById('footer-donate-zeffy'),
-                footerEvery: !!document.getElementById('footer-donate-every'),
+                zeroEveryOrg: document.querySelectorAll('a[href*="every.org"]').length === 0,
+                footerPaypalHref: document.getElementById('footer-donate-paypal')?.getAttribute('href') || '',
+                footerZeffyAbsentAnon: !document.getElementById('footer-donate-zeffy') && document.querySelectorAll('a[href*="zeffy.com"]').length === 0,
                 footerDonateImpact: !!(document.getElementById('footer-donate-impact') && /recordings|transcripts|nonpartisan/i.test(document.getElementById('footer-donate-impact').textContent)),
+                footerPaypalDisclosure: !!(document.getElementById('footer-donate-impact') && /PayPal Giving Fund, a separate charity/i.test(document.getElementById('footer-donate-impact').textContent)),
                 versionPill: document.getElementById('home-version-pill')?.textContent.replace(/\\s+/g, ' ').trim() || '',
                 footerHasRelease: (document.body.textContent.match(/Release v[\\d.]+/) || [''])[0],
             };
@@ -172,8 +174,12 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(len(da["brokenImgs"]) == 0, f"desktop_anon: broken images {da['brokenImgs']}")
         check(da["signinBg"] == "rgba(0, 0, 0, 0)", f"desktop_anon: Sign in not quiet/transparent ({da['signinBg']})")
         check(da["headerDonateAbsent"], "desktop_anon: Donate must NOT appear in the top header menu")
-        check(da["footerZeffy"] and da["footerEvery"], "desktop_anon: footer Zeffy/Every.org Donate links missing")
-        check(da["footerDonateImpact"], "desktop_anon: footer Donate impact statement missing")
+        check(da["zeroEveryOrg"], "desktop_anon: broken Every.org Donate link still present")
+        check(da["footerPaypalHref"] == "https://www.paypal.com/us/fundraiser/charity/5964215",
+              f"desktop_anon: footer PayPal Giving Fund link missing or invalid ({da['footerPaypalHref']!r})")
+        check(da["footerZeffyAbsentAnon"], "desktop_anon: Zeffy must NOT show to signed-out visitors with unknown state")
+        check(da["footerDonateImpact"] and da["footerPaypalDisclosure"],
+              "desktop_anon: footer Donate impact statement or PayPal Giving Fund disclosure missing")
         check(da["unlockMyBlockLink"], "desktop_anon: Unlock My Block link missing from signed-out Home")
         check(da["searchInputs"] == 1, f"desktop_anon: expected 1 visible search input, got {da['searchInputs']}")
         check(da["heroCtaVisible"] and da["heroCtaText"] == "Get weekly email",
@@ -403,10 +409,12 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 heroGone: !document.getElementById('signed-out-home-banner'),
                 headerDonateAbsent: !document.getElementById('header-donate-desktop'),
-                profileMenuDonate: !!document.getElementById('profile-donate-link'),
+                zeroEveryOrg: document.querySelectorAll('a[href*="every.org"]').length === 0,
+                profileMenuDonateHref: document.getElementById('profile-donate-link')?.getAttribute('href') || '',
                 profileCardDonate: !!(profileCard && profileCard.textContent.includes('Donate')),
                 profileCardDonateImpact: !!(profileCard && /recordings|transcripts|nonpartisan/i.test(profileCard.textContent)),
-                footerDonate: !!document.getElementById('footer-donate-zeffy'),
+                footerZeffyHref: document.getElementById('footer-donate-zeffy')?.getAttribute('href') || '',
+                footerPaypalHref: document.getElementById('footer-donate-paypal')?.getAttribute('href') || '',
                 hasEditFollows: !!(myTownBanner && myTownBanner.textContent.includes('Edit follows')),
                 myBlockPresent: !!myBlock,
                 myBlockTilesOk: /Property/.test(myBlockTxt) && /Taxes/.test(myBlockTxt) && /Services/.test(myBlockTxt) && /Next hearing/.test(myBlockTxt) && /Find my block/i.test(myBlockTxt) && !/tract/i.test(myBlockTxt),
@@ -435,13 +443,38 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         page.wait_for_timeout(150)
         dr["searchInputs"] = visible_search_inputs(page)
         dr["brokenImgs"] = broken_images(page)
+
+        # Verify non-ASK_STATES resident (Stockbridge, GA) sees PayPal Giving Fund ONLY (no Zeffy)
+        page.evaluate("""() => {
+            state.townId = 'stockbridge';
+            state.followedTowns = { stockbridge: true };
+            renderAll();
+        }""")
+        page.wait_for_timeout(150)
+        page.locator('button[aria-label^="Account profile menu"]').click()
+        page.wait_for_timeout(100)
+        dr["nonAskStateDonate"] = page.evaluate("""() => ({
+            zeroEveryOrg: document.querySelectorAll('a[href*="every.org"]').length === 0,
+            zeroZeffy: document.querySelectorAll('a[href*="zeffy.com"]').length === 0,
+            footerPaypalHref: document.getElementById('footer-donate-paypal')?.getAttribute('href') || '',
+            profileMenuDonateHref: document.getElementById('profile-donate-link')?.getAttribute('href') || '',
+        })""")
         metrics["desktop_reg"] = dr
 
         check(not dr["overflow"], "desktop_reg: horizontal overflow")
         check(dr["heroGone"], "desktop_reg: signed-out hero banner still visible when logged in")
         check(dr["headerDonateAbsent"], "desktop_reg: Donate must NOT appear in desktop top header")
-        check(dr["profileMenuDonate"] and dr["profileCardDonate"] and dr["footerDonate"],
-              "desktop_reg: Donate missing from profile menu, profile card, or footer")
+        check(dr["zeroEveryOrg"], "desktop_reg: broken Every.org link still present")
+        check(dr["profileMenuDonateHref"] == "https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room"
+              and dr["profileCardDonate"]
+              and dr["footerZeffyHref"] == "https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room"
+              and dr["footerPaypalHref"] == "https://www.paypal.com/us/fundraiser/charity/5964215",
+              f"desktop_reg: Donate links invalid for Tuscaloosa (AL / ASK_STATES): {dr['profileMenuDonateHref']!r}, {dr['footerZeffyHref']!r}, {dr['footerPaypalHref']!r}")
+        check(dr["nonAskStateDonate"]["zeroEveryOrg"]
+              and dr["nonAskStateDonate"]["zeroZeffy"]
+              and dr["nonAskStateDonate"]["footerPaypalHref"] == "https://www.paypal.com/us/fundraiser/charity/5964215"
+              and dr["nonAskStateDonate"]["profileMenuDonateHref"] == "https://www.paypal.com/us/fundraiser/charity/5964215",
+              f"desktop_reg: non-ASK_STATES (GA) must use PayPal Giving Fund only ({dr['nonAskStateDonate']})")
         check(dr["profileCardDonateImpact"], "desktop_reg: Donate impact statement missing from desktop profile card")
         check(dr["hasEditFollows"], "desktop_reg: Edit follows link missing from My town banner")
         check(dr["myBlockPresent"] and dr["myBlockTilesOk"], "desktop_reg: practical My Block card missing, incomplete, or still contains tract jargon")

@@ -23,15 +23,34 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.11"
+LATEST_VERSION = "v2.12"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.11",
+        "tag": "v2.12",
         "sha": None,
-        "date": "2026-12-29",
+        "date": "2026-12-30",
         "badge": "Latest",
+        "title": "Verified Donate Links (PayPal Giving Fund Nationwide + ASK_STATES Zeffy Rule)",
+        "summary": (
+            "Removed every broken Every.org link across the mockup and wired all Donate links to "
+            "CommunityOne's verified production URLs matching open-navigator's charitable-solicitation "
+            "state rules: PayPal Giving Fund (charity 5964215) with required disclosure everywhere and "
+            "for signed-out visitors, plus 0%-fee Zeffy only in registered ASK_STATES (AL, IA, ID, MO, "
+            "NE, SD, TX). Preserved the uncluttered top header with zero header Donate links."
+        ),
+        "highlights": [
+            "Removed all broken Every.org URLs across footers, post-conversion cards, Reels, and Weekly email previews",
+            "Verified PayPal Giving Fund default nationwide with required charity disclosure",
+            "State-aware Zeffy gating matching givingStates.ts (AL, IA, ID, MO, NE, SD, TX only) verified by release_gate.py",
+        ],
+    },
+    {
+        "tag": "v2.11",
+        "sha": "63f35fb",
+        "date": "2026-12-29",
+        "badge": None,
         "title": "Cleaner Top Header (No Top-Menu Donate) & Plain 'Find my block' Copy",
         "summary": (
             "Removed Donate from both desktop and mobile top headers so the top menu stays uncluttered "

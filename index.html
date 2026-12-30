@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.11</title>
+  <title>CommunityOne Navigator — v2.12</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3861,9 +3861,36 @@
 
   const PREFS_STORAGE_KEY = 'c1_navigator_prefs_v1';
   const DONATE_URLS = {
-    zeffy: 'https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room',
-    every: 'https://www.every.org/communityone-navigator/f/your-town-is-deciding'
+    paypal: 'https://www.paypal.com/us/fundraiser/charity/5964215',
+    zeffy: 'https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room'
   };
+  // Matches open-navigator givingStates.ts (#4339, #5572): Zeffy only in registered ASK_STATES;
+  // everywhere else (and when no town is chosen) opens CommunityOne's PayPal Giving Fund page.
+  const DONATE_ASK_STATES = new Set(['AL', 'IA', 'ID', 'MO', 'NE', 'SD', 'TX']);
+  const DONATE_PAYPAL_LINE = 'PayPal Giving Fund, a separate charity, takes gifts for CommunityOne and passes them on to us.';
+
+  function getSavedDonateState() {
+    if (state.user) {
+      const followed = typeof getFollowedPlaceIds === 'function' ? getFollowedPlaceIds() : [];
+      const tid = followed.length ? followed[0] : (state.townConfirmed ? state.townId : '');
+      const t = tid ? TOWNS[tid] : null;
+      return (t && t.state) ? String(t.state).trim().toUpperCase() : '';
+    }
+    if (state.anonWeeklySubscribed && state.anonWeeklyTownId && TOWNS[state.anonWeeklyTownId]) {
+      return String(TOWNS[state.anonWeeklyTownId].state || '').trim().toUpperCase();
+    }
+    return '';
+  }
+
+  function mayAskZeffy(pageState) {
+    const saved = getSavedDonateState();
+    const page = pageState ? String(pageState).trim().toUpperCase() : saved;
+    return Boolean(page && DONATE_ASK_STATES.has(page) && (!saved || DONATE_ASK_STATES.has(saved)));
+  }
+
+  function getGiveHref(pageState) {
+    return mayAskZeffy(pageState) ? DONATE_URLS.zeffy : DONATE_URLS.paypal;
+  }
 
   function loadPersistedPrefs() {
     try {
@@ -4037,7 +4064,7 @@
         source: 'feedback',
         eyebrow: 'Thank you for your feedback',
         heading: 'Want to help keep your town in the room?',
-        body: 'Your support keeps local meeting records free, ad-free, and nonpartisan. Donate with an instant tax-deductible receipt via Zeffy (0% fees) or Every.org.'
+        body: 'Your support keeps local meeting records free, ad-free, and nonpartisan.'
       };
     }
     savePersistedPrefs();
@@ -4050,10 +4077,11 @@
     const id = opts.id || 'post-conversion-donate-card';
     const eyebrow = opts.eyebrow || '501(c)(3) Nonprofit · Tax-deductible receipt';
     const heading = opts.heading || 'Keep local government coverage free for everyone';
-    const body = opts.body || 'CommunityOne Navigator is nonprofit, ad-free, and strictly nonpartisan (EIN 42-2467803). You can donate with an automatic tax-deductible receipt via:';
+    const body = opts.body || 'CommunityOne Navigator is nonprofit, ad-free, and strictly nonpartisan (EIN 42-2467803).';
     const compact = Boolean(opts.compact);
     const dismissible = opts.dismissible !== false;
     const popClass = state.recentPopKey === 'donate-card' ? 'c1-pop' : '';
+    const allowZeffy = mayAskZeffy(opts.stateCode);
 
     return `
       <section id="${id}" data-donate-card="true" class="${popClass} c1-expand-in rounded-2xl ${compact ? 'p-3.5' : 'p-4 sm:p-5'} bg-gradient-to-br from-[#fffbeb] via-[#fefce8] to-[#f0fdfa] border border-[#0d9488]/40 shadow-[0_4px_18px_rgba(15,118,110,0.08)] space-y-2.5" aria-label="Support CommunityOne Navigator">
@@ -4067,27 +4095,29 @@
           </div>
           ${dismissible ? `
             <button type="button" onclick="dismissDonatePrompt()" aria-label="Dismiss donation option"
-              class="w-8 h-8 rounded-full hover:bg-black/5 text-[#57534e] text-xs font-bold bg-transparent border-0 cursor-pointer flex items-center justify-center shrink-0">✕</button>` : ''}
+              class="w-11 h-11 rounded-full hover:bg-black/5 text-[#57534e] text-xs font-bold bg-transparent border-0 cursor-pointer flex items-center justify-center shrink-0">✕</button>` : ''}
         </div>
         <p class="text-xs text-[#44403c] leading-relaxed">${body}</p>
-        <div class="grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-2'} gap-2 pt-0.5">
-          <a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer"
-            class="min-h-[44px] px-4 py-2 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white no-underline flex items-center justify-between gap-2 transition shadow-xs">
+        <div class="grid grid-cols-1 ${!compact && allowZeffy ? 'sm:grid-cols-2' : ''} gap-2 pt-0.5">
+          ${allowZeffy ? `
+            <a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer"
+              class="min-h-[44px] px-4 py-2 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white no-underline flex items-center justify-between gap-2 transition shadow-xs">
+              <span class="min-w-0">
+                <span class="block text-xs sm:text-[13px] font-bold leading-tight">Donate via Zeffy</span>
+                <span class="block text-[10.5px] text-[#ccfbf1] leading-tight mt-0.5">0% platform fees · Tax receipt</span>
+              </span>
+              <span class="text-sm font-bold shrink-0" aria-hidden="true">↗</span>
+            </a>` : ''}
+          <a href="${DONATE_URLS.paypal}" target="_blank" rel="noopener noreferrer"
+            class="min-h-[44px] px-4 py-2 rounded-xl ${allowZeffy ? 'bg-white hover:bg-[#f0fdfa] text-[#0f766e] border border-[#0f766e]/50 hover:border-[#0f766e]' : 'bg-[#0f766e] hover:bg-[#115e59] text-white shadow-xs'} no-underline flex items-center justify-between gap-2 transition">
             <span class="min-w-0">
-              <span class="block text-xs sm:text-[13px] font-bold leading-tight">Donate via Zeffy</span>
-              <span class="block text-[10.5px] text-[#ccfbf1] leading-tight mt-0.5">0% platform fees · Tax receipt</span>
-            </span>
-            <span class="text-sm font-bold shrink-0" aria-hidden="true">↗</span>
-          </a>
-          <a href="${DONATE_URLS.every}" target="_blank" rel="noopener noreferrer"
-            class="min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-[#f0fdfa] text-[#0f766e] border border-[#0f766e]/50 hover:border-[#0f766e] no-underline flex items-center justify-between gap-2 transition">
-            <span class="min-w-0">
-              <span class="block text-xs sm:text-[13px] font-bold leading-tight">Donate via Every.org</span>
-              <span class="block text-[10.5px] text-[#57534e] leading-tight mt-0.5">Card, Apple Pay, DAF · Tax receipt</span>
+              <span class="block text-xs sm:text-[13px] font-bold leading-tight">Donate via PayPal Giving Fund</span>
+              <span class="block text-[10.5px] ${allowZeffy ? 'text-[#57534e]' : 'text-[#ccfbf1]'} leading-tight mt-0.5">0% fees · PayPal Giving Fund receipt</span>
             </span>
             <span class="text-sm font-bold shrink-0" aria-hidden="true">↗</span>
           </a>
         </div>
+        <p class="text-[11px] text-[#57534e] leading-snug m-0">${DONATE_PAYPAL_LINE}</p>
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57534e]">
           <span>501(c)(3) Nonprofit · EIN 42-2467803 · 100% tax-deductible</span>
           ${dismissible ? `<button type="button" onclick="dismissDonatePrompt()" class="font-semibold text-[#57534e] hover:text-[#1c1917] underline bg-transparent border-0 p-0 cursor-pointer">Maybe later</button>` : ''}
@@ -4131,7 +4161,7 @@
           id: `donate-after-rating-${contextKey}`,
           eyebrow: `Glad Navigator helped (${rating}★)`,
           heading: 'Support free, nonpartisan local records',
-          body: 'You can also donate with tax-deductible receipts via Zeffy or Every.org to help keep more towns in the room:',
+          body: 'You can also support our 501(c)(3) nonprofit to help keep more towns in the room:',
           compact: contextKey === 'record',
           dismissible: true
         }) : ''}
@@ -4318,17 +4348,19 @@
           ${!state.donateDismissed && !(variant === 'rail' && state.postConversionDonate && state.postConversionDonate.source === 'weekly') ? `
             <div class="pt-2.5 mt-1 border-t border-[#99f6e4] space-y-2">
               <div class="text-[11px] font-bold text-[#0f766e]">♥ Keep local coverage free &amp; nonpartisan</div>
-              <p class="text-[11px] text-[#44403c] leading-snug">You can also donate with tax-deductible receipts (501(c)(3) · EIN 42-2467803):</p>
+              <p class="text-[11px] text-[#44403c] leading-snug">Support 501(c)(3) public records (EIN 42-2467803):</p>
               <div class="flex flex-col gap-1.5">
-                <a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer"
-                  class="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold no-underline flex items-center justify-between gap-2 transition">
-                  <span>Donate via Zeffy (0% fees)</span><span aria-hidden="true">↗</span>
-                </a>
-                <a href="${DONATE_URLS.every}" target="_blank" rel="noopener noreferrer"
-                  class="min-h-[44px] px-3 py-1.5 rounded-xl bg-white hover:bg-[#e6fffa] text-[#0f766e] border border-[#0f766e]/45 text-xs font-bold no-underline flex items-center justify-between gap-2 transition">
-                  <span>Donate via Every.org</span><span aria-hidden="true">↗</span>
+                ${mayAskZeffy(subTown.state) ? `
+                  <a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer"
+                    class="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold no-underline flex items-center justify-between gap-2 transition">
+                    <span>Donate via Zeffy (0% fees)</span><span aria-hidden="true">↗</span>
+                  </a>` : ''}
+                <a href="${DONATE_URLS.paypal}" target="_blank" rel="noopener noreferrer"
+                  class="min-h-[44px] px-3 py-1.5 rounded-xl ${mayAskZeffy(subTown.state) ? 'bg-white hover:bg-[#e6fffa] text-[#0f766e] border border-[#0f766e]/45' : 'bg-[#0f766e] hover:bg-[#115e59] text-white'} text-xs font-bold no-underline flex items-center justify-between gap-2 transition">
+                  <span>Donate via PayPal Giving Fund</span><span aria-hidden="true">↗</span>
                 </a>
               </div>
+              <p class="text-[10.5px] text-[#57534e] leading-snug m-0">${DONATE_PAYPAL_LINE}</p>
             </div>` : ''}
           <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
             <button type="button" onclick="openAlertsModal('alerts')" class="min-h-[44px] text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Alert preferences →</button>
@@ -5430,9 +5462,9 @@
           <button type="button" onclick="state.profileMenuOpen=false;openMissionPage()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
             <span>About &amp; Mission</span><span class="text-xs text-[#57534e]">501(c)(3)</span>
           </button>
-          <a id="profile-donate-link" href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
+          <a id="profile-donate-link" href="${getGiveHref()}" target="_blank" rel="noopener noreferrer"
             class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg bg-[#f0fdfa] hover:bg-[#ccfbf1] font-bold text-[#0f766e] flex items-center justify-between no-underline transition">
-            <span>Donate · Support this nonprofit</span><span class="text-xs font-bold">↗</span>
+            <span>Donate · ${mayAskZeffy() ? 'Support this nonprofit' : 'PayPal Giving Fund'}</span><span class="text-xs font-bold">↗</span>
           </a>
           <div class="my-1 border-t border-[#e7e5e4]"></div>
           <button type="button" onclick="signOutUser()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#fef2f2] font-bold text-[#b91c1c] bg-transparent border-0 cursor-pointer">Sign out</button>
@@ -8164,12 +8196,12 @@
             <div class="pt-2 border-t border-[#efedea] space-y-1 text-xs">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-semibold text-[#1c1917]">Support free public records</span>
-                <a href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
+                <a href="${getGiveHref(activeT.state)}" target="_blank" rel="noopener noreferrer"
                   class="min-h-[44px] -my-2 inline-flex items-center font-bold text-[#0f766e] hover:underline no-underline shrink-0">
-                  Donate (tax-deductible) ↗
+                  ${mayAskZeffy(activeT.state) ? 'Donate (tax-deductible) ↗' : 'Donate (PayPal Giving Fund) ↗'}
                 </a>
               </div>
-              <p class="text-[11px] text-[#57534e] leading-snug m-0">Your gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan (501(c)(3)).</p>
+              <p class="text-[11px] text-[#57534e] leading-snug m-0">Your gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan (501(c)(3)).${mayAskZeffy(activeT.state) ? '' : ' ' + DONATE_PAYPAL_LINE}</p>
             </div>
           </section>`;
       };
@@ -8404,12 +8436,12 @@
         <div class="pt-2 border-t border-[#efedea] space-y-1 text-xs">
           <div class="flex items-center justify-between gap-2">
             <span class="font-semibold text-[#1c1917]">Support free public records</span>
-            <a href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer"
+            <a href="${getGiveHref(desktopActiveTown.state)}" target="_blank" rel="noopener noreferrer"
               class="min-h-[44px] -my-2 inline-flex items-center font-bold text-[#0f766e] hover:underline no-underline shrink-0">
-              Donate (tax-deductible) ↗
+              ${mayAskZeffy(desktopActiveTown.state) ? 'Donate (tax-deductible) ↗' : 'Donate (PayPal Giving Fund) ↗'}
             </a>
           </div>
-          <p class="text-[11px] text-[#57534e] leading-snug m-0">Your gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan (501(c)(3)).</p>
+          <p class="text-[11px] text-[#57534e] leading-snug m-0">Your gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan (501(c)(3)).${mayAskZeffy(desktopActiveTown.state) ? '' : ' ' + DONATE_PAYPAL_LINE}</p>
         </div>
       </section>` : '';
 
@@ -8628,9 +8660,9 @@
               </div>
               <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                 class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12px] font-bold no-underline border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                <span>v2.11</span>
+                <span>v2.12</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
-                <span>Dec 29</span>
+                <span>Dec 30</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
                 <span class="text-[#0f766e]">All versions</span>
               </a>
@@ -12901,9 +12933,8 @@
                   ${state.postConversionDonate && !state.donateDismissed ? `
                     <div class="pt-1 border-t border-white/10 flex flex-wrap items-center gap-1.5 text-[11px] text-[#d6d3d1]">
                       <span>Back nonprofit coverage:</span>
-                      <a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#5eead4] hover:underline">Zeffy (0% fee)</a>
-                      <span>·</span>
-                      <a href="${DONATE_URLS.every}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#5eead4] hover:underline">Every.org</a>
+                      ${mayAskZeffy(reelTown.state) ? `<a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#5eead4] hover:underline">Zeffy (0% fee)</a><span>·</span>` : ''}
+                      <a href="${DONATE_URLS.paypal}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#5eead4] hover:underline">PayPal Giving Fund</a>
                     </div>` : ''}
                 ` : state.user ? `
                   <div class="flex items-center justify-between gap-2">
@@ -16555,6 +16586,7 @@
      - Mobile: placed under Profile & Login/Register so pages stay uncluttered above bottom nav
   ========================= */
   function renderMobileAccountFooter() {
+    const allowZeffy = mayAskZeffy();
     return `
       <footer aria-label="CommunityOne Navigator information" class="mobile-account-footer space-y-3 text-left">
         <div class="flex items-center gap-2">
@@ -16563,12 +16595,12 @@
         </div>
 
         <p style="font-size:11px;color:#44403c;line-height:1.4;margin:0">
-          Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan.
+          Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan. ${DONATE_PAYPAL_LINE}
         </p>
 
         <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
-          <a href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Zeffy) ↗</a>
-          <a href="https://www.every.org/communityone-navigator/f/your-town-is-deciding" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Every.org) ↗</a>
+          ${allowZeffy ? `<a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Zeffy) ↗</a>` : ''}
+          <a href="${DONATE_URLS.paypal}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (PayPal Giving Fund) ↗</a>
           <button type="button" onclick="closeAuthModal();state.profileMenuOpen=false;renderAuthControls();openMissionModal()" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Our mission</button>
           <button type="button" onclick="openChatContactModal()" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Chat &amp; Contact</button>
           <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
@@ -16586,7 +16618,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.11 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.12 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -16595,20 +16627,21 @@
   }
 
   function renderBrandFooter() {
+    const allowZeffy = mayAskZeffy();
     return `
       <footer class="desktop-block" style="background:#ffffff;border-top:1px solid #e7e5e4;margin-top:20px">
-        <div class="max-w-[1280px] mx-auto px-5 py-5 space-y-2.5">
+        <div class="max-w-[1280px] mx-auto px-5 py-4 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <a id="footer-donate-zeffy" href="https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Zeffy) ↗</a>
-              <a id="footer-donate-every" href="https://www.every.org/communityone-navigator/f/your-town-is-deciding" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Every.org) ↗</a>
+              ${allowZeffy ? `<a id="footer-donate-zeffy" href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Zeffy) ↗</a>` : ''}
+              <a id="footer-donate-paypal" href="${DONATE_URLS.paypal}" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (PayPal Giving Fund) ↗</a>
               <button type="button" onclick="openChatContactModal()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Chat &amp; Contact</button>
               <button type="button" onclick="openSaidPage()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">What people say</button>
               <button type="button" onclick="openMissionModal()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Our mission</button>
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.11) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.12) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -16620,11 +16653,11 @@
               <a href="https://discord.gg/uH6Dytek" target="_blank" rel="noopener noreferrer" aria-label="Discord" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;color:#57534e"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.8 19.8 0 0 0-4.885-1.515.07.07 0 0 0-.074.035c-.21.375-.444.864-.608 1.25a18.3 18.3 0 0 0-5.487 0 12.6 12.6 0 0 0-.617-1.25.07.07 0 0 0-.074-.035A19.7 19.7 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.08.08 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.07.07 0 0 0 .084-.027 14 14 0 0 0 1.226-1.994.07.07 0 0 0-.041-.098 13.1 13.1 0 0 1-1.872-.892.07.07 0 0 1-.007-.117c.126-.094.252-.192.372-.291a.07.07 0 0 1 .076-.01 14.1 14.1 0 0 0 12.076 0 .07.07 0 0 1 .077.01c.12.099.246.198.373.292a.07.07 0 0 1-.006.117 12.3 12.3 0 0 1-1.873.891.07.07 0 0 0-.041.099 14.2 14.2 0 0 0 1.226 1.993.07.07 0 0 0 .084.028 19.8 19.8 0 0 0 6.002-3.03.07.07 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a>
             </nav>
           </div>
-          <p id="footer-donate-impact" style="font-size:12.5px;color:#44403c;margin:0">
-            Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns.
+          <p id="footer-donate-impact" style="font-size:12px;color:#44403c;margin:0">
+            Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns. ${DONATE_PAYPAL_LINE}
           </p>
-          <p style="font-size:12.5px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.11</a>
+          <p style="font-size:12px;color:#78716c;margin:0">
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.12</a>
           </p>
         </div>
       </footer>`;
@@ -16651,6 +16684,7 @@
 
         <div class="mt-3.5 pt-3.5 border-t border-[#24201d] flex flex-wrap items-center justify-between gap-3 text-[12px]">
           <nav aria-label="Reels footer navigation" class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <a href="${getGiveHref()}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#5eead4] hover:underline underline-offset-2 no-underline">Donate ↗</a>
             <button type="button" onclick="openChatContactModal()" class="font-semibold text-[#a8a29e] hover:text-[#5eead4] hover:underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer transition">Chat &amp; Contact</button>
             <button type="button" onclick="openMissionModal()" class="font-semibold text-[#a8a29e] hover:text-[#5eead4] hover:underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer transition">Our mission</button>
             <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" class="font-semibold text-[#a8a29e] hover:text-[#5eead4] hover:underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer transition">Privacy Policy</button>
@@ -17976,10 +18010,11 @@
               <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#e7e5e4]">
                 <span>CommunityOne Navigator is a free, nonpartisan 501(c)(3) nonprofit (EIN 42-2467803).</span>
                 <div class="flex items-center gap-3 shrink-0">
-                  <a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0f766e] underline underline-offset-2">Donate (Zeffy) ↗</a>
-                  <a href="${DONATE_URLS.every}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0f766e] underline underline-offset-2">Every.org ↗</a>
+                  ${mayAskZeffy(emailTown.state) ? `<a href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0f766e] underline underline-offset-2">Donate (Zeffy) ↗</a>` : ''}
+                  <a href="${DONATE_URLS.paypal}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0f766e] underline underline-offset-2">PayPal Giving Fund ↗</a>
                 </div>
               </div>
+              <p class="m-0 text-[11px] text-[#57534e] leading-snug">${DONATE_PAYPAL_LINE}</p>
               <p class="m-0 leading-relaxed">
                 You are receiving this weekly digest at <strong class="text-[#1c1917]">${recipientEmail}</strong> because you subscribed on CommunityOne Navigator.
                 No account is required to stop receiving these emails.
