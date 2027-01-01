@@ -606,6 +606,149 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
               f"mobile_reg: My block tab must say 'Find my block' with no 'Find tract' jargon ({mb})")
         ctx.close()
 
+        # ------------------------------------------------------------------
+        # 6. CONNECTED CIVIC EXPLORER + NOTION ENTITY PAGES (DESKTOP & MOBILE)
+        # ------------------------------------------------------------------
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        page = ctx.new_page()
+        page.on("pageerror", lambda e: errors.append(f"explore_desktop pageerror: {e}"))
+        page.on("console", lambda m: errors.append(f"explore_desktop console.error: {m.text}") if m.type == "error" else None)
+        page.goto(f"{base_url}#explore", wait_until="networkidle")
+        page.wait_for_timeout(300)
+
+        exp = page.evaluate("""() => {
+            const sec = document.getElementById('town-explore');
+            const geoSteps = Array.from(document.querySelectorAll('#explore-geo-ladder [data-geo-scope]')).map(b => b.getAttribute('data-geo-scope'));
+            const groupBtns = Array.from(document.querySelectorAll('[data-explore-groupby]')).map(b => b.getAttribute('data-explore-groupby'));
+            const viewBtns = Array.from(document.querySelectorAll('[data-explore-mode]')).map(b => b.getAttribute('data-explore-mode'));
+            return {
+                present: !!sec,
+                overflow: document.documentElement.scrollWidth > window.innerWidth,
+                geoSteps,
+                groupBtns,
+                viewBtns,
+                hasUniversalSelects: Boolean(
+                    document.getElementById('explore-filter-topic') &&
+                    document.getElementById('explore-filter-person') &&
+                    document.getElementById('explore-filter-org') &&
+                    document.getElementById('explore-filter-place') &&
+                    document.getElementById('explore-time-select')
+                ),
+            };
+        }""")
+        if screenshots_dir:
+            page.locator("#town-explore").scroll_into_view_if_needed()
+            page.wait_for_timeout(150)
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_explore_list_1440.png"), full_page=False)
+
+        # Widen to National + Filter by Topic = Data centers, then test Timeline & Expandable Graph
+        page.click('[data-geo-scope="national"]')
+        page.wait_for_timeout(120)
+        page.select_option('#explore-filter-topic', 'Data centers')
+        page.wait_for_timeout(150)
+        page.click('[data-explore-mode="timeline"]')
+        page.wait_for_timeout(150)
+        exp["timelineOk"] = page.evaluate("""() => {
+            const txt = document.getElementById('explore-view-body')?.textContent || '';
+            return txt.includes('Upcoming civic calendar') && txt.includes('Today') && txt.includes('Historical recorded decisions');
+        }""")
+        if screenshots_dir:
+            page.locator("#town-explore").scroll_into_view_if_needed()
+            page.wait_for_timeout(120)
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_explore_timeline_1440.png"), full_page=False)
+
+        page.click('[data-explore-mode="graph"]')
+        page.wait_for_timeout(150)
+        nodes_before = page.evaluate("() => document.querySelectorAll('#explore-relationship-graph svg g').length")
+        # Focus a ring-1 neighbor node and expand 2nd-hop connections
+        page.evaluate("""() => {
+            const chip = Array.from(document.querySelectorAll('#explore-relationship-graph button')).find(b => /Goochland|Cochise|Kemmerly/i.test(b.textContent));
+            if (chip) chip.click();
+        }""")
+        page.wait_for_timeout(120)
+        if page.locator('#graph-expand-node-btn').count() > 0:
+            page.click('#graph-expand-node-btn')
+            page.wait_for_timeout(150)
+        nodes_after = page.evaluate("() => document.querySelectorAll('#explore-relationship-graph svg g').length")
+        exp["graphNodesBefore"] = nodes_before
+        exp["graphNodesAfter"] = nodes_after
+        if screenshots_dir:
+            page.locator("#town-explore").scroll_into_view_if_needed()
+            page.wait_for_timeout(120)
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_explore_graph_1440.png"), full_page=False)
+
+        # Verify persistent filters carry into Maps and Reels
+        page.evaluate("() => syncExploreToMaps()")
+        page.wait_for_timeout(200)
+        exp["persistsToMaps"] = page.evaluate("""() => {
+            const bar = document.getElementById('persistent-explore-filter-bar');
+            return !!(bar && bar.textContent.includes('Data centers') && state.mapTopic === 'Data centers');
+        }""")
+        page.evaluate("() => syncExploreToReels()")
+        page.wait_for_timeout(200)
+        exp["persistsToReels"] = page.evaluate("""() => {
+            const bar = document.getElementById('persistent-explore-filter-bar');
+            return !!(bar && bar.textContent.includes('Data centers'));
+        }""")
+
+        # Open Notion-style Entity Page (Topic + Person)
+        page.goto(f"{base_url}#entity/topic/data-centers", wait_until="networkidle")
+        page.wait_for_timeout(200)
+        exp["entityTopicOk"] = page.evaluate("""() => {
+            const root = document.getElementById('entity-page-root');
+            const txt = root ? root.textContent : '';
+            return !!(root && txt.includes('Data centers') && txt.includes('Bidirectional Connections') && txt.includes('Recorded Decisions') && document.documentElement.scrollWidth <= window.innerWidth);
+        }""")
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_entity_topic_1440.png"), full_page=False)
+
+        page.goto(f"{base_url}#entity/person/chair-guy-kemmerly", wait_until="networkidle")
+        page.wait_for_timeout(200)
+        exp["entityPersonOk"] = page.evaluate("""() => {
+            const root = document.getElementById('entity-page-root');
+            const txt = root ? root.textContent : '';
+            return !!(root && txt.includes('Chair Guy Kemmerly') && txt.includes('Bidirectional Connections') && document.documentElement.scrollWidth <= window.innerWidth);
+        }""")
+        metrics["explore_and_entities"] = exp
+
+        check(exp["present"] and not exp["overflow"], "explore_desktop: #town-explore missing or overflows")
+        check(exp["geoSteps"] == ["block", "tract", "zip", "city", "county", "state", "national"],
+              f"explore_desktop: 7-step geo hierarchy incomplete ({exp['geoSteps']})")
+        check(exp["groupBtns"] == ["topic", "person", "org", "place", "time"],
+              f"explore_desktop: Group-by controls incomplete ({exp['groupBtns']})")
+        check(exp["viewBtns"] == ["list", "map", "timeline", "graph"],
+              f"explore_desktop: List/Map/Timeline/Graph switcher incomplete ({exp['viewBtns']})")
+        check(exp["hasUniversalSelects"], "explore_desktop: universal filter controls missing")
+        check(exp["timelineOk"], "explore_desktop: Timeline view missing upcoming/today/historical sections")
+        check(exp["graphNodesBefore"] >= 3 and exp["graphNodesAfter"] > exp["graphNodesBefore"],
+              f"explore_desktop: Relationship graph failed to expand 2nd-hop nodes ({exp['graphNodesBefore']} -> {exp['graphNodesAfter']})")
+        check(exp["persistsToMaps"] and exp["persistsToReels"],
+              f"explore_desktop: active Explore filters did not persist across Maps/Reels ({exp['persistsToMaps']}, {exp['persistsToReels']})")
+        check(exp["entityTopicOk"] and exp["entityPersonOk"],
+              f"explore_desktop: Notion-style Entity Pages failed ({exp['entityTopicOk']}, {exp['entityPersonOk']})")
+        ctx.close()
+
+        # Mobile 390px check for Explore & Entity Page (zero horizontal overflow)
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        page = ctx.new_page()
+        page.on("pageerror", lambda e: errors.append(f"explore_mobile pageerror: {e}"))
+        page.goto(f"{base_url}#explore/graph", wait_until="networkidle")
+        page.wait_for_timeout(250)
+        mob_exp_overflow = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
+        if screenshots_dir:
+            page.locator("#town-explore").scroll_into_view_if_needed()
+            page.wait_for_timeout(120)
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_explore_graph_390.png"), full_page=False)
+        page.goto(f"{base_url}#entity/topic/data-centers", wait_until="networkidle")
+        page.wait_for_timeout(200)
+        mob_ent_overflow = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_entity_topic_390.png"), full_page=False)
+        metrics["explore_mobile_390"] = {"exploreOverflow": mob_exp_overflow, "entityOverflow": mob_ent_overflow}
+        check(not mob_exp_overflow, "explore_mobile_390: horizontal overflow in Explore Graph at 390px")
+        check(not mob_ent_overflow, "explore_mobile_390: horizontal overflow on Entity Page at 390px")
+        ctx.close()
+
         browser.close()
 
     httpd.shutdown()

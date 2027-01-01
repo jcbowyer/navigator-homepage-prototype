@@ -23,15 +23,37 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.12"
+LATEST_VERSION = "v2.13"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.12",
+        "tag": "v2.13",
         "sha": None,
-        "date": "2026-12-30",
+        "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Connected Civic Knowledge Graph: Explore Workspace, Notion Entity Pages & Expandable Graph",
+        "summary": (
+            "Implemented the unified Capacities + Notion + Airtable information architecture while "
+            "preserving Home · Reels · Your Town · Maps navigation: added the Explore workspace inside "
+            "Your Town (#explore) with a 7-step Geographic Hierarchy (My block -> Tract -> ZIP -> City -> "
+            "County -> State -> National), simultaneous universal filters (Topic, Person, Organization, "
+            "Place, Time), Group-by controls, and 4 views (List, Map, Civic Calendar & Historical Timeline, "
+            "and Capacities-style Expandable Relationship Graph); added Notion-style Entity Pages "
+            "(#entity/<type>/<slug>) with aggregated counts and bidirectional backlinks; and persisted "
+            "active Explore filters across Reels and Maps."
+        ),
+        "highlights": [
+            "Universal simultaneous filters (Topic, Person, Organization, Place, Time) + 7-step Geographic Hierarchy ladder",
+            "Four synced views in Explore: Grouped List, Affected-Places Map, Upcoming+Historical Civic Timeline, and 2nd-hop Expandable Relationship Graph",
+            "Notion-style Entity Pages for Topics, People, Organizations & Places with real aggregated counts and bidirectional backlinks, plus persistent filters across Reels & Maps",
+        ],
+    },
+    {
+        "tag": "v2.12",
+        "sha": "a61b41c",
+        "date": "2026-12-30",
+        "badge": None,
         "title": "Verified Donate Links (PayPal Giving Fund Nationwide + ASK_STATES Zeffy Rule)",
         "summary": (
             "Removed every broken Every.org link across the mockup and wired all Donate links to "

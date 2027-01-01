@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.12</title>
+  <title>CommunityOne Navigator — v2.13</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3075,12 +3075,753 @@
     alertPrefs: { splitVotes: true, raisedEyebrows: true, followedTopics: true, weeklyDigest: false },
     taxHomeValue: 260000,
     taxMode: 'owner',
-    mobileSearchOpen: false
+    mobileSearchOpen: false,
+    // Unified Civic Knowledge Graph Explorer (Capacities IA + Notion Entity Pages + Airtable Filtering)
+    explore: {
+      geoScope: 'city',          // 'block' | 'tract' | 'zip' | 'city' | 'county' | 'state' | 'national'
+      timeWindow: '90d',         // 'upcoming' | '30d' | '90d' | '1y' | 'all'
+      groupBy: 'topic',          // 'topic' | 'person' | 'org' | 'place' | 'time'
+      displayMode: 'list',       // 'list' | 'map' | 'timeline' | 'graph'
+      topic: '',                 // '' or canonical topic label
+      person: '',                // '' or person slug
+      org: '',                   // '' or org slug
+      place: '',                 // '' or townId
+      graphRootKey: '',          // anchor node key of the relationship graph (separate from inspected graphFocusKey)
+      graphFocusKey: '',         // currently inspected node key
+      graphExpandedKeys: {},     // nodeKey -> true (Capacities-style expandable relationships)
+      graphZoom: 1,
+      expandedRecordIds: {}      // Airtable-style expandable record details in place
+    },
+    // Notion-style Dedicated Entity Page state
+    entityPage: {
+      type: null,                // 'topic' | 'person' | 'org' | 'place'
+      slug: null,
+      tab: 'all',                // 'all' | 'decisions' | 'clips' | 'calendar' | 'docs'
+      returnView: 'town'
+    }
   };
 
   let toastTimer = null;
   let playbackInterval = null;
   let lastUndoAction = null;
+
+  /* =========================
+     CIVIC KNOWLEDGE GRAPH ENGINE
+     Capacities IA (typed objects + bidirectional links + expandable graph)
+     + Notion Entity Pages (aggregated counts + related sections)
+     + Airtable Explorer (multi-filters + grouping + List/Map/Timeline/Graph)
+  ========================= */
+  const CIVIC_TODAY_ISO = '2027-01-01';
+  const EXPLORE_GEO_LEVELS = [
+    { id: 'block', label: 'My block' },
+    { id: 'tract', label: 'Tract' },
+    { id: 'zip', label: 'ZIP' },
+    { id: 'city', label: 'City' },
+    { id: 'county', label: 'County' },
+    { id: 'state', label: 'State' },
+    { id: 'national', label: 'National' }
+  ];
+  const EXPLORE_TIME_WINDOWS = [
+    { id: 'upcoming', label: 'Upcoming' },
+    { id: '30d', label: 'Last 30 days' },
+    { id: '90d', label: 'Last 90 days' },
+    { id: '1y', label: 'Last 12 months' },
+    { id: 'all', label: 'All time' }
+  ];
+  const EXPLORE_GROUP_OPTIONS = [
+    { id: 'topic', label: 'Topic' },
+    { id: 'person', label: 'Person' },
+    { id: 'org', label: 'Organization' },
+    { id: 'place', label: 'Place' },
+    { id: 'time', label: 'Time' }
+  ];
+  const EXPLORE_VIEW_MODES = [
+    { id: 'list', label: 'List' },
+    { id: 'map', label: 'Map' },
+    { id: 'timeline', label: 'Timeline' },
+    { id: 'graph', label: 'Graph' }
+  ];
+
+  function civicSlug(str) {
+    return String(str || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'item';
+  }
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function escJs(s) {
+    return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  }
+
+  function normalizeExploreTopic(t) {
+    const raw = String(t || '').trim();
+    if (!raw) return '';
+    if (raw === 'Flock and license plate readers') return 'Flock cameras';
+    if (raw === 'Street lighting') return 'Street lights';
+    if (raw === 'Duplexes and missing middle housing') return 'Housing & Zoning';
+    if (raw === 'Water, sewer and stormwater') return 'Water & Utilities';
+    return raw;
+  }
+
+  let _civicGraphCache = null;
+  function buildCivicGraphIndex() {
+    if (_civicGraphCache) return _civicGraphCache;
+    const topics = {};
+    const people = {};
+    const orgs = {};
+    const places = {};
+
+    const ensureTopic = (name) => {
+      const label = normalizeExploreTopic(name);
+      if (!label) return null;
+      const slug = civicSlug(label);
+      if (!topics[slug]) {
+        topics[slug] = {
+          type: 'topic', slug, name: label,
+          subtitle: 'Civic policy topic tracked across recorded meetings, votes & public testimony',
+          postIds: new Set(), eventIds: new Set(), reelIds: new Set(), docIds: new Set(), legIds: new Set(), billIds: new Set(),
+          personSlugs: new Set(), orgSlugs: new Set(), placeIds: new Set()
+        };
+      }
+      return topics[slug];
+    };
+
+    const ensurePlace = (townId) => {
+      const t = TOWNS[townId];
+      if (!t) return null;
+      if (!places[t.id]) {
+        places[t.id] = {
+          type: 'place', slug: t.id, id: t.id,
+          name: t.state && t.state !== 'US' ? `${t.name}, ${t.state}` : t.name,
+          shortName: t.name, state: t.state, stateName: t.stateName || STATE_NAMES[t.state] || t.state,
+          zip: t.zip || '', countyId: t.countyId || null, countyName: t.countyName || '',
+          kind: t.kind || 'town', body: t.body || '',
+          subtitle: `${t.body || 'Local government'}${t.zip && t.zip !== '00000' ? ' · ZIP ' + t.zip : ''}${t.countyName ? ' · ' + t.countyName : ''}`,
+          postIds: new Set(), eventIds: new Set(), reelIds: new Set(), docIds: new Set(), legIds: new Set(),
+          personSlugs: new Set(), orgSlugs: new Set(), topicSlugs: new Set()
+        };
+      }
+      return places[t.id];
+    };
+
+    const ORG_CANONICAL_ALIASES = {
+      'Goochland Planning Commission': 'Goochland County Planning Commission',
+      'Goochland Board of Supervisors': 'Goochland County Board of Supervisors',
+      'Goochland County Board': 'Goochland County Board of Supervisors',
+      'Cochise Planning & Zoning': 'Cochise County Planning and Zoning',
+      'Cochise County Supervisors': 'Cochise County Board of Supervisors'
+    };
+    const ensureOrg = (name, meta = {}) => {
+      const rawClean = String(name || '').trim();
+      const clean = ORG_CANONICAL_ALIASES[rawClean] || rawClean;
+      if (!clean) return null;
+      const slug = civicSlug(clean);
+      if (!orgs[slug]) {
+        orgs[slug] = {
+          type: 'org', slug, name: clean,
+          subtype: meta.subtype || (/Council|Commission|Supervisors|Board|Dept\.|Committee|Legislature|Assembly/i.test(clean) ? 'Government body' : 'Civic organization'),
+          place: meta.place || '', townId: meta.townId || '', state: meta.state || '',
+          detail: meta.detail || '',
+          postIds: new Set(), eventIds: new Set(), reelIds: new Set(), docIds: new Set(), legIds: new Set(),
+          personSlugs: new Set(), topicSlugs: new Set(), placeIds: new Set()
+        };
+      } else {
+        if (meta.subtype && orgs[slug].subtype === 'Civic organization') orgs[slug].subtype = meta.subtype;
+        if (meta.detail && !orgs[slug].detail) orgs[slug].detail = meta.detail;
+        if (meta.place && !orgs[slug].place) orgs[slug].place = meta.place;
+        if (meta.townId && !orgs[slug].townId) orgs[slug].townId = meta.townId;
+      }
+      return orgs[slug];
+    };
+
+    const ensurePerson = (name, meta = {}) => {
+      const clean = String(name || '').trim();
+      if (!clean) return null;
+      const slug = civicSlug(clean);
+      if (!people[slug]) {
+        people[slug] = {
+          type: 'person', slug, name: clean,
+          role: meta.role || 'Meeting participant',
+          body: meta.body || '',
+          place: meta.place || '',
+          townId: meta.townId || '',
+          state: meta.state || '',
+          votesSummary: meta.votes || '',
+          quotes: [],
+          votesList: [],
+          postIds: new Set(), eventIds: new Set(), reelIds: new Set(), docIds: new Set(),
+          orgSlugs: new Set(), topicSlugs: new Set(), placeIds: new Set()
+        };
+      } else {
+        if (meta.role && people[slug].role === 'Meeting participant') people[slug].role = meta.role;
+        if (meta.body && !people[slug].body) people[slug].body = meta.body;
+        if (meta.place && !people[slug].place) people[slug].place = meta.place;
+        if (meta.townId && !people[slug].townId) people[slug].townId = meta.townId;
+        if (meta.votes && !people[slug].votesSummary) people[slug].votesSummary = meta.votes;
+      }
+      return people[slug];
+    };
+
+    // 1. Seed Places from TOWNS
+    Object.keys(TOWNS).forEach(tid => {
+      const pl = ensurePlace(tid);
+      if (pl && pl.body) {
+        const og = ensureOrg(pl.body, { subtype: 'Government body', place: pl.name, townId: tid, state: pl.state });
+        if (og) { pl.orgSlugs.add(og.slug); og.placeIds.add(tid); }
+      }
+    });
+
+    // 2. Seed Organizations from ORGANIZATIONS_ITEMS
+    ORGANIZATIONS_ITEMS.forEach(item => {
+      const matchTown = Object.values(TOWNS).find(t =>
+        item.place.toLowerCase().includes(t.name.toLowerCase()) ||
+        (t.state && item.place.includes(', ' + t.state))
+      );
+      const og = ensureOrg(item.name, {
+        subtype: item.subtype,
+        place: item.place,
+        townId: matchTown ? matchTown.id : '',
+        state: matchTown ? matchTown.state : '',
+        detail: item.detail
+      });
+      if (og && matchTown) {
+        og.placeIds.add(matchTown.id);
+        ensurePlace(matchTown.id)?.orgSlugs.add(og.slug);
+      }
+      // Infer topic links from detail text
+      const dLow = (item.name + ' ' + item.detail).toLowerCase();
+      if (/data center|siting|grid|ratepayer/.test(dLow)) { const tp = ensureTopic('Data centers'); if (tp && og) { og.topicSlugs.add(tp.slug); tp.orgSlugs.add(og.slug); } }
+      if (/flock|alpr|plate|privacy|camera/.test(dLow)) { const tp = ensureTopic('Flock cameras'); if (tp && og) { og.topicSlugs.add(tp.slug); tp.orgSlugs.add(og.slug); } }
+      if (/housing|zoning|revitaliz|neighborhood/.test(dLow)) { const tp = ensureTopic('Housing & Zoning'); if (tp && og) { og.topicSlugs.add(tp.slug); tp.orgSlugs.add(og.slug); } }
+      if (/water|aquifer|utilit/.test(dLow)) { const tp = ensureTopic('Water & Utilities'); if (tp && og) { og.topicSlugs.add(tp.slug); tp.orgSlugs.add(og.slug); } }
+      if (/led|lighting|power/.test(dLow)) { const tp = ensureTopic('Street lights'); if (tp && og) { og.topicSlugs.add(tp.slug); tp.orgSlugs.add(og.slug); } }
+    });
+
+    // 3. Seed People from OFFICIALS & PEOPLE_ITEMS
+    OFFICIALS.forEach(off => {
+      const per = ensurePerson(off.name, { role: off.role, body: off.body, place: off.place, townId: off.townId, votes: off.votes });
+      const og = ensureOrg(off.body, { subtype: 'Government body', place: off.place, townId: off.townId });
+      const tp = ensureTopic(off.topic);
+      const pl = ensurePlace(off.townId);
+      if (per && off.postId) per.postIds.add(off.postId);
+      if (per && og) { per.orgSlugs.add(og.slug); og.personSlugs.add(per.slug); }
+      if (per && tp) { per.topicSlugs.add(tp.slug); tp.personSlugs.add(per.slug); }
+      if (per && pl) { per.placeIds.add(pl.id); pl.personSlugs.add(per.slug); }
+      if (og && tp) { og.topicSlugs.add(tp.slug); tp.orgSlugs.add(og.slug); }
+      if (og && pl) { og.placeIds.add(pl.id); pl.orgSlugs.add(og.slug); }
+    });
+
+    PEOPLE_ITEMS.forEach(pi => {
+      const matchPost = POSTS.find(p => p.id === pi.postId);
+      const tid = matchPost ? matchPost.townId : '';
+      const per = ensurePerson(pi.name, { role: pi.role, place: pi.place, townId: tid, votes: pi.detail });
+      const tp = ensureTopic(pi.topic);
+      const pl = tid ? ensurePlace(tid) : null;
+      if (per && pi.postId) per.postIds.add(pi.postId);
+      if (per && pi.detail) per.quotes.push({ postId: pi.postId, t: '', text: pi.detail, place: pi.place });
+      if (per && tp) { per.topicSlugs.add(tp.slug); tp.personSlugs.add(per.slug); }
+      if (per && pl) { per.placeIds.add(pl.id); pl.personSlugs.add(per.slug); }
+      if (per && matchPost) {
+        const og = ensureOrg(matchPost.body, { place: matchPost.place, townId: matchPost.townId });
+        if (og) { per.orgSlugs.add(og.slug); og.personSlugs.add(per.slug); }
+      }
+    });
+
+    // 4. Index POSTS (Decisions & Recorded Meetings)
+    POSTS.forEach(p => {
+      const tp = ensureTopic(p.topic);
+      const pl = ensurePlace(p.townId);
+      const og = ensureOrg(p.body, { subtype: 'Government body', place: p.place, townId: p.townId, state: p.state });
+      if (tp) tp.postIds.add(p.id);
+      if (pl) pl.postIds.add(p.id);
+      if (og) og.postIds.add(p.id);
+      if (tp && pl) { tp.placeIds.add(pl.id); pl.topicSlugs.add(tp.slug); }
+      if (tp && og) { tp.orgSlugs.add(og.slug); og.topicSlugs.add(tp.slug); }
+      if (og && pl) { og.placeIds.add(pl.id); pl.orgSlugs.add(og.slug); }
+
+      (p.speakers || []).forEach(sp => {
+        const per = ensurePerson(sp.name, { role: sp.role, body: p.body, place: p.place, townId: p.townId, state: p.state });
+        if (!per) return;
+        per.postIds.add(p.id);
+        per.votesList.push({ postId: p.id, headline: p.headline, vote: sp.vote, when: p.when, outcome: p.outcome, place: p.place });
+        if (tp) { per.topicSlugs.add(tp.slug); tp.personSlugs.add(per.slug); }
+        if (pl) { per.placeIds.add(pl.id); pl.personSlugs.add(per.slug); }
+        if (og) { per.orgSlugs.add(og.slug); og.personSlugs.add(per.slug); }
+      });
+
+      (p.transcript || []).forEach(line => {
+        // Match speaker to existing person if exact or surname match
+        const spLow = (line.speaker || '').toLowerCase();
+        const matched = Object.values(people).find(per => {
+          const nLow = per.name.toLowerCase();
+          return nLow === spLow || spLow.includes(nLow) || nLow.includes(spLow.replace(/\s*\(.*\)$/, ''));
+        });
+        if (matched) {
+          if (!matched.quotes.some(q => q.text === line.text)) {
+            matched.quotes.push({ postId: p.id, t: line.t, text: line.text, place: p.place, when: p.when });
+          }
+          matched.postIds.add(p.id);
+        }
+      });
+    });
+
+    // 5. Index EVENTS (Upcoming Calendar Meetings & Hearings)
+    EVENTS.forEach(ev => {
+      const tp = ensureTopic(ev.topic);
+      const pl = ensurePlace(ev.townId);
+      const og = ensureOrg(ev.body, { subtype: 'Government body', place: ev.place, townId: ev.townId });
+      if (tp) tp.eventIds.add(ev.id);
+      if (pl) pl.eventIds.add(ev.id);
+      if (og) og.eventIds.add(ev.id);
+      if (tp && pl) { tp.placeIds.add(pl.id); pl.topicSlugs.add(tp.slug); }
+      if (tp && og) { tp.orgSlugs.add(og.slug); og.topicSlugs.add(tp.slug); }
+      if (og && pl) { og.placeIds.add(pl.id); pl.orgSlugs.add(og.slug); }
+    });
+
+    // 6. Index REELS
+    REELS.forEach((r, idx) => {
+      const tp = ensureTopic(r.topic);
+      const pl = ensurePlace(r.townId);
+      const post = POSTS.find(p => p.id === r.postId);
+      const og = post ? ensureOrg(post.body) : null;
+      if (tp) tp.reelIds.add(idx);
+      if (pl) pl.reelIds.add(idx);
+      if (og) og.reelIds.add(idx);
+      const whoLow = (r.speaker || r.who || '').toLowerCase();
+      Object.values(people).forEach(per => {
+        const last = per.name.split(' ').pop().toLowerCase();
+        if (r.postId && per.postIds.has(r.postId) && (whoLow.includes(last) || whoLow.includes(per.name.toLowerCase()))) {
+          per.reelIds.add(idx);
+        }
+      });
+    });
+
+    // 7. Index Documents & Legislation
+    MEETING_DOCUMENTS_ITEMS.forEach(doc => {
+      const tp = ensureTopic(doc.topic);
+      const post = POSTS.find(p => p.id === doc.postId);
+      const pl = post ? ensurePlace(post.townId) : null;
+      const og = post ? ensureOrg(post.body) : null;
+      if (tp) tp.docIds.add(doc.id);
+      if (pl) pl.docIds.add(doc.id);
+      if (og) og.docIds.add(doc.id);
+    });
+    LEGISLATION_ITEMS.forEach(leg => {
+      const tp = ensureTopic(leg.topic);
+      const post = POSTS.find(p => p.id === leg.postId);
+      const pl = post ? ensurePlace(post.townId) : null;
+      const og = post ? ensureOrg(post.body) : null;
+      if (tp) tp.legIds.add(leg.id);
+      if (pl) pl.legIds.add(leg.id);
+      if (og) og.legIds.add(leg.id);
+    });
+    BILLS_ITEMS.forEach(bill => {
+      const tp = ensureTopic(bill.topic);
+      if (tp) tp.billIds.add(bill.id);
+    });
+
+    _civicGraphCache = { topics, people, orgs, places };
+    return _civicGraphCache;
+  }
+
+  function getExploreAnchorTown() {
+    if (state.explore.place && TOWNS[state.explore.place]) return TOWNS[state.explore.place];
+    if (!state.user && state.browsingPublicTownId && TOWNS[state.browsingPublicTownId]) return TOWNS[state.browsingPublicTownId];
+    const followed = typeof getFollowedPlaceIds === 'function' ? getFollowedPlaceIds() : [];
+    if (state.user && followed.length && !state.townChosen && TOWNS[followed[0]]) return TOWNS[followed[0]];
+    return TOWNS[state.townId] || TOWNS.tuscaloosa;
+  }
+
+  function getExploreGeoHierarchy(anchorTown) {
+    const t = anchorTown || getExploreAnchorTown();
+    const tractObj = state.backyardTract;
+    const tractShort = tractObj ? (tractObj.tractName || 'Saved tract') : (t.id === 'tuscaloosa' ? 'Tract 0114.01' : t.id === 'stockbridge' ? 'Tract 0703.05' : 'Local tract');
+    const blockShort = tractObj ? (tractObj.areaHint || 'My block') : 'My block';
+    const countyName = t.kind === 'county' ? t.name : (t.countyName || `${t.name} County`);
+    const stateName = t.stateName || STATE_NAMES[t.state] || t.state || 'State';
+    return [
+      { id: 'block', shortLabel: 'My block', detail: blockShort },
+      { id: 'tract', shortLabel: 'Tract', detail: tractShort },
+      { id: 'zip', shortLabel: t.zip && t.zip !== '00000' ? `ZIP ${t.zip}` : 'ZIP', detail: t.zip && t.zip !== '00000' ? `ZIP ${t.zip}` : 'Local ZIP' },
+      { id: 'city', shortLabel: t.name, detail: t.kind === 'county' ? `${t.name}` : `City of ${t.name}` },
+      { id: 'county', shortLabel: countyName, detail: countyName },
+      { id: 'state', shortLabel: stateName, detail: `${stateName} (${t.state})` },
+      { id: 'national', shortLabel: 'National', detail: 'All U.S. jurisdictions' }
+    ];
+  }
+
+  function matchesExploreGeo(townId, geoScope, anchorTown) {
+    if (geoScope === 'national') return true;
+    const t = TOWNS[townId];
+    const anchor = anchorTown || getExploreAnchorTown();
+    if (!t || !anchor) return false;
+    if (geoScope === 'state') return t.state === anchor.state;
+    if (geoScope === 'county') {
+      if (t.id === anchor.id) return true;
+      if (anchor.kind === 'county' && Array.isArray(anchor.memberTownIds) && anchor.memberTownIds.includes(t.id)) return true;
+      if (anchor.countyId && (t.id === anchor.countyId || t.countyId === anchor.countyId)) return true;
+      return false;
+    }
+    // city, zip, tract, block -> scoped strictly to the anchor town (never leak unrelated towns!)
+    if (geoScope === 'block' || geoScope === 'tract') {
+      if (state.backyardTract && state.backyardTract.state) {
+        if (state.backyardTract.county && t.countyName && t.countyName.toLowerCase().includes(state.backyardTract.county.toLowerCase().replace(/\s+county$/, ''))) return true;
+      }
+      return t.id === anchor.id;
+    }
+    return t.id === anchor.id;
+  }
+
+  function matchesExploreTime(isoDate, isUpcoming, timeWindow) {
+    if (timeWindow === 'all') return true;
+    if (timeWindow === 'upcoming') return Boolean(isUpcoming || (isoDate && isoDate >= CIVIC_TODAY_ISO));
+    if (!isoDate) return timeWindow === 'all' || timeWindow === '1y';
+    if (timeWindow === '30d') return isoDate >= '2026-12-01';
+    if (timeWindow === '90d') return isoDate >= '2026-10-01';
+    if (timeWindow === '1y') return isoDate >= '2026-01-01';
+    return true;
+  }
+
+  function getExploreUnifiedItems(overrideOpts = {}) {
+    const idx = buildCivicGraphIndex();
+    const anchor = getExploreAnchorTown();
+    const geoScope = overrideOpts.geoScope !== undefined ? overrideOpts.geoScope : state.explore.geoScope;
+    const timeWindow = overrideOpts.timeWindow !== undefined ? overrideOpts.timeWindow : state.explore.timeWindow;
+    const topicFilter = overrideOpts.topic !== undefined ? overrideOpts.topic : state.explore.topic;
+    const personFilter = overrideOpts.person !== undefined ? overrideOpts.person : state.explore.person;
+    const orgFilter = overrideOpts.org !== undefined ? overrideOpts.org : state.explore.org;
+    const placeFilter = overrideOpts.place !== undefined ? overrideOpts.place : state.explore.place;
+
+    const items = [];
+
+    POSTS.forEach(p => {
+      const topicNorm = normalizeExploreTopic(p.topic);
+      const orgSlug = civicSlug(p.body);
+      const personSlugs = (p.speakers || []).map(s => civicSlug(s.name));
+      items.push({
+        kind: 'decision',
+        id: `post:${p.id}`,
+        postId: p.id,
+        townId: p.townId,
+        state: p.state,
+        place: p.place,
+        topic: topicNorm,
+        topicSlug: civicSlug(topicNorm),
+        orgName: p.body,
+        orgSlug,
+        personSlugs,
+        peopleNames: (p.speakers || []).map(s => s.name),
+        title: p.headline,
+        summary: p.summary,
+        dateLabel: p.when,
+        isoDate: p.date || '2026-05-19',
+        isUpcoming: false,
+        outcome: p.outcome,
+        outcomeTone: p.outcomeTone,
+        yesVotes: p.yesVotes,
+        noVotes: p.noVotes,
+        watchTime: p.watchTime,
+        reelIndex: p.reelIndex,
+        source: p.source,
+        raw: p
+      });
+    });
+
+    EVENTS.forEach(ev => {
+      const topicNorm = normalizeExploreTopic(ev.topic);
+      const orgSlug = civicSlug(ev.body);
+      const t = TOWNS[ev.townId];
+      // Link town's officials who sit on this body
+      const bodyOfficials = OFFICIALS.filter(o => o.townId === ev.townId).map(o => o.name);
+      items.push({
+        kind: 'upcoming',
+        id: `event:${ev.id}`,
+        eventId: ev.id,
+        townId: ev.townId,
+        state: t ? t.state : '',
+        place: ev.place,
+        topic: topicNorm,
+        topicSlug: civicSlug(topicNorm),
+        orgName: ev.body,
+        orgSlug,
+        personSlugs: bodyOfficials.map(civicSlug),
+        peopleNames: bodyOfficials,
+        title: ev.title,
+        summary: ev.agenda,
+        dateLabel: ev.dateLabel,
+        isoDate: ev.isoDate || '2027-01-15',
+        isUpcoming: true,
+        outcome: ev.publicComment ? 'Public comment open' : ev.kind,
+        outcomeTone: 'upcoming',
+        venue: ev.venue,
+        publicComment: ev.publicComment,
+        raw: ev
+      });
+    });
+
+    const filtered = items.filter(it => {
+      if (placeFilter) {
+        if (it.townId !== placeFilter) return false;
+      } else if (!matchesExploreGeo(it.townId, geoScope, anchor)) {
+        return false;
+      }
+      if (!matchesExploreTime(it.isoDate, it.isUpcoming, timeWindow)) return false;
+      if (topicFilter && it.topic !== normalizeExploreTopic(topicFilter)) return false;
+      if (personFilter) {
+        const per = idx.people[personFilter];
+        const hit = it.personSlugs.includes(personFilter) || (per && it.postId && per.postIds.has(it.postId));
+        if (!hit) return false;
+      }
+      if (orgFilter) {
+        const og = idx.orgs[orgFilter];
+        const hit = it.orgSlug === orgFilter || (og && ((it.postId && og.postIds.has(it.postId)) || (it.eventId && og.eventIds.has(it.eventId)) || (og.placeIds.has(it.townId) && og.topicSlugs.has(it.topicSlug))));
+        if (!hit) return false;
+      }
+      return true;
+    });
+
+    // Sort: upcoming chronologically soonest-first, then historical newest-first
+    filtered.sort((a, b) => {
+      if (a.isUpcoming !== b.isUpcoming) return a.isUpcoming ? -1 : 1;
+      return a.isUpcoming ? a.isoDate.localeCompare(b.isoDate) : b.isoDate.localeCompare(a.isoDate);
+    });
+    return filtered;
+  }
+
+  function hasActiveExploreFilters() {
+    const e = state.explore;
+    return Boolean(e.topic || e.person || e.org || e.place || e.timeWindow !== '90d');
+  }
+
+  function getActiveExploreSummaryParts() {
+    const idx = buildCivicGraphIndex();
+    const e = state.explore;
+    const parts = [];
+    if (e.topic) parts.push({ key: 'topic', label: e.topic, kind: 'Topic' });
+    if (e.person && idx.people[e.person]) parts.push({ key: 'person', label: idx.people[e.person].name, kind: 'Person' });
+    if (e.org && idx.orgs[e.org]) parts.push({ key: 'org', label: idx.orgs[e.org].name, kind: 'Org' });
+    if (e.place && TOWNS[e.place]) parts.push({ key: 'place', label: TOWNS[e.place].name, kind: 'Place' });
+    if (e.timeWindow !== '90d') {
+      const tw = EXPLORE_TIME_WINDOWS.find(w => w.id === e.timeWindow);
+      if (tw) parts.push({ key: 'timeWindow', label: tw.label, kind: 'Time' });
+    }
+    return parts;
+  }
+
+  function setExploreGeoScope(scopeId) {
+    state.explore.geoScope = scopeId;
+    if (scopeId === 'national' || scopeId === 'state') {
+      state.explore.place = '';
+    }
+    renderAll();
+  }
+  function setExploreTimeWindow(tw) {
+    state.explore.timeWindow = tw;
+    renderAll();
+  }
+  function setExploreGroupBy(gb) {
+    state.explore.groupBy = gb;
+    renderAll();
+  }
+  function setExploreDisplayMode(mode) {
+    state.explore.displayMode = mode;
+    renderAll();
+  }
+  function setExploreFilter(key, val) {
+    state.explore[key] = val || '';
+    state.explore.graphRootKey = '';
+    state.explore.graphFocusKey = '';
+    state.explore.graphExpandedKeys = {};
+    // If picking a filter that has 0 local hits, keep honest count + offer 1-tap widen (never silently hide user's scope)
+    renderAll();
+  }
+  function clearExploreFilterKey(key) {
+    if (key === 'timeWindow') state.explore.timeWindow = '90d';
+    else state.explore[key] = '';
+    state.explore.graphRootKey = '';
+    state.explore.graphFocusKey = '';
+    if (state.view === 'reels') syncExploreToReels({ stayIfEmpty: true });
+    else renderAll();
+  }
+  function clearAllExploreFilters() {
+    state.explore.topic = '';
+    state.explore.person = '';
+    state.explore.org = '';
+    state.explore.place = '';
+    state.explore.timeWindow = '90d';
+    state.explore.graphRootKey = '';
+    state.explore.graphFocusKey = '';
+    state.explore.graphExpandedKeys = {};
+    state.reelQueueOverride = null;
+    renderAll();
+  }
+  function toggleExploreRecordExpand(itemId) {
+    state.explore.expandedRecordIds[itemId] = !state.explore.expandedRecordIds[itemId];
+    renderAll();
+  }
+  function toggleGraphExpandNode(nodeKey) {
+    state.explore.graphExpandedKeys[nodeKey] = !state.explore.graphExpandedKeys[nodeKey];
+    state.explore.graphFocusKey = nodeKey;
+    renderAll();
+  }
+  function focusGraphNode(nodeKey) {
+    state.explore.graphFocusKey = nodeKey;
+    renderAll();
+  }
+  function recenterGraphNode(nodeKey) {
+    state.explore.graphRootKey = nodeKey;
+    state.explore.graphFocusKey = nodeKey;
+    state.explore.graphExpandedKeys = {};
+    renderAll();
+  }
+
+  function openEntityPage(type, slugOrName, opts = {}) {
+    const idx = buildCivicGraphIndex();
+    let slug = civicSlug(slugOrName);
+    if (type === 'topic') slug = civicSlug(normalizeExploreTopic(slugOrName));
+    if (type === 'place' && TOWNS[slugOrName]) slug = slugOrName;
+
+    const bucket = type === 'topic' ? idx.topics : type === 'person' ? idx.people : type === 'org' ? idx.orgs : idx.places;
+    if (!bucket || !bucket[slug]) {
+      // Fallback partial match by name
+      const found = bucket ? Object.values(bucket).find(o => o.name.toLowerCase().includes(String(slugOrName || '').toLowerCase())) : null;
+      if (!found) {
+        showToast(`No ${type} profile loaded for "${slugOrName}" yet`);
+        return;
+      }
+      slug = found.slug;
+    }
+
+    if (state.view !== 'entity') {
+      state.entityPage.returnView = state.view;
+    }
+    state.entityPage.type = type;
+    state.entityPage.slug = slug;
+    state.entityPage.tab = opts.tab || 'all';
+    closeRecordModal();
+    state.view = 'entity';
+    try { history.replaceState(null, '', `#entity/${type}/${slug}`); } catch (_) {}
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openExploreWithEntity(type, slugOrName, mode = 'list') {
+    const idx = buildCivicGraphIndex();
+    if (type === 'topic') {
+      state.explore.topic = normalizeExploreTopic(slugOrName);
+      // If current city has 0 items for this topic, automatically switch scope to National so resident sees connections immediately
+      if (getExploreUnifiedItems().length === 0) state.explore.geoScope = 'national';
+    } else if (type === 'person') {
+      const slug = civicSlug(slugOrName);
+      state.explore.person = idx.people[slug] ? slug : '';
+      if (getExploreUnifiedItems().length === 0) state.explore.geoScope = 'national';
+    } else if (type === 'org') {
+      const slug = civicSlug(slugOrName);
+      state.explore.org = idx.orgs[slug] ? slug : '';
+      if (getExploreUnifiedItems().length === 0) state.explore.geoScope = 'national';
+    } else if (type === 'place' && TOWNS[slugOrName]) {
+      state.explore.place = '';
+      state.explore.geoScope = 'city';
+      if (state.user) state.townId = slugOrName;
+      else state.browsingPublicTownId = slugOrName;
+    }
+    state.explore.displayMode = mode;
+    if (mode === 'graph') {
+      const key = `${type}:${type === 'place' ? slugOrName : civicSlug(type === 'topic' ? normalizeExploreTopic(slugOrName) : slugOrName)}`;
+      state.explore.graphFocusKey = key;
+      state.explore.graphExpandedKeys[key] = true;
+    }
+    closeRecordModal();
+    state.view = 'town';
+    renderAll();
+    setTimeout(() => {
+      const el = document.getElementById('town-explore');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
+
+  function syncExploreToReels(opts = {}) {
+    const items = getExploreUnifiedItems();
+    const postIds = new Set(items.filter(i => i.postId).map(i => i.postId));
+    const topicFilter = state.explore.topic;
+    const matchedReels = REELS.filter(r => {
+      if (postIds.size && postIds.has(r.postId)) return true;
+      if (topicFilter && normalizeExploreTopic(r.topic) === normalizeExploreTopic(topicFilter)) {
+        return state.explore.geoScope === 'national' || matchesExploreGeo(r.townId, state.explore.geoScope, getExploreAnchorTown());
+      }
+      return false;
+    });
+    const parts = getActiveExploreSummaryParts();
+    const label = parts.length ? parts.map(p => p.label).join(' · ') : `${getExploreAnchorTown().name} Explore`;
+    if (matchedReels.length) {
+      state.reelQueueOverride = { label, items: matchedReels, fromExplore: true };
+      state.reelIndex = 0;
+      state.reelPlaying = true;
+    } else if (!opts.stayIfEmpty) {
+      state.reelQueueOverride = null;
+      showToast(`No Reels clips match "${label}" yet — showing full Reels feed`);
+    } else {
+      state.reelQueueOverride = null;
+    }
+    state.view = 'reels';
+    renderAll();
+  }
+
+  function syncExploreToMaps() {
+    const anchor = getExploreAnchorTown();
+    const topicMap = {
+      'Data centers': 'Data centers',
+      'Flock cameras': 'Flock cameras',
+      'Housing & Zoning': 'Housing & Zoning',
+      'Water & Utilities': 'Water & Utilities',
+      'Street lights': 'Meetings'
+    };
+    if (state.explore.topic && topicMap[state.explore.topic]) {
+      state.mapMode = 'civic';
+      state.mapTopic = topicMap[state.explore.topic];
+    } else if (hasActiveExploreFilters()) {
+      state.mapMode = 'civic';
+    }
+    if (state.explore.geoScope === 'national') {
+      state.mapDrilledState = null;
+    } else if (anchor && anchor.state && STATE_NAMES[anchor.state]) {
+      state.mapState = anchor.state;
+      state.mapDrilledState = anchor.state;
+      state.mapCountyView = 'counties';
+      state.mapCountyFips = null;
+    }
+    state.view = 'maps';
+    renderAll();
+  }
+
+  function renderPersistentExploreStrip(surface = 'maps') {
+    const parts = getActiveExploreSummaryParts();
+    if (!parts.length) return '';
+    const isDark = surface === 'reels';
+    return `
+      <div id="persistent-explore-filter-bar" aria-label="Active Explore filters"
+        class="${isDark ? 'bg-[#1c1917] border-[#292524] text-white mb-3' : 'bg-[#f0fdfa] border-[#99f6e4] text-[#1c1917] mb-3'} border rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+          <span class="text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-[#5eead4]' : 'text-[#0f766e]'}">Active filters:</span>
+          ${parts.map(p => `
+            <button type="button" onclick="clearExploreFilterKey('${p.key}')"
+              class="min-h-[32px] px-2.5 rounded-full text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition ${isDark ? 'bg-[#0f766e] text-white border border-[#5eead4]/40' : 'bg-white text-[#0f766e] border border-[#99f6e4] hover:bg-[#ccfbf1]'}">
+              <span>${escHtml(p.kind)}: ${escHtml(p.label)}</span>
+              <span aria-hidden="true">×</span>
+            </button>`).join('')}
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="state.view='town';renderAll();setTimeout(()=>document.getElementById('town-explore')?.scrollIntoView({behavior:'smooth'}),60)"
+            class="min-h-[36px] px-3 rounded-full text-xs font-bold cursor-pointer transition ${isDark ? 'bg-white/10 hover:bg-white/20 text-[#5eead4] border border-white/15' : 'bg-white hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4]'}">
+            ← Explore
+          </button>
+          <button type="button" onclick="clearAllExploreFilters()"
+            class="min-h-[36px] px-2.5 rounded-full text-xs font-bold cursor-pointer bg-transparent border-0 ${isDark ? 'text-[#d6d3d1] hover:text-white' : 'text-[#57534e] hover:text-[#1c1917]'} underline">
+            Clear all
+          </button>
+        </div>
+      </div>`;
+  }
 
   /* =========================
      UTILITIES & PLAYBACK LOOP
@@ -8661,9 +9402,9 @@
               </div>
               <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                 class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12px] font-bold no-underline border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                <span>v2.12</span>
+                <span>v2.13</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
-                <span>Dec 30</span>
+                <span>Jan 1</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
                 <span class="text-[#0f766e]">All versions</span>
               </a>
@@ -12494,6 +13235,9 @@
 
     return `
       <div class="reels-stage-wrap bg-[#141210] min-h-[calc(100vh-104px)] pt-4 px-4 pb-0 flex flex-col justify-between app-content-pad">
+        <div class="max-w-[840px] w-full mx-auto">
+          ${renderPersistentExploreStrip('reels')}
+        </div>
         <div class="max-w-[840px] w-full mx-auto reels-layout pb-6">
 
           <!-- Vertical 9:16 Reels Video Theater with Real-Time Stacked Swipe Deck + Game-Style Minimap HUD -->
@@ -13079,6 +13823,1103 @@
       </div>`;
   }
 
+  /* =========================
+     UNIFIED CIVIC EXPLORER PANEL
+     (Capacities Relationship Graph + Notion Connected Presentation + Airtable Multi-Filter & Grouping)
+  ========================= */
+  function renderExploreEntityBadge(type, slugOrName, label) {
+    const colors = {
+      topic: 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]',
+      person: 'bg-[#eef2ff] text-[#3730a3] border-[#c7d2fe] hover:bg-[#e0e7ff]',
+      org: 'bg-[#faf5ff] text-[#6b21a8] border-[#e9d5ff] hover:bg-[#f3e8ff]',
+      place: 'bg-[#ecfdf5] text-[#065f46] border-[#a7f3d0] hover:bg-[#d1fae5]'
+    };
+    const cls = colors[type] || colors.topic;
+    return `<button type="button" onclick="openEntityPage('${type}','${escJs(slugOrName)}')"
+      class="inline-flex items-center min-h-[32px] px-2.5 py-0.5 rounded-full text-[11.5px] font-bold border transition cursor-pointer ${cls}">
+      ${escHtml(label || slugOrName)}
+    </button>`;
+  }
+
+  function renderExploreRecordRow(it) {
+    const expanded = Boolean(state.explore.expandedRecordIds[it.id]);
+    const isReminded = it.eventId ? Boolean(state.reminders[it.eventId]) : false;
+    const isSaved = it.postId ? Boolean(state.savedPosts[it.postId]) : false;
+    const toneClass = it.isUpcoming
+      ? 'bg-[#e0f2fe] text-[#075985] border-[#bae6fd]'
+      : it.outcomeTone === 'split'
+        ? 'bg-[#fef3c7] text-[#92400e] border-[#fde68a]'
+        : 'bg-[#dcfce7] text-[#166534] border-[#bbf7d0]';
+
+    return `
+      <div class="bg-white border border-[#e7e5e4] hover:border-[#0f766e]/50 rounded-xl p-3.5 transition space-y-2">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${it.isUpcoming ? 'bg-[#e0f2fe] text-[#0369a1] border-[#bae6fd]' : 'bg-[#faf7f0] text-[#57534e] border-[#e2dccd]'}">
+                ${it.isUpcoming ? 'Upcoming meeting' : 'Recorded decision'}
+              </span>
+              <span class="font-semibold text-[#57534e]">${escHtml(it.dateLabel)}</span>
+              <span class="text-[#a8a29e]" aria-hidden="true">·</span>
+              <button type="button" onclick="openEntityPage('place','${escJs(it.townId)}')" class="font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">${escHtml(it.place)}</button>
+            </div>
+            <button type="button" onclick="${it.postId ? `openRecordModal('${escJs(it.postId)}','overview')` : `toggleExploreRecordExpand('${escJs(it.id)}')`}"
+              class="block text-left font-editorial font-bold text-[15.5px] sm:text-[17px] leading-snug text-[#1c1917] hover:text-[#0f766e] bg-transparent border-0 p-0 cursor-pointer transition">
+              ${escHtml(it.title)}
+            </button>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${toneClass}">
+            ${escHtml(it.outcome)}
+          </span>
+        </div>
+
+        <!-- Clickable Connected Civic Objects (Capacities-style bidirectional links) -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          ${renderExploreEntityBadge('topic', it.topic, it.topic)}
+          ${renderExploreEntityBadge('org', it.orgSlug, it.orgName)}
+          ${it.peopleNames.slice(0, 2).map(name => renderExploreEntityBadge('person', civicSlug(name), name)).join('')}
+          ${it.peopleNames.length > 2 ? `<span class="text-[11px] font-semibold text-[#78716c]">+${it.peopleNames.length - 2} more</span>` : ''}
+        </div>
+
+        ${expanded ? `
+          <div class="c1-expand-in pt-2 mt-1 border-t border-[#efedea] space-y-2 text-xs text-[#44403c]">
+            <p class="m-0 leading-relaxed">${escHtml(it.summary)}</p>
+            ${it.venue ? `<div class="text-[#57534e]"><strong>Location:</strong> ${escHtml(it.venue)}</div>` : ''}
+            ${it.source ? `<div class="text-[#57534e]"><strong>Official source:</strong> ${escHtml(it.source)}${it.watchTime ? ` · Timestamp ${escHtml(it.watchTime)}` : ''}</div>` : ''}
+            ${it.raw && it.raw.speakers && it.raw.speakers.length ? `
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${it.raw.speakers.map(sp => `
+                  <button type="button" onclick="openEntityPage('person','${escJs(civicSlug(sp.name))}')"
+                    class="px-2 py-0.5 rounded-md bg-[#fafaf9] hover:bg-[#eef2ff] border border-[#e7e5e4] text-[11px] font-semibold text-[#1c1917] cursor-pointer transition">
+                    ${escHtml(sp.name)}: <strong class="${/No|Ban/.test(sp.vote) ? 'text-[#991b1b]' : 'text-[#0f766e]'}">${escHtml(sp.vote)}</strong>
+                  </button>`).join('')}
+              </div>` : ''}
+          </div>` : ''}
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#f5f5f4]">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="toggleExploreRecordExpand('${escJs(it.id)}')"
+              class="min-h-[38px] px-2.5 rounded-lg bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] text-xs font-bold text-[#44403c] hover:text-[#0f766e] cursor-pointer transition">
+              ${expanded ? 'Hide details ▴' : 'Expand details ▾'}
+            </button>
+            ${it.postId ? `
+              <button type="button" onclick="openRecordModal('${escJs(it.postId)}','overview')"
+                class="min-h-[38px] px-2.5 rounded-lg bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer transition">
+                Decision record
+              </button>
+              <button type="button" onclick="setView('reels',{reelIndex:${Number(it.reelIndex) || 0}})"
+                class="min-h-[38px] px-2.5 rounded-lg bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] text-xs font-bold text-[#1c1917] cursor-pointer transition">
+                ▶ Clip
+              </button>` : `
+              <button type="button" onclick="addEventReminder('${escJs(it.eventId)}','${escJs(it.title)}')"
+                class="min-h-[38px] px-3 rounded-lg border text-xs font-bold cursor-pointer transition ${isReminded ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border-[#99f6e4]'}">
+                ${isReminded ? '✓ Reminder set' : '+ Remind me'}
+              </button>`}
+          </div>
+          ${it.postId ? `
+            <button type="button" onclick="toggleSavePost('${escJs(it.postId)}')"
+              class="min-h-[38px] px-2.5 rounded-lg bg-transparent border-0 text-xs font-bold cursor-pointer ${isSaved ? 'text-[#0f766e]' : 'text-[#57534e] hover:text-[#1c1917]'}">
+              ${isSaved ? '★ Saved' : '☆ Save'}
+            </button>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function renderExploreListBody(items) {
+    const gb = state.explore.groupBy;
+    const idx = buildCivicGraphIndex();
+    const groupsMap = new Map();
+
+    const addToGroup = (key, meta, item) => {
+      if (!groupsMap.has(key)) groupsMap.set(key, { key, ...meta, items: [] });
+      groupsMap.get(key).items.push(item);
+    };
+
+    items.forEach(it => {
+      if (gb === 'topic') {
+        addToGroup(it.topicSlug, { label: it.topic, entityType: 'topic', entitySlug: it.topicSlug, badge: 'Topic' }, it);
+      } else if (gb === 'org') {
+        addToGroup(it.orgSlug, { label: it.orgName, entityType: 'org', entitySlug: it.orgSlug, badge: 'Organization' }, it);
+      } else if (gb === 'place') {
+        addToGroup(it.townId, { label: it.place, entityType: 'place', entitySlug: it.townId, badge: 'Place' }, it);
+      } else if (gb === 'person') {
+        const peopleList = it.personSlugs.length ? it.personSlugs.slice(0, 3) : ['unassigned'];
+        peopleList.forEach(slug => {
+          const per = idx.people[slug];
+          if (per) addToGroup(slug, { label: per.name, sublabel: per.role, entityType: 'person', entitySlug: slug, badge: 'Person' }, it);
+          else addToGroup('public', { label: 'Full body / Public docket', entityType: null, entitySlug: null, badge: 'Group' }, it);
+        });
+      } else {
+        // Group by Time bucket
+        const bucket = it.isUpcoming ? 'Upcoming · Jan–Feb 2027' : (it.isoDate >= '2026-12-01' ? 'December 2026' : it.isoDate >= '2026-11-01' ? 'November 2026' : 'Earlier 2026');
+        addToGroup(bucket, { label: bucket, entityType: null, entitySlug: null, badge: it.isUpcoming ? 'Scheduled' : 'Recorded' }, it);
+      }
+    });
+
+    const groups = Array.from(groupsMap.values());
+    return `
+      <div class="space-y-4">
+        ${groups.map(g => {
+          const decCount = g.items.filter(x => !x.isUpcoming).length;
+          const upCount = g.items.filter(x => x.isUpcoming).length;
+          return `
+            <div class="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-3.5 sm:p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#e7e5e4]">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                  <span class="text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border border-[#d6d3d1] text-[#57534e]">${escHtml(g.badge)}</span>
+                  ${g.entityType ? `
+                    <button type="button" onclick="openEntityPage('${g.entityType}','${escJs(g.entitySlug)}')"
+                      class="font-editorial font-bold text-lg text-[#1c1917] hover:text-[#0f766e] text-left bg-transparent border-0 p-0 cursor-pointer transition">
+                      ${escHtml(g.label)} →
+                    </button>` : `<span class="font-editorial font-bold text-lg text-[#1c1917]">${escHtml(g.label)}</span>`}
+                  ${g.sublabel ? `<span class="text-xs text-[#57534e]">${escHtml(g.sublabel)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-2 text-xs font-mono-civic text-[#57534e]">
+                  <span>${decCount} decision${decCount === 1 ? '' : 's'} · ${upCount} upcoming</span>
+                  ${g.entityType ? `
+                    <button type="button" onclick="openExploreWithEntity('${g.entityType}','${escJs(g.entitySlug)}','graph')"
+                      class="min-h-[34px] px-2.5 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-[11px] font-sans font-bold text-[#0f766e] cursor-pointer transition">
+                      Graph ↗
+                    </button>` : ''}
+                </div>
+              </div>
+              <div class="grid grid-cols-1 gap-2.5">
+                ${g.items.map(renderExploreRecordRow).join('')}
+              </div>
+            </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  function renderExploreMapBody(items, anchorTown) {
+    // Group items by place to show affected jurisdictions + clickable geographic pins
+    const byPlace = new Map();
+    items.forEach(it => {
+      if (!byPlace.has(it.townId)) {
+        byPlace.set(it.townId, { town: TOWNS[it.townId], place: it.place, decisions: 0, upcoming: 0, topics: new Set(), items: [] });
+      }
+      const entry = byPlace.get(it.townId);
+      if (it.isUpcoming) entry.upcoming++;
+      else entry.decisions++;
+      entry.topics.add(it.topic);
+      entry.items.push(it);
+    });
+    const places = Array.from(byPlace.values());
+    const PIN_COORDS = {
+      tuscaloosa: { x: 642, y: 416 },
+      phenix: { x: 696, y: 424 },
+      auburn: { x: 684, y: 420 },
+      atlanta: { x: 726, y: 404 },
+      stockbridge: { x: 732, y: 412 },
+      henry_county: { x: 734, y: 416 },
+      greer: { x: 768, y: 382 },
+      goochland: { x: 794, y: 318 },
+      cochise: { x: 248, y: 426 }
+    };
+    const activeStates = new Set(places.map(p => p.town?.state).filter(Boolean));
+    const miniStatesSvg = typeof MAP_STS !== 'undefined' && typeof MAP_SH !== 'undefined'
+      ? MAP_STS.map(code => {
+          const [d] = MAP_SH[code];
+          const hit = activeStates.has(code);
+          return `<path d="${d}" fill="${hit ? '#0f766e' : '#e7e5e4'}" fill-opacity="${hit ? '0.82' : '0.85'}" stroke="#ffffff" stroke-width="1" />`;
+        }).join('')
+      : '';
+
+    const pinsSvg = places.map(p => {
+      const pt = PIN_COORDS[p.town?.id];
+      if (!pt) return '';
+      return `
+        <g class="cursor-pointer" onclick="openEntityPage('place','${escJs(p.town.id)}')">
+          <circle cx="${pt.x}" cy="${pt.y}" r="18" fill="#f59e0b" fill-opacity="0.28" />
+          <circle cx="${pt.x}" cy="${pt.y}" r="8" fill="#b45309" stroke="#ffffff" stroke-width="2.5" />
+          <text x="${pt.x}" y="${pt.y - 14}" text-anchor="middle" font-size="18" font-weight="700" fill="#1c1917" paint-order="stroke" stroke="#ffffff" stroke-width="4">${escHtml(p.town.name)} (${p.items.length})</text>
+        </g>`;
+    }).join('');
+
+    return `
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-[#1c1917]">Affected places (${places.length} jurisdiction${places.length === 1 ? '' : 's'} · ${items.length} record${items.length === 1 ? '' : 's'})</div>
+            <button type="button" onclick="syncExploreToMaps()"
+              class="min-h-[38px] px-3 rounded-full bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition">
+              Open in full 50-state Maps →
+            </button>
+          </div>
+          <div class="rounded-xl bg-white border border-[#e7e5e4] p-2 overflow-hidden">
+            <svg viewBox="0 0 975 610" class="w-full h-auto block" role="img" aria-label="Map of affected jurisdictions for active Explore filters">
+              ${miniStatesSvg}
+              ${pinsSvg}
+            </svg>
+          </div>
+          <p class="text-[11.5px] text-[#57534e] m-0">Click any highlighted town pin or card to open its Place profile, or widen your Geographic Scope above to compare across states.</p>
+        </div>
+
+        <div class="lg:col-span-5 space-y-2.5">
+          ${places.map(p => `
+            <div class="bg-white border border-[#e7e5e4] hover:border-[#0f766e] rounded-xl p-3.5 space-y-2 transition">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <button type="button" onclick="openEntityPage('place','${escJs(p.town.id)}')"
+                    class="font-editorial font-bold text-base text-[#1c1917] hover:text-[#0f766e] bg-transparent border-0 p-0 cursor-pointer text-left">
+                    ${escHtml(p.place)} →
+                  </button>
+                  <div class="text-xs text-[#57534e]">${escHtml(p.town.body || '')}${p.town.zip && p.town.zip !== '00000' ? ' · ZIP ' + escHtml(p.town.zip) : ''}</div>
+                </div>
+                <span class="font-mono-civic text-xs font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#99f6e4] px-2 py-0.5 rounded-full shrink-0">${p.items.length}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${Array.from(p.topics).map(tp => renderExploreEntityBadge('topic', tp, tp)).join('')}
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#f5f5f4] text-xs text-[#57534e]">
+                <span>${p.decisions} recorded · ${p.upcoming} upcoming</span>
+                <button type="button" onclick="setView('town',{townId:'${escJs(p.town.id)}'})"
+                  class="font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">
+                  Open town edition →
+                </button>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  function renderExploreTimelineBody(items) {
+    const upcoming = items.filter(i => i.isUpcoming).sort((a, b) => a.isoDate.localeCompare(b.isoDate));
+    const historical = items.filter(i => !i.isUpcoming).sort((a, b) => b.isoDate.localeCompare(a.isoDate));
+
+    const renderNode = (it) => {
+      const isReminded = it.eventId ? Boolean(state.reminders[it.eventId]) : false;
+      return `
+        <div class="relative pl-6 pb-4 last:pb-0">
+          <span class="absolute left-0 top-1.5 w-3.5 h-3.5 rounded-full border-2 border-white shadow-xs ${it.isUpcoming ? 'bg-[#0284c7]' : 'bg-[#0f766e]'}" aria-hidden="true"></span>
+          <div class="bg-white border border-[#e7e5e4] rounded-xl p-3.5 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-mono-civic font-bold ${it.isUpcoming ? 'text-[#0369a1]' : 'text-[#0f766e]'}">${escHtml(it.dateLabel)}</span>
+                <span class="text-[#a8a29e]">·</span>
+                <button type="button" onclick="openEntityPage('place','${escJs(it.townId)}')" class="font-bold text-[#44403c] hover:text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">${escHtml(it.place)}</button>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${it.isUpcoming ? 'bg-[#e0f2fe] text-[#075985]' : 'bg-[#f0fdfa] text-[#0f766e]'}">${escHtml(it.outcome)}</span>
+            </div>
+            <button type="button" onclick="${it.postId ? `openRecordModal('${escJs(it.postId)}','overview')` : `toggleExploreRecordExpand('${escJs(it.id)}')`}"
+              class="block text-left font-editorial font-bold text-base text-[#1c1917] hover:text-[#0f766e] bg-transparent border-0 p-0 cursor-pointer">
+              ${escHtml(it.title)}
+            </button>
+            <p class="text-xs text-[#57534e] leading-snug m-0">${escHtml(it.summary)}</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${renderExploreEntityBadge('topic', it.topic, it.topic)}
+                ${renderExploreEntityBadge('org', it.orgSlug, it.orgName)}
+              </div>
+              ${it.isUpcoming ? `
+                <button type="button" onclick="addEventReminder('${escJs(it.eventId)}','${escJs(it.title)}')"
+                  class="min-h-[38px] px-3 rounded-lg border text-xs font-bold cursor-pointer ${isReminded ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4] hover:bg-[#ccfbf1]'}">
+                  ${isReminded ? '✓ Reminder set' : '+ Remind me'}
+                </button>` : `
+                <button type="button" onclick="openRecordModal('${escJs(it.postId)}','overview')"
+                  class="min-h-[38px] px-3 rounded-lg bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#d6d3d1] text-xs font-bold text-[#0f766e] cursor-pointer">
+                  Vote &amp; transcript →
+                </button>`}
+            </div>
+          </div>
+        </div>`;
+    };
+
+    return `
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-[#f0f9ff] border border-[#bae6fd] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#0369a1]">Upcoming civic calendar (${upcoming.length})</div>
+            <span class="text-[11px] font-semibold text-[#075985]">Scheduled hearings &amp; council sessions</span>
+          </div>
+          ${upcoming.length ? `
+            <div class="relative before:content-[''] before:absolute before:left-[6px] before:top-2 before:bottom-2 before:w-[2px] before:bg-[#bae6fd]">
+              ${upcoming.map(renderNode).join('')}
+            </div>` : `<p class="text-xs text-[#44403c] m-0">No upcoming meetings match these filters in this area.</p>`}
+        </div>
+
+        <div class="flex items-center gap-3 px-2" aria-label="Today divider">
+          <div class="flex-1 h-px bg-[#d6d3d1]"></div>
+          <span class="font-mono-civic text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#1c1917] text-white">Today · Jan 1, 2027</span>
+          <div class="flex-1 h-px bg-[#d6d3d1]"></div>
+        </div>
+
+        <div class="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#0f766e]">Historical recorded decisions (${historical.length})</div>
+            <span class="text-[11px] font-semibold text-[#57534e]">Newest first · Official votes &amp; video</span>
+          </div>
+          ${historical.length ? `
+            <div class="relative before:content-[''] before:absolute before:left-[6px] before:top-2 before:bottom-2 before:w-[2px] before:bg-[#d6d3d1]">
+              ${historical.map(renderNode).join('')}
+            </div>` : `<p class="text-xs text-[#44403c] m-0">No recorded past decisions match this time window or filter.</p>`}
+        </div>
+      </div>`;
+  }
+
+  function renderExploreGraphBody(items, anchorTown) {
+    const idx = buildCivicGraphIndex();
+    // Anchor graph on explicit graphRootKey, or active Explore filter, or anchor town
+    let centerKey = state.explore.graphRootKey;
+    if (!centerKey) {
+      if (state.explore.topic) centerKey = `topic:${civicSlug(state.explore.topic)}`;
+      else if (state.explore.person) centerKey = `person:${state.explore.person}`;
+      else if (state.explore.org) centerKey = `org:${state.explore.org}`;
+      else centerKey = `place:${anchorTown.id}`;
+    }
+
+    const nodes = new Map();
+    const edges = [];
+    const edgeSet = new Set();
+
+    const addNode = (key, type, slug, label, subtitle = '', ring = 1) => {
+      if (!nodes.has(key)) {
+        nodes.set(key, { key, type, slug, label, subtitle, ring });
+      }
+      return nodes.get(key);
+    };
+    const addEdge = (a, b, rel = '') => {
+      if (a === b) return;
+      const k = a < b ? `${a}|${b}` : `${b}|${a}`;
+      if (edgeSet.has(k)) return;
+      edgeSet.add(k);
+      edges.push({ from: a, to: b, rel });
+    };
+
+    const resolveObj = (key) => {
+      const [type, slug] = key.split(':');
+      if (type === 'topic' && idx.topics[slug]) return { type, slug, obj: idx.topics[slug] };
+      if (type === 'person' && idx.people[slug]) return { type, slug, obj: idx.people[slug] };
+      if (type === 'org' && idx.orgs[slug]) return { type, slug, obj: idx.orgs[slug] };
+      if (type === 'place' && idx.places[slug]) return { type, slug, obj: idx.places[slug] };
+      return null;
+    };
+
+    let centerInfo = resolveObj(centerKey);
+    if (!centerInfo) {
+      centerKey = `place:${anchorTown.id}`;
+      centerInfo = resolveObj(centerKey);
+    }
+
+    const expandNeighbors = (sourceKey, targetRing, limitPerKind = 3) => {
+      const info = resolveObj(sourceKey);
+      if (!info) return;
+      const o = info.obj;
+      const linkSet = (setObj, targetType, bucket) => {
+        if (!setObj) return;
+        Array.from(setObj).slice(0, limitPerKind).forEach(s => {
+          const tObj = bucket[s];
+          if (!tObj) return;
+          const k = `${targetType}:${tObj.slug}`;
+          addNode(k, targetType, tObj.slug, tObj.shortName || tObj.name, tObj.role || tObj.subtype || '', targetRing);
+          addEdge(sourceKey, k, targetType);
+        });
+      };
+      if (info.type !== 'topic') linkSet(o.topicSlugs, 'topic', idx.topics);
+      if (info.type !== 'place') linkSet(o.placeIds, 'place', idx.places);
+      if (info.type !== 'org') linkSet(o.orgSlugs, 'org', idx.orgs);
+      if (info.type !== 'person') linkSet(o.personSlugs, 'person', idx.people);
+      // Also link top decisions
+      Array.from(o.postIds || []).slice(0, limitPerKind > 3 ? 4 : 2).forEach(pid => {
+        const post = POSTS.find(p => p.id === pid);
+        if (!post) return;
+        const k = `decision:${post.id}`;
+        addNode(k, 'decision', post.id, post.headline.slice(0, 34) + (post.headline.length > 34 ? '…' : ''), `${post.outcome} · ${post.when}`, targetRing);
+        addEdge(sourceKey, k, 'decision');
+      });
+    };
+
+    if (centerInfo) {
+      addNode(centerKey, centerInfo.type, centerInfo.slug, centerInfo.obj.shortName || centerInfo.obj.name, centerInfo.obj.role || centerInfo.obj.subtype || '', 0);
+      const rootExpanded = Boolean(state.explore.graphExpandedKeys[centerKey]);
+      expandNeighbors(centerKey, 1, rootExpanded ? 6 : 2);
+      // Capacities-style 2nd-hop expansion for any user-expanded ring-1 node!
+      Object.keys(state.explore.graphExpandedKeys).forEach(expKey => {
+        if (state.explore.graphExpandedKeys[expKey] && nodes.has(expKey) && expKey !== centerKey) {
+          expandNeighbors(expKey, 2, 3);
+        }
+      });
+    }
+
+    // Compute clean radial coordinates (ring 0 center, ring 1 inner orbit, ring 2 outer orbit)
+    const W = 720, H = 430, CX = 360, CY = 215;
+    const ring1 = Array.from(nodes.values()).filter(n => n.ring === 1);
+    const ring2 = Array.from(nodes.values()).filter(n => n.ring === 2);
+    const pos = {};
+    pos[centerKey] = { x: CX, y: CY };
+    ring1.forEach((n, i) => {
+      const a = (i / Math.max(1, ring1.length)) * Math.PI * 2 - Math.PI / 2;
+      pos[n.key] = { x: CX + Math.cos(a) * 145, y: CY + Math.sin(a) * 115 };
+    });
+    ring2.forEach((n, i) => {
+      const a = (i / Math.max(1, ring2.length)) * Math.PI * 2 - Math.PI / 3;
+      pos[n.key] = { x: CX + Math.cos(a) * 265, y: CY + Math.sin(a) * 175 };
+    });
+
+    const TYPE_STYLE = {
+      topic:    { fill: '#0f766e', stroke: '#99f6e4', text: '#ffffff', tag: 'Topic' },
+      place:    { fill: '#047857', stroke: '#a7f3d0', text: '#ffffff', tag: 'Place' },
+      org:      { fill: '#6b21a8', stroke: '#e9d5ff', text: '#ffffff', tag: 'Organization' },
+      person:   { fill: '#3730a3', stroke: '#c7d2fe', text: '#ffffff', tag: 'Person' },
+      decision: { fill: '#b45309', stroke: '#fde68a', text: '#ffffff', tag: 'Decision' }
+    };
+
+    const selectedKey = nodes.has(state.explore.graphFocusKey) ? state.explore.graphFocusKey : centerKey;
+    const selectedNode = nodes.get(selectedKey) || nodes.get(centerKey);
+    const selectedObj = selectedNode && selectedNode.type !== 'decision' ? resolveObj(selectedNode.key)?.obj : null;
+    const selectedPost = selectedNode && selectedNode.type === 'decision' ? POSTS.find(p => p.id === selectedNode.slug) : null;
+    const isExpanded = Boolean(state.explore.graphExpandedKeys[selectedKey]);
+
+    const edgesSvg = edges.map(e => {
+      const p1 = pos[e.from], p2 = pos[e.to];
+      if (!p1 || !p2) return '';
+      const hl = e.from === selectedKey || e.to === selectedKey;
+      return `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${hl ? '#0f766e' : '#d6d3d1'}" stroke-width="${hl ? 2.2 : 1.3}" stroke-opacity="${hl ? 0.9 : 0.7}" />`;
+    }).join('');
+
+    const nodesSvg = Array.from(nodes.values()).map(n => {
+      const pt = pos[n.key];
+      if (!pt) return '';
+      const st = TYPE_STYLE[n.type] || TYPE_STYLE.topic;
+      const isSel = n.key === selectedKey;
+      const r = n.ring === 0 ? 24 : n.ring === 1 ? 17 : 13;
+      const shortLbl = n.label.length > 20 ? n.label.slice(0, 19) + '…' : n.label;
+      return `
+        <g class="cursor-pointer" onclick="focusGraphNode('${escJs(n.key)}')" ondblclick="toggleGraphExpandNode('${escJs(n.key)}')">
+          ${isSel ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r + 6}" fill="${st.fill}" fill-opacity="0.18" />` : ''}
+          <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${st.fill}" stroke="${isSel ? '#1c1917' : st.stroke}" stroke-width="${isSel ? 3 : 2}" />
+          <text x="${pt.x.toFixed(1)}" y="${(pt.y + r + 13).toFixed(1)}" text-anchor="middle" font-size="${n.ring === 0 ? 12.5 : 11}" font-weight="${n.ring === 0 || isSel ? 700 : 600}" fill="#1c1917" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">${escHtml(shortLbl)}</text>
+        </g>`;
+    }).join('');
+
+    return `
+      <div id="explore-relationship-graph" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-8 rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+              ${Object.entries(TYPE_STYLE).map(([k, v]) => `
+                <span class="inline-flex items-center gap-1 text-[#44403c]">
+                  <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${v.fill}"></span>${v.tag}
+                </span>`).join('')}
+            </div>
+            <button type="button" onclick="state.explore.graphExpandedKeys={};state.explore.graphRootKey='';state.explore.graphFocusKey='';renderAll()"
+              class="min-h-[34px] px-2.5 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] text-[11.5px] font-bold text-[#44403c] cursor-pointer">
+              Reset graph
+            </button>
+          </div>
+          <div class="rounded-xl bg-white border border-[#e7e5e4] overflow-hidden">
+            <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="Expandable civic relationship graph">
+              ${edgesSvg}
+              ${nodesSvg}
+            </svg>
+          </div>
+          <!-- Accessible touch chips for every visible node -->
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${Array.from(nodes.values()).slice(0, 14).map(n => {
+              const st = TYPE_STYLE[n.type] || TYPE_STYLE.topic;
+              const isSel = n.key === selectedKey;
+              return `
+                <button type="button" onclick="focusGraphNode('${escJs(n.key)}')"
+                  class="min-h-[36px] px-2.5 rounded-full text-[11.5px] font-bold border cursor-pointer transition inline-flex items-center gap-1.5 ${isSel ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#1c1917] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${st.fill}"></span>
+                  <span>${escHtml(n.label.length > 22 ? n.label.slice(0, 21) + '…' : n.label)}</span>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Capacities-style Node Inspector -->
+        <aside class="lg:col-span-4 rounded-2xl bg-white border border-[#e7e5e4] p-4 space-y-3">
+          ${selectedNode ? `
+            <div class="space-y-1">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider text-white" style="background:${(TYPE_STYLE[selectedNode.type] || TYPE_STYLE.topic).fill}">
+                ${(TYPE_STYLE[selectedNode.type] || TYPE_STYLE.topic).tag}
+              </span>
+              <h3 class="font-editorial font-bold text-xl text-[#1c1917] leading-snug m-0">${escHtml(selectedObj ? selectedObj.name : (selectedPost ? selectedPost.headline : selectedNode.label))}</h3>
+              ${selectedNode.subtitle ? `<p class="text-xs text-[#57534e] m-0">${escHtml(selectedNode.subtitle)}</p>` : ''}
+            </div>
+
+            ${selectedObj ? `
+              <div class="grid grid-cols-3 gap-1.5 text-center">
+                <div class="p-2 rounded-xl bg-[#fafaf9] border border-[#efedea]">
+                  <div class="font-mono-civic font-bold text-sm text-[#0f766e]">${selectedObj.postIds ? selectedObj.postIds.size : 0}</div>
+                  <div class="text-[10.5px] text-[#57534e]">Decisions</div>
+                </div>
+                <div class="p-2 rounded-xl bg-[#fafaf9] border border-[#efedea]">
+                  <div class="font-mono-civic font-bold text-sm text-[#0284c7]">${selectedObj.eventIds ? selectedObj.eventIds.size : 0}</div>
+                  <div class="text-[10.5px] text-[#57534e]">Upcoming</div>
+                </div>
+                <div class="p-2 rounded-xl bg-[#fafaf9] border border-[#efedea]">
+                  <div class="font-mono-civic font-bold text-sm text-[#6b21a8]">${(selectedObj.personSlugs ? selectedObj.personSlugs.size : 0) + (selectedObj.orgSlugs ? selectedObj.orgSlugs.size : 0)}</div>
+                  <div class="text-[10.5px] text-[#57534e]">Links</div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-2">
+                <button id="graph-expand-node-btn" type="button" onclick="toggleGraphExpandNode('${escJs(selectedNode.key)}')"
+                  class="min-h-[44px] w-full px-3.5 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
+                  ${isExpanded ? '− Collapse connections' : '+ Expand connections in graph'}
+                </button>
+                <button id="graph-open-entity-btn" type="button" onclick="openEntityPage('${selectedNode.type}','${escJs(selectedNode.slug)}')"
+                  class="min-h-[44px] w-full px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition">
+                  Open ${ (TYPE_STYLE[selectedNode.type] || TYPE_STYLE.topic).tag } page →
+                </button>
+                ${selectedNode.key !== centerKey ? `
+                  <button type="button" onclick="recenterGraphNode('${escJs(selectedNode.key)}')"
+                    class="min-h-[44px] w-full px-3.5 rounded-xl bg-white hover:bg-[#fafaf9] text-[#1c1917] border border-[#d6d3d1] text-xs font-bold cursor-pointer transition">
+                    Re-center graph on this
+                  </button>` : ''}
+                ${selectedNode.type !== 'place' ? `
+                  <button type="button" onclick="openExploreWithEntity('${selectedNode.type}','${escJs(selectedNode.type === 'topic' ? selectedObj.name : selectedNode.slug)}','list')"
+                    class="min-h-[44px] w-full px-3.5 rounded-xl bg-white hover:bg-[#fafaf9] text-[#1c1917] border border-[#d6d3d1] text-xs font-bold cursor-pointer transition">
+                    Filter Explore list by this
+                  </button>` : ''}
+              </div>
+            ` : selectedPost ? `
+              <p class="text-xs text-[#44403c] leading-relaxed m-0">${escHtml(selectedPost.summary)}</p>
+              <div class="flex flex-col gap-2">
+                <button type="button" onclick="openRecordModal('${escJs(selectedPost.id)}','overview')"
+                  class="min-h-[44px] w-full px-3.5 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition">
+                  Open decision record →
+                </button>
+                <button type="button" onclick="setView('reels',{reelIndex:${Number(selectedPost.reelIndex) || 0}})"
+                  class="min-h-[44px] w-full px-3.5 rounded-xl bg-white hover:bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
+                  ▶ Watch meeting clip
+                </button>
+              </div>
+            ` : ''}
+          ` : ''}
+        </aside>
+      </div>`;
+  }
+
+  function renderCivicExplorerPanel(town) {
+    const idx = buildCivicGraphIndex();
+    const anchor = getExploreAnchorTown() || town;
+    const e = state.explore;
+    const geoLevels = getExploreGeoHierarchy(anchor);
+    const activeGeo = geoLevels.find(g => g.id === e.geoScope) || geoLevels[3];
+    const items = getExploreUnifiedItems();
+    const nationalCount = e.geoScope !== 'national' ? getExploreUnifiedItems({ geoScope: 'national', place: '' }).length : items.length;
+    const activeTw = EXPLORE_TIME_WINDOWS.find(w => w.id === e.timeWindow) || EXPLORE_TIME_WINDOWS[2];
+    const activeFilters = getActiveExploreSummaryParts();
+
+    const topicOptions = Object.values(idx.topics).sort((a, b) => (b.postIds.size + b.eventIds.size) - (a.postIds.size + a.eventIds.size));
+    const personOptions = Object.values(idx.people).sort((a, b) => b.postIds.size - a.postIds.size);
+    const orgOptions = Object.values(idx.orgs).filter(o => o.postIds.size + o.eventIds.size > 0 || o.subtype !== 'Civic organization').sort((a, b) => (b.postIds.size + b.eventIds.size) - (a.postIds.size + a.eventIds.size));
+    const placeOptions = Object.values(TOWNS).filter(t => POSTS.some(p => p.townId === t.id) || EVENTS.some(ev => ev.townId === t.id));
+
+    const scopeHeading = e.geoScope === 'national'
+      ? 'Explore U.S. (National)'
+      : e.geoScope === 'state'
+        ? `Explore ${anchor.stateName || anchor.state}`
+        : e.geoScope === 'county'
+          ? `Explore ${activeGeo.shortLabel}`
+          : e.geoScope === 'zip'
+            ? `Explore ${activeGeo.shortLabel} (${anchor.name})`
+            : e.geoScope === 'block' || e.geoScope === 'tract'
+              ? `Explore ${activeGeo.detail}`
+              : `Explore ${anchor.name}`;
+
+    const decCount = items.filter(x => !x.isUpcoming).length;
+    const upCount = items.filter(x => x.isUpcoming).length;
+
+    return `
+      <section id="town-explore" aria-label="Explore connected civic records"
+        class="town-section-anchor mb-6 bg-white border border-[#d6d0c4] rounded-2xl p-4 sm:p-5 shadow-[0_4px_18px_rgba(28,25,23,0.05)] space-y-3.5">
+
+        <!-- Row 1: Title + Time Window + Cross-View Handoff -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Connected Civic Explorer · Real records</div>
+            <h2 class="font-editorial font-black text-2xl sm:text-[28px] leading-tight text-[#1c1917] m-0">${escHtml(scopeHeading)}</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="explore-time-select" class="sr-only">Time period</label>
+            <select id="explore-time-select" onchange="setExploreTimeWindow(this.value)"
+              class="min-h-[44px] px-3 rounded-xl bg-[#fafaf9] border border-[#d6d3d1] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] cursor-pointer">
+              ${EXPLORE_TIME_WINDOWS.map(w => `<option value="${w.id}" ${e.timeWindow === w.id ? 'selected' : ''}>${w.label}</option>`).join('')}
+            </select>
+            <button type="button" onclick="syncExploreToReels()"
+              class="min-h-[44px] px-3 rounded-xl bg-[#1c1917] hover:bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer transition whitespace-nowrap">
+              ▶ Watch in Reels
+            </button>
+            <button type="button" onclick="syncExploreToMaps()"
+              class="min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition whitespace-nowrap">
+              Maps ↗
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: 7-Step Geographic Hierarchy Ladder (My block -> Tract -> ZIP -> City -> County -> State -> National) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-[#57534e]">
+            <span>Geographic scope</span>
+            <span class="font-mono-civic normal-case text-[#0f766e]">${decCount} decision${decCount === 1 ? '' : 's'} · ${upCount} upcoming</span>
+          </div>
+          <div id="explore-geo-ladder" role="tablist" aria-label="Geographic scope hierarchy" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+            ${geoLevels.map((g, i) => {
+              const active = e.geoScope === g.id;
+              return `
+                ${i > 0 ? '<span class="text-[#a8a29e] text-xs shrink-0" aria-hidden="true">›</span>' : ''}
+                <button type="button" role="tab" aria-selected="${active}" data-geo-scope="${g.id}"
+                  onclick="setExploreGeoScope('${g.id}')"
+                  class="shrink-0 min-h-[38px] px-3 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e] shadow-xs' : 'bg-[#fafaf9] text-[#44403c] border-[#e7e5e4] hover:border-[#0f766e] hover:text-[#0f766e]'}">
+                  ${escHtml(g.shortLabel)}
+                </button>`;
+            }).join('')}
+          </div>
+          ${(e.geoScope === 'block' || e.geoScope === 'tract') && !state.backyardTract ? `
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-xs text-[#1c1917]">
+              <span>Using neighborhood preview for <strong>${escHtml(anchor.name)}</strong>. Find your exact Census tract without ever saving your home address.</span>
+              <button type="button" onclick="state.view='feed';state.feedFilter='My block';renderAll()"
+                class="min-h-[36px] px-3 rounded-lg bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer shrink-0">
+                Find my block →
+              </button>
+            </div>` : ''}
+        </div>
+
+        <!-- Row 3: Universal Simultaneous Filters (Topic, Person, Organization, Place) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" aria-label="Universal civic filters">
+          <div>
+            <label for="explore-filter-topic" class="block text-[10.5px] font-bold uppercase tracking-wider text-[#57534e] mb-1">Topic</label>
+            <select id="explore-filter-topic" onchange="setExploreFilter('topic', this.value)"
+              class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.topic ? 'border-[#0f766e] bg-[#f0fdfa] text-[#0f766e]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
+              <option value="">All topics</option>
+              ${topicOptions.map(tp => `<option value="${escHtml(tp.name)}" ${e.topic === tp.name ? 'selected' : ''}>${escHtml(tp.name)} (${tp.postIds.size + tp.eventIds.size})</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label for="explore-filter-person" class="block text-[10.5px] font-bold uppercase tracking-wider text-[#57534e] mb-1">Person</label>
+            <select id="explore-filter-person" onchange="setExploreFilter('person', this.value)"
+              class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.person ? 'border-[#3730a3] bg-[#eef2ff] text-[#3730a3]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
+              <option value="">All people</option>
+              ${personOptions.map(per => `<option value="${escHtml(per.slug)}" ${e.person === per.slug ? 'selected' : ''}>${escHtml(per.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label for="explore-filter-org" class="block text-[10.5px] font-bold uppercase tracking-wider text-[#57534e] mb-1">Organization</label>
+            <select id="explore-filter-org" onchange="setExploreFilter('org', this.value)"
+              class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.org ? 'border-[#6b21a8] bg-[#faf5ff] text-[#6b21a8]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
+              <option value="">All organizations</option>
+              ${orgOptions.map(og => `<option value="${escHtml(og.slug)}" ${e.org === og.slug ? 'selected' : ''}>${escHtml(og.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label for="explore-filter-place" class="block text-[10.5px] font-bold uppercase tracking-wider text-[#57534e] mb-1">Place</label>
+            <select id="explore-filter-place" onchange="setExploreFilter('place', this.value)"
+              class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.place ? 'border-[#065f46] bg-[#ecfdf5] text-[#065f46]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
+              <option value="">By geo scope (${escHtml(activeGeo.shortLabel)})</option>
+              ${placeOptions.map(pl => `<option value="${escHtml(pl.id)}" ${e.place === pl.id ? 'selected' : ''}>${escHtml(pl.name)}, ${escHtml(pl.state)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 4: Group By + View Mode (List | Map | Timeline | Graph) -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[#efedea]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold text-[#57534e] mr-0.5">Group by</span>
+            ${EXPLORE_GROUP_OPTIONS.map(opt => {
+              const active = e.groupBy === opt.id;
+              return `
+                <button type="button" data-explore-groupby="${opt.id}" onclick="setExploreGroupBy('${opt.id}')"
+                  class="min-h-[38px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                  ${opt.label}
+                </button>`;
+            }).join('')}
+          </div>
+
+          <div class="inline-flex p-1 rounded-xl bg-[#f5f5f4] border border-[#e7e5e4]" role="tablist" aria-label="Explore view mode">
+            ${EXPLORE_VIEW_MODES.map(vm => {
+              const active = e.displayMode === vm.id;
+              return `
+                <button type="button" role="tab" aria-selected="${active}" data-explore-mode="${vm.id}"
+                  onclick="setExploreDisplayMode('${vm.id}')"
+                  class="min-h-[38px] px-3 rounded-lg text-xs font-bold border-0 transition cursor-pointer ${active ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#57534e] hover:text-[#1c1917]'}">
+                  ${vm.label}
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        ${activeFilters.length ? `
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            ${activeFilters.map(f => `
+              <button type="button" onclick="clearExploreFilterKey('${f.key}')"
+                class="min-h-[34px] px-2.5 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold inline-flex items-center gap-1 cursor-pointer">
+                <span>${escHtml(f.kind)}: ${escHtml(f.label)}</span><span aria-hidden="true">×</span>
+              </button>`).join('')}
+            <button type="button" onclick="clearAllExploreFilters()" class="min-h-[34px] px-2 text-xs font-bold text-[#57534e] hover:text-[#1c1917] underline bg-transparent border-0 cursor-pointer">
+              Clear all
+            </button>
+          </div>` : ''}
+
+        <!-- Row 5: Active View Body -->
+        ${items.length === 0 && e.displayMode !== 'graph' ? `
+          <div class="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="font-bold text-sm text-[#1c1917]">No matching records in ${escHtml(activeGeo.detail)} for ${escHtml(activeTw.label)}</div>
+              <p class="text-xs text-[#57534e] m-0">
+                We never backfill unrelated towns silently.${nationalCount > 0 ? ` <strong>${nationalCount} matching record${nationalCount === 1 ? '' : 's'}</strong> exist nationally across other communities.` : ' Try widening the time window or clearing a filter.'}
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${nationalCount > 0 ? `
+                <button id="explore-widen-national-btn" type="button" onclick="setExploreGeoScope('national')"
+                  class="min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition">
+                  Widen to National (${nationalCount}) →
+                </button>` : ''}
+              <button type="button" onclick="clearAllExploreFilters()"
+                class="min-h-[44px] px-3.5 rounded-xl bg-white hover:bg-[#f0fdfa] text-[#1c1917] border border-[#d6d3d1] text-xs font-bold cursor-pointer transition">
+                Reset filters
+              </button>
+            </div>
+          </div>` : `
+          <div id="explore-view-body">
+            ${e.displayMode === 'list' ? renderExploreListBody(items) : ''}
+            ${e.displayMode === 'map' ? renderExploreMapBody(items, anchor) : ''}
+            ${e.displayMode === 'timeline' ? renderExploreTimelineBody(items) : ''}
+            ${e.displayMode === 'graph' ? renderExploreGraphBody(items, anchor) : ''}
+          </div>`}
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11.5px] text-[#78716c]">
+          <span>${EXPLORE_VIEW_MODES.find(v => v.id === e.displayMode)?.label} view · ${escHtml(activeTw.label)} · Filters carry across Reels &amp; Maps</span>
+          <span>Click any Topic, Person, Organization, or Place pill to open its full connected profile</span>
+        </div>
+      </section>`;
+  }
+
+  /* =========================
+     NOTION-STYLE DEDICATED ENTITY PAGE
+     (Topic | Person | Organization | Place)
+     with Aggregated Counts & Capacities Bidirectional Backlinks
+  ========================= */
+  function renderEntityPageView() {
+    const idx = buildCivicGraphIndex();
+    const ep = state.entityPage;
+    const type = ep.type || 'topic';
+    const bucket = type === 'topic' ? idx.topics : type === 'person' ? idx.people : type === 'org' ? idx.orgs : idx.places;
+    const entity = (bucket && bucket[ep.slug]) || Object.values(bucket || idx.topics)[0];
+    if (!entity) return renderTownView();
+
+    const typeMeta = {
+      topic:  { label: 'Topic', color: '#0f766e', bg: '#f0fdfa', border: '#99f6e4' },
+      person: { label: 'Person', color: '#3730a3', bg: '#eef2ff', border: '#c7d2fe' },
+      org:    { label: entity.subtype || 'Organization', color: '#6b21a8', bg: '#faf5ff', border: '#e9d5ff' },
+      place:  { label: 'Place', color: '#065f46', bg: '#ecfdf5', border: '#a7f3d0' }
+    }[type] || { label: 'Entity', color: '#0f766e', bg: '#f0fdfa', border: '#99f6e4' };
+
+    const relPosts = POSTS.filter(p => entity.postIds && entity.postIds.has(p.id));
+    const relEvents = EVENTS.filter(ev => entity.eventIds && entity.eventIds.has(ev.id));
+    const relReels = Array.from(entity.reelIds || []).map(i => ({ idx: i, r: REELS[i] })).filter(x => x.r);
+    const relDocs = MEETING_DOCUMENTS_ITEMS.filter(d => (entity.docIds && entity.docIds.has(d.id)) || relPosts.some(p => p.id === d.postId));
+    const relLeg = LEGISLATION_ITEMS.filter(l => (entity.legIds && entity.legIds.has(l.id)) || relPosts.some(p => p.id === l.postId));
+    const relBills = type === 'topic' ? BILLS_ITEMS.filter(b => entity.billIds && entity.billIds.has(b.id)) : [];
+    const docsTotal = relDocs.length + relLeg.length + relBills.length;
+
+    const linkedTopics = Array.from(entity.topicSlugs || []).map(s => idx.topics[s]).filter(Boolean);
+    const linkedPeople = Array.from(entity.personSlugs || []).map(s => idx.people[s]).filter(Boolean);
+    const linkedOrgs = Array.from(entity.orgSlugs || []).map(s => idx.orgs[s]).filter(Boolean);
+    const linkedPlaces = Array.from(entity.placeIds || []).map(s => idx.places[s]).filter(Boolean);
+    const totalBacklinks = linkedTopics.length + linkedPeople.length + linkedOrgs.length + linkedPlaces.length;
+
+    const isTopicFollowed = type === 'topic' ? isTopicActive(entity.name) : false;
+    const isTownFollowed = type === 'place' ? Boolean(state.user && state.followedTowns[entity.slug]) : false;
+    const isOfficialFollowed = type === 'person' ? Boolean(state.user && state.followedOfficials[entity.name]) : false;
+
+    const tabs = [
+      { id: 'all', label: 'Overview' },
+      { id: 'decisions', label: `Decisions (${relPosts.length})` },
+      { id: 'clips', label: `Clips & Quotes (${relReels.length + (entity.quotes ? entity.quotes.length : 0)})` },
+      { id: 'calendar', label: `Upcoming (${relEvents.length})` },
+      { id: 'docs', label: `Documents (${docsTotal})` }
+    ];
+    const tab = ep.tab || 'all';
+    const showAll = tab === 'all';
+
+    return `
+      <div id="entity-page-root" class="bg-[#fafaf9] min-h-[calc(100vh-104px)] app-content-pad">
+        <div class="max-w-[1040px] mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5">
+
+          <!-- Top Breadcrumb Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="setView('${escJs(ep.returnView || 'town')}')"
+              class="min-h-[44px] px-3.5 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] cursor-pointer transition">
+              ← Back
+            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openExploreWithEntity('${type}','${escJs(type === 'topic' ? entity.name : entity.slug)}','list')"
+                class="min-h-[44px] px-3.5 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-xs font-bold text-[#0f766e] cursor-pointer transition">
+                Filter Explore by this
+              </button>
+              <button type="button" onclick="openExploreWithEntity('${type}','${escJs(type === 'topic' ? entity.name : entity.slug)}','graph')"
+                class="min-h-[44px] px-3.5 rounded-full bg-[#1c1917] hover:bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer transition">
+                Open in Relationship Graph →
+              </button>
+            </div>
+          </div>
+
+          <!-- Notion-style Clean Entity Header -->
+          <header class="bg-white border border-[#e7e5e4] rounded-2xl p-5 sm:p-6 shadow-[0_2px_10px_rgba(28,25,23,0.04)] space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border"
+                    style="color:${typeMeta.color};background:${typeMeta.bg};border-color:${typeMeta.border}">
+                    ${escHtml(typeMeta.label)}
+                  </span>
+                  ${entity.place ? `<span class="text-xs font-semibold text-[#57534e]">${escHtml(entity.place)}</span>` : ''}
+                </div>
+                <h1 class="font-editorial font-black text-2xl sm:text-4xl leading-tight text-[#1c1917] m-0">${escHtml(entity.name)}</h1>
+                ${entity.role ? `<p class="text-sm font-semibold text-[#44403c] m-0">${escHtml(entity.role)}${entity.body ? ' · ' + escHtml(entity.body) : ''}</p>` : ''}
+                ${entity.detail ? `<p class="text-sm text-[#44403c] m-0">${escHtml(entity.detail)}</p>` : ''}
+                ${entity.subtitle ? `<p class="text-sm text-[#57534e] m-0">${escHtml(entity.subtitle)}</p>` : ''}
+                ${entity.votesSummary ? `<p class="text-xs text-[#57534e] bg-[#fafaf9] border border-[#efedea] rounded-xl px-3 py-2 m-0"><strong>Record summary:</strong> ${escHtml(entity.votesSummary)}</p>` : ''}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                ${type === 'topic' ? `
+                  <button type="button" onclick="toggleTopic('${escJs(entity.name)}')"
+                    class="min-h-[44px] px-4 rounded-xl text-xs font-bold border transition cursor-pointer ${isTopicFollowed ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
+                    ${isTopicFollowed ? '✓ Following topic' : '+ Follow topic'}
+                  </button>` : ''}
+                ${type === 'place' ? `
+                  <button type="button" onclick="setView('town',{townId:'${escJs(entity.slug)}'})"
+                    class="min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition">
+                    Open full town edition →
+                  </button>
+                  <button type="button" onclick="toggleFollowTown('${escJs(entity.slug)}')"
+                    class="min-h-[44px] px-4 rounded-xl text-xs font-bold border transition cursor-pointer ${isTownFollowed ? 'bg-white text-[#0f766e] border-[#0f766e]' : 'bg-[#fafaf9] text-[#1c1917] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                    ${isTownFollowed ? '✓ Following' : '+ Follow town'}
+                  </button>` : ''}
+                ${type === 'person' ? `
+                  <button type="button" onclick="toggleFollowOfficial('${escJs(entity.name)}')"
+                    class="min-h-[44px] px-4 rounded-xl text-xs font-bold border transition cursor-pointer ${isOfficialFollowed ? 'bg-white text-[#3730a3] border-[#3730a3]' : 'bg-[#0f766e] text-white border-[#0f766e] hover:bg-[#115e59]'}">
+                    ${isOfficialFollowed ? '✓ Following person' : '+ Follow person'}
+                  </button>` : ''}
+                ${relReels.length ? `
+                  <button type="button" onclick="state.reelQueueOverride={label:'${escJs(entity.name)}',items:${JSON.stringify(relReels.map(x => x.r)).replace(/"/g, '&quot;')}};state.reelIndex=0;state.reelPlaying=true;setView('reels')"
+                    class="min-h-[44px] px-4 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] text-[#1c1917] border border-[#d6d3d1] hover:border-[#0f766e] text-xs font-bold cursor-pointer transition">
+                    ▶ Watch ${relReels.length} Reel${relReels.length === 1 ? '' : 's'}
+                  </button>` : ''}
+              </div>
+            </div>
+
+            <!-- Notion-style Aggregated Counts Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-3 border-t border-[#efedea]">
+              <div class="p-2.5 rounded-xl bg-[#fafaf9] border border-[#efedea]">
+                <div class="font-mono-civic font-bold text-lg text-[#1c1917]">${relPosts.length}</div>
+                <div class="text-[11px] font-semibold text-[#57534e]">Recorded decisions</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#fafaf9] border border-[#efedea]">
+                <div class="font-mono-civic font-bold text-lg text-[#0284c7]">${relEvents.length}</div>
+                <div class="text-[11px] font-semibold text-[#57534e]">Upcoming meetings</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#fafaf9] border border-[#efedea]">
+                <div class="font-mono-civic font-bold text-lg text-[#0f766e]">${relReels.length}</div>
+                <div class="text-[11px] font-semibold text-[#57534e]">Video clips</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#fafaf9] border border-[#efedea]">
+                <div class="font-mono-civic font-bold text-lg text-[#b45309]">${docsTotal}</div>
+                <div class="text-[11px] font-semibold text-[#57534e]">Docs &amp; ordinances</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#fafaf9] border border-[#efedea] col-span-2 sm:col-span-1">
+                <div class="font-mono-civic font-bold text-lg text-[#6b21a8]">${totalBacklinks}</div>
+                <div class="text-[11px] font-semibold text-[#57534e]">Connected objects</div>
+              </div>
+            </div>
+
+            <!-- Section Tabs -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1" role="tablist">
+              ${tabs.map(t => `
+                <button type="button" role="tab" aria-selected="${tab === t.id}"
+                  onclick="state.entityPage.tab='${t.id}';renderAll()"
+                  class="shrink-0 min-h-[40px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${tab === t.id ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
+                  ${escHtml(t.label)}
+                </button>`).join('')}
+            </div>
+          </header>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Main Connected Content Column -->
+            <main class="lg:col-span-8 space-y-5 min-w-0">
+
+              ${(showAll || tab === 'decisions') ? `
+                <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-editorial font-bold text-xl text-[#1c1917] m-0">Recorded Decisions &amp; Votes (${relPosts.length})</h2>
+                  </div>
+                  ${relPosts.length ? `
+                    <div class="space-y-3">
+                      ${relPosts.map(p => {
+                        const myVote = type === 'person' ? (p.speakers || []).find(s => civicSlug(s.name) === entity.slug) : null;
+                        return `
+                          <article class="rounded-xl bg-[#fafaf9] border border-[#e7e5e4] p-3.5 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <span class="font-semibold text-[#57534e]">${escHtml(p.body)} · ${escHtml(p.place)} · ${escHtml(p.when)}</span>
+                              <div class="flex items-center gap-1.5">
+                                ${myVote ? `<span class="px-2 py-0.5 rounded-full font-bold ${/No|Ban/.test(myVote.vote) ? 'bg-[#fee2e2] text-[#991b1b]' : 'bg-[#eef2ff] text-[#3730a3]'}">Voted: ${escHtml(myVote.vote)}</span>` : ''}
+                                <span class="px-2 py-0.5 rounded-full font-bold bg-[#dcfce7] text-[#166534]">${escHtml(p.outcome)}</span>
+                              </div>
+                            </div>
+                            <button type="button" onclick="openRecordModal('${escJs(p.id)}','overview')"
+                              class="block text-left font-editorial font-bold text-lg text-[#1c1917] hover:text-[#0f766e] bg-transparent border-0 p-0 cursor-pointer">
+                              ${escHtml(p.headline)}
+                            </button>
+                            <p class="text-xs text-[#44403c] leading-relaxed m-0">${escHtml(p.summary)}</p>
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                              <button type="button" onclick="openRecordModal('${escJs(p.id)}','overview')" class="min-h-[38px] px-3 rounded-lg bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer">Full vote record</button>
+                              <button type="button" onclick="openRecordModal('${escJs(p.id)}','transcript')" class="min-h-[38px] px-3 rounded-lg bg-white border border-[#d6d3d1] text-xs font-bold text-[#1c1917] cursor-pointer">Transcript</button>
+                              <button type="button" onclick="setView('reels',{reelIndex:${Number(p.reelIndex) || 0}})" class="min-h-[38px] px-3 rounded-lg bg-white border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer">▶ Watch clip</button>
+                            </div>
+                          </article>`;
+                      }).join('')}
+                    </div>` : `<p class="text-xs text-[#57534e] m-0">No recorded decisions linked to this profile in the prototype archive yet.</p>`}
+                </section>` : ''}
+
+              ${(showAll || tab === 'clips') ? `
+                <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3">
+                  <h2 class="font-editorial font-bold text-xl text-[#1c1917] m-0">Documented Statements &amp; Reels</h2>
+                  ${entity.quotes && entity.quotes.length ? `
+                    <div class="space-y-2.5">
+                      ${entity.quotes.map(q => `
+                        <blockquote class="m-0 p-3.5 rounded-xl bg-[#fafaf9] border-l-[3px] border-[#0f766e] space-y-1">
+                          <p class="text-sm text-[#1c1917] leading-relaxed m-0">“${escHtml(q.text)}”</p>
+                          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534e]">
+                            <span>${escHtml(q.place || '')}${q.when ? ' · ' + escHtml(q.when) : ''}${q.t ? ' · ' + escHtml(q.t) : ''}</span>
+                            ${q.postId ? `<button type="button" onclick="openRecordModal('${escJs(q.postId)}','transcript')" class="font-bold text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer">Read in transcript →</button>` : ''}
+                          </div>
+                        </blockquote>`).join('')}
+                    </div>` : ''}
+                  ${relReels.length ? `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      ${relReels.map(({ idx: rIdx, r }) => `
+                        <button type="button" onclick="setView('reels',{reelIndex:${rIdx}})"
+                          class="text-left p-3.5 rounded-xl bg-[#141210] hover:bg-[#1c1917] text-white border border-[#292524] cursor-pointer transition space-y-1.5">
+                          <div class="flex items-center justify-between text-[11px] text-[#5eead4] font-bold">
+                            <span>▶ ${escHtml(r.topic)}</span>
+                            <span class="font-mono-civic">${escHtml(r.time || '')}</span>
+                          </div>
+                          <div class="font-bold text-sm leading-snug">${escHtml(r.title || r.headline || '')}</div>
+                          <div class="text-xs text-[#d6d3d1] line-clamp-2">${escHtml(r.quote || (r.captions && r.captions[0]) || '')}</div>
+                        </button>`).join('')}
+                    </div>` : (!entity.quotes || !entity.quotes.length) ? `<p class="text-xs text-[#57534e] m-0">No meeting clips or verbatim statements linked yet.</p>` : ''}
+                </section>` : ''}
+
+              ${(showAll || tab === 'calendar') ? `
+                <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3">
+                  <h2 class="font-editorial font-bold text-xl text-[#1c1917] m-0">Upcoming Meetings &amp; Hearings (${relEvents.length})</h2>
+                  ${relEvents.length ? `
+                    <div class="space-y-2.5">
+                      ${relEvents.map(ev => {
+                        const isRem = Boolean(state.reminders[ev.id]);
+                        return `
+                          <div class="p-3.5 rounded-xl bg-[#f0f9ff] border border-[#bae6fd] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1 min-w-0">
+                              <div class="text-xs font-mono-civic font-bold text-[#0369a1]">${escHtml(ev.dateLabel)} · ${escHtml(ev.place)}</div>
+                              <div class="font-bold text-sm text-[#1c1917]">${escHtml(ev.title)}</div>
+                              <div class="text-xs text-[#44403c]">${escHtml(ev.agenda)}</div>
+                            </div>
+                            <button type="button" onclick="addEventReminder('${escJs(ev.id)}','${escJs(ev.title)}')"
+                              class="min-h-[44px] px-3.5 rounded-xl text-xs font-bold border cursor-pointer shrink-0 ${isRem ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#0f766e] border-[#0f766e]'}">
+                              ${isRem ? '✓ Reminder set' : '+ Remind me'}
+                            </button>
+                          </div>`;
+                      }).join('')}
+                    </div>` : `<p class="text-xs text-[#57534e] m-0">No upcoming meetings scheduled in this prototype.</p>`}
+                </section>` : ''}
+
+              ${(showAll || tab === 'docs') ? `
+                <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3">
+                  <h2 class="font-editorial font-bold text-xl text-[#1c1917] m-0">Documents, Ordinances &amp; Bills (${docsTotal})</h2>
+                  ${docsTotal ? `
+                    <div class="space-y-2">
+                      ${relDocs.map(d => `
+                        <button type="button" onclick="openRecordModal('${escJs(d.postId)}','overview')"
+                          class="w-full text-left p-3 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0f766e] cursor-pointer transition flex items-center justify-between gap-2">
+                          <div class="min-w-0">
+                            <div class="text-[11px] font-bold text-[#0f766e]">${escHtml(d.kind)} · ${escHtml(d.pages)}</div>
+                            <div class="font-bold text-sm text-[#1c1917]">${escHtml(d.title)}</div>
+                            <div class="text-xs text-[#57534e]">${escHtml(d.place)} · ${escHtml(d.date)}</div>
+                          </div>
+                          <span class="text-xs font-bold text-[#0f766e] shrink-0">Open →</span>
+                        </button>`).join('')}
+                      ${relLeg.map(l => `
+                        <button type="button" onclick="openRecordModal('${escJs(l.postId)}','overview')"
+                          class="w-full text-left p-3 rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0f766e] cursor-pointer transition space-y-0.5">
+                          <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-mono-civic font-bold text-[#0f766e]">${escHtml(l.code)}</span>
+                            <span class="font-bold text-[#44403c]">${escHtml(l.status)}</span>
+                          </div>
+                          <div class="font-bold text-sm text-[#1c1917]">${escHtml(l.title)}</div>
+                          <div class="text-xs text-[#57534e]">${escHtml(l.summary)}</div>
+                        </button>`).join('')}
+                      ${relBills.map(b => `
+                        <div class="p-3 rounded-xl bg-[#fafaf9] border border-[#e7e5e4] space-y-0.5">
+                          <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-mono-civic font-bold text-[#6b21a8]">${escHtml(b.code)} · ${escHtml(b.place)}</span>
+                            <span class="font-bold text-[#44403c]">${escHtml(b.status)}</span>
+                          </div>
+                          <div class="font-bold text-sm text-[#1c1917]">${escHtml(b.title)}</div>
+                          <div class="text-xs text-[#57534e]">${escHtml(b.summary)}</div>
+                        </div>`).join('')}
+                    </div>` : `<p class="text-xs text-[#57534e] m-0">No meeting packets or ordinances attached yet.</p>`}
+                </section>` : ''}
+            </main>
+
+            <!-- Capacities-Style Bidirectional Backlinks Sidebar -->
+            <aside class="lg:col-span-4 space-y-4 min-w-0">
+              <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-3.5">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Bidirectional Connections</div>
+                  <h2 class="font-editorial font-bold text-lg text-[#1c1917] m-0">Linked in Navigator</h2>
+                </div>
+
+                ${linkedPlaces.length ? `
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Places (${linkedPlaces.length})</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${linkedPlaces.map(pl => renderExploreEntityBadge('place', pl.slug, pl.name)).join('')}
+                    </div>
+                  </div>` : ''}
+
+                ${linkedTopics.length ? `
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Topics (${linkedTopics.length})</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${linkedTopics.map(tp => renderExploreEntityBadge('topic', tp.name, tp.name)).join('')}
+                    </div>
+                  </div>` : ''}
+
+                ${linkedOrgs.length ? `
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Organizations (${linkedOrgs.length})</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${linkedOrgs.map(og => renderExploreEntityBadge('org', og.slug, og.name)).join('')}
+                    </div>
+                  </div>` : ''}
+
+                ${linkedPeople.length ? `
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">People (${linkedPeople.length})</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${linkedPeople.map(per => renderExploreEntityBadge('person', per.slug, per.name)).join('')}
+                    </div>
+                  </div>` : ''}
+
+                <div class="pt-2 border-t border-[#efedea]">
+                  <button type="button" onclick="openExploreWithEntity('${type}','${escJs(type === 'topic' ? entity.name : entity.slug)}','graph')"
+                    class="min-h-[44px] w-full px-3.5 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition">
+                    Explore interactive relationship graph →
+                  </button>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </div>
+        ${renderBrandFooter()}
+      </div>`;
+  }
+
   function renderTownView() {
     const followedPlaceIds = getFollowedPlaceIds();
     const isSignedOutSample = !state.user && !state.browsingPublicTownId;
@@ -13124,6 +14965,7 @@
     ];
 
     const navSections = [
+      { id: 'town-explore', label: 'Explore & Graph' },
       { id: 'town-news', label: 'News & Lead' },
       { id: 'town-meetings', label: `Meetings (${townDocket.length})` },
       { id: 'town-events', label: `Events (${townEvents.length})` },
@@ -13238,6 +15080,8 @@
                 </button>`).join('')}
             </div>
           </nav>
+
+          ${renderCivicExplorerPanel(town)}
 
           <!-- SECTION 1: LEAD STORY & LOCAL NEWS -->
           <div id="town-news" class="town-grid town-section-anchor">
@@ -13481,13 +15325,14 @@
                   <div class="bg-white border border-[#e2dccd] rounded-xl p-4 space-y-2">
                     <div class="flex items-start justify-between gap-2">
                       <div>
-                        <div class="font-bold text-base text-[#1c1917]">${off.name}</div>
-                        <div class="text-xs text-[#57534e]">${off.role} · ${off.body}</div>
+                        <button type="button" onclick="openEntityPage('person','${escJs(off.name)}')" class="font-bold text-base text-[#1c1917] hover:text-[#0f766e] hover:underline text-left bg-transparent border-0 p-0 cursor-pointer">${off.name} →</button>
+                        <div class="text-xs text-[#57534e]">${off.role} · <button type="button" onclick="openEntityPage('org','${escJs(off.body)}')" class="hover:text-[#0f766e] hover:underline bg-transparent border-0 p-0 cursor-pointer text-inherit font-semibold">${off.body}</button></div>
                       </div>
-                      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] shrink-0">${off.topic}</span>
+                      <button type="button" onclick="openEntityPage('topic','${escJs(off.topic)}')" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-[#0f766e] shrink-0 cursor-pointer">${off.topic}</button>
                     </div>
                     <p class="text-xs text-[#292524] leading-relaxed m-0"><strong>Recorded votes:</strong> ${off.votes}</p>
                     <div class="flex flex-wrap items-center gap-2 pt-1">
+                      <button type="button" onclick="openEntityPage('person','${escJs(off.name)}')" class="min-h-[38px] px-3 rounded-lg bg-[#f0fdfa] hover:bg-[#ccfbf1] border border-[#99f6e4] text-xs font-bold text-[#0f766e] cursor-pointer">Full profile</button>
                       <button type="button" onclick="openRecordModal('${off.postId}','overview')" class="min-h-[38px] px-3 rounded-lg bg-[#faf7f0] hover:bg-[#f0fdfa] border border-[#d6cfc0] text-xs font-bold text-[#1c1917] cursor-pointer">See roll-call record</button>
                       <button type="button" onclick="state.view='reels';state.reelViewMode='player';openReelMapOverlay({meetingId:'${MEETING_REEL_MAPS[off.townId] ? off.townId : 'across'}',lens:'officials',mobilePane:'officials'})" class="min-h-[38px] px-3 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">▶ Watch in Reels</button>
                     </div>
@@ -13548,12 +15393,12 @@
             ${townNonprofits.length ? `
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                 ${townNonprofits.map(np => `
-                  <div class="bg-white border border-[#e2dccd] rounded-xl p-4 space-y-1.5">
+                  <button type="button" onclick="openEntityPage('org','${escJs(np.name)}')" class="text-left bg-white border border-[#e2dccd] hover:border-[#0f766e] rounded-xl p-4 space-y-1.5 cursor-pointer transition block w-full">
                     <div class="text-[11px] font-bold text-[#0f766e]">501(c)(3) · EIN ${np.ein}</div>
-                    <div class="font-bold text-sm text-[#1c1917]">${np.name}</div>
+                    <div class="font-bold text-sm text-[#1c1917]">${np.name} →</div>
                     <div class="text-xs text-[#57534e]">${np.cause}</div>
                     <div class="text-[11px] text-[#78716c] pt-1">${np.place} · Reported annual revenue ${np.revenue}</div>
-                  </div>`).join('')}
+                  </button>`).join('')}
               </div>` : `
               <div class="bg-white border border-[#e2dccd] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="space-y-1">
@@ -14579,6 +16424,8 @@
             </div>
           </section>
         </div>
+
+        ${renderPersistentExploreStrip('maps')}
 
         <div class="maps-explorer-grid">
           <!-- LEFT RAIL (Desktop) -->
@@ -16026,6 +17873,17 @@
           </button>
         </div>
 
+        <div class="flex flex-wrap items-center gap-1.5 pb-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#57534e] mr-0.5">Connected:</span>
+          ${renderExploreEntityBadge('topic', p.topic, p.topic)}
+          ${renderExploreEntityBadge('org', civicSlug(p.body), p.body)}
+          ${postTown ? renderExploreEntityBadge('place', postTown.id, p.place) : ''}
+          <button type="button" onclick="openExploreWithEntity('topic','${escJs(p.topic)}','graph')"
+            class="inline-flex items-center min-h-[32px] px-2.5 rounded-full text-[11.5px] font-bold bg-[#1c1917] hover:bg-[#0f766e] text-white border-0 cursor-pointer transition">
+            Relationship graph →
+          </button>
+        </div>
+
         <section class="p-3.5 rounded-xl bg-white border border-[#e5e1d8] flex items-start gap-2.5">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" class="shrink-0 mt-0.5" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
           <div class="text-xs text-[#44403c] leading-relaxed">
@@ -16063,13 +17921,14 @@
           <div class="text-xs font-bold uppercase tracking-wider text-[#57534e]">Roll-Call Member Votes</div>
           <div class="divide-y divide-[#efedea] border border-[#e5e1d8] rounded-xl overflow-hidden">
             ${p.speakers.map(sp => `
-              <div class="px-3.5 py-2.5 flex items-center justify-between text-sm bg-white">
+              <button type="button" onclick="openEntityPage('person','${escJs(sp.name)}')"
+                class="w-full text-left px-3.5 py-2.5 flex items-center justify-between text-sm bg-white hover:bg-[#f0fdfa] border-0 cursor-pointer transition">
                 <div>
-                  <div class="font-bold text-[#1c1917]">${sp.name}</div>
+                  <div class="font-bold text-[#1c1917] hover:text-[#0f766e]">${sp.name} →</div>
                   <div class="text-xs text-[#78716c]">${sp.role}</div>
                 </div>
                 <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${/No|Ban/.test(sp.vote) ? 'bg-[#fee2e2] text-[#991b1b]' : 'bg-[#dcfce7] text-[#166534]'}">${sp.vote}</span>
-              </div>`).join('')}
+              </button>`).join('')}
           </div>
         </section>
 
@@ -16612,7 +18471,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.12 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.13 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -16635,7 +18494,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.12) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.13) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -16651,7 +18510,7 @@
             Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns. ${DONATE_PAYPAL_LINE}
           </p>
           <p style="font-size:12px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.12</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.13</a>
           </p>
         </div>
       </footer>`;
@@ -18090,6 +19949,7 @@
     else if (state.view === 'said') root.innerHTML = renderSaidView();
     else if (state.view === 'following') root.innerHTML = renderFollowingView();
     else if (state.view === 'sample') root.innerHTML = renderSampleIssueView();
+    else if (state.view === 'entity') root.innerHTML = renderEntityPageView();
     renderMobileStickyCtaBar();
     if (state.chatContactOpen) renderChatContactModal();
   }
@@ -18102,6 +19962,28 @@
         renderAll();
       }
       return;
+    }
+    if (raw === 'explore' || raw.startsWith('explore/')) {
+      const sub = raw.includes('/') ? raw.split('/')[1] : '';
+      if (['list', 'map', 'timeline', 'graph'].includes(sub)) state.explore.displayMode = sub;
+      state.view = 'town';
+      if (!isInit) renderAll();
+      setTimeout(() => document.getElementById('town-explore')?.scrollIntoView({ behavior: 'smooth' }), 80);
+      return;
+    }
+    if (raw.startsWith('entity/')) {
+      const segs = raw.split('/');
+      const eType = segs[1];
+      const eSlug = segs[2];
+      if (['topic', 'person', 'org', 'place'].includes(eType) && eSlug) {
+        state.entityPage.type = eType;
+        state.entityPage.slug = eSlug;
+        state.entityPage.tab = 'all';
+        state.view = 'entity';
+        if (!isInit) renderAll();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
     }
     if (raw === 'sample') {
       state.view = 'sample';
