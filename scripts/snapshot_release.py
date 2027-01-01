@@ -23,15 +23,35 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.19"
+LATEST_VERSION = "v2.20"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.19",
+        "tag": "v2.20",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Top 10 Reels: Editorial Mint-White Card, Solid Green & White-Outlined Numbers & Green Tags",
+        "summary": (
+            "Refined the Top 10 Reels shelf on signed-out Home and Reels to match the calm editorial "
+            "CommunityOne green-and-white look: soft mint-to-white card container, #0f766e editorial "
+            "heading, bold solid CommunityOne teal-green (#0f766e) rank numerals (1-10) with thick "
+            "crisp white outlines sitting cleanly in front at the top-left of each portrait poster, "
+            "Playfair Display serif poster titles, solid #0f766e bottom view tags, and clean city/date "
+            "captions underneath."
+        ),
+        "highlights": [
+            "Solid CommunityOne green (#0f766e) rank numerals (1..10) with thick white outlines sitting cleanly in front at top-left",
+            "Soft mint-to-white editorial card container with Playfair serif poster titles and solid #0f766e bottom tags",
+            "Full 10 verified public meeting clips on both signed-out Home and signed-out Reels",
+        ],
+    },
+    {
+        "tag": "v2.19",
+        "sha": "44c0967",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Top 10 Reels Polish: Top-Left Rank Overlays & CommunityOne Brand Tag Palette",
         "summary": (
             "Moved the Top 10 Reels rank numerals (1-10) onto the top-left foreground (z-20) of each "
