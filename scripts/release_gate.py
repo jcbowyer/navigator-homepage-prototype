@@ -26,15 +26,14 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
 
-# Ratchet ceilings (v2.12 baseline including 63f35fb's compact signed-out example decision card)
+# Ratchet ceilings (v2.16 baseline: default Home = full Home Feed on desktop & mobile)
 BASELINE_LIMITS = {
-    "desktop_anon_card_bottom_max": 780,   # Example decision + 6-topic card both fit above the 1440x900 fold
-    "desktop_anon_footer_bottom_max": 960, # Compact footer directly below both signed-out cards
-    "mobile_anon_card_top_max": 640,       # What people are talking about card directly below compact example decision
-    "desktop_reg_myblock_bottom_max": 490, # Practical My Block card sits cleanly above the fold
-    "desktop_reg_first_card_top_max": 560, # First local decision headline & vote visible above the fold
-    "mobile_reg_myblock_bottom_max": 530,  # Practical My Block card visible above the fold on 390x844
-    "mobile_reg_first_card_top_max": 600,  # First local decision headline & vote visible above bottom nav
+    "desktop_anon_first_card_top_max": 520, # First Home Feed decision card visible above the 1440x900 fold
+    "mobile_anon_first_card_top_max": 560,  # First Home Feed decision headline & vote visible on 390x844
+    "desktop_reg_myblock_bottom_max": 490,  # Practical My Block card sits cleanly above the fold
+    "desktop_reg_first_card_top_max": 560,  # First local decision headline & vote visible above the fold
+    "mobile_reg_myblock_bottom_max": 530,   # Practical My Block card visible above the fold on 390x844
+    "mobile_reg_first_card_top_max": 600,   # First local decision headline & vote visible above bottom nav
     "mobile_anon_header_h_max": 64,
     "mobile_reg_header_h_max": 64,
     "mobile_anon_under44_max": 0,
@@ -111,7 +110,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         browser = p.chromium.launch()
 
         # ------------------------------------------------------------------
-        # 1. DESKTOP ANON (1440x900) — FOCUSED CTA + 6 NATIONAL TOPICS + E2E EMAIL
+        # 1. DESKTOP ANON (1440x900) — DEFAULT HOME FEED + HERO CTA + E2E EMAIL
         # ------------------------------------------------------------------
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         page = ctx.new_page()
@@ -128,13 +127,12 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const donate = document.getElementById('header-donate-desktop');
             const heroCta = document.getElementById('hero-weekly-cta');
             const locBtn = document.getElementById('hero-use-location-btn');
+            const feedSec = document.getElementById('signed-out-national-feed');
+            const articles = Array.from(document.querySelectorAll('#signed-out-national-feed article'));
+            const firstCardTop = articles.length ? Math.round(articles[0].getBoundingClientRect().top) : null;
             const saidCard = document.getElementById('signed-out-what-people-say-card');
-            const saidRect = saidCard ? saidCard.getBoundingClientRect() : null;
             const topicBtns = document.querySelectorAll('#signed-out-topic-grid button').length;
-            const randomLocalArticles = document.querySelectorAll('#view-root article').length;
             const rightRailVisible = !!(document.querySelector('.feed-rail-right')?.offsetParent);
-            const footer = document.querySelector('footer.desktop-block');
-            const footerBottom = footer ? Math.round(footer.getBoundingClientRect().bottom) : null;
             return {
                 title: document.title,
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
@@ -143,13 +141,12 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 heroCtaVisible: !!(heroCta && heroCta.offsetParent !== null),
                 heroCtaText: heroCta ? heroCta.textContent.trim() : null,
                 locBtnVisible: !!(locBtn && locBtn.getBoundingClientRect().width >= 44),
-                saidCardPresent: !!saidCard,
-                saidCardTop: saidRect ? Math.round(saidRect.top) : null,
-                saidCardBottom: saidRect ? Math.round(saidRect.bottom) : null,
+                feedPresent: !!feedSec,
+                articleCount: articles.length,
+                firstCardTop,
+                saidCardPresent: !!(saidCard && saidCard.offsetParent !== null),
                 topicBtns,
-                randomLocalArticles,
                 rightRailVisible,
-                footerBottom,
                 quotesCarouselPresent: !!document.getElementById('home-quotes-carousel'),
                 unlockMyBlockLink: !!document.getElementById('home-unlock-myblock-link'),
                 zeroEveryOrg: document.querySelectorAll('a[href*="every.org"]').length === 0,
@@ -185,14 +182,13 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(da["heroCtaVisible"] and da["heroCtaText"] == "Get weekly email",
               f"desktop_anon: hero Get weekly email CTA missing or mislabeled ({da['heroCtaText']!r})")
         check(da["locBtnVisible"], "desktop_anon: 1-tap Use my location button missing")
+        check(da["feedPresent"] and da["articleCount"] >= 4,
+              f"desktop_anon: default Home must show Home Feed with >=4 decision cards (got {da['articleCount']})")
+        check(da["firstCardTop"] is not None and da["firstCardTop"] <= BASELINE_LIMITS["desktop_anon_first_card_top_max"],
+              f"desktop_anon: first feed card sits too low ({da['firstCardTop']}px > {BASELINE_LIMITS['desktop_anon_first_card_top_max']}px)")
+        check(da["rightRailVisible"], "desktop_anon: right rail missing on default Home Feed")
         check(da["saidCardPresent"] and da["topicBtns"] == 6,
-              f"desktop_anon: expected What people are talking about card with 6 topics, got {da['topicBtns']}")
-        check(da["saidCardBottom"] is not None and da["saidCardBottom"] <= BASELINE_LIMITS["desktop_anon_card_bottom_max"],
-              f"desktop_anon: main card extends too far down ({da['saidCardBottom']}px)")
-        check(da["footerBottom"] is not None and da["footerBottom"] <= BASELINE_LIMITS["desktop_anon_footer_bottom_max"],
-              f"desktop_anon: signed-out desktop page exceeds single viewport ({da['footerBottom']}px > {BASELINE_LIMITS['desktop_anon_footer_bottom_max']}px)")
-        check(da["randomLocalArticles"] == 0, f"desktop_anon: random irrelevant local news articles leaked onto signed-out Home ({da['randomLocalArticles']})")
-        check(not da["rightRailVisible"], "desktop_anon: unnecessary right rail rendered on signed-out Home")
+              f"desktop_anon: expected What people are talking about card with 6 topics in right rail, got {da['topicBtns']}")
         check(not da["quotesCarouselPresent"], "desktop_anon: stale clipped #home-quotes-carousel returned")
         if ver:
             check(ver in da["title"], f"version mismatch in <title>: expected {ver}, got {da['title']!r}")
@@ -305,8 +301,9 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const brand = document.getElementById('mobile-header-brand');
             const actions = document.getElementById('mobile-header-actions');
             const heroCta = document.getElementById('hero-weekly-cta');
-            const saidCard = document.getElementById('signed-out-what-people-say-card');
-            const saidRect = saidCard ? saidCard.getBoundingClientRect() : null;
+            const feedSec = document.getElementById('signed-out-national-feed');
+            const articles = Array.from(document.querySelectorAll('#signed-out-national-feed article'));
+            const firstCardTop = articles.length ? Math.round(articles[0].getBoundingClientRect().top) : null;
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 headerH: Math.round(document.querySelector('header').getBoundingClientRect().height),
@@ -315,10 +312,10 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 brandUnclipped: !!(brand && actions && brand.getBoundingClientRect().right <= actions.getBoundingClientRect().left + 1),
                 heroCtaVisible: !!(heroCta && heroCta.offsetParent !== null),
                 heroCtaText: heroCta ? heroCta.textContent.trim() : null,
-                saidCardTop: saidRect ? Math.round(saidRect.top) : null,
-                saidCardBottom: saidRect ? Math.round(saidRect.bottom) : null,
-                topicBtns: document.querySelectorAll('#signed-out-topic-grid button').length,
-                randomLocalArticles: document.querySelectorAll('#view-root article').length,
+                feedPresent: !!feedSec,
+                articleCount: articles.length,
+                firstCardTop,
+                topicBtns: document.querySelectorAll('#signed-out-topic-grid-mobile button').length,
                 quotesCarouselPresent: !!document.getElementById('home-quotes-carousel'),
             };
         }""")
@@ -337,10 +334,11 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(ma["heroCtaVisible"] and ma["heroCtaText"] == "Get weekly email",
               f"mobile_anon: hero Get weekly email CTA missing or mislabeled ({ma['heroCtaText']!r})")
         check(ma["searchInputs"] == 1, f"mobile_anon: expected 1 visible search input, got {ma['searchInputs']}")
-        check(ma["topicBtns"] == 6, f"mobile_anon: expected 6 national topics, got {ma['topicBtns']}")
-        check(ma["randomLocalArticles"] == 0, f"mobile_anon: random local articles leaked onto signed-out Home ({ma['randomLocalArticles']})")
-        check(ma["saidCardTop"] is not None and ma["saidCardTop"] <= BASELINE_LIMITS["mobile_anon_card_top_max"],
-              f"mobile_anon: What people are talking about card too low ({ma['saidCardTop']}px)")
+        check(ma["feedPresent"] and ma["articleCount"] >= 4,
+              f"mobile_anon: default Home must show Home Feed with >=4 decision cards (got {ma['articleCount']})")
+        check(ma["firstCardTop"] is not None and ma["firstCardTop"] <= BASELINE_LIMITS["mobile_anon_first_card_top_max"],
+              f"mobile_anon: first feed card sits too low ({ma['firstCardTop']}px > {BASELINE_LIMITS['mobile_anon_first_card_top_max']}px)")
+        check(ma["topicBtns"] == 6, f"mobile_anon: expected 6 national topics in mobile stream, got {ma['topicBtns']}")
         check(ma["touch"]["under44"] <= BASELINE_LIMITS["mobile_anon_under44_max"],
               f"mobile_anon: <44px controls regressed ({ma['touch']['under44']} > {BASELINE_LIMITS['mobile_anon_under44_max']}: {ma['touch']['samples']})")
         ctx.close()

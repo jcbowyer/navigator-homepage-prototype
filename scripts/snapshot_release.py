@@ -23,15 +23,35 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.15"
+LATEST_VERSION = "v2.16"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.15",
+        "tag": "v2.16",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Default Home Page Restored to Full Home Feed (Desktop & Mobile)",
+        "summary": (
+            "Restored the full scrollable Home Feed as the default landing experience on signed-out "
+            "Home (matching registered Home and keeping the uncluttered top header with no top-menu "
+            "Donate). Below the compact search & weekly-email hero, visitors immediately land in "
+            "'Recent local decisions' with topic/split-vote filter tabs and full photo-backdrop "
+            "decision cards, paired with Next Meetings, 'What people are talking about' (6 verified "
+            "national topics), and 'Unlock My Block' in the desktop right rail and inline mobile stream."
+        ),
+        "highlights": [
+            "Default Home opens directly into the scrollable Home Feed ('Recent local decisions') with photo-backdrop cards and topic filter tabs",
+            "First decision headline, town, and vote outcome sit cleanly above the fold on both desktop (1440x900) and mobile (390x844)",
+            "Desktop right rail and mobile inline stream surface Next Meetings, 6 verified 'What people are talking about' topics, and Unlock My Block without duplicating the Hero weekly email form",
+        ],
+    },
+    {
+        "tag": "v2.15",
+        "sha": "03ee01e",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Reels Copy Consistency: Rename 'My backyard' Tab & Setup Screen to 'My block'",
         "summary": (
             "Replaced every remaining user-facing 'My backyard' and 'Census tract' / 'Change tract' "
