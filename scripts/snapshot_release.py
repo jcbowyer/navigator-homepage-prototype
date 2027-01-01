@@ -23,15 +23,36 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.21"
+LATEST_VERSION = "v2.22"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.21",
+        "tag": "v2.22",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Home Civic Explorer with Sparkline Topic Cards (Logged-In & Signed-Out)",
+        "summary": (
+            "Removed random unrelated towns' meetings and Next Meetings from signed-out Home and "
+            "placed the upgraded Capacities + Notion + Airtable Civic Explorer directly on Home for "
+            "both signed-out and signed-in visitors. Features the Any time dropdown, full-width "
+            "List | Map | Timeline | Connections view tabs, Group by (Topic, Person, Organization, "
+            "Place, Time) teal pills, and amber-top grouped summary cards with decision counts, "
+            "newest dates, inline mini teal bar sparklines, and tap-to-expand records."
+        ),
+        "highlights": [
+            "Removed random unrelated towns' meetings & Next Meetings from signed-out Home",
+            "Unified Civic Explorer now lives directly on Home for both signed-out and signed-in users",
+            "Amber-top grouped summary cards with mini teal activity bar sparklines, decision counts, Newest date, and tap-to-expand records",
+            "Full-width List | Map | Timeline | Connections tabs + Any time selector + Group by pills + 7-step geo scope",
+        ],
+    },
+    {
+        "tag": "v2.21",
+        "sha": "11931b9",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Top 10 Reels: Lighter Hollow Green-Outlined Numbers at Bottom-Left",
         "summary": (
             "Moved the Top 10 Reels rank numerals (1-10) to the classic bottom-left position flush "

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.21</title>
+  <title>CommunityOne Navigator — v2.22</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3342,8 +3342,8 @@
     mobileSearchOpen: false,
     // Unified Civic Knowledge Graph Explorer (Capacities IA + Notion Entity Pages + Airtable Filtering)
     explore: {
-      geoScope: 'city',          // 'block' | 'tract' | 'zip' | 'city' | 'county' | 'state' | 'national'
-      timeWindow: '90d',         // 'upcoming' | '30d' | '90d' | '1y' | 'all'
+      geoScope: 'national',      // 'block' | 'tract' | 'zip' | 'city' | 'county' | 'state' | 'national'
+      timeWindow: 'all',         // 'all' | 'upcoming' | '30d' | '90d' | '1y'
       groupBy: 'topic',          // 'topic' | 'person' | 'org' | 'place' | 'time'
       displayMode: 'list',       // 'list' | 'map' | 'timeline' | 'graph'
       topic: '',                 // '' or canonical topic label
@@ -3354,6 +3354,7 @@
       graphFocusKey: '',         // currently inspected node key
       graphExpandedKeys: {},     // nodeKey -> true (Capacities-style expandable relationships)
       graphZoom: 1,
+      expandedGroups: {},        // groupKey -> true (collapsible sparkline summary cards in List view)
       expandedRecordIds: {}      // Airtable-style expandable record details in place
     },
     // Notion-style Dedicated Entity Page state
@@ -3361,7 +3362,7 @@
       type: null,                // 'topic' | 'person' | 'org' | 'place'
       slug: null,
       tab: 'all',                // 'all' | 'decisions' | 'clips' | 'calendar' | 'docs'
-      returnView: 'town'
+      returnView: 'feed'
     }
   };
 
@@ -3373,7 +3374,7 @@
      CIVIC KNOWLEDGE GRAPH ENGINE
      Capacities IA (typed objects + bidirectional links + expandable graph)
      + Notion Entity Pages (aggregated counts + related sections)
-     + Airtable Explorer (multi-filters + grouping + List/Map/Timeline/Graph)
+     + Airtable Explorer (multi-filters + grouping + List/Map/Timeline/Connections)
   ========================= */
   const CIVIC_TODAY_ISO = '2027-01-01';
   const EXPLORE_GEO_LEVELS = [
@@ -3386,11 +3387,11 @@
     { id: 'national', label: 'National' }
   ];
   const EXPLORE_TIME_WINDOWS = [
+    { id: 'all', label: 'Any time' },
     { id: 'upcoming', label: 'Upcoming' },
     { id: '30d', label: 'Last 30 days' },
     { id: '90d', label: 'Last 90 days' },
-    { id: '1y', label: 'Last 12 months' },
-    { id: 'all', label: 'All time' }
+    { id: '1y', label: 'Last 12 months' }
   ];
   const EXPLORE_GROUP_OPTIONS = [
     { id: 'topic', label: 'Topic' },
@@ -3403,7 +3404,7 @@
     { id: 'list', label: 'List' },
     { id: 'map', label: 'Map' },
     { id: 'timeline', label: 'Timeline' },
-    { id: 'graph', label: 'Graph' }
+    { id: 'graph', label: 'Connections' }
   ];
 
   function civicSlug(str) {
@@ -3696,7 +3697,18 @@
     return TOWNS[state.townId] || TOWNS.tuscaloosa;
   }
 
-  function getExploreGeoHierarchy(anchorTown) {
+  function getExploreGeoHierarchy(anchorTown, opts = {}) {
+    if (opts && opts.generic) {
+      return [
+        { id: 'block', shortLabel: 'My block', detail: 'My block' },
+        { id: 'tract', shortLabel: 'Tract', detail: 'Neighborhood tract' },
+        { id: 'zip', shortLabel: 'ZIP', detail: 'Local ZIP' },
+        { id: 'city', shortLabel: 'City', detail: 'City or town' },
+        { id: 'county', shortLabel: 'County', detail: 'County' },
+        { id: 'state', shortLabel: 'State', detail: 'State' },
+        { id: 'national', shortLabel: 'National', detail: 'All U.S. jurisdictions' }
+      ];
+    }
     const t = anchorTown || getExploreAnchorTown();
     const tractObj = state.backyardTract;
     const tractShort = tractObj ? (tractObj.tractName || 'Saved tract') : (t.id === 'tuscaloosa' ? 'Tract 0114.01' : t.id === 'stockbridge' ? 'Tract 0703.05' : 'Local tract');
@@ -3854,7 +3866,7 @@
 
   function hasActiveExploreFilters() {
     const e = state.explore;
-    return Boolean(e.topic || e.person || e.org || e.place || e.timeWindow !== '90d');
+    return Boolean(e.topic || e.person || e.org || e.place || e.timeWindow !== 'all');
   }
 
   function getActiveExploreSummaryParts() {
@@ -3865,7 +3877,7 @@
     if (e.person && idx.people[e.person]) parts.push({ key: 'person', label: idx.people[e.person].name, kind: 'Person' });
     if (e.org && idx.orgs[e.org]) parts.push({ key: 'org', label: idx.orgs[e.org].name, kind: 'Org' });
     if (e.place && TOWNS[e.place]) parts.push({ key: 'place', label: TOWNS[e.place].name, kind: 'Place' });
-    if (e.timeWindow !== '90d') {
+    if (e.timeWindow !== 'all') {
       const tw = EXPLORE_TIME_WINDOWS.find(w => w.id === e.timeWindow);
       if (tw) parts.push({ key: 'timeWindow', label: tw.label, kind: 'Time' });
     }
@@ -3900,7 +3912,7 @@
     renderAll();
   }
   function clearExploreFilterKey(key) {
-    if (key === 'timeWindow') state.explore.timeWindow = '90d';
+    if (key === 'timeWindow') state.explore.timeWindow = 'all';
     else state.explore[key] = '';
     state.explore.graphRootKey = '';
     state.explore.graphFocusKey = '';
@@ -3912,7 +3924,7 @@
     state.explore.person = '';
     state.explore.org = '';
     state.explore.place = '';
-    state.explore.timeWindow = '90d';
+    state.explore.timeWindow = 'all';
     state.explore.graphRootKey = '';
     state.explore.graphFocusKey = '';
     state.explore.graphExpandedKeys = {};
@@ -9753,84 +9765,26 @@
               </div>
             ` : '')}
 
-            ${(!state.user && !isSearchMode) ? (() => {
-              // Fresh recent examples only (Nov–Dec 2026) — never present stale May 2026 records as current on Home
-              const freshOrder = ['goochland', 'tuscaloosa-laundromat', 'tuscaloosa-ymca', 'cochise', 'greer', 'atlanta', 'goochland-hum', 'atlanta-housing', 'cochise-water', 'greer-signals'];
-              const freshBase = freshOrder.map(id => POSTS.find(p => p.id === id)).filter(Boolean);
-              let natList = freshBase.slice();
-              if (state.nationalTopicFilter === '__split__') natList = natList.filter(p => p.split);
-              else if (state.nationalTopicFilter) natList = natList.filter(p => p.topic === state.nationalTopicFilter);
-              const visNat = natList.slice(0, state.feedLimit);
-              const remNat = Math.max(0, natList.length - visNat.length);
-              const splitCnt = freshBase.filter(p => p.split).length;
-              const tabs = [
-                { id: '', label: 'All', count: freshBase.length },
-                { id: '__split__', label: 'Split votes', count: splitCnt },
-                { id: 'Data centers', label: 'Data centers', count: freshBase.filter(p => p.topic === 'Data centers').length },
-                { id: 'Flock cameras', label: 'Flock cameras', count: freshBase.filter(p => p.topic === 'Flock cameras').length },
-                { id: 'Housing & Zoning', label: 'Housing & Zoning', count: freshBase.filter(p => p.topic === 'Housing & Zoning').length },
-                { id: 'Water & Utilities', label: 'Water & Utilities', count: freshBase.filter(p => p.topic === 'Water & Utilities').length }
-              ];
-              return `
-              <!-- Signed-out Home: Top 10 Reels (Number + Title + Tag) + Full Recent Local Decisions Home Feed -->
+            ${(!state.user && !isSearchMode) ? `
+              <!-- Signed-out Home: Top 10 Reels + Unified Civic Explorer (No random unrelated town meetings) -->
               <div id="signed-out-home-links" class="space-y-4">
                 ${renderTop10ReelsShelfHtml('home')}
 
-                <section id="signed-out-national-feed" aria-label="Recent local decision examples" class="space-y-3">
-                  <div class="space-y-0.5 px-0.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <h2 class="font-editorial font-bold text-[19px] sm:text-[21px] text-[#1c1917] m-0 truncate">Recent local decisions</h2>
-                        <span class="hidden sm:inline-flex text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#f5f5f4] border border-[#e7e5e4] text-[#57534e] shrink-0">Examples · Nov–Dec 2026</span>
-                      </div>
-                      <button type="button" onclick="handleSearchScopeChange('Meetings')"
-                        class="min-h-[44px] -my-2 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap shrink-0">
-                        All meetings →
-                      </button>
-                    </div>
-                    <div class="sm:hidden text-[11px] font-semibold uppercase tracking-wider text-[#57534e]">Examples · Nov–Dec 2026</div>
-                  </div>
+                ${renderCivicExplorerPanel(null, { context: 'home' })}
 
-                  <div class="scroll-fade-wrap">
-                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6" role="tablist" aria-label="Filter decision examples">
-                      ${tabs.map(t => {
-                        const active = (state.nationalTopicFilter || '') === t.id;
-                        return `
-                          <button type="button" role="tab" aria-selected="${active}" onclick="setNationalTopicFilter('${t.id.replace(/'/g, "\\'")}')"
-                            class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0d9488]'}">
-                            <span>${t.label}</span>
-                            <span class="text-[10.5px] font-mono-civic px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#f5f5f4] text-[#57534e]'}">${t.count}</span>
-                          </button>`;
-                      }).join('')}
-                    </div>
-                  </div>
-
-                  <div class="space-y-4">
-                    ${visNat.map((p, idx) => `
-                      ${renderPostCard(p)}
-                      ${idx === 0 ? `
-                        <div class="inline-mobile-modules hidden space-y-3.5">
-                          ${nextMeetingsCardHtml}
-                          ${renderNationalTopicsCard('-mobile')}
-                        </div>
-                      ` : ''}
-                    `).join('')}
-                    ${remNat > 0 ? `
-                      <button type="button" onclick="state.feedLimit+=6;renderAll()" class="w-full min-h-[44px] px-4 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-sm font-bold text-[#1c1917] hover:text-[#0f766e] transition cursor-pointer">
-                        Show ${remNat} more decision${remNat === 1 ? '' : 's'}
-                      </button>` : ''}
-                  </div>
-                </section>
+                <div class="inline-mobile-modules hidden space-y-3.5">
+                  ${renderNationalTopicsCard('-mobile')}
+                </div>
 
                 <div class="space-y-3 px-0.5 pt-1">
                   <p class="text-[13px] text-[#57534e] leading-relaxed m-0">
-                    Recent decisions above come from recorded Nov–Dec 2026 local meetings. AI writes the summaries, and captions can mishear — check the source linked on each record.
+                    Records come from official public meetings and agendas. AI writes the summaries, and captions can mishear — check the source linked on each record.
                     <button type="button" onclick="openMissionPage()" class="min-h-[44px] px-1 text-[#0f766e] font-semibold underline underline-offset-2 bg-transparent border-0 cursor-pointer">How it works</button>
                   </p>
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-1.5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12.5px] font-bold no-underline shadow-xs border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                      <span>v2.21</span>
+                      <span>v2.22</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
                       <span>Jan 1</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
@@ -9843,19 +9797,22 @@
                   </div>
                 </div>
               </div>
-              `;
-            })() : `
+            ` : `
               <!-- Decision Cards (Signed-in personalized feed OR active search results) -->
               <div class="space-y-4">
                 ${feedCardsHtml}
               </div>
+              ${state.user && !isSearchMode ? `
+                <div class="pt-2">
+                  ${renderCivicExplorerPanel(town, { context: 'home' })}
+                </div>` : ''}
             `}
 
             <!-- Official Brand Kit Neutrality Line -->
             <p class="text-xs text-[#57534e] text-center px-3 py-2">For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.</p>
           </main>
 
-          <!-- RIGHT RAIL (Desktop): Next meetings + What people are talking about + My Block + Explore (anon); My Town & Weekly + Coming Up + Reels (signed in) -->
+          <!-- RIGHT RAIL (Desktop): What people are talking about + My Block + Explore (anon); My Town & Weekly + Coming Up + Reels (signed in) -->
           <aside class="feed-rail-right sticky top-[78px] space-y-4">
             ${state.user ? `
               ${desktopProfileCardHtml}
@@ -9928,9 +9885,7 @@
                 </div>
               </section>
             ` : `
-              <!-- Signed-out Desktop Right Rail: 1) Next meetings -> 2) What people are talking about -> 3) Unlock My Block -->
-              ${nextMeetingsCardHtml}
-
+              <!-- Signed-out Desktop Right Rail: What people are talking about + Unlock My Block (no random local meetings) -->
               ${renderNationalTopicsCard('')}
 
               <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-2">
@@ -14313,6 +14268,50 @@
       </div>`;
   }
 
+  function toggleExploreGroup(key) {
+    if (!state.explore.expandedGroups) state.explore.expandedGroups = {};
+    state.explore.expandedGroups[key] = !state.explore.expandedGroups[key];
+    renderAll();
+  }
+
+  function formatExploreNewestDate(items) {
+    const sorted = (items || []).slice().sort((a, b) => String(b.isoDate || '').localeCompare(String(a.isoDate || '')));
+    const first = sorted[0];
+    if (!first) return '';
+    if (first.isoDate && /^\d{4}-\d{2}-\d{2}$/.test(first.isoDate)) {
+      const [y, m, d] = first.isoDate.split('-').map(Number);
+      const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      return `${months[Math.max(0, Math.min(11, m - 1))]} ${d}, ${y}`;
+    }
+    return first.when || '';
+  }
+
+  function renderExploreSparklineSvg(items) {
+    // 10-bucket chronological activity sparkline built from real item dates
+    const buckets = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const startMs = Date.parse('2026-04-01');
+    const endMs = Date.parse('2027-02-28');
+    const span = Math.max(1, endMs - startMs);
+    (items || []).forEach(it => {
+      const ms = it.isoDate ? Date.parse(it.isoDate) : Date.parse('2026-12-15');
+      const norm = isNaN(ms) ? 0.75 : Math.max(0, Math.min(0.999, (ms - startMs) / span));
+      buckets[Math.floor(norm * buckets.length)] += 1;
+    });
+    const maxV = Math.max(1, ...buckets);
+    const bars = buckets.map((v, i) => {
+      if (!v) return '';
+      const h = Math.max(7, Math.round((v / maxV) * 30));
+      const x = 2 + i * 9.5;
+      const y = 34 - h;
+      return `<rect x="${x}" y="${y}" width="5.5" height="${h}" rx="1.5" fill="#0f766e" />`;
+    }).join('');
+    return `
+      <svg width="98" height="38" viewBox="0 0 98 38" aria-hidden="true" class="shrink-0">
+        <line x1="0" y1="35" x2="98" y2="35" stroke="#d6d3d1" stroke-width="1.2" stroke-dasharray="3 3" />
+        ${bars}
+      </svg>`;
+  }
+
   function renderExploreListBody(items) {
     const gb = state.explore.groupBy;
     const idx = buildCivicGraphIndex();
@@ -14338,42 +14337,55 @@
           else addToGroup('public', { label: 'Full body / Public docket', entityType: null, entitySlug: null, badge: 'Group' }, it);
         });
       } else {
-        // Group by Time bucket
         const bucket = it.isUpcoming ? 'Upcoming · Jan–Feb 2027' : (it.isoDate >= '2026-12-01' ? 'December 2026' : it.isoDate >= '2026-11-01' ? 'November 2026' : 'Earlier 2026');
         addToGroup(bucket, { label: bucket, entityType: null, entitySlug: null, badge: it.isUpcoming ? 'Scheduled' : 'Recorded' }, it);
       }
     });
 
-    const groups = Array.from(groupsMap.values());
+    const groups = Array.from(groupsMap.values()).sort((a, b) => b.items.length - a.items.length);
     return `
-      <div class="space-y-4">
+      <div class="space-y-3">
         ${groups.map(g => {
           const decCount = g.items.filter(x => !x.isUpcoming).length;
           const upCount = g.items.filter(x => x.isUpcoming).length;
+          const countLabel = decCount > 0 && upCount > 0
+            ? `${decCount} decision${decCount === 1 ? '' : 's'} · ${upCount} upcoming`
+            : decCount > 0
+              ? `${decCount} decision${decCount === 1 ? '' : 's'}`
+              : `${upCount} upcoming meeting${upCount === 1 ? '' : 's'}`;
+          const newest = formatExploreNewestDate(g.items);
+          const isOpen = Boolean(state.explore.expandedGroups && state.explore.expandedGroups[g.key]);
           return `
-            <div class="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-3.5 sm:p-4 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#e7e5e4]">
-                <div class="flex flex-wrap items-center gap-2 min-w-0">
-                  <span class="text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border border-[#d6d3d1] text-[#57534e]">${escHtml(g.badge)}</span>
-                  ${g.entityType ? `
-                    <button type="button" onclick="openEntityPage('${g.entityType}','${escJs(g.entitySlug)}')"
-                      class="font-editorial font-bold text-lg text-[#1c1917] hover:text-[#0f766e] text-left bg-transparent border-0 p-0 cursor-pointer transition">
-                      ${escHtml(g.label)} →
-                    </button>` : `<span class="font-editorial font-bold text-lg text-[#1c1917]">${escHtml(g.label)}</span>`}
-                  ${g.sublabel ? `<span class="text-xs text-[#57534e]">${escHtml(g.sublabel)}</span>` : ''}
+            <div data-explore-group-card="${escHtml(g.key)}" class="rounded-2xl bg-white border border-[#e7e5e4] border-t-[4px] border-t-[#d97706] shadow-[0_1px_3px_rgba(28,25,23,0.04)] overflow-hidden transition">
+              <button type="button" onclick="toggleExploreGroup('${escJs(g.key)}')" aria-expanded="${isOpen}"
+                class="w-full min-h-[88px] px-4 py-3.5 text-left bg-white hover:bg-[#fafaf9] border-0 flex items-center justify-between gap-3 cursor-pointer transition">
+                <div class="min-w-0 space-y-1">
+                  <div class="font-bold text-[17px] sm:text-[18px] leading-snug text-[#1c1917] truncate">${escHtml(g.label)}</div>
+                  <div class="text-[13.5px] font-semibold text-[#1c1917]">${escHtml(countLabel)}</div>
+                  ${newest ? `<div class="text-[12.5px] text-[#57534e]">Newest: ${escHtml(newest)}</div>` : ''}
                 </div>
-                <div class="flex items-center gap-2 text-xs font-mono-civic text-[#57534e]">
-                  <span>${decCount} decision${decCount === 1 ? '' : 's'} · ${upCount} upcoming</span>
-                  ${g.entityType ? `
-                    <button type="button" onclick="openExploreWithEntity('${g.entityType}','${escJs(g.entitySlug)}','graph')"
-                      class="min-h-[34px] px-2.5 rounded-full bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-[11px] font-sans font-bold text-[#0f766e] cursor-pointer transition">
-                      Graph ↗
-                    </button>` : ''}
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  ${renderExploreSparklineSvg(g.items)}
+                  <span class="text-[11px] font-bold text-[#0f766e]">${isOpen ? 'Hide ▴' : 'View ▾'}</span>
                 </div>
-              </div>
-              <div class="grid grid-cols-1 gap-2.5">
-                ${g.items.map(renderExploreRecordRow).join('')}
-              </div>
+              </button>
+              ${isOpen ? `
+                <div class="px-3.5 sm:px-4 pb-4 pt-2.5 bg-[#fafaf9] border-t border-[#efedea] space-y-2.5">
+                  ${g.entityType ? `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <button type="button" onclick="openEntityPage('${g.entityType}','${escJs(g.entitySlug)}')"
+                        class="min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-xs font-bold text-[#0f766e] cursor-pointer transition">
+                        Open ${escHtml(g.label)} page →
+                      </button>
+                      <button type="button" onclick="openExploreWithEntity('${g.entityType}','${escJs(g.entitySlug)}','graph')"
+                        class="min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] cursor-pointer transition">
+                        See in Connections ↗
+                      </button>
+                    </div>` : ''}
+                  <div class="grid grid-cols-1 gap-2.5">
+                    ${g.items.map(renderExploreRecordRow).join('')}
+                  </div>
+                </div>` : ''}
             </div>`;
         }).join('')}
       </div>`;
@@ -14780,15 +14792,16 @@
       </div>`;
   }
 
-  function renderCivicExplorerPanel(town) {
+  function renderCivicExplorerPanel(town, opts = {}) {
     const idx = buildCivicGraphIndex();
-    const anchor = getExploreAnchorTown() || town;
+    const anchor = getExploreAnchorTown() || town || TOWNS[state.townId] || TOWNS.tuscaloosa;
     const e = state.explore;
-    const geoLevels = getExploreGeoHierarchy(anchor);
-    const activeGeo = geoLevels.find(g => g.id === e.geoScope) || geoLevels[3];
+    const isAnonNationalHome = !state.user && !town && e.geoScope === 'national';
+    const geoLevels = getExploreGeoHierarchy(anchor, { generic: isAnonNationalHome });
+    const activeGeo = geoLevels.find(g => g.id === e.geoScope) || geoLevels[geoLevels.length - 1];
     const items = getExploreUnifiedItems();
     const nationalCount = e.geoScope !== 'national' ? getExploreUnifiedItems({ geoScope: 'national', place: '' }).length : items.length;
-    const activeTw = EXPLORE_TIME_WINDOWS.find(w => w.id === e.timeWindow) || EXPLORE_TIME_WINDOWS[2];
+    const activeTw = EXPLORE_TIME_WINDOWS.find(w => w.id === e.timeWindow) || EXPLORE_TIME_WINDOWS[0];
     const activeFilters = getActiveExploreSummaryParts();
 
     const topicOptions = Object.values(idx.topics).sort((a, b) => (b.postIds.size + b.eventIds.size) - (a.postIds.size + a.eventIds.size));
@@ -14797,7 +14810,7 @@
     const placeOptions = Object.values(TOWNS).filter(t => POSTS.some(p => p.townId === t.id) || EVENTS.some(ev => ev.townId === t.id));
 
     const scopeHeading = e.geoScope === 'national'
-      ? 'Explore U.S. (National)'
+      ? 'Explore across the U.S.'
       : e.geoScope === 'state'
         ? `Explore ${anchor.stateName || anchor.state}`
         : e.geoScope === 'county'
@@ -14813,37 +14826,61 @@
 
     return `
       <section id="town-explore" aria-label="Explore connected civic records"
-        class="town-section-anchor mb-6 bg-white border border-[#d6d0c4] rounded-2xl p-4 sm:p-5 shadow-[0_4px_18px_rgba(28,25,23,0.05)] space-y-3.5">
+        class="town-section-anchor bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(28,25,23,0.05)] space-y-3.5">
 
-        <!-- Row 1: Title + Time Window + Cross-View Handoff -->
+        <!-- Row 1: Title + Any time dropdown + Reels/Maps handoff -->
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="min-w-0">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Connected Civic Explorer · Real records</div>
-            <h2 class="font-editorial font-black text-2xl sm:text-[28px] leading-tight text-[#1c1917] m-0">${escHtml(scopeHeading)}</h2>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Explore · ${decCount} decision${decCount === 1 ? '' : 's'}${upCount ? ` · ${upCount} upcoming` : ''}</div>
+            <h2 class="font-editorial font-black text-[22px] sm:text-[26px] leading-tight text-[#1c1917] m-0">${escHtml(scopeHeading)}</h2>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <label for="explore-time-select" class="sr-only">Time period</label>
             <select id="explore-time-select" onchange="setExploreTimeWindow(this.value)"
-              class="min-h-[44px] px-3 rounded-xl bg-[#fafaf9] border border-[#d6d3d1] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] cursor-pointer">
+              class="min-h-[44px] px-3.5 rounded-xl bg-white border border-[#d6d3d1] hover:border-[#0f766e] text-sm font-semibold text-[#1c1917] cursor-pointer">
               ${EXPLORE_TIME_WINDOWS.map(w => `<option value="${w.id}" ${e.timeWindow === w.id ? 'selected' : ''}>${w.label}</option>`).join('')}
             </select>
             <button type="button" onclick="syncExploreToReels()"
-              class="min-h-[44px] px-3 rounded-xl bg-[#1c1917] hover:bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer transition whitespace-nowrap">
-              ▶ Watch in Reels
+              class="hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-xl bg-[#1c1917] hover:bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer transition whitespace-nowrap">
+              ▶ Reels
             </button>
             <button type="button" onclick="syncExploreToMaps()"
-              class="min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition whitespace-nowrap">
+              class="hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-xl bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition whitespace-nowrap">
               Maps ↗
             </button>
           </div>
         </div>
 
-        <!-- Row 2: 7-Step Geographic Hierarchy Ladder (My block -> Tract -> ZIP -> City -> County -> State -> National) -->
+        <!-- Row 2: Full-Width Clean Segmented View Switcher (List | Map | Timeline | Connections) -->
+        <div class="grid grid-cols-4 p-1 rounded-2xl bg-[#fafaf9] border border-[#e7e5e4]" role="tablist" aria-label="Explore view mode">
+          ${EXPLORE_VIEW_MODES.map(vm => {
+            const active = e.displayMode === vm.id;
+            return `
+              <button type="button" role="tab" aria-selected="${active}" data-explore-mode="${vm.id}"
+                onclick="setExploreDisplayMode('${vm.id}')"
+                class="min-h-[44px] px-1.5 sm:px-3 rounded-xl text-[13px] sm:text-sm font-bold border-0 transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c] hover:text-[#1c1917]'}">
+                ${vm.label}
+              </button>`;
+          }).join('')}
+        </div>
+
+        <!-- Row 3: Group by Pill Row (Topic | Person | Organization | Place | Time) -->
         <div class="space-y-1.5">
-          <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-[#57534e]">
-            <span>Geographic scope</span>
-            <span class="font-mono-civic normal-case text-[#0f766e]">${decCount} decision${decCount === 1 ? '' : 's'} · ${upCount} upcoming</span>
+          <div class="text-xs font-bold text-[#1c1917]">Group by</div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${EXPLORE_GROUP_OPTIONS.map(opt => {
+              const active = e.groupBy === opt.id;
+              return `
+                <button type="button" data-explore-groupby="${opt.id}" onclick="setExploreGroupBy('${opt.id}')"
+                  class="shrink-0 min-h-[44px] px-4 rounded-full text-[13px] font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e] shadow-xs' : 'bg-white text-[#1c1917] border-[#d6d3d1] hover:border-[#0f766e] hover:text-[#0f766e]'}">
+                  ${opt.label}
+                </button>`;
+            }).join('')}
           </div>
+        </div>
+
+        <!-- Row 4: 7-Step Geographic Hierarchy + Universal Simultaneous Filters -->
+        <div class="space-y-2 pt-1 border-t border-[#efedea]">
           <div id="explore-geo-ladder" role="tablist" aria-label="Geographic scope hierarchy" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
             ${geoLevels.map((g, i) => {
               const active = e.geoScope === g.id;
@@ -14851,81 +14888,53 @@
                 ${i > 0 ? '<span class="text-[#a8a29e] text-xs shrink-0" aria-hidden="true">›</span>' : ''}
                 <button type="button" role="tab" aria-selected="${active}" data-geo-scope="${g.id}"
                   onclick="setExploreGeoScope('${g.id}')"
-                  class="shrink-0 min-h-[38px] px-3 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e] shadow-xs' : 'bg-[#fafaf9] text-[#44403c] border-[#e7e5e4] hover:border-[#0f766e] hover:text-[#0f766e]'}">
+                  class="shrink-0 min-h-[44px] min-w-[44px] px-3 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white border-[#0f766e] shadow-xs' : 'bg-[#fafaf9] text-[#44403c] border-[#e7e5e4] hover:border-[#0f766e] hover:text-[#0f766e]'}">
                   ${escHtml(g.shortLabel)}
                 </button>`;
             }).join('')}
           </div>
           ${(e.geoScope === 'block' || e.geoScope === 'tract') && !state.backyardTract ? `
             <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-xs text-[#1c1917]">
-              <span>Using neighborhood preview for <strong>${escHtml(anchor.name)}</strong>. Find your exact Census tract without ever saving your home address.</span>
+              <span>Neighborhood preview for <strong>${escHtml(anchor.name)}</strong>. Find your block without saving your street address.</span>
               <button type="button" onclick="state.view='feed';state.feedFilter='My block';renderAll()"
-                class="min-h-[36px] px-3 rounded-lg bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer shrink-0">
+                class="min-h-[44px] px-3 rounded-lg bg-[#0f766e] text-white text-xs font-bold border-0 cursor-pointer shrink-0">
                 Find my block →
               </button>
             </div>` : ''}
-        </div>
 
-        <!-- Row 3: Universal Simultaneous Filters (Topic, Person, Organization, Place) -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" aria-label="Universal civic filters">
-          <div>
-            <label for="explore-filter-topic" class="block text-[10.5px] font-bold uppercase tracking-wider text-[#57534e] mb-1">Topic</label>
-            <select id="explore-filter-topic" onchange="setExploreFilter('topic', this.value)"
-              class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.topic ? 'border-[#0f766e] bg-[#f0fdfa] text-[#0f766e]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
-              <option value="">All topics</option>
-              ${topicOptions.map(tp => `<option value="${escHtml(tp.name)}" ${e.topic === tp.name ? 'selected' : ''}>${escHtml(tp.name)} (${tp.postIds.size + tp.eventIds.size})</option>`).join('')}
-            </select>
-          </div>
-          <div>
-            <label for="explore-filter-person" class="block text-[10.5px] font-bold uppercase tracking-wider text-[#57534e] mb-1">Person</label>
-            <select id="explore-filter-person" onchange="setExploreFilter('person', this.value)"
-              class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.person ? 'border-[#3730a3] bg-[#eef2ff] text-[#3730a3]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
-              <option value="">All people</option>
-              ${personOptions.map(per => `<option value="${escHtml(per.slug)}" ${e.person === per.slug ? 'selected' : ''}>${escHtml(per.name)}</option>`).join('')}
-            </select>
-          </div>
-          <div>
-            <label for="explore-filter-org" class="block text-[10.5px] font-bold uppercase tracking-wider text-[#57534e] mb-1">Organization</label>
-            <select id="explore-filter-org" onchange="setExploreFilter('org', this.value)"
-              class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.org ? 'border-[#6b21a8] bg-[#faf5ff] text-[#6b21a8]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
-              <option value="">All organizations</option>
-              ${orgOptions.map(og => `<option value="${escHtml(og.slug)}" ${e.org === og.slug ? 'selected' : ''}>${escHtml(og.name)}</option>`).join('')}
-            </select>
-          </div>
-          <div>
-            <label for="explore-filter-place" class="block text-[10.5px] font-bold uppercase tracking-wider text-[#57534e] mb-1">Place</label>
-            <select id="explore-filter-place" onchange="setExploreFilter('place', this.value)"
-              class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.place ? 'border-[#065f46] bg-[#ecfdf5] text-[#065f46]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
-              <option value="">By geo scope (${escHtml(activeGeo.shortLabel)})</option>
-              ${placeOptions.map(pl => `<option value="${escHtml(pl.id)}" ${e.place === pl.id ? 'selected' : ''}>${escHtml(pl.name)}, ${escHtml(pl.state)}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-
-        <!-- Row 4: Group By + View Mode (List | Map | Timeline | Graph) -->
-        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[#efedea]">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-bold text-[#57534e] mr-0.5">Group by</span>
-            ${EXPLORE_GROUP_OPTIONS.map(opt => {
-              const active = e.groupBy === opt.id;
-              return `
-                <button type="button" data-explore-groupby="${opt.id}" onclick="setExploreGroupBy('${opt.id}')"
-                  class="min-h-[38px] px-3 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d3d1] hover:border-[#0f766e]'}">
-                  ${opt.label}
-                </button>`;
-            }).join('')}
-          </div>
-
-          <div class="inline-flex p-1 rounded-xl bg-[#f5f5f4] border border-[#e7e5e4]" role="tablist" aria-label="Explore view mode">
-            ${EXPLORE_VIEW_MODES.map(vm => {
-              const active = e.displayMode === vm.id;
-              return `
-                <button type="button" role="tab" aria-selected="${active}" data-explore-mode="${vm.id}"
-                  onclick="setExploreDisplayMode('${vm.id}')"
-                  class="min-h-[38px] px-3 rounded-lg text-xs font-bold border-0 transition cursor-pointer ${active ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#57534e] hover:text-[#1c1917]'}">
-                  ${vm.label}
-                </button>`;
-            }).join('')}
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" aria-label="Universal civic filters">
+            <div>
+              <label for="explore-filter-topic" class="sr-only">Filter by topic</label>
+              <select id="explore-filter-topic" onchange="setExploreFilter('topic', this.value)"
+                class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.topic ? 'border-[#0f766e] bg-[#f0fdfa] text-[#0f766e]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
+                <option value="">All topics</option>
+                ${topicOptions.map(tp => `<option value="${escHtml(tp.name)}" ${e.topic === tp.name ? 'selected' : ''}>${escHtml(tp.name)} (${tp.postIds.size + tp.eventIds.size})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="explore-filter-person" class="sr-only">Filter by person</label>
+              <select id="explore-filter-person" onchange="setExploreFilter('person', this.value)"
+                class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.person ? 'border-[#3730a3] bg-[#eef2ff] text-[#3730a3]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
+                <option value="">All people</option>
+                ${personOptions.map(per => `<option value="${escHtml(per.slug)}" ${e.person === per.slug ? 'selected' : ''}>${escHtml(per.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="explore-filter-org" class="sr-only">Filter by organization</label>
+              <select id="explore-filter-org" onchange="setExploreFilter('org', this.value)"
+                class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.org ? 'border-[#6b21a8] bg-[#faf5ff] text-[#6b21a8]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
+                <option value="">All organizations</option>
+                ${orgOptions.map(og => `<option value="${escHtml(og.slug)}" ${e.org === og.slug ? 'selected' : ''}>${escHtml(og.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="explore-filter-place" class="sr-only">Filter by place</label>
+              <select id="explore-filter-place" onchange="setExploreFilter('place', this.value)"
+                class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.place ? 'border-[#065f46] bg-[#ecfdf5] text-[#065f46]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
+                <option value="">All places (${escHtml(activeGeo.shortLabel)})</option>
+                ${placeOptions.map(pl => `<option value="${escHtml(pl.id)}" ${e.place === pl.id ? 'selected' : ''}>${escHtml(pl.name)}, ${escHtml(pl.state)}</option>`).join('')}
+              </select>
+            </div>
           </div>
         </div>
 
@@ -14933,15 +14942,15 @@
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
             ${activeFilters.map(f => `
               <button type="button" onclick="clearExploreFilterKey('${f.key}')"
-                class="min-h-[34px] px-2.5 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold inline-flex items-center gap-1 cursor-pointer">
+                class="min-h-[44px] px-3 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold inline-flex items-center gap-1 cursor-pointer">
                 <span>${escHtml(f.kind)}: ${escHtml(f.label)}</span><span aria-hidden="true">×</span>
               </button>`).join('')}
-            <button type="button" onclick="clearAllExploreFilters()" class="min-h-[34px] px-2 text-xs font-bold text-[#57534e] hover:text-[#1c1917] underline bg-transparent border-0 cursor-pointer">
+            <button type="button" onclick="clearAllExploreFilters()" class="min-h-[44px] px-2 text-xs font-bold text-[#57534e] hover:text-[#1c1917] underline bg-transparent border-0 cursor-pointer">
               Clear all
             </button>
           </div>` : ''}
 
-        <!-- Row 5: Active View Body -->
+        <!-- Row 5: Active View Body (Sparkline Grouped List | Map | Timeline | Connections) -->
         ${items.length === 0 && e.displayMode !== 'graph' ? `
           <div class="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1">
@@ -14971,7 +14980,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11.5px] text-[#78716c]">
           <span>${EXPLORE_VIEW_MODES.find(v => v.id === e.displayMode)?.label} view · ${escHtml(activeTw.label)} · Filters carry across Reels &amp; Maps</span>
-          <span>Click any Topic, Person, Organization, or Place pill to open its full connected profile</span>
+          <span>Tap any card to expand records or open its connected profile</span>
         </div>
       </section>`;
   }
@@ -18859,7 +18868,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.21 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.22 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -18882,7 +18891,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.21) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.22) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -18898,7 +18907,7 @@
             Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns. ${DONATE_PAYPAL_LINE}
           </p>
           <p style="font-size:12px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.21</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.22</a>
           </p>
         </div>
       </footer>`;
