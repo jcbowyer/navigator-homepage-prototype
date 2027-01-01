@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.16</title>
+  <title>CommunityOne Navigator — v2.17</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6266,11 +6266,11 @@
   function renderGuestAuthMenuHtml() {
     if (state.user || !state.profileMenuOpen) return '';
     return `
-      <div id="profile-menu-popover" role="menu" aria-label="Register or login menu" onclick="event.stopPropagation()" class="absolute right-0 top-12 w-[296px] max-w-[calc(100vw-24px)] max-h-[min(78vh,560px)] overflow-y-auto bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.14)] z-50 text-left">
+      <div id="profile-menu-popover" role="menu" aria-label="Register or login menu" onclick="event.stopPropagation()" class="absolute right-0 top-12 w-[296px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-80px)] overflow-y-auto bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.14)] z-50 text-left">
         <div class="p-3 space-y-1.5 bg-[#fafaf9]/70">
           <div class="px-1 space-y-0.5 pb-1">
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Free account · Unlock My Block</div>
-            <div class="text-xs text-[#44403c] leading-snug">Get answers on your property, taxes, services &amp; local council votes (census tract only, never your address).</div>
+            <div class="text-xs text-[#44403c] leading-snug">Get answers on your property, taxes, services &amp; local council votes (address is never saved).</div>
           </div>
           ${OAUTH_PROVIDERS.map(p => `
             <button type="button" onclick="signInWithProvider('${p.name}')" class="w-full min-h-[44px] px-3 rounded-[10px] bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0d9488] text-sm font-semibold text-[#1c1917] flex items-center gap-2.5 transition cursor-pointer">
@@ -6285,17 +6285,6 @@
             <span class="text-xs text-[#99f6e4]">→</span>
           </button>
         </div>
-        <div class="border-t border-[#e7e5e4] p-1.5 space-y-0.5 text-sm bg-white">
-          <button type="button" onclick="state.profileMenuOpen=false;renderAuthControls();openAlertsModal('saved')" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>Saved Decisions</span><span class="text-xs text-[#0f766e] font-bold">→</span>
-          </button>
-          <button type="button" onclick="openChatContactModal()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>Chat &amp; Contact</span><span class="text-xs text-[#0f766e] font-bold">→</span>
-          </button>
-          <button type="button" onclick="state.profileMenuOpen=false;openMissionPage()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>About &amp; Mission</span><span class="text-xs text-[#57534e]">501(c)(3)</span>
-          </button>
-        </div>
         <div class="mobile-block border-t border-[#e7e5e4] bg-[#fafaf9] p-3.5">
           ${renderMobileAccountFooter()}
         </div>
@@ -6308,26 +6297,20 @@
     const homeTown = followedPlaceIds.length ? TOWNS[followedPlaceIds[0]] : null;
     const activeTown = homeTown || TOWNS[state.townId] || TOWNS.tuscaloosa;
     const isWeeklyOn = Boolean(activeTown && state.weeklySubscribedTowns[activeTown.id]);
-    const savedCount = Object.values(state.savedPosts).filter(Boolean).length;
     const topicCount = getActiveTopicList().length;
-    const remCount = Object.values(state.reminders).filter(Boolean).length;
     return `
-      <div id="profile-menu-popover" role="menu" aria-label="Profile menu" onclick="event.stopPropagation()" class="absolute right-0 top-12 w-[312px] max-w-[calc(100vw-24px)] max-h-[min(82vh,600px)] overflow-y-auto bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.14)] z-50 text-left">
-        <div class="p-4 bg-[#fafaf9] border-b border-[#e7e5e4] flex items-center gap-3">
-          <div style="width:40px;height:40px;border-radius:50%;border:2px solid #0d9488;background:#f0fdfa;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:13px;color:#0f766e;flex-shrink:0">${state.user.initials}</div>
+      <div id="profile-menu-popover" role="menu" aria-label="Profile menu" onclick="event.stopPropagation()" class="absolute right-0 top-12 w-[304px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-80px)] overflow-y-auto bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_14px_36px_rgba(15,23,42,0.14)] z-50 text-left">
+        <div class="px-3.5 py-3 bg-[#fafaf9] border-b border-[#e7e5e4] flex items-center gap-2.5">
+          <div style="width:36px;height:36px;border-radius:50%;border:2px solid #0d9488;background:#f0fdfa;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:#0f766e;flex-shrink:0">${state.user.initials}</div>
           <div class="min-w-0">
             <div class="font-bold text-sm text-[#1c1917] truncate">${state.user.name}</div>
             <div class="text-xs text-[#57534e] truncate">${state.user.email}</div>
-            <div class="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-[#0f766e]">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span>
-              <span>${homeTown ? `${homeTown.name}, ${homeTown.state}` : `${activeTown.name}, ${activeTown.state} (Default)`}${state.user.provider ? ' · ' + state.user.provider : ''}</span>
-            </div>
           </div>
         </div>
 
-        <!-- My Town & Weekly Newsletter Summary (Signed-in Profile) -->
-        <div class="p-3 bg-white border-b border-[#e7e5e4] space-y-2">
-          <div class="p-2.5 rounded-xl bg-[#fafaf9] border border-[#efedea] flex items-center justify-between gap-2">
+        <!-- My Town & Weekly Newsletter (Account Essentials) -->
+        <div class="p-2.5 bg-white border-b border-[#e7e5e4] space-y-2">
+          <div class="px-2.5 py-2 rounded-xl bg-[#fafaf9] border border-[#efedea] flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-[10px] font-bold uppercase tracking-wider text-[#57534e]">My Town</div>
               <button type="button" onclick="state.profileMenuOpen=false;setView('town',{townId:'${activeTown.id}'})"
@@ -6341,14 +6324,14 @@
             </button>
           </div>
 
-          <div class="p-2.5 rounded-xl ${isWeeklyOn ? 'bg-[#f0fdfa] border-[#99f6e4]' : 'bg-[#fafaf9] border-[#efedea]'} border flex items-center justify-between gap-2">
+          <div class="px-2.5 py-2 rounded-xl ${isWeeklyOn ? 'bg-[#f0fdfa] border-[#99f6e4]' : 'bg-[#fafaf9] border-[#efedea]'} border flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-[#57534e]">Weekly Newsletter</span>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isWeeklyOn ? 'bg-[#0f766e] text-white' : 'bg-[#e7e5e4] text-[#44403c]'}">${isWeeklyOn ? 'On' : 'Off'}</span>
               </div>
-              <div class="text-[11px] text-[#44403c] truncate mt-0.5">
-                ${isWeeklyOn ? `Sundays · ${activeTown.name} → ${state.user.email}` : `${activeTown.name} decisions · to ${state.user.email}`}
+              <div class="text-[11px] text-[#57534e] truncate mt-0.5">
+                ${isWeeklyOn ? `Sundays · ${activeTown.name}` : `${activeTown.name} votes & hearings`}
               </div>
             </div>
             ${isWeeklyOn ? `
@@ -6363,35 +6346,10 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 divide-x divide-[#e7e5e4] border-b border-[#e7e5e4] text-center py-2.5 bg-white">
-          <button type="button" onclick="state.profileMenuOpen=false;openAlertsModal('saved')" class="min-h-[44px] hover:bg-[#fafaf9] py-0.5 bg-transparent border-0 cursor-pointer">
-            <div class="font-mono-civic font-bold text-sm text-[#1c1917]">${savedCount}</div>
-            <div class="text-[10px] font-semibold text-[#57534e]">Saved</div>
-          </button>
-          <button type="button" onclick="state.profileMenuOpen=false;openFollowingPage()" class="min-h-[44px] hover:bg-[#fafaf9] py-0.5 bg-transparent border-0 cursor-pointer">
-            <div class="font-mono-civic font-bold text-sm text-[#1c1917]">${topicCount}</div>
-            <div class="text-[10px] font-semibold text-[#57534e]">Topics</div>
-          </button>
-          <button type="button" onclick="state.profileMenuOpen=false;openAlertsModal('alerts')" class="min-h-[44px] hover:bg-[#fafaf9] py-0.5 bg-transparent border-0 cursor-pointer">
-            <div class="font-mono-civic font-bold text-sm text-[#1c1917]">${remCount}</div>
-            <div class="text-[10px] font-semibold text-[#57534e]">Alerts</div>
-          </button>
-        </div>
         <div class="p-1.5 space-y-0.5 text-sm">
           <button id="profile-manage-follows-btn" type="button" onclick="state.profileMenuOpen=false;openFollowingPage()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>Manage towns and topics</span><span class="text-xs text-[#0f766e] font-bold">→</span>
-          </button>
-          <button type="button" onclick="state.profileMenuOpen=false;openAlertsModal('alerts')" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>Our Town Weekly &amp; Alerts</span><span class="text-xs text-[#0f766e] font-bold">→</span>
-          </button>
-          <button type="button" onclick="state.profileMenuOpen=false;openAlertsModal('saved')" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>Saved Decisions</span><span class="text-xs text-[#0f766e] font-bold">→</span>
-          </button>
-          <button type="button" onclick="openChatContactModal()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>Chat &amp; Contact</span><span class="text-xs text-[#0f766e] font-bold">→</span>
-          </button>
-          <button type="button" onclick="state.profileMenuOpen=false;openMissionPage()" class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#f5f5f4] font-semibold text-[#1c1917] flex items-center justify-between bg-transparent border-0 cursor-pointer">
-            <span>About &amp; Mission</span><span class="text-xs text-[#57534e]">501(c)(3)</span>
+            <span>Manage towns &amp; topics</span>
+            <span class="text-xs font-semibold text-[#0f766e]">${topicCount > 0 ? `${topicCount} topic${topicCount === 1 ? '' : 's'} →` : '→'}</span>
           </button>
           <a id="profile-donate-link" href="${getGiveHref()}" target="_blank" rel="noopener noreferrer"
             class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg bg-[#f0fdfa] hover:bg-[#ccfbf1] font-bold text-[#0f766e] hidden md:flex items-center justify-between no-underline transition">
@@ -9794,7 +9752,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-1.5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12.5px] font-bold no-underline shadow-xs border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                      <span>v2.16</span>
+                      <span>v2.17</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
                       <span>Jan 1</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
@@ -18789,7 +18747,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.16 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.17 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -18812,7 +18770,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.16) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.17) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -18828,7 +18786,7 @@
             Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns. ${DONATE_PAYPAL_LINE}
           </p>
           <p style="font-size:12px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.16</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.17</a>
           </p>
         </div>
       </footer>`;

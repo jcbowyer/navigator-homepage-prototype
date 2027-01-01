@@ -23,15 +23,35 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.16"
+LATEST_VERSION = "v2.17"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.16",
+        "tag": "v2.17",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Clean Account Profile Menu (Zero Scrollbar, No Redundant Links)",
+        "summary": (
+            "Trimmed the bloated account profile dropdown and guest Sign-in popover down to true "
+            "account essentials so the menu fits cleanly with zero vertical scrollbar and Sign out "
+            "always visible. Removed the redundant 3-column stats bar (Saved/Topics/Alerts) and "
+            "duplicate/footer links (Saved Decisions, Our Town Weekly & Alerts, Chat & Contact, "
+            "About & Mission), keeping My Town, Weekly Newsletter toggle, Manage towns & topics, "
+            "desktop Donate, and Sign out."
+        ),
+        "highlights": [
+            "Zero vertical scrollbar in the profile dropdown — Sign out is always immediately visible",
+            "Removed duplicate 3-column stat bar and redundant header/footer links (Saved Decisions, Chat & Contact, About & Mission)",
+            "Kept only core account controls: My Town (+ Change), Weekly Newsletter (+ Turn on/off), Manage towns & topics, desktop Donate, and Sign out",
+        ],
+    },
+    {
+        "tag": "v2.16",
+        "sha": "da0e1c8",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Default Home Page Restored to Full Home Feed (Desktop & Mobile)",
         "summary": (
             "Restored the full scrollable Home Feed as the default landing experience on signed-out "

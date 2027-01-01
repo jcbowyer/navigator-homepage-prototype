@@ -451,6 +451,24 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         page.wait_for_timeout(150)
         page.locator('button[aria-label^="Account profile menu"]').click()
         page.wait_for_timeout(100)
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_profile_menu_1440.png"), full_page=False)
+        dr["profileMenuAudit"] = page.evaluate("""() => {
+            const pop = document.getElementById('profile-menu-popover');
+            if (!pop) return { present: false };
+            const txt = pop.innerText || '';
+            return {
+                present: true,
+                hasScrollbar: pop.scrollHeight > pop.clientHeight + 1,
+                scrollH: pop.scrollHeight,
+                clientH: pop.clientHeight,
+                hasMyTown: /My Town/i.test(txt),
+                hasWeekly: /Weekly Newsletter/i.test(txt),
+                hasManage: /Manage towns/i.test(txt),
+                hasSignOut: /Sign out/i.test(txt),
+                noRedundantClutter: !/Chat & Contact|About & Mission|Saved Decisions/i.test(txt),
+            };
+        }""")
         dr["nonAskStateDonate"] = page.evaluate("""() => ({
             zeroEveryOrg: document.querySelectorAll('a[href*="every.org"]').length === 0,
             zeroZeffy: document.querySelectorAll('a[href*="zeffy.com"]').length === 0,
@@ -463,6 +481,14 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(dr["heroGone"], "desktop_reg: signed-out hero banner still visible when logged in")
         check(dr["headerDonateAbsent"], "desktop_reg: Donate must NOT appear in desktop top header")
         check(dr["zeroEveryOrg"], "desktop_reg: broken Every.org link still present")
+        check(dr["profileMenuAudit"].get("present")
+              and not dr["profileMenuAudit"].get("hasScrollbar")
+              and dr["profileMenuAudit"].get("hasMyTown")
+              and dr["profileMenuAudit"].get("hasWeekly")
+              and dr["profileMenuAudit"].get("hasManage")
+              and dr["profileMenuAudit"].get("hasSignOut")
+              and dr["profileMenuAudit"].get("noRedundantClutter"),
+              f"desktop_reg: profile menu has scrollbar or redundant clutter ({dr['profileMenuAudit']})")
         check(dr["profileMenuDonateHref"] == "https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room"
               and dr["profileCardDonate"]
               and dr["footerZeffyHref"] == "https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room"
