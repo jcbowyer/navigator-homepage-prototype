@@ -23,15 +23,34 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.20"
+LATEST_VERSION = "v2.21"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.20",
+        "tag": "v2.21",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Top 10 Reels: Lighter Hollow Green-Outlined Numbers at Bottom-Left",
+        "summary": (
+            "Moved the Top 10 Reels rank numerals (1-10) to the classic bottom-left position flush "
+            "with each portrait poster and lightened them into airy hollow mint-white (#f2faf8) "
+            "numerals with crisp CommunityOne green (#0f766e) outlines sitting cleanly in front of "
+            "the poster's left edge, keeping the editorial mint-to-white card, Playfair serif titles, "
+            "and green bottom view pills."
+        ),
+        "highlights": [
+            "Lighter hollow mint-white numerals (#f2faf8) with crisp CommunityOne green (#0f766e) outlines",
+            "Positioned cleanly at the bottom-left flush with each poster edge (never covering speaker faces or centered titles)",
+            "Verified across signed-out Home and Reels at 1440x900 and 390x844 with zero overflow or sub-44px controls",
+        ],
+    },
+    {
+        "tag": "v2.20",
+        "sha": "fdabf9a",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Top 10 Reels: Editorial Mint-White Card, Solid Green & White-Outlined Numbers & Green Tags",
         "summary": (
             "Refined the Top 10 Reels shelf on signed-out Home and Reels to match the calm editorial "
