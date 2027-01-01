@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.18</title>
+  <title>CommunityOne Navigator — v2.19</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9830,7 +9830,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-1.5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12.5px] font-bold no-underline shadow-xs border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                      <span>v2.18</span>
+                      <span>v2.19</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
                       <span>Jan 1</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
@@ -13409,6 +13409,17 @@
     if (rail) rail.scrollBy({ left: dir * 480, behavior: 'smooth' });
   }
 
+  function getViralTagStyle(tag) {
+    const t = String(tag || '').toLowerCase();
+    if (t.includes('data center')) return 'background:#14b8a6;color:#042f2e';
+    if (t.includes('pay') || t.includes('budget')) return 'background:#b45309;color:#ffffff';
+    if (t.includes('clash')) return 'background:#9a3412;color:#ffffff';
+    if (t.includes('road') || t.includes('transit')) return 'background:#475569;color:#ffffff';
+    if (t.includes('zoning')) return 'background:#0e7490;color:#ffffff';
+    if (t.includes('school')) return 'background:#3f6212;color:#ffffff';
+    return 'background:#0f766e;color:#ffffff';
+  }
+
   function renderTop10ReelsShelfHtml(context = 'reels') {
     const isHome = context === 'home';
     const sectionId = isHome ? 'home-top10-reels-shelf' : 'reels-viral-showcase';
@@ -13418,7 +13429,7 @@
     const watchAllId = isHome ? 'home-viral-watch-all-btn' : 'viral-watch-all-btn';
     const headingTag = isHome ? 'h2' : 'h1';
     return `
-      <!-- Top 10 Reels Showcase Card (Netflix Number + Title + Tag format) -->
+      <!-- Top 10 Reels Showcase Card (Top-overlay Number + Title + Brand Tag format) -->
       <section id="${sectionId}" aria-label="Top 10 Reels in the U.S."
         style="background: linear-gradient(180deg, #1b0f0b 0%, #120b09 48%, #0a0807 100%);"
         class="rounded-[22px] px-3.5 pt-4 pb-5 sm:px-6 sm:pt-5 sm:pb-6 text-white shadow-[0_14px_34px_rgba(12,10,9,0.28)] space-y-2.5 overflow-hidden">
@@ -13450,49 +13461,51 @@
               class="min-w-[36px] min-h-[36px] -my-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold border-0 cursor-pointer shrink-0">✕</button>
           </div>` : ''}
 
-        <!-- Horizontal Top 10 Carousel: Giant Outlined Number + Portrait Poster with Overlaid Title & Bottom Tag -->
+        <!-- Horizontal Top 10 Carousel: Top-Left Rank Overlay (on top) + Portrait Poster with Overlaid Title & Brand Tag -->
         <div class="relative pt-1">
           <div id="${railId}"
-            class="flex gap-2.5 sm:gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-1 px-1"
+            class="flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 pt-1 -mx-1 px-1"
             role="list" aria-label="Top 10 viral public meeting reels">
             ${VIRAL_MOMENTS.map((vm, idx) => {
               const isDoubleDigit = vm.rank >= 10;
+              const tagStyle = getViralTagStyle(vm.tag || vm.topic);
               return `
-                <article role="listitem" class="snap-start shrink-0">
+                <article role="listitem" class="snap-start shrink-0 pl-3 sm:pl-3.5">
                   <button type="button" data-viral-card="${vm.rank}" onclick="openViralMomentInPlayer(${idx})"
                     aria-label="#${vm.rank}: ${escHtml(vm.headline)} — ${escHtml(vm.place)}, ${escHtml(vm.viewsLabel)}"
-                    class="group relative flex items-end bg-transparent border-0 p-0 cursor-pointer text-left focus:outline-none">
-                    <!-- Giant Outlined Rank Numeral tucked behind left edge of poster (Netflix Top 10 style) -->
-                    <svg viewBox="${isDoubleDigit ? '0 0 108 136' : '0 0 74 136'}" aria-hidden="true"
-                      class="${isDoubleDigit ? 'w-[66px] sm:w-[76px] -mr-[22px] sm:-mr-[24px]' : 'w-[50px] sm:w-[58px] -mr-[16px] sm:-mr-[18px]'} h-[116px] sm:h-[136px] shrink-0 z-0 select-none pointer-events-none overflow-visible">
-                      <text x="${isDoubleDigit ? '52' : '38'}" y="122" text-anchor="middle"
-                        fill="#0f0a08" stroke="rgba(255,255,255,0.72)" stroke-width="3.2" paint-order="stroke fill"
-                        style="font-family:'Inter','Source Sans 3',system-ui,sans-serif;font-weight:900;font-size:${isDoubleDigit ? '104px' : '128px'};letter-spacing:${isDoubleDigit ? '-9px' : '-4px'}">
+                    class="group relative block bg-transparent border-0 p-0 cursor-pointer text-left focus:outline-none">
+                    <!-- Rank Numeral Overlay positioned ON TOP (z-20) at the top-left corner of the poster -->
+                    <svg viewBox="${isDoubleDigit ? '0 0 92 78' : '0 0 60 78'}" aria-hidden="true"
+                      style="filter: drop-shadow(0 4px 10px rgba(0,0,0,0.85));"
+                      class="${isDoubleDigit ? 'w-[60px] sm:w-[68px] -left-4 sm:-left-5' : 'w-[44px] sm:w-[50px] -left-3.5 sm:-left-4'} h-[56px] sm:h-[64px] absolute -top-2 z-20 select-none pointer-events-none overflow-visible">
+                      <text x="${isDoubleDigit ? '45' : '29'}" y="64" text-anchor="middle"
+                        fill="#ffffff" stroke="#0c0a09" stroke-width="5.5" paint-order="stroke fill"
+                        style="font-family:'Inter','Source Sans 3',system-ui,sans-serif;font-weight:900;font-style:italic;font-size:${isDoubleDigit ? '64px' : '74px'};letter-spacing:${isDoubleDigit ? '-5px' : '-2px'}">
                         ${vm.rank}
                       </text>
                     </svg>
 
-                    <!-- Portrait Poster Card: Chamber Photo + Bold Overlaid Title + Centered Bottom Tag -->
-                    <div class="relative z-10 w-[132px] sm:w-[154px] aspect-[2/3] rounded-xl overflow-hidden bg-[#1c1917] shadow-[0_8px_22px_rgba(0,0,0,0.55)] ring-1 ring-white/15 group-hover:ring-[#5eead4] transition">
+                    <!-- Portrait Poster Card: Chamber Photo + Bold Overlaid Title + Centered Brand Tag -->
+                    <div class="relative z-10 w-[142px] sm:w-[164px] aspect-[2/3] rounded-xl overflow-hidden bg-[#1c1917] shadow-[0_8px_22px_rgba(0,0,0,0.55)] ring-1 ring-white/15 group-hover:ring-[#5eead4] transition">
                       <img src="${STORY_PHOTO_BASE}${vm.photo}" alt="${escHtml(vm.headline)}"
                         onerror="this.src='${STORY_PHOTO_BASE}public-meeting.webp'"
                         class="w-full h-full object-cover object-center group-hover:scale-[1.05] transition duration-300" />
-                      <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-black/15 pointer-events-none" aria-hidden="true"></div>
+                      <div class="absolute inset-0 bg-gradient-to-b from-black/45 via-black/15 to-black/95 pointer-events-none" aria-hidden="true"></div>
 
                       <!-- Top-right subtle views pill -->
                       <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-xs text-[10px] font-mono-civic font-bold text-white/95 border border-white/15">
                         ${escHtml(vm.viewsShort || vm.viewsLabel)}
                       </span>
 
-                      <!-- Overlaid Title + Centered Tag Badge at Bottom of Poster -->
+                      <!-- Overlaid Title + Centered CommunityOne Tag Badge at Bottom of Poster -->
                       <div class="absolute inset-x-0 bottom-0 p-2 pb-0 flex flex-col items-center text-center">
                         <div class="text-[10px] font-bold uppercase tracking-wider text-[#5eead4] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] truncate max-w-full">
                           ${escHtml(vm.place)}
                         </div>
-                        <h3 class="mt-0.5 mb-2 text-[13.5px] sm:text-[14.5px] font-black uppercase tracking-tight leading-[1.12] text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] line-clamp-3">
+                        <h3 class="mt-0.5 mb-2 text-[13.5px] sm:text-[14.5px] font-black uppercase tracking-tight leading-[1.14] text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] line-clamp-3">
                           ${escHtml(vm.shortTitle || vm.headline)}
                         </h3>
-                        <span class="inline-block px-2.5 py-1 rounded-t-md bg-[#dc2626] text-white text-[10.5px] font-extrabold tracking-wide whitespace-nowrap shadow-md">
+                        <span style="${tagStyle}" class="inline-block px-2.5 py-1 rounded-t-md text-[10.5px] font-extrabold tracking-wide whitespace-nowrap shadow-md">
                           ${escHtml(vm.tag || vm.topic)}
                         </span>
                       </div>
@@ -18853,7 +18866,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.18 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.19 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -18876,7 +18889,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.18) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.19) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -18892,7 +18905,7 @@
             Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns. ${DONATE_PAYPAL_LINE}
           </p>
           <p style="font-size:12px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.18</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.19</a>
           </p>
         </div>
       </footer>`;

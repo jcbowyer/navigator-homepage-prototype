@@ -23,15 +23,33 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.18"
+LATEST_VERSION = "v2.19"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.18",
+        "tag": "v2.19",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Top 10 Reels Polish: Top-Left Rank Overlays & CommunityOne Brand Tag Palette",
+        "summary": (
+            "Moved the Top 10 Reels rank numerals (1-10) onto the top-left foreground (z-20) of each "
+            "poster card so ranks never get clipped behind cards or crowd titles at the bottom, and "
+            "replaced the harsh Netflix red tag badges with a harmonious CommunityOne civic brand "
+            "palette (teal, bright mint-teal, warm amber, terracotta, slate, cyan-teal, and olive)."
+        ),
+        "highlights": [
+            "Rank numerals (1..10) now overlay cleanly in front at the top-left corner of each poster card",
+            "Replaced red tags with a cohesive CommunityOne civic brand palette tuned to the dark espresso card",
+            "Verified across signed-out Home & Reels at 1440x900 and 390x844 with zero clipped controls",
+        ],
+    },
+    {
+        "tag": "v2.18",
+        "sha": "dda95c9",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Signed-Out Home & Reels: Netflix-Style Top 10 Reels (Number + Title + Tag)",
         "summary": (
             "Added the full 10-clip 'Top 10 Reels in the U.S.' shelf directly at the top of the "
