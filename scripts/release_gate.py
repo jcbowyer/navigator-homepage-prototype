@@ -816,6 +816,40 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(rv1440["present"] and not rv1440["overflow"], f"reels_viral_1440: failed ({rv1440})")
         ctx.close()
 
+        # ── 8. LOGGED-IN REELS: "My block" TAB & SETUP COPY (NEVER "My backyard" OR "Change tract") ──
+        ctx = browser.new_context(viewport={"width": 390, "height": 844})
+        page = ctx.new_page()
+        page.on("pageerror", lambda e: errors.append(f"reels_myblock_390 pageerror: {e}"))
+        page.on("console", lambda m: errors.append(f"reels_myblock_390 console.error: {m.text}") if m.type == "error" else None)
+        page.goto(base_url, wait_until="networkidle")
+        page.evaluate("""() => {
+            state.user = { name: 'Jordan Lee', email: 'jordan@example.com', provider: 'Email' };
+            state.backyardTract = null;
+            state.reelTab = 'backyard';
+            state.reelQueueOverride = null;
+            setView('reels');
+        }""")
+        page.wait_for_timeout(220)
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_reels_myblock_390.png"), full_page=False)
+        rmb = page.evaluate("""() => {
+            const tab = document.getElementById('reel-tab-backyard');
+            const panel = document.getElementById('backyard-setup-panel');
+            const shell = document.getElementById('reel-shell');
+            const shellTxt = (shell ? shell.innerText : '');
+            const heading = panel ? (panel.querySelector('h2')?.innerText || '').trim() : '';
+            return {
+                tabText: tab ? tab.innerText.trim() : '',
+                heading,
+                hasMyBackyard: /my backyard/i.test(shellTxt),
+                hasTractJargon: /census tract|change tract|tract id/i.test(shellTxt),
+            };
+        }""")
+        metrics["reels_myblock_390"] = rmb
+        check(rmb["tabText"] == "My block" and rmb["heading"] == "My block" and not rmb["hasMyBackyard"] and not rmb["hasTractJargon"],
+              f"reels_myblock_390: Reels must say 'My block' with no 'My backyard' or tract jargon ({rmb})")
+        ctx.close()
+
         browser.close()
 
     httpd.shutdown()

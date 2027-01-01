@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.14</title>
+  <title>CommunityOne Navigator — v2.15</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9591,7 +9591,7 @@
               </div>
               <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                 class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12px] font-bold no-underline border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                <span>v2.14</span>
+                <span>v2.15</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
                 <span>Jan 1</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
@@ -10732,9 +10732,10 @@
     state.reelIndex = 0;
     state.reelQueueOverride = null;
     savePersistedPrefs();
+    const blockLabel = state.backyardTract.areaHint || state.backyardTract.tractName;
     showToast(shouldSave
-      ? `Saved ${state.backyardTract.tractName} (only tract ID stored)`
-      : `Using ${state.backyardTract.tractName} for this visit only`);
+      ? `Saved ${blockLabel} (street address not stored)`
+      : `Using ${blockLabel} for this visit only`);
     renderAll();
   }
 
@@ -10750,7 +10751,7 @@
     state.backyardEditing = false;
     state.backyardLookupError = '';
     savePersistedPrefs();
-    showToast('Census tract removed');
+    showToast('Saved block removed');
     renderAll();
   }
 
@@ -10772,11 +10773,11 @@
         <div class="p-3.5 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] flex flex-wrap items-center justify-between gap-2.5">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-bold text-[15px] text-[#1c1917]">${savedTract.tractName}</span>
-              <span class="font-mono-civic text-[10.5px] px-1.5 py-0.5 rounded bg-white border border-[#99f6e4] text-[#0f766e]">GEOID ${savedTract.geoid}</span>
+              <span class="font-bold text-[15px] text-[#1c1917]">${savedTract.areaHint || savedTract.tractName}</span>
+              <span class="font-mono-civic text-[10.5px] px-1.5 py-0.5 rounded bg-white border border-[#99f6e4] text-[#0f766e]">Area ${String(savedTract.geoid || '').slice(-6)}</span>
               <span class="text-[11px] font-bold text-[#0f766e]">${savedTract.saved ? '· Saved' : '· This visit only'}</span>
             </div>
-            <div class="text-xs text-[#57534e] mt-0.5">${[savedTract.county, savedTract.state, savedTract.areaHint].filter(Boolean).join(' · ')} · ${savedClips} matching Reel${savedClips === 1 ? '' : 's'}</div>
+            <div class="text-xs text-[#57534e] mt-0.5">${[savedTract.county, savedTract.state].filter(Boolean).join(', ')} · ${savedClips} matching Reel${savedClips === 1 ? '' : 's'}</div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 shrink-0">
             <button type="button" onclick="setView('reels',{reelTab:'backyard',reelIndex:0})" class="min-h-[38px] px-3 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer">Open in Reels →</button>
@@ -13672,7 +13673,7 @@
                       <button id="reel-tab-backyard" type="button" role="tab" aria-selected="${state.reelTab === 'backyard'}"
                         onclick="state.reelTab='backyard';state.reelIndex=0;state.reelSearchOpen=false;state.reelQueueOverride=null;savePersistedPrefs();renderAll()"
                         class="relative min-h-[36px] px-0.5 inline-flex items-center gap-1 text-[12.5px] sm:text-[13.5px] font-bold tracking-[-0.015em] transition bg-transparent border-0 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${state.reelTab === 'backyard' ? 'text-white' : 'text-white/70 hover:text-white'}">
-                        <span>My backyard</span>
+                        <span>My block</span>
                         ${state.backyardTract && backyardCount > 0 ? `<span class="text-[10px] font-mono-civic opacity-80">${backyardCount}</span>` : ''}
                         ${state.reelTab === 'backyard' ? '<span class="absolute left-0.5 right-0.5 bottom-0.5 h-[2.5px] rounded-full bg-white"></span>' : ''}
                       </button>
@@ -13739,9 +13740,9 @@
                     <span>Location &amp; address are never stored</span>
                   </div>
                   <div>
-                    <h2 class="font-editorial font-bold text-2xl text-white leading-tight m-0">My backyard</h2>
+                    <h2 class="font-editorial font-bold text-2xl text-white leading-tight m-0">My block</h2>
                     <p class="text-xs text-[#d6d3d1] mt-1 leading-relaxed m-0">
-                      See clips in your <strong>Census tract</strong>. Use your location or enter an address once — we discard it immediately and save only the tract ID if you choose to.
+                      See clips near your <strong>neighborhood block</strong>. Use your location or enter an address once — we discard your address immediately and save only your area if you choose to.
                     </p>
                   </div>
                   ${renderBackyardSetupPanel('dark')}
@@ -13836,7 +13837,7 @@
                     ${state.reelTab === 'backyard' && state.backyardTract ? `
                       <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ccfbf1] bg-[#042f2e]/85 border border-[#5eead4]/45 px-2 py-0.5 rounded-full">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#2dd4bf] shrink-0"></span>
-                        <span class="truncate">In your Census tract · ${state.backyardTract.tractName}</span>
+                        <span class="truncate">Near my block · ${state.backyardTract.areaHint || state.backyardTract.tractName}</span>
                       </div>` : (reelFollowEval && reelFollowEval.isFollowedMatch ? `
                       <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ccfbf1] bg-black/55 border border-[#5eead4]/35 px-2 py-0.5 rounded-full">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#2dd4bf] shrink-0"></span>
@@ -13872,7 +13873,7 @@
                       </a>` : ''}
                     ${state.reelTab === 'backyard' && state.backyardTract ? `
                       <button type="button" onclick="openBackyardTractEditor()" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/15 hover:bg-white/25 text-[#5eead4] border border-[#5eead4]/40 transition cursor-pointer">
-                        Change tract
+                        Change my block
                       </button>` : ''}
                     ${reelTown ? `
                       <button type="button" onclick="toggleFollowTown('${reel.townId}')" aria-pressed="${isTownFollowed}" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer ${isTownFollowed ? 'bg-[#14b8a6] text-[#042f2e]' : 'bg-[#0f766e] text-white hover:bg-[#14b8a6] hover:text-[#042f2e]'}">
@@ -18884,7 +18885,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.14 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.15 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -18907,7 +18908,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.14) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.15) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -18923,7 +18924,7 @@
             Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns. ${DONATE_PAYPAL_LINE}
           </p>
           <p style="font-size:12px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.14</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.15</a>
           </p>
         </div>
       </footer>`;

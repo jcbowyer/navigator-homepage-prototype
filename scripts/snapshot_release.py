@@ -23,15 +23,33 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.14"
+LATEST_VERSION = "v2.15"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.14",
+        "tag": "v2.15",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Reels Copy Consistency: Rename 'My backyard' Tab & Setup Screen to 'My block'",
+        "summary": (
+            "Replaced every remaining user-facing 'My backyard' and 'Census tract' / 'Change tract' "
+            "label inside Reels and the block-setup confirmation/toasts with consistent plain 'My block' "
+            "and 'Change my block' copy while keeping home addresses strictly unstored and preserving "
+            "persisted preferences. Added a Playwright gate check to prevent 'My backyard' regressions."
+        ),
+        "highlights": [
+            "Reels top header tab now says 'My block' (matching Home, Explore, and What you follow)",
+            "Reels block setup screen, active clip badge, button, and toasts use plain 'My block' / 'Change my block' wording with zero 'Census tract' jargon",
+            "Added automated release_gate.py check blocking 'My backyard' or 'Change tract' copy in Reels",
+        ],
+    },
+    {
+        "tag": "v2.14",
+        "sha": "cc30e39",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Logged-Out Reels: Viral Moments Ranked Dark Showcase with Official Recordings",
         "summary": (
             "Redesigned the signed-out Reels landing view into the bold dark 'Viral moments' ranked "
