@@ -23,15 +23,36 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.17"
+LATEST_VERSION = "v2.18"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.17",
+        "tag": "v2.18",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Signed-Out Home & Reels: Netflix-Style Top 10 Reels (Number + Title + Tag)",
+        "summary": (
+            "Added the full 10-clip 'Top 10 Reels in the U.S.' shelf directly at the top of the "
+            "signed-out Home Feed (and on signed-out Reels) using the Netflix Top-10 Number + "
+            "Title + Tag format: giant outlined rank numerals (1-10) tucked behind portrait live "
+            "council chamber posters with bold overlaid titles and centered crimson topic tags. "
+            "All 10 clips are sourced from open-navigator's curated_viral_reel_seed.csv (Chicago, "
+            "Ravenna, Pasadena, Worcester, Pemberton, Gun Barrel City, Broken Arrow, Memphis, "
+            "Houston ISD, and Long Beach) with 1-tap playback and official YouTube recording links."
+        ),
+        "highlights": [
+            "Top 10 Reels shelf now appears right on signed-out Home above Recent local decisions (and on signed-out Reels)",
+            "Netflix Top-10 card format: giant outlined rank numeral (1..10) + portrait chamber poster with bold overlaid title + bottom tag pill",
+            "Expanded from 8 to all 10 verified real public meeting clips from curated_viral_reel_seed.csv with cropped chamber frames",
+        ],
+    },
+    {
+        "tag": "v2.17",
+        "sha": "07670c9",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Clean Account Profile Menu (Zero Scrollbar, No Redundant Links)",
         "summary": (
             "Trimmed the bloated account profile dropdown and guest Sign-in popover down to true "

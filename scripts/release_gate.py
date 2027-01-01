@@ -26,10 +26,10 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
 
-# Ratchet ceilings (v2.16 baseline: default Home = full Home Feed on desktop & mobile)
+# Ratchet ceilings (v2.18 baseline: signed-out Home = Hero + Top 10 Reels + Home Feed)
 BASELINE_LIMITS = {
-    "desktop_anon_first_card_top_max": 520, # First Home Feed decision card visible above the 1440x900 fold
-    "mobile_anon_first_card_top_max": 560,  # First Home Feed decision headline & vote visible on 390x844
+    "desktop_anon_top10_top_max": 380,      # Top 10 Reels shelf sits cleanly above the 1440x900 fold
+    "mobile_anon_top10_top_max": 420,       # Top 10 Reels shelf sits cleanly above the 390x844 fold
     "desktop_reg_myblock_bottom_max": 490,  # Practical My Block card sits cleanly above the fold
     "desktop_reg_first_card_top_max": 560,  # First local decision headline & vote visible above the fold
     "mobile_reg_myblock_bottom_max": 530,   # Practical My Block card visible above the fold on 390x844
@@ -110,7 +110,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         browser = p.chromium.launch()
 
         # ------------------------------------------------------------------
-        # 1. DESKTOP ANON (1440x900) — DEFAULT HOME FEED + HERO CTA + E2E EMAIL
+        # 1. DESKTOP ANON (1440x900) — TOP 10 REELS + HOME FEED + HERO CTA + E2E EMAIL
         # ------------------------------------------------------------------
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         page = ctx.new_page()
@@ -127,6 +127,9 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const donate = document.getElementById('header-donate-desktop');
             const heroCta = document.getElementById('hero-weekly-cta');
             const locBtn = document.getElementById('hero-use-location-btn');
+            const top10 = document.getElementById('home-top10-reels-shelf');
+            const top10Cards = top10 ? top10.querySelectorAll('[data-viral-card]').length : 0;
+            const top10Top = top10 ? Math.round(top10.getBoundingClientRect().top) : null;
             const feedSec = document.getElementById('signed-out-national-feed');
             const articles = Array.from(document.querySelectorAll('#signed-out-national-feed article'));
             const firstCardTop = articles.length ? Math.round(articles[0].getBoundingClientRect().top) : null;
@@ -141,6 +144,9 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 heroCtaVisible: !!(heroCta && heroCta.offsetParent !== null),
                 heroCtaText: heroCta ? heroCta.textContent.trim() : null,
                 locBtnVisible: !!(locBtn && locBtn.getBoundingClientRect().width >= 44),
+                top10Present: !!top10,
+                top10Cards,
+                top10Top,
                 feedPresent: !!feedSec,
                 articleCount: articles.length,
                 firstCardTop,
@@ -182,10 +188,12 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(da["heroCtaVisible"] and da["heroCtaText"] == "Get weekly email",
               f"desktop_anon: hero Get weekly email CTA missing or mislabeled ({da['heroCtaText']!r})")
         check(da["locBtnVisible"], "desktop_anon: 1-tap Use my location button missing")
+        check(da["top10Present"] and da["top10Cards"] == 10,
+              f"desktop_anon: signed-out Home must show Top 10 Reels shelf with 10 cards (got {da['top10Cards']})")
+        check(da["top10Top"] is not None and da["top10Top"] <= BASELINE_LIMITS["desktop_anon_top10_top_max"],
+              f"desktop_anon: Top 10 Reels shelf sits too low ({da['top10Top']}px > {BASELINE_LIMITS['desktop_anon_top10_top_max']}px)")
         check(da["feedPresent"] and da["articleCount"] >= 4,
               f"desktop_anon: default Home must show Home Feed with >=4 decision cards (got {da['articleCount']})")
-        check(da["firstCardTop"] is not None and da["firstCardTop"] <= BASELINE_LIMITS["desktop_anon_first_card_top_max"],
-              f"desktop_anon: first feed card sits too low ({da['firstCardTop']}px > {BASELINE_LIMITS['desktop_anon_first_card_top_max']}px)")
         check(da["rightRailVisible"], "desktop_anon: right rail missing on default Home Feed")
         check(da["saidCardPresent"] and da["topicBtns"] == 6,
               f"desktop_anon: expected What people are talking about card with 6 topics in right rail, got {da['topicBtns']}")
@@ -301,6 +309,9 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const brand = document.getElementById('mobile-header-brand');
             const actions = document.getElementById('mobile-header-actions');
             const heroCta = document.getElementById('hero-weekly-cta');
+            const top10 = document.getElementById('home-top10-reels-shelf');
+            const top10Cards = top10 ? top10.querySelectorAll('[data-viral-card]').length : 0;
+            const top10Top = top10 ? Math.round(top10.getBoundingClientRect().top) : null;
             const feedSec = document.getElementById('signed-out-national-feed');
             const articles = Array.from(document.querySelectorAll('#signed-out-national-feed article'));
             const firstCardTop = articles.length ? Math.round(articles[0].getBoundingClientRect().top) : null;
@@ -312,6 +323,9 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 brandUnclipped: !!(brand && actions && brand.getBoundingClientRect().right <= actions.getBoundingClientRect().left + 1),
                 heroCtaVisible: !!(heroCta && heroCta.offsetParent !== null),
                 heroCtaText: heroCta ? heroCta.textContent.trim() : null,
+                top10Present: !!top10,
+                top10Cards,
+                top10Top,
                 feedPresent: !!feedSec,
                 articleCount: articles.length,
                 firstCardTop,
@@ -334,10 +348,12 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(ma["heroCtaVisible"] and ma["heroCtaText"] == "Get weekly email",
               f"mobile_anon: hero Get weekly email CTA missing or mislabeled ({ma['heroCtaText']!r})")
         check(ma["searchInputs"] == 1, f"mobile_anon: expected 1 visible search input, got {ma['searchInputs']}")
+        check(ma["top10Present"] and ma["top10Cards"] == 10,
+              f"mobile_anon: signed-out Home must show Top 10 Reels shelf with 10 cards (got {ma['top10Cards']})")
+        check(ma["top10Top"] is not None and ma["top10Top"] <= BASELINE_LIMITS["mobile_anon_top10_top_max"],
+              f"mobile_anon: Top 10 Reels shelf sits too low ({ma['top10Top']}px > {BASELINE_LIMITS['mobile_anon_top10_top_max']}px)")
         check(ma["feedPresent"] and ma["articleCount"] >= 4,
               f"mobile_anon: default Home must show Home Feed with >=4 decision cards (got {ma['articleCount']})")
-        check(ma["firstCardTop"] is not None and ma["firstCardTop"] <= BASELINE_LIMITS["mobile_anon_first_card_top_max"],
-              f"mobile_anon: first feed card sits too low ({ma['firstCardTop']}px > {BASELINE_LIMITS['mobile_anon_first_card_top_max']}px)")
         check(ma["topicBtns"] == 6, f"mobile_anon: expected 6 national topics in mobile stream, got {ma['topicBtns']}")
         check(ma["touch"]["under44"] <= BASELINE_LIMITS["mobile_anon_under44_max"],
               f"mobile_anon: <44px controls regressed ({ma['touch']['under44']} > {BASELINE_LIMITS['mobile_anon_under44_max']}: {ma['touch']['samples']})")
@@ -820,7 +836,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
 
         check(rv390["present"] and not rv390["overflow"] and rv390["lightChrome"],
               f"reels_viral_390: showcase missing, overflows, or dark chrome leaked ({rv390})")
-        check(rv390["cardCount"] == 8, f"reels_viral_390: expected 8 viral moment cards, got {rv390['cardCount']}")
+        check(rv390["cardCount"] == 10, f"reels_viral_390: expected 10 Top 10 reel cards, got {rv390['cardCount']}")
         check(len(rv390["brokenImgs"]) == 0, f"reels_viral_390: broken viral thumbnails {rv390['brokenImgs']}")
         check(rv390["watchAllText"] == "Watch all →" and rv390["hasInfoBtn"] and rv390["infoOpens"],
               f"reels_viral_390: header controls incomplete ({rv390})")
