@@ -23,15 +23,36 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.13"
+LATEST_VERSION = "v2.14"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.13",
+        "tag": "v2.14",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Logged-Out Reels: Viral Moments Ranked Dark Showcase with Official Recordings",
+        "summary": (
+            "Redesigned the signed-out Reels landing view into the bold dark 'Viral moments' ranked "
+            "showcase shelf (matching the Netflix Top-10 reference design): warm espresso-burgundy card "
+            "over crisp light navigation chrome, 'Viral moments' serif header with (i) info note and "
+            "'Watch all ->' button, and 8 numbered portrait cards sourced directly from open-navigator's "
+            "verified curated_viral_reel_seed.csv (Chicago, Ravenna, Pasadena, Worcester, Pemberton, "
+            "Gun Barrel City, Broken Arrow, Memphis) with cropped real council chamber frames, verified "
+            "view counts, dates, and 1-tap handoff into the swipe player + official YouTube timestamps."
+        ),
+        "highlights": [
+            "Signed-out Reels opens on the dark 'Viral moments' ranked shelf (1..8) over clean light header/bottom-nav chrome",
+            "8 verified public meeting clips from open-navigator's curated_viral_reel_seed.csv with cropped official council chamber stills",
+            "Tapping any card or 'Watch all ->' opens the full swipe player with official YouTube timestamp links and a 1-tap '<- Viral' return button",
+        ],
+    },
+    {
+        "tag": "v2.13",
+        "sha": "aa06e8a",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Connected Civic Knowledge Graph: Explore Workspace, Notion Entity Pages & Expandable Graph",
         "summary": (
             "Implemented the unified Capacities + Notion + Airtable information architecture while "

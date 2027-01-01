@@ -749,6 +749,73 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(not mob_ent_overflow, "explore_mobile_390: horizontal overflow on Entity Page at 390px")
         ctx.close()
 
+        # ------------------------------------------------------------------
+        # 7. LOGGED-OUT REELS VIRAL MOMENTS SHOWCASE (MOBILE 390 & DESKTOP 1440)
+        # ------------------------------------------------------------------
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        page = ctx.new_page()
+        page.on("pageerror", lambda e: errors.append(f"reels_viral_390 pageerror: {e}"))
+        page.on("console", lambda m: errors.append(f"reels_viral_390 console.error: {m.text}") if m.type == "error" else None)
+        page.goto(f"{base_url}#reels", wait_until="networkidle")
+        page.wait_for_timeout(300)
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_reels_anon_390.png"), full_page=False)
+
+        rv390 = page.evaluate("""() => {
+            const box = document.getElementById('reels-viral-showcase');
+            const cards = document.querySelectorAll('[data-viral-card]').length;
+            const watchAll = document.getElementById('viral-watch-all-btn');
+            const infoBtn = document.getElementById('viral-info-btn');
+            return {
+                present: !!box,
+                overflow: document.documentElement.scrollWidth > window.innerWidth,
+                lightChrome: !document.body.classList.contains('view-reels'),
+                cardCount: cards,
+                watchAllText: watchAll ? watchAll.textContent.trim() : '',
+                hasInfoBtn: !!infoBtn,
+            };
+        }""")
+        rv390["brokenImgs"] = broken_images(page)
+        page.click("#viral-info-btn")
+        page.wait_for_timeout(120)
+        rv390["infoOpens"] = page.evaluate("() => !!document.getElementById('viral-moments-info-note')")
+        # Tap card #2 (Ravenna, OH) -> opens Reels player with official YouTube link & Back button
+        page.click('[data-viral-card="2"]')
+        page.wait_for_timeout(200)
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_reels_viral_player_390.png"), full_page=False)
+        rv390["playerHandoff"] = page.evaluate("""() => ({
+            inPlayer: document.body.classList.contains('view-reels') && !!document.getElementById('reel-shell'),
+            hasBackBtn: !!document.getElementById('reel-back-viral-btn'),
+            hasOfficialYt: !!document.querySelector('a[href*="youtube.com/watch?v=MrVXTejK4kI"]'),
+        })""")
+        page.click("#reel-back-viral-btn")
+        page.wait_for_timeout(150)
+        rv390["returnsToShowcase"] = page.evaluate("() => !!document.getElementById('reels-viral-showcase') && !document.body.classList.contains('view-reels')")
+        metrics["reels_viral_anon_390"] = rv390
+
+        check(rv390["present"] and not rv390["overflow"] and rv390["lightChrome"],
+              f"reels_viral_390: showcase missing, overflows, or dark chrome leaked ({rv390})")
+        check(rv390["cardCount"] == 8, f"reels_viral_390: expected 8 viral moment cards, got {rv390['cardCount']}")
+        check(len(rv390["brokenImgs"]) == 0, f"reels_viral_390: broken viral thumbnails {rv390['brokenImgs']}")
+        check(rv390["watchAllText"] == "Watch all →" and rv390["hasInfoBtn"] and rv390["infoOpens"],
+              f"reels_viral_390: header controls incomplete ({rv390})")
+        check(all(rv390["playerHandoff"].values()) and rv390["returnsToShowcase"],
+              f"reels_viral_390: player handoff or back button failed ({rv390['playerHandoff']}, back={rv390['returnsToShowcase']})")
+        ctx.close()
+
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        page = ctx.new_page()
+        page.on("pageerror", lambda e: errors.append(f"reels_viral_1440 pageerror: {e}"))
+        page.goto(f"{base_url}#reels", wait_until="networkidle")
+        page.wait_for_timeout(250)
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_reels_anon_1440.png"), full_page=False)
+        rv1440 = page.evaluate("() => ({ present: !!document.getElementById('reels-viral-showcase'), overflow: document.documentElement.scrollWidth > window.innerWidth })")
+        metrics["reels_viral_anon_1440"] = rv1440
+        check(rv1440["present"] and not rv1440["overflow"], f"reels_viral_1440: failed ({rv1440})")
+        ctx.close()
+
         browser.close()
 
     httpd.shutdown()

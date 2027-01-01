@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.13</title>
+  <title>CommunityOne Navigator — v2.14</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2561,6 +2561,194 @@
     }
   ];
 
+  // Verified viral public meeting clips from getcommunityone/open-navigator (dbt_project/seeds/curated_viral_reel_seed.csv, checked Jan 1, 2027)
+  const VIRAL_MOMENTS = [
+    {
+      id: 'viral-chicago-2026-12-02',
+      rank: 1,
+      photo: 'viral-chicago.jpg',
+      headline: 'College student addresses council on late start, salaries and public safety',
+      viewsLabel: '4.4M views',
+      place: 'Chicago, IL',
+      dateLabel: 'Dec 2, 2026',
+      body: 'Chicago City Council',
+      topic: 'Public comment',
+      clip: '46:17–49:21',
+      duration: '3:04',
+      videoId: 'UUH3F3xFVPQ',
+      startSec: 2777,
+      voteBadge: '4.4M views',
+      tone: 'split',
+      caption: 'Public commenter challenges council members on meeting start times, pay, and neighborhood public safety during the Dec 2, 2026 session.',
+      captions: [
+        '46:17 · Public comment during Chicago City Council regular meeting (Dec 2, 2026).',
+        '47:40 · Speaker questions council schedule delays, compensation, and neighborhood safety.',
+        '49:10 · Official city recording archived on YouTube at 46:17.'
+      ]
+    },
+    {
+      id: 'viral-ravenna-2026-04-10',
+      rank: 2,
+      photo: 'viral-ravenna.jpg',
+      headline: 'Resident speaks against proposed AI data center and water use',
+      viewsLabel: '1.3M views',
+      place: 'Ravenna, OH',
+      dateLabel: 'Apr 10, 2026',
+      body: 'Ravenna Planning Committee',
+      topic: 'Data centers',
+      clip: '36:26–40:48',
+      duration: '4:22',
+      videoId: 'MrVXTejK4kI',
+      startSec: 2186,
+      voteBadge: '1.3M views',
+      tone: 'split',
+      caption: 'Resident addresses the Ravenna Planning Committee on local water supply, electricity demand, and zoning safeguards ahead of a 12-month moratorium vote.',
+      captions: [
+        '36:26 · Resident steps to the podium during Ravenna Planning Committee hearing (Apr 10, 2026).',
+        '38:15 · Raises questions about local water demand and utility impacts of proposed AI data center.',
+        '40:40 · Linked directly to the official municipal meeting recording.'
+      ]
+    },
+    {
+      id: 'viral-pasadena-2026-12-01',
+      rank: 3,
+      photo: 'viral-pasadena.jpg',
+      headline: 'Officers remove two council members during dispute over employee pay raise',
+      viewsLabel: '468K views',
+      place: 'Pasadena, TX',
+      dateLabel: 'Dec 1, 2026',
+      body: 'Pasadena City Council',
+      topic: 'Salary and compensation',
+      clip: '40:30–42:46',
+      duration: '2:16',
+      videoId: 'LXOnjFjy5zM',
+      startSec: 2430,
+      voteBadge: '468K views',
+      tone: 'rejected',
+      caption: 'Heated procedural clash during the Pasadena City Council meeting over municipal employee pay raises leads to two members being escorted from the dais.',
+      captions: [
+        '40:30 · Procedural dispute erupts during Pasadena City Council pay raise debate (Dec 1, 2026).',
+        '41:25 · Chair calls officers to clear the dais amid objections from council members.',
+        '42:40 · Full official recording linked at timestamp 40:30.'
+      ]
+    },
+    {
+      id: 'viral-worcester-2026-05-05',
+      rank: 4,
+      photo: 'viral-worcester.jpg',
+      headline: 'Resident demonstrates pothole conditions during public comment',
+      viewsLabel: '402K views',
+      place: 'Worcester, MA',
+      dateLabel: 'May 5, 2026',
+      body: 'Worcester City Council',
+      topic: 'Transportation',
+      clip: '19:41–21:36',
+      duration: '1:55',
+      videoId: 'PggYDUr7rPI',
+      startSec: 1181,
+      voteBadge: '402K views',
+      tone: 'approved',
+      caption: 'Worcester resident uses public comment time to illustrate neighborhood roadway and pothole repair delays directly before City Council.',
+      captions: [
+        '19:41 · Resident opens public comment on neighborhood street conditions (May 5, 2026).',
+        '20:30 · Demonstrates roadway pothole conditions and requests resurfacing timeline.',
+        '21:30 · Official Worcester City Council video archived at 19:41.'
+      ]
+    },
+    {
+      id: 'viral-pemberton-2026-10-21',
+      rank: 5,
+      photo: 'viral-pemberton.jpg',
+      headline: 'Council recesses after dispute between mayor and audience member',
+      viewsLabel: '367K views',
+      place: 'Pemberton, NJ',
+      dateLabel: 'Oct 21, 2026',
+      body: 'Pemberton Township Council',
+      topic: 'Public comment',
+      clip: '1:01:44–1:02:42',
+      duration: '0:58',
+      videoId: '7DQfM6P6gtI',
+      startSec: 3704,
+      voteBadge: '367K views',
+      tone: 'split',
+      caption: 'Pemberton Township Council calls a recess after a tense exchange between the mayor and a resident during public comment.',
+      captions: [
+        '1:01:44 · Exchange escalates during public comment at Pemberton Township Council (Oct 21, 2026).',
+        '1:02:15 · Council calls a brief recess to restore order in the chamber.',
+        '1:02:40 · Official township recording linked at 1:01:44.'
+      ]
+    },
+    {
+      id: 'viral-gun-barrel-city-2026-06-23',
+      rank: 6,
+      photo: 'viral-gun-barrel.jpg',
+      headline: 'Mayor addresses local critics during public comment',
+      viewsLabel: '244K views',
+      place: 'Gun Barrel City, TX',
+      dateLabel: 'Jun 23, 2026',
+      body: 'Gun Barrel City Council',
+      topic: 'Public comment',
+      clip: '5:22–11:11',
+      duration: '5:49',
+      videoId: 'snj0FscsABA',
+      startSec: 322,
+      voteBadge: '244K views',
+      tone: 'split',
+      caption: 'Mayor responds directly to local critics and residents gathered for public comment at the June 23, 2026 City Council meeting.',
+      captions: [
+        '5:22 · Public comment opens at Gun Barrel City Council (Jun 23, 2026).',
+        '8:05 · Mayor responds from the dais to resident questions and criticism.',
+        '11:00 · Official council recording linked at 5:22.'
+      ]
+    },
+    {
+      id: 'viral-broken-arrow-2026-01-12',
+      rank: 7,
+      photo: 'viral-broken-arrow.jpg',
+      headline: 'Council votes 4-1 to deny rezoning for proposed 15-acre Islamic center',
+      viewsLabel: '67K views',
+      place: 'Broken Arrow, OK',
+      dateLabel: 'Jan 12, 2026',
+      body: 'Broken Arrow City Council',
+      topic: 'Housing & Zoning',
+      clip: '3:58:25–3:59:25',
+      duration: '1:00',
+      videoId: 'EPLBR64_HSc',
+      startSec: 14305,
+      voteBadge: 'Denied 4–1',
+      tone: 'rejected',
+      caption: 'Following hours of packed public testimony, Broken Arrow City Council votes 4–1 to deny rezoning for a proposed 15-acre Islamic center.',
+      captions: [
+        '3:58:25 · Final motion on the 15-acre rezoning request after hours of public testimony (Jan 12, 2026).',
+        '3:58:55 · Council calls the roll on the rezoning application.',
+        '3:59:20 · Rezoning denied on a 4–1 vote.'
+      ]
+    },
+    {
+      id: 'viral-memphis-2026-10-06',
+      rank: 8,
+      photo: 'viral-memphis.jpg',
+      headline: 'Council debates clearing chambers and calling recess during data center vote',
+      viewsLabel: '11K views',
+      place: 'Memphis, TN',
+      dateLabel: 'Oct 6, 2026',
+      body: 'Memphis City Council',
+      topic: 'Data centers',
+      clip: '56:08–57:38',
+      duration: '1:30',
+      videoId: '1SHov0hrkss',
+      startSec: 3368,
+      voteBadge: '11K views',
+      tone: 'split',
+      caption: 'Memphis City Council members debate whether to clear chambers and recess amid intense resident pushback during a data center vote.',
+      captions: [
+        '56:08 · Debate over clearing chambers during Memphis City Council data center vote (Oct 6, 2026).',
+        '56:55 · Council members argue over public access and calling a recess.',
+        '57:35 · Official city council recording linked at 56:08.'
+      ]
+    }
+  ];
+
   const OFFICIALS = [
     { name: 'Mayor Walt Maddox', role: 'Mayor', body: 'Tuscaloosa City Council', place: 'Tuscaloosa, AL', townId: 'tuscaloosa', votes: 'Presided over Dec 15 session adopting Zoning Amendments 49 & 50 and welcoming District 5 Councilor Dr. Erica Grant', topic: 'Housing & Zoning', postId: 'tuscaloosa-laundromat' },
     { name: 'Council President Raeven Howard', role: 'District 2 · Council President', body: 'Tuscaloosa City Council', place: 'Tuscaloosa, AL', townId: 'tuscaloosa', votes: 'Voted Yes on Zoning Amendment 49 (12th Ave laundromat) & Zoning Amendment 50', topic: 'Housing & Zoning', postId: 'tuscaloosa-laundromat' },
@@ -4005,7 +4193,8 @@
       try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
     }
     if (v === 'reels') {
-      state.reelViewMode = 'player';
+      const hasExplicitClip = opts.reelIndex !== undefined || Boolean(opts.openMap) || Boolean(opts.forcePlayer) || Boolean(state.reelQueueOverride && state.reelQueueOverride.items && state.reelQueueOverride.items.length);
+      state.reelViewMode = (!state.user && !hasExplicitClip) ? 'showcase' : 'player';
       state.reelMapOverlayOpen = Boolean(opts.openMap);
       if (opts.reelTab === 'backyard' || opts.reelTab === 'following' || opts.reelTab === 'national') {
         state.reelTab = opts.reelTab;
@@ -7358,7 +7547,7 @@
         </button>`;
     }).join('');
 
-    const isDarkReels = state.view === 'reels';
+    const isDarkReels = isReelsPlayerActive();
     const mNav = document.getElementById('mobile-bottom-nav');
     mNav.className = isDarkReels
       ? 'mobile-only is-dark-reels fixed left-0 right-0 bottom-0 z-40 bg-[#0c0a09] border-t border-[#292524] h-14 px-2 items-center justify-around'
@@ -9402,7 +9591,7 @@
               </div>
               <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                 class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12px] font-bold no-underline border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                <span>v2.13</span>
+                <span>v2.14</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
                 <span>Jan 1</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
@@ -13212,7 +13401,209 @@
     return groups;
   }
 
+  function isReelsPlayerActive() {
+    if (state.view !== 'reels') return false;
+    if (state.user) return true;
+    return state.reelViewMode === 'player' || Boolean(state.reelQueueOverride && state.reelQueueOverride.items && state.reelQueueOverride.items.length);
+  }
+
+  function mapViralMomentToReel(vm) {
+    return {
+      id: vm.id,
+      postId: null,
+      townId: null,
+      topic: vm.topic,
+      photo: vm.photo,
+      mood: 'reel-mood-crimson',
+      voteBadge: vm.voteBadge,
+      tone: vm.tone,
+      body: vm.body,
+      place: vm.place,
+      dateLabel: vm.dateLabel,
+      clip: vm.clip,
+      duration: vm.duration,
+      title: vm.headline,
+      caption: vm.caption,
+      captions: vm.captions,
+      videoId: vm.videoId,
+      startSec: vm.startSec,
+      viewsLabel: vm.viewsLabel,
+      isViral: true
+    };
+  }
+
+  function openViralMomentInPlayer(idx = 0) {
+    const items = VIRAL_MOMENTS.map(mapViralMomentToReel);
+    state.reelQueueOverride = { label: 'Viral moments', items, fromViralShowcase: true };
+    state.reelViewMode = 'player';
+    state.reelIndex = Math.max(0, Math.min(idx, items.length - 1));
+    state.reelPlaying = true;
+    state.view = 'reels';
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function openAllReelsInPlayer() {
+    const items = [...VIRAL_MOMENTS.map(mapViralMomentToReel), ...REELS];
+    state.reelQueueOverride = { label: 'Viral moments & Clips', items, fromViralShowcase: true };
+    state.reelViewMode = 'player';
+    state.reelIndex = 0;
+    state.reelPlaying = true;
+    state.view = 'reels';
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function backToViralShowcase() {
+    state.reelQueueOverride = null;
+    state.reelViewMode = 'showcase';
+    state.reelSearchOpen = false;
+    state.reelMapOverlayOpen = false;
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function scrollViralRail(dir) {
+    const rail = document.getElementById('viral-moments-rail');
+    if (rail) rail.scrollBy({ left: dir * 480, behavior: 'smooth' });
+  }
+
+  function renderSignedOutReelsShowcase() {
+    const recentLocalReels = REELS.slice(0, 6);
+    return `
+      <div id="reels-signed-out-showcase" class="bg-[#fafaf9] min-h-[calc(100vh-104px)] app-content-pad">
+        <div class="max-w-[980px] mx-auto px-3 sm:px-5 pt-3.5 sm:pt-6 pb-8 space-y-5">
+
+          <!-- Warm Espresso-Burgundy Viral Moments Showcase Card (Netflix Top-10 style) -->
+          <section id="reels-viral-showcase" aria-label="Viral moments"
+            style="background: linear-gradient(180deg, #32150d 0%, #1d0e0a 42%, #110a08 100%);"
+            class="rounded-[24px] px-4 pt-5 pb-6 sm:px-7 sm:pt-6 sm:pb-7 text-white shadow-[0_14px_36px_rgba(17,10,8,0.28)] space-y-3.5 overflow-hidden">
+
+            <!-- Header Row: Viral moments (i) | Watch all -> -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <h1 class="font-editorial font-black text-[26px] sm:text-[34px] leading-none tracking-tight text-white m-0">Viral moments</h1>
+                <button id="viral-info-btn" type="button"
+                  onclick="state.viralInfoOpen=!state.viralInfoOpen;renderAll()"
+                  aria-label="About Viral moments" aria-expanded="${Boolean(state.viralInfoOpen)}"
+                  class="min-w-[44px] min-h-[44px] -my-2 inline-flex items-center justify-center bg-transparent border-0 cursor-pointer text-white/85 hover:text-white transition">
+                  <span class="w-6 h-6 rounded-full border border-white/65 inline-flex items-center justify-center font-editorial italic text-[13px] font-bold leading-none">i</span>
+                </button>
+              </div>
+              <button id="viral-watch-all-btn" type="button" onclick="openAllReelsInPlayer()"
+                class="min-h-[44px] px-1 inline-flex items-center text-[15px] sm:text-[16px] font-bold text-white underline underline-offset-4 decoration-2 hover:text-[#5eead4] bg-transparent border-0 cursor-pointer transition shrink-0 whitespace-nowrap">
+                Watch all →
+              </button>
+            </div>
+
+            <p class="text-[15px] sm:text-[16px] text-[#e5dbd5] leading-snug m-0 max-w-[600px]">
+              Public meeting clips that spread online, in the official recording.
+            </p>
+
+            ${state.viralInfoOpen ? `
+              <div id="viral-moments-info-note" class="c1-expand-in rounded-2xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-xs text-[#f5ebe6] leading-relaxed flex items-start justify-between gap-3">
+                <span>Each card links a viral public meeting clip back to the city or county’s full official recording and exact timestamp. View counts reflect verified social clips checked Jan 1, 2027.</span>
+                <button type="button" onclick="state.viralInfoOpen=false;renderAll()" aria-label="Close info"
+                  class="min-w-[36px] min-h-[36px] -my-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold border-0 cursor-pointer shrink-0">✕</button>
+              </div>` : ''}
+
+            <!-- Numbered Horizontal Scroll Carousel (Shows 2.25 cards on 390px phone, 4+ cards on desktop) -->
+            <div class="relative pt-1">
+              <div id="viral-moments-rail"
+                class="flex gap-3.5 sm:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-1 px-1"
+                role="list" aria-label="Ranked viral public meeting clips">
+                ${VIRAL_MOMENTS.map((vm, idx) => `
+                  <article role="listitem" class="snap-start shrink-0 w-[148px] sm:w-[208px]">
+                    <button type="button" data-viral-card="${vm.rank}" onclick="openViralMomentInPlayer(${idx})"
+                      class="group block w-full text-left bg-transparent border-0 p-0 cursor-pointer focus:outline-none">
+                      <div class="relative aspect-[10/12.5] w-full rounded-2xl overflow-hidden bg-[#1c1917] shadow-[0_6px_18px_rgba(0,0,0,0.45)] ring-1 ring-white/10 group-hover:ring-[#5eead4]/70 transition">
+                        <img src="${STORY_PHOTO_BASE}${vm.photo}" alt="${escHtml(vm.headline)}"
+                          onerror="this.src='${STORY_PHOTO_BASE}public-meeting.webp'"
+                          class="w-full h-full object-cover object-center group-hover:scale-[1.04] transition duration-300" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent pointer-events-none" aria-hidden="true"></div>
+                        <span aria-hidden="true"
+                          style="font-family:'Inter','Source Sans 3',system-ui,sans-serif;text-shadow:0 4px 16px rgba(0,0,0,0.85),0 1px 3px rgba(0,0,0,0.9)"
+                          class="absolute left-2.5 bottom-0.5 font-black italic text-[58px] sm:text-[70px] leading-[0.86] tracking-tighter text-white select-none pointer-events-none">
+                          ${vm.rank}
+                        </span>
+                      </div>
+                      <div class="pt-2.5 space-y-1">
+                        <h2 class="text-[14px] sm:text-[15px] font-bold text-white group-hover:text-[#99f6e4] leading-[1.28] line-clamp-4 m-0 transition">
+                          ${escHtml(vm.headline)}
+                        </h2>
+                        <div class="text-[13px] font-bold text-white pt-0.5">${escHtml(vm.viewsLabel)}</div>
+                        <div class="text-[12.5px] text-[#c7bdb7] leading-snug">
+                          <div>${escHtml(vm.place)}</div>
+                          <div>${escHtml(vm.dateLabel)}</div>
+                        </div>
+                      </div>
+                    </button>
+                  </article>`).join('')}
+              </div>
+
+              <!-- Subtle desktop left/right scroll buttons -->
+              <div class="desktop-block mt-3 flex items-center justify-between text-xs text-[#c7bdb7]">
+                <span>Tap any moment to watch the clip in the official council recording</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="scrollViralRail(-1)" aria-label="Scroll left"
+                    class="min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 text-white font-bold border border-white/15 cursor-pointer transition">←</button>
+                  <button type="button" onclick="scrollViralRail(1)" aria-label="Scroll right"
+                    class="min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 text-white font-bold border border-white/15 cursor-pointer transition">→</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Clean Local Council Clips Shelf below Viral Moments -->
+          <section aria-label="Recent council decision clips" class="bg-white border border-[#e7e5e4] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-editorial font-bold text-xl text-[#1c1917] m-0">Recent council votes</h2>
+                <p class="text-xs text-[#57534e] m-0 mt-0.5">Short clips from recorded town and county meetings.</p>
+              </div>
+              <button type="button" onclick="setView('reels',{reelIndex:0,forcePlayer:true})"
+                class="min-h-[44px] px-3 rounded-full bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4] text-xs font-bold cursor-pointer transition shrink-0">
+                Open player ▶
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${recentLocalReels.map((r, idx) => `
+                <button type="button" onclick="setView('reels',{reelIndex:${idx},forcePlayer:true})"
+                  class="text-left rounded-xl bg-[#fafaf9] hover:bg-[#f0fdfa] border border-[#e7e5e4] hover:border-[#0f766e] overflow-hidden cursor-pointer transition flex flex-col">
+                  <div class="relative h-28 w-full bg-[#1c1917] overflow-hidden">
+                    <img src="${getReelPhotoUrl(r)}" alt="${escHtml(r.title)}" class="w-full h-full object-cover" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                    <span class="absolute left-2.5 bottom-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-black/70 text-white border border-white/20">${escHtml(r.voteBadge)}</span>
+                    <span class="absolute right-2.5 bottom-2 font-mono-civic text-[11px] font-bold text-[#5eead4]">▶ ${escHtml(r.duration)}</span>
+                  </div>
+                  <div class="p-3 space-y-1 flex-1">
+                    <div class="text-[11px] font-bold text-[#0f766e]">${escHtml(r.place)} · ${escHtml(r.topic)}</div>
+                    <div class="font-bold text-sm text-[#1c1917] leading-snug line-clamp-2">${escHtml(r.title)}</div>
+                  </div>
+                </button>`).join('')}
+            </div>
+          </section>
+
+          <!-- Quiet Sign-in Invitation (Personalize without blocking free browsing) -->
+          <section class="rounded-2xl bg-[#f0fdfa] border border-[#99f6e4] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-[#1c1917]">Want clips from your own town or block?</div>
+              <div class="text-xs text-[#44403c]">Sign in free to filter Reels by your towns, topics, and neighborhood block.</div>
+            </div>
+            <button type="button" onclick="openAuthModal('Sign in or register to see Reels from your towns and topics.', { fromWeeklyPrompt: false })"
+              class="min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold border-0 cursor-pointer transition shrink-0">
+              Sign in to personalize →
+            </button>
+          </section>
+        </div>
+        ${renderBrandFooter()}
+      </div>`;
+  }
+
   function renderReelsView() {
+    if (!isReelsPlayerActive()) {
+      return renderSignedOutReelsShowcase();
+    }
     const list = getActiveReelsList();
     const safeIdx = Math.min(state.reelIndex, list.length);
     const reel = list[safeIdx];
@@ -13247,7 +13638,7 @@
             <!-- Double-Tap Save Burst Animation Layer -->
             <div id="reel-burst-layer" class="absolute inset-0 z-40 pointer-events-none overflow-hidden"></div>
 
-            <!-- Single Clean TikTok-Style Top Bar: Map | My backyard · My towns · All towns | Search -->
+            <!-- Single Clean TikTok-Style Top Bar: Back/Map | My backyard · My towns · All towns | Search -->
             <div id="reel-top-header"
               onpointerdown="event.stopPropagation()" onpointermove="event.stopPropagation()" onpointerup="event.stopPropagation()" onwheel="event.stopPropagation()"
               class="absolute top-0 left-0 right-0 z-30 pt-2.5 px-2.5 sm:px-3 bg-gradient-to-b from-black/80 via-black/35 to-transparent pb-4">
@@ -13256,11 +13647,16 @@
                   ${list.map((_, i) => `<div class="h-[2px] flex-1 rounded-full transition-all ${i < safeIdx ? 'bg-[#5eead4]' : i === safeIdx ? 'bg-white' : 'bg-white/25'}"></div>`).join('')}
                 </div>` : ''}
               <div class="flex items-center justify-between gap-1.5 min-h-[40px]">
-                <button id="reel-hud-map-btn" type="button" onclick="openReelMapOverlay({lens:'places'})" aria-label="Open Map, Officials & Topics (press M)"
-                  class="inline-flex items-center gap-1 min-h-[34px] px-2 sm:px-2.5 rounded-full bg-black/45 hover:bg-black/75 backdrop-blur-sm text-white hover:text-[#5eead4] text-[11.5px] sm:text-[12px] font-bold border border-white/20 transition cursor-pointer shrink-0 whitespace-nowrap">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>
-                  <span>Map</span>
-                </button>
+                ${!state.user ? `
+                  <button id="reel-back-viral-btn" type="button" onclick="backToViralShowcase()" aria-label="Back to Viral moments"
+                    class="inline-flex items-center gap-1 min-h-[34px] px-2.5 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-sm text-white hover:text-[#5eead4] text-[11.5px] sm:text-[12px] font-bold border border-white/25 transition cursor-pointer shrink-0 whitespace-nowrap">
+                    <span>← Viral</span>
+                  </button>` : `
+                  <button id="reel-hud-map-btn" type="button" onclick="openReelMapOverlay({lens:'places'})" aria-label="Open Map, Officials & Topics (press M)"
+                    class="inline-flex items-center gap-1 min-h-[34px] px-2 sm:px-2.5 rounded-full bg-black/45 hover:bg-black/75 backdrop-blur-sm text-white hover:text-[#5eead4] text-[11.5px] sm:text-[12px] font-bold border border-white/20 transition cursor-pointer shrink-0 whitespace-nowrap">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>
+                    <span>Map</span>
+                  </button>`}
 
                 <div class="flex-1 min-w-0 flex overflow-x-auto no-scrollbar">
                   ${isFilteredQueue ? `
@@ -13395,24 +13791,32 @@
                     class="w-9 h-7 rounded-full border font-mono-civic text-[10.5px] font-bold flex items-center justify-center transition cursor-pointer ${state.reelCaptionsOn ? 'bg-[#0f766e]/90 border-[#5eead4] text-white' : 'bg-black/55 border-white/20 text-white/75'}">
                     CC
                   </button>
-                  <button type="button" onclick="openRecordModal('${reel.postId}','transcript')" aria-label="Read meeting transcript" class="flex flex-col items-center gap-0.5 hover:text-[#5eead4] transition cursor-pointer bg-transparent border-0 text-white">
-                    <span class="w-10 h-10 rounded-full bg-black/55 border border-white/20 flex items-center justify-center">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
-                    </span>
-                    <span>Meeting</span>
-                  </button>
-                  <button type="button" onclick="openRecordModal('${reel.postId}','overview')" aria-label="Open official decision record" class="flex flex-col items-center gap-0.5 hover:text-[#5eead4] transition cursor-pointer bg-transparent border-0 text-white">
-                    <span class="w-10 h-10 rounded-full bg-black/55 border border-white/20 flex items-center justify-center">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
-                    </span>
-                    <span>Record</span>
-                  </button>
-                  <button type="button" onclick="toggleSavePost('${reel.postId}')" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Remove saved decision' : 'Save this decision'}" class="flex flex-col items-center gap-0.5 ${isSaved ? 'text-[#5eead4]' : 'text-white hover:text-[#5eead4]'} transition cursor-pointer bg-transparent border-0">
-                    <span class="w-10 h-10 rounded-full bg-black/55 border ${isSaved ? 'border-[#5eead4]' : 'border-white/20'} flex items-center justify-center">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
-                    </span>
-                    <span>${isSaved ? 'Saved' : 'Save'}</span>
-                  </button>
+                  ${reel.isViral && reel.videoId ? `
+                    <a href="https://www.youtube.com/watch?v=${reel.videoId}&t=${reel.startSec || 0}s" target="_blank" rel="noopener noreferrer" aria-label="Watch full official council recording on YouTube" class="flex flex-col items-center gap-0.5 hover:text-[#5eead4] transition cursor-pointer no-underline text-white">
+                      <span class="w-10 h-10 rounded-full bg-black/55 border border-white/20 flex items-center justify-center">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+                      </span>
+                      <span>Official ↗</span>
+                    </a>` : `
+                    <button type="button" onclick="openRecordModal('${reel.postId}','transcript')" aria-label="Read meeting transcript" class="flex flex-col items-center gap-0.5 hover:text-[#5eead4] transition cursor-pointer bg-transparent border-0 text-white">
+                      <span class="w-10 h-10 rounded-full bg-black/55 border border-white/20 flex items-center justify-center">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+                      </span>
+                      <span>Meeting</span>
+                    </button>
+                    <button type="button" onclick="openRecordModal('${reel.postId}','overview')" aria-label="Open official decision record" class="flex flex-col items-center gap-0.5 hover:text-[#5eead4] transition cursor-pointer bg-transparent border-0 text-white">
+                      <span class="w-10 h-10 rounded-full bg-black/55 border border-white/20 flex items-center justify-center">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
+                      </span>
+                      <span>Record</span>
+                    </button>`}
+                  ${reel.postId ? `
+                    <button type="button" onclick="toggleSavePost('${reel.postId}')" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Remove saved decision' : 'Save this decision'}" class="flex flex-col items-center gap-0.5 ${isSaved ? 'text-[#5eead4]' : 'text-white hover:text-[#5eead4]'} transition cursor-pointer bg-transparent border-0">
+                      <span class="w-10 h-10 rounded-full bg-black/55 border ${isSaved ? 'border-[#5eead4]' : 'border-white/20'} flex items-center justify-center">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+                      </span>
+                      <span>${isSaved ? 'Saved' : 'Save'}</span>
+                    </button>` : ''}
                   <button type="button" onclick="showToast('Clip link copied')" aria-label="Share meeting clip link" class="flex flex-col items-center gap-0.5 hover:text-[#5eead4] transition cursor-pointer bg-transparent border-0 text-white">
                     <span class="w-10 h-10 rounded-full bg-black/55 border border-white/20 flex items-center justify-center">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M12 3v13M7 8l5-5 5 5"/></svg>
@@ -13438,9 +13842,13 @@
                         <span class="w-1.5 h-1.5 rounded-full bg-[#2dd4bf] shrink-0"></span>
                         <span class="truncate">${reelFollowEval.plainReason}</span>
                       </div>` : '')}
-                    <button type="button" onclick="setView('town',{townId:'${reel.townId}'})" class="text-xs font-bold text-[#5eead4] hover:underline text-left bg-transparent border-0 p-0 cursor-pointer block">
-                      ${reel.body} · ${reel.place}${post ? ` · ${post.when}` : ''}
-                    </button>
+                    ${reel.townId ? `
+                      <button type="button" onclick="setView('town',{townId:'${reel.townId}'})" class="text-xs font-bold text-[#5eead4] hover:underline text-left bg-transparent border-0 p-0 cursor-pointer block">
+                        ${reel.body} · ${reel.place}${post ? ` · ${post.when}` : ''}
+                      </button>` : `
+                      <div class="text-xs font-bold text-[#5eead4]">
+                        ${reel.body} · ${reel.place}${reel.dateLabel ? ` · ${reel.dateLabel}` : ''}
+                      </div>`}
                     <h2 class="font-editorial font-bold text-xl leading-tight text-white">${reel.title}</h2>
                     <p class="text-xs text-[#e7e5e4] leading-snug line-clamp-2">${reel.caption}</p>
                   </div>
@@ -13457,6 +13865,11 @@
 
                   <!-- Contextual Follow, Weekly Digest & Skip Buttons (Accessible alternatives to swipe) -->
                   <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                    ${reel.isViral && reel.videoId ? `
+                      <a href="https://www.youtube.com/watch?v=${reel.videoId}&t=${reel.startSec || 0}s" target="_blank" rel="noopener noreferrer"
+                        class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#0f766e] hover:bg-[#14b8a6] hover:text-[#042f2e] text-white no-underline transition">
+                        Watch official recording (${reel.clip.split('–')[0]}) ↗
+                      </a>` : ''}
                     ${state.reelTab === 'backyard' && state.backyardTract ? `
                       <button type="button" onclick="openBackyardTractEditor()" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/15 hover:bg-white/25 text-[#5eead4] border border-[#5eead4]/40 transition cursor-pointer">
                         Change tract
@@ -18471,7 +18884,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.13 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.14 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -18494,7 +18907,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.13) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.14) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -18510,7 +18923,7 @@
             Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns. ${DONATE_PAYPAL_LINE}
           </p>
           <p style="font-size:12px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.13</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.14</a>
           </p>
         </div>
       </footer>`;
@@ -19934,9 +20347,9 @@
      MASTER RENDER
   ========================= */
   function renderAll() {
-    document.body.classList.toggle('view-reels', state.view === 'reels');
+    document.body.classList.toggle('view-reels', isReelsPlayerActive());
     const verPill = document.getElementById('floating-version-pill');
-    if (verPill) verPill.classList.toggle('hidden', state.view === 'reels');
+    if (verPill) verPill.classList.toggle('hidden', isReelsPlayerActive());
     renderNav();
     updateHeaderSearchVisibility();
     const root = document.getElementById('view-root');
@@ -19961,6 +20374,13 @@
         state.view = 'feed';
         renderAll();
       }
+      return;
+    }
+    if (raw === 'reels') {
+      state.view = 'reels';
+      state.reelViewMode = state.user ? 'player' : 'showcase';
+      state.reelQueueOverride = null;
+      if (!isInit) renderAll();
       return;
     }
     if (raw === 'explore' || raw.startsWith('explore/')) {
