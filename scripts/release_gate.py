@@ -26,14 +26,14 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
 
-# Ratchet ceilings (v2.18 baseline: signed-out Home = Hero + Top 10 Reels + Home Feed)
+# Ratchet ceilings (v2.28 baseline: Service first — Local decisions first on anon Home; My Block 1-step inline on logged-in Home)
 BASELINE_LIMITS = {
-    "desktop_anon_top10_top_max": 380,      # Top 10 Reels shelf sits cleanly above the 1440x900 fold
-    "mobile_anon_top10_top_max": 420,       # Top 10 Reels shelf sits cleanly above the 390x844 fold
-    "desktop_reg_myblock_bottom_max": 490,  # Practical My Block card sits cleanly above the fold
-    "desktop_reg_first_card_top_max": 560,  # First local decision headline & vote visible above the fold
-    "mobile_reg_myblock_bottom_max": 530,   # Practical My Block card visible above the fold on 390x844
-    "mobile_reg_first_card_top_max": 600,   # First local decision headline & vote visible above bottom nav
+    "desktop_anon_local_top_max": 380,      # Local decisions section sits cleanly above the 1440x900 fold
+    "mobile_anon_local_top_max": 420,       # Local decisions section sits cleanly above the 390x844 fold
+    "desktop_reg_myblock_bottom_max": 580,  # Practical My Block card (incl. 1-step input when unset) sits cleanly above fold
+    "desktop_reg_first_card_top_max": 660,  # First local decision headline & vote visible above the 1440x900 fold
+    "mobile_reg_myblock_bottom_max": 620,   # Practical My Block card (incl. 1-step input) visible above the 390x844 fold
+    "mobile_reg_first_card_top_max": 710,   # First local decision visible cleanly on 390x844
     "mobile_anon_header_h_max": 64,
     "mobile_reg_header_h_max": 64,
     "mobile_anon_under44_max": 0,
@@ -127,14 +127,15 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const donate = document.getElementById('header-donate-desktop');
             const heroCta = document.getElementById('hero-weekly-cta');
             const locBtn = document.getElementById('hero-use-location-btn');
+            const localSec = document.getElementById('anon-local-decisions-section');
+            const viralSec = document.getElementById('anon-viral-national-section');
+            const localCards = localSec ? localSec.querySelectorAll('article').length : 0;
+            const localTop = localSec ? Math.round(localSec.getBoundingClientRect().top) : null;
+            const viralTop = viralSec ? Math.round(viralSec.getBoundingClientRect().top) : null;
             const top10 = document.getElementById('home-top10-reels-shelf');
             const top10Cards = top10 ? top10.querySelectorAll('[data-viral-card]').length : 0;
-            const top10Top = top10 ? Math.round(top10.getBoundingClientRect().top) : null;
-            const feedSec = document.getElementById('signed-out-national-feed');
-            const randomArticles = Array.from(document.querySelectorAll('#view-root article')).filter(a => !a.closest('#home-top10-reels-shelf')).length;
             const inlineExplorer = document.getElementById('town-explore');
             const explorerLinkCard = document.getElementById('home-explorer-link-card');
-            const hasNextMeetings = /Next Meetings/i.test(document.getElementById('view-root')?.textContent || '');
             const saidCard = document.getElementById('signed-out-what-people-say-card');
             const topicBtns = document.querySelectorAll('#signed-out-topic-grid button').length;
             const rightRailVisible = !!(document.querySelector('.feed-rail-right')?.offsetParent);
@@ -146,12 +147,15 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 heroCtaVisible: !!(heroCta && heroCta.offsetParent !== null),
                 heroCtaText: heroCta ? heroCta.textContent.trim() : null,
                 locBtnVisible: !!(locBtn && locBtn.getBoundingClientRect().width >= 44),
+                localFirstPresent: !!localSec && localCards >= 3,
+                localCards,
+                localTop,
+                viralTop,
+                localBeforeViral: localTop !== null && viralTop !== null && localTop < viralTop,
                 top10Present: !!top10,
                 top10Cards,
-                top10Top,
-                noRandomFeed: !feedSec && randomArticles === 0 && !hasNextMeetings,
-                randomArticles,
-                hasNextMeetings,
+                noPlainEmailCapture: document.querySelectorAll('[id*="plain-weekly-email"]').length === 0,
+                noDonateBeforeValue: !document.getElementById('feed-post-conversion-donate'),
                 inlineExplorerOnHome: !!inlineExplorer,
                 explorerLinkCardPresent: !!explorerLinkCard,
                 heroExplorerLink: !!document.getElementById('hero-explorer-link'),
@@ -162,10 +166,10 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 quotesCarouselPresent: !!document.getElementById('home-quotes-carousel'),
                 unlockMyBlockLink: !!document.getElementById('home-unlock-myblock-link'),
                 zeroEveryOrg: document.querySelectorAll('a[href*="every.org"]').length === 0,
+                zeroZeffy: document.querySelectorAll('a[href*="zeffy.com"]').length === 0,
                 footerPaypalHref: document.getElementById('footer-donate-paypal')?.getAttribute('href') || '',
-                footerZeffyAbsentAnon: !document.getElementById('footer-donate-zeffy') && document.querySelectorAll('a[href*="zeffy.com"]').length === 0,
                 footerDonateImpact: !!(document.getElementById('footer-donate-impact') && /recordings|transcripts|nonpartisan/i.test(document.getElementById('footer-donate-impact').textContent)),
-                footerPaypalDisclosure: !!(document.getElementById('footer-donate-impact') && /PayPal Giving Fund, a separate charity/i.test(document.getElementById('footer-donate-impact').textContent)),
+                footerPaypalDisclosure: !!(document.getElementById('footer-donate-impact') && /PayPal Giving Fund/i.test(document.getElementById('footer-donate-impact').textContent)),
                 versionPill: document.getElementById('home-version-pill')?.textContent.replace(/\\s+/g, ' ').trim() || '',
                 footerHasRelease: (document.body.textContent.match(/Release v[\\d.]+/) || [''])[0],
             };
@@ -183,26 +187,27 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(len(da["brokenImgs"]) == 0, f"desktop_anon: broken images {da['brokenImgs']}")
         check(da["signinBg"] == "rgba(0, 0, 0, 0)", f"desktop_anon: Sign in not quiet/transparent ({da['signinBg']})")
         check(da["headerDonateAbsent"], "desktop_anon: Donate must NOT appear in the top header menu")
-        check(da["zeroEveryOrg"], "desktop_anon: broken Every.org Donate link still present")
+        check(da["zeroEveryOrg"] and da["zeroZeffy"], "desktop_anon: must use ONE single processor (PayPal Giving Fund only; zero Every.org or Zeffy)")
         check(da["footerPaypalHref"] == "https://www.paypal.com/us/fundraiser/charity/5964215",
               f"desktop_anon: footer PayPal Giving Fund link missing or invalid ({da['footerPaypalHref']!r})")
-        check(da["footerZeffyAbsentAnon"], "desktop_anon: Zeffy must NOT show to signed-out visitors with unknown state")
         check(da["footerDonateImpact"] and da["footerPaypalDisclosure"],
               "desktop_anon: footer Donate impact statement or PayPal Giving Fund disclosure missing")
+        check(da["noDonateBeforeValue"], "desktop_anon: post-conversion Donate card must NOT appear on first visit before value")
+        check(da["noPlainEmailCapture"], "desktop_anon: separate plain-email capture must be removed (one registration process only)")
         check(da["unlockMyBlockLink"], "desktop_anon: Unlock My Block link missing from signed-out Home")
         check(da["searchInputs"] == 1, f"desktop_anon: expected 1 visible search input, got {da['searchInputs']}")
-        check(da["heroCtaVisible"] and da["heroCtaText"] == "Get weekly email",
-              f"desktop_anon: hero Get weekly email CTA missing or mislabeled ({da['heroCtaText']!r})")
+        check(da["heroCtaVisible"] and "Register" in (da["heroCtaText"] or ""),
+              f"desktop_anon: hero Register CTA missing or mislabeled ({da['heroCtaText']!r})")
         check(da["heroExplorerLink"] and da["railExplorerLink"] and da["explorerLinkCardPresent"],
               f"desktop_anon: Explorer links missing on Home (hero={da['heroExplorerLink']}, rail={da['railExplorerLink']}, card={da['explorerLinkCardPresent']})")
         check(not da["inlineExplorerOnHome"], "desktop_anon: full Civic Explorer must be linked from Home, NOT rendered inline on Home")
         check(da["locBtnVisible"], "desktop_anon: 1-tap Use my location button missing")
+        check(da["localFirstPresent"] and da["localBeforeViral"],
+              f"desktop_anon: Local decisions must appear FIRST above viral/national (cards={da['localCards']}, localTop={da['localTop']}, viralTop={da['viralTop']})")
+        check(da["localTop"] is not None and da["localTop"] <= BASELINE_LIMITS["desktop_anon_local_top_max"],
+              f"desktop_anon: Local decisions section sits too low ({da['localTop']}px > {BASELINE_LIMITS['desktop_anon_local_top_max']}px)")
         check(da["top10Present"] and da["top10Cards"] == 10,
-              f"desktop_anon: signed-out Home must show Top 10 Reels shelf with 10 cards (got {da['top10Cards']})")
-        check(da["top10Top"] is not None and da["top10Top"] <= BASELINE_LIMITS["desktop_anon_top10_top_max"],
-              f"desktop_anon: Top 10 Reels shelf sits too low ({da['top10Top']}px > {BASELINE_LIMITS['desktop_anon_top10_top_max']}px)")
-        check(da["noRandomFeed"],
-              f"desktop_anon: signed-out Home must NOT show random unrelated town meetings or Next Meetings (articles={da['randomArticles']}, nextMeetings={da['hasNextMeetings']})")
+              f"desktop_anon: Top 10 Reels shelf must appear below local decisions with 10 cards (got {da['top10Cards']})")
         check(da["rightRailVisible"], "desktop_anon: right rail missing on default Home Feed")
         check(da["saidCardPresent"] and da["topicBtns"] == 6,
               f"desktop_anon: expected What people are talking about card with 6 topics in right rail, got {da['topicBtns']}")
@@ -212,33 +217,55 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             check(ver in da["versionPill"], f"version mismatch in #home-version-pill: expected {ver}, got {da['versionPill']!r}")
             check(f"Release {ver}" == da["footerHasRelease"], f"version mismatch in footer: expected Release {ver}, got {da['footerHasRelease']!r}")
 
-        # End-to-end Anon Email Lifecycle: Click Hero CTA -> Plain Email Form -> Subscribe -> Reload -> Preview Email -> Unsubscribe -> Resubscribe
-        page.click("#hero-weekly-cta")
+        # End-to-end Unified Registration Flow (<30s):
+        # Browse/search a town (Phenix City) -> click Register/Weekly -> town carried through (no re-asking) ->
+        # verify ONLY Email + Google/Facebook (NO GitHub/Hugging Face) + clearly labeled Demo sign-in ->
+        # submit email -> land on My Block with Weekly ON -> quiet post-registration Donate ask ->
+        # preview delivered email -> 1-click unsubscribe -> open a useful record -> quiet post-value Donate note!
+        page.evaluate("() => openTownFromSearch('phenix')")
         page.wait_for_timeout(150)
-        form_ok = page.evaluate("""() => {
-            const f = document.getElementById('hero-plain-weekly-form');
-            const txt = f ? f.textContent : '';
+        page.evaluate("() => requestWeeklySubscription('phenix')")
+        page.wait_for_timeout(180)
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_reg_modal_1440.png"), full_page=False)
+        reg_modal_ok = page.evaluate("""() => {
+            const modal = document.getElementById('auth-modal-body');
+            const txt = modal ? modal.textContent : '';
+            const oauthBtns = Array.from(modal ? modal.querySelectorAll('[data-oauth-provider]') : []).map(b => b.getAttribute('data-oauth-provider'));
             return {
-                opened: !!f,
-                hasEmailInput: !!document.getElementById('plain-weekly-email-hero'),
-                noSocialWall: !/Google|Facebook|GitHub/.test(txt),
-                statesTerms: /Free/i.test(txt) && /Unsubscribe/i.test(txt) && /No account/i.test(txt),
+                opened: !!modal && !document.getElementById('auth-modal').classList.contains('hidden'),
+                townCarried: !!document.getElementById('reg-carried-town-pill') && txt.includes('Phenix City, AL'),
+                noTownReaskInput: !document.getElementById('reg-place-search'),
+                weeklyChecked: document.getElementById('reg-weekly-toggle')?.getAttribute('aria-checked') === 'true',
+                hasEmailInput: !!document.getElementById('auth-email-input'),
+                oauthOnlyGoogleFb: oauthBtns.length === 2 && oauthBtns.includes('google') && oauthBtns.includes('facebook'),
+                noDevProviders: !/GitHub|Hugging Face/i.test(txt),
+                demoLabeled: !!(document.getElementById('auth-demo-signin-btn') && /Demo sign-in/i.test(document.getElementById('auth-demo-signin-btn').textContent || '')),
             };
         }""")
-        page.fill("#plain-weekly-email-hero", "gate-e2e@example.com")
-        page.fill("#plain-weekly-town-hero", "Tuscaloosa")
-        page.click("#hero-plain-weekly-submit")
-        page.wait_for_timeout(200)
-        sub_ok = page.evaluate("""() => {
-            const t = document.getElementById('view-root').textContent;
-            return t.includes('gate-e2e@example.com') && !!document.getElementById('hero-preview-email-btn');
+        page.fill("#auth-email-input", "resident-e2e@example.com")
+        page.click("#auth-email-submit")
+        page.wait_for_timeout(250)
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_post_reg_myblock_1440.png"), full_page=False)
+        post_reg_ok = page.evaluate("""() => {
+            const donateCard = document.getElementById('feed-post-conversion-donate');
+            const articles = document.querySelectorAll('#view-root article').length;
+            return {
+                landedOnMyBlock: state.view === 'feed' && state.feedFilter === 'My block',
+                townCarriedSaved: state.townId === 'phenix' && !!state.followedTowns.phenix,
+                weeklyActivated: !!state.weeklySubscribedTowns.phenix && state.user?.email === 'resident-e2e@example.com',
+                hasRealRecords: articles > 0,
+                quietPostRegDonate: !!donateCard && donateCard.querySelectorAll('a[href*="paypal.com/us/fundraiser/charity/5964215"]').length === 1 && donateCard.querySelectorAll('a[href*="zeffy.com"]').length === 0,
+                weeklyPreviewVisible: !!document.getElementById('desktop-preview-weekly-email'),
+            };
         }""")
         page.reload(wait_until="networkidle")
         page.wait_for_timeout(200)
-        persist_sub = page.evaluate("""() => document.getElementById('view-root').textContent.includes('gate-e2e@example.com')""")
+        persist_sub = page.evaluate("""() => state.user?.email === 'resident-e2e@example.com' && !!state.weeklySubscribedTowns.phenix && state.feedFilter === 'My block'""")
 
-        # Open delivered Sunday email preview
-        page.click("#hero-preview-email-btn")
+        # Open delivered Sunday email preview -> verify -> 1-click unsubscribe
+        page.click("#desktop-preview-weekly-email")
         page.wait_for_timeout(250)
         if screenshots_dir:
             page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_email_preview_1440.png"), full_page=False)
@@ -247,13 +274,13 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const txt = env ? env.textContent : '';
             return {
                 hasEnvelope: !!env,
-                addressedToUser: txt.includes('gate-e2e@example.com'),
-                hasTuscaloosa: txt.includes('Tuscaloosa Weekly'),
+                addressedToUser: txt.includes('resident-e2e@example.com'),
+                hasPhenix: txt.includes('Phenix City Weekly'),
                 hasUnsubBtn: !!document.getElementById('email-preview-unsubscribe-btn'),
+                zeroZeffy: document.querySelectorAll('a[href*="zeffy.com"]').length === 0,
             };
         }""")
 
-        # Click One-click unsubscribe inside email footer
         page.click("#email-preview-unsubscribe-btn")
         page.wait_for_timeout(200)
         if screenshots_dir:
@@ -263,30 +290,35 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const txt = card ? card.textContent : '';
             return {
                 hasCard: !!card,
-                showsEmail: txt.includes('gate-e2e@example.com'),
-                stateCleared: !state.anonWeeklySubscribed,
+                showsEmail: txt.includes('resident-e2e@example.com'),
+                stateCleared: !state.weeklySubscribedTowns.phenix,
                 hasResubBtn: !!document.getElementById('email-resubscribe-btn'),
             };
         }""")
 
-        # Resubscribe in 1 click
-        page.click("#email-resubscribe-btn")
+        # Open a useful decision record -> verify quiet post-value Donate note appears
+        page.evaluate("() => openRecordModal('tuscaloosa-laundromat', 'overview')")
         page.wait_for_timeout(150)
-        resub_ok = page.evaluate("""() => state.anonWeeklySubscribed && !!document.getElementById('weekly-email-envelope')""")
+        record_donate_ok = page.evaluate("""() => {
+            const box = document.getElementById('record-post-value-donate');
+            return !!(box && box.querySelector('a[href*="paypal.com/us/fundraiser/charity/5964215"]') && !/zeffy/i.test(box.innerHTML));
+        }""")
+        page.evaluate("() => closeRecordModal()")
 
-        metrics["e2e_email_flow"] = {
-            "form": form_ok,
-            "subscribed": sub_ok,
+        metrics["e2e_unified_registration"] = {
+            "modal": reg_modal_ok,
+            "postReg": post_reg_ok,
             "persistedAfterReload": persist_sub,
             "preview": preview_ok,
             "unsubscribed": unsub_ok,
-            "resubscribed": resub_ok,
+            "recordPostValueDonate": record_donate_ok,
         }
-        check(all(form_ok.values()), f"e2e_email: hero plain-email form failed {form_ok}")
-        check(sub_ok and persist_sub, "e2e_email: plain-email subscribe failed or did not persist")
-        check(all(preview_ok.values()), f"e2e_email: delivered email preview incomplete {preview_ok}")
-        check(all(unsub_ok.values()), f"e2e_email: one-click unsubscribe failed {unsub_ok}")
-        check(resub_ok, "e2e_email: 1-click resubscribe failed")
+        check(all(reg_modal_ok.values()), f"e2e_reg: unified registration modal check failed {reg_modal_ok}")
+        check(all(post_reg_ok.values()), f"e2e_reg: post-registration My Block / Weekly / quiet Donate failed {post_reg_ok}")
+        check(persist_sub, "e2e_reg: registered account / Weekly did not persist after reload")
+        check(all(preview_ok.values()), f"e2e_reg: delivered email preview incomplete {preview_ok}")
+        check(all(unsub_ok.values()), f"e2e_reg: one-click unsubscribe failed {unsub_ok}")
+        check(record_donate_ok, "e2e_reg: quiet post-value Donate note missing after reading a useful record")
 
         # Hash routes: #mission, #said, #sample
         routes = {}
@@ -318,12 +350,13 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const brand = document.getElementById('mobile-header-brand');
             const actions = document.getElementById('mobile-header-actions');
             const heroCta = document.getElementById('hero-weekly-cta');
+            const localSec = document.getElementById('anon-local-decisions-section');
+            const viralSec = document.getElementById('anon-viral-national-section');
+            const localCards = localSec ? localSec.querySelectorAll('article').length : 0;
+            const localTop = localSec ? Math.round(localSec.getBoundingClientRect().top) : null;
+            const viralTop = viralSec ? Math.round(viralSec.getBoundingClientRect().top) : null;
             const top10 = document.getElementById('home-top10-reels-shelf');
             const top10Cards = top10 ? top10.querySelectorAll('[data-viral-card]').length : 0;
-            const top10Top = top10 ? Math.round(top10.getBoundingClientRect().top) : null;
-            const feedSec = document.getElementById('signed-out-national-feed');
-            const randomArticles = Array.from(document.querySelectorAll('#view-root article')).filter(a => !a.closest('#home-top10-reels-shelf')).length;
-            const hasNextMeetings = /Next Meetings/i.test(document.getElementById('view-root')?.textContent || '');
             const inlineExplorer = document.getElementById('town-explore');
             const explorerLinkCard = document.getElementById('home-explorer-link-card');
             return {
@@ -334,12 +367,14 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 brandUnclipped: !!(brand && actions && brand.getBoundingClientRect().right <= actions.getBoundingClientRect().left + 1),
                 heroCtaVisible: !!(heroCta && heroCta.offsetParent !== null),
                 heroCtaText: heroCta ? heroCta.textContent.trim() : null,
+                localFirstPresent: !!localSec && localCards >= 3,
+                localCards,
+                localTop,
+                viralTop,
+                localBeforeViral: localTop !== null && viralTop !== null && localTop < viralTop,
                 top10Present: !!top10,
                 top10Cards,
-                top10Top,
-                noRandomFeed: !feedSec && randomArticles === 0 && !hasNextMeetings,
-                randomArticles,
-                hasNextMeetings,
+                noPlainEmailCapture: document.querySelectorAll('[id*="plain-weekly-email"]').length === 0,
                 inlineExplorerOnHome: !!inlineExplorer,
                 explorerLinkCardPresent: !!explorerLinkCard,
                 heroExplorerLink: !!document.getElementById('hero-explorer-link'),
@@ -359,18 +394,19 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(ma["signinBg"] == "rgba(0, 0, 0, 0)", f"mobile_anon: Sign in not quiet/transparent ({ma['signinBg']})")
         check(ma["headerDonateAbsent"], "mobile_anon: Donate must NOT appear in mobile top header")
         check(ma["brandUnclipped"], "mobile_anon: CommunityOne brand overlaps mobile header actions")
-        check(ma["heroCtaVisible"] and ma["heroCtaText"] == "Get weekly email",
-              f"mobile_anon: hero Get weekly email CTA missing or mislabeled ({ma['heroCtaText']!r})")
+        check(ma["heroCtaVisible"] and "Register" in (ma["heroCtaText"] or ""),
+              f"mobile_anon: hero Register CTA missing or mislabeled ({ma['heroCtaText']!r})")
+        check(ma["noPlainEmailCapture"], "mobile_anon: separate plain-email capture must be removed")
         check(ma["heroExplorerLink"] and ma["explorerLinkCardPresent"],
               f"mobile_anon: Explorer links missing on mobile Home (hero={ma['heroExplorerLink']}, card={ma['explorerLinkCardPresent']})")
         check(not ma["inlineExplorerOnHome"], "mobile_anon: full Civic Explorer must be linked from Home, NOT rendered inline on Home")
         check(ma["searchInputs"] == 1, f"mobile_anon: expected 1 visible search input, got {ma['searchInputs']}")
+        check(ma["localFirstPresent"] and ma["localBeforeViral"],
+              f"mobile_anon: Local decisions must appear FIRST above viral/national (cards={ma['localCards']}, localTop={ma['localTop']}, viralTop={ma['viralTop']})")
+        check(ma["localTop"] is not None and ma["localTop"] <= BASELINE_LIMITS["mobile_anon_local_top_max"],
+              f"mobile_anon: Local decisions section sits too low ({ma['localTop']}px > {BASELINE_LIMITS['mobile_anon_local_top_max']}px)")
         check(ma["top10Present"] and ma["top10Cards"] == 10,
-              f"mobile_anon: signed-out Home must show Top 10 Reels shelf with 10 cards (got {ma['top10Cards']})")
-        check(ma["top10Top"] is not None and ma["top10Top"] <= BASELINE_LIMITS["mobile_anon_top10_top_max"],
-              f"mobile_anon: Top 10 Reels shelf sits too low ({ma['top10Top']}px > {BASELINE_LIMITS['mobile_anon_top10_top_max']}px)")
-        check(ma["noRandomFeed"],
-              f"mobile_anon: signed-out Home must NOT show random unrelated town meetings or Next Meetings (articles={ma['randomArticles']}, nextMeetings={ma['hasNextMeetings']})")
+              f"mobile_anon: Top 10 Reels shelf must appear below local decisions with 10 cards (got {ma['top10Cards']})")
         check(ma["topicBtns"] == 6, f"mobile_anon: expected 6 national topics in mobile stream, got {ma['topicBtns']}")
         check(ma["touch"]["under44"] <= BASELINE_LIMITS["mobile_anon_under44_max"],
               f"mobile_anon: <44px controls regressed ({ma['touch']['under44']} > {BASELINE_LIMITS['mobile_anon_under44_max']}: {ma['touch']['samples']})")
@@ -398,7 +434,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         ctx.close()
 
         # ------------------------------------------------------------------
-        # 4. DESKTOP LOGGED-IN (1440x900)
+        # 4. DESKTOP LOGGED-IN (1440x900) — DEMO SIGN-IN + MY BLOCK + FRESH MEMBER NEVER EMPTY
         # ------------------------------------------------------------------
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         page = ctx.new_page()
@@ -419,6 +455,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
 
         page.locator('button[aria-label^="Account profile menu"]').click()
         page.wait_for_timeout(120)
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_profile_menu_1440.png"), full_page=False)
         dr = page.evaluate("""() => {
             const articles = Array.from(document.querySelectorAll('#view-root article'));
             const firstArt = articles[0] || null;
@@ -435,19 +473,20 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const nonLocal = articles.filter(a => !a.textContent.includes('Tuscaloosa')).length;
             const inlineExplorer = document.getElementById('town-explore');
             const explorerLinkCard = document.getElementById('home-explorer-link-card');
+            const pop = document.getElementById('profile-menu-popover');
+            const popTxt = pop ? pop.innerText || '' : '';
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 defaultIsMyBlockFeed: state.view === 'feed' && state.feedFilter === 'My block' && document.getElementById('feed-tab-my-block')?.getAttribute('aria-selected') === 'true',
                 heroGone: !document.getElementById('signed-out-home-banner'),
-                headerDonateAbsent: !document.getElementById('header-donate-desktop'),
+                headerDonateAbsent: !document.getElementById('header-donate-desktop') && !/donate/i.test(document.querySelector('header')?.innerText || ''),
                 zeroEveryOrg: document.querySelectorAll('a[href*="every.org"]').length === 0,
-                profileMenuDonateHref: document.getElementById('profile-donate-link')?.getAttribute('href') || '',
-                profileCardDonate: !!(profileCard && profileCard.textContent.includes('Donate')),
-                profileCardDonateImpact: !!(profileCard && /recordings|transcripts|nonpartisan/i.test(profileCard.textContent)),
-                footerZeffyHref: document.getElementById('footer-donate-zeffy')?.getAttribute('href') || '',
+                zeroZeffy: document.querySelectorAll('a[href*="zeffy.com"]').length === 0,
+                noUnsolicitedProfileDonate: !document.getElementById('profile-donate-link') && !(profileCard && profileCard.textContent.includes('Donate')),
                 footerPaypalHref: document.getElementById('footer-donate-paypal')?.getAttribute('href') || '',
                 hasEditFollows: !!(myTownBanner && myTownBanner.textContent.includes('Edit follows')),
                 myBlockPresent: !!myBlock,
+                myBlockOneStepPresent: !!document.getElementById('my-block-inline-input') && !!document.getElementById('my-block-find-btn'),
                 myBlockTilesOk: /Property/.test(myBlockTxt) && /Taxes/.test(myBlockTxt) && /Services/.test(myBlockTxt) && /Next hearing/.test(myBlockTxt) && /Find my block/i.test(myBlockTxt) && !/tract/i.test(myBlockTxt),
                 myBlockBottom: myBlockRect ? Math.round(myBlockRect.bottom) : null,
                 nearHeaderPresent: !!(nearHeader && /Latest decisions near you/i.test(nearHeader.textContent)),
@@ -461,6 +500,18 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 weeklyBtnAboveFold: !!(weeklyRect && weeklyRect.bottom <= window.innerHeight),
                 weeklyBtnBottom: weeklyRect ? Math.round(weeklyRect.bottom) : null,
                 hasPlayClipDot: document.body.textContent.includes('Play clip ·'),
+                profileMenuAudit: pop ? {
+                    present: true,
+                    hasScrollbar: pop.scrollHeight > pop.clientHeight + 1,
+                    scrollH: pop.scrollHeight,
+                    clientH: pop.clientHeight,
+                    hasDemoBadge: /Demo/i.test(popTxt),
+                    hasMyTown: /My Town/i.test(popTxt),
+                    hasWeekly: /Weekly Newsletter/i.test(popTxt),
+                    hasManage: /Manage towns/i.test(popTxt),
+                    hasSignOut: /Sign out/i.test(popTxt),
+                    noRedundantClutter: !/Chat & Contact|About & Mission|Saved Decisions/i.test(popTxt),
+                } : { present: false },
             };
         }""")
         page.locator('button[aria-label^="Account profile menu"]').click()
@@ -478,72 +529,46 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         dr["searchInputs"] = visible_search_inputs(page)
         dr["brokenImgs"] = broken_images(page)
 
-        # Verify non-ASK_STATES resident (Stockbridge, GA) sees PayPal Giving Fund ONLY (no Zeffy)
-        page.evaluate("""() => {
-            state.townId = 'stockbridge';
-            state.followedTowns = { stockbridge: true };
+        # Verify fresh member who picks a town with 0 seeded posts (e.g. Austin, TX) NEVER lands on an empty My Block
+        dr["freshMemberNeverEmpty"] = page.evaluate("""() => {
+            const matches = searchAllJurisdictions('Austin');
+            if (!matches.length) return false;
+            const aid = ensureTownLoaded(matches[0]);
+            state.townId = aid;
+            state.followedTowns = { [aid]: true };
+            state.backyardTract = null;
+            state.feedFilter = 'My block';
             renderAll();
+            return document.querySelectorAll('#view-root article').length > 0;
         }""")
-        page.wait_for_timeout(150)
-        page.locator('button[aria-label^="Account profile menu"]').click()
-        page.wait_for_timeout(100)
-        if screenshots_dir:
-            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_profile_menu_1440.png"), full_page=False)
-        dr["profileMenuAudit"] = page.evaluate("""() => {
-            const pop = document.getElementById('profile-menu-popover');
-            if (!pop) return { present: false };
-            const txt = pop.innerText || '';
-            return {
-                present: true,
-                hasScrollbar: pop.scrollHeight > pop.clientHeight + 1,
-                scrollH: pop.scrollHeight,
-                clientH: pop.clientHeight,
-                hasMyTown: /My Town/i.test(txt),
-                hasWeekly: /Weekly Newsletter/i.test(txt),
-                hasManage: /Manage towns/i.test(txt),
-                hasSignOut: /Sign out/i.test(txt),
-                noRedundantClutter: !/Chat & Contact|About & Mission|Saved Decisions/i.test(txt),
-            };
-        }""")
-        dr["nonAskStateDonate"] = page.evaluate("""() => ({
-            zeroEveryOrg: document.querySelectorAll('a[href*="every.org"]').length === 0,
-            zeroZeffy: document.querySelectorAll('a[href*="zeffy.com"]').length === 0,
-            footerPaypalHref: document.getElementById('footer-donate-paypal')?.getAttribute('href') || '',
-            profileMenuDonateHref: document.getElementById('profile-donate-link')?.getAttribute('href') || '',
-        })""")
         metrics["desktop_reg"] = dr
 
         check(not dr["overflow"], "desktop_reg: horizontal overflow")
         check(dr["defaultIsMyBlockFeed"], "desktop_reg: default logged-in view must be Feed -> My block")
         check(dr["heroGone"], "desktop_reg: signed-out hero banner still visible when logged in")
         check(dr["headerDonateAbsent"], "desktop_reg: Donate must NOT appear in desktop top header")
-        check(dr["zeroEveryOrg"], "desktop_reg: broken Every.org link still present")
+        check(dr["zeroEveryOrg"] and dr["zeroZeffy"], "desktop_reg: must use ONE processor only (PayPal Giving Fund)")
+        check(dr["noUnsolicitedProfileDonate"], "desktop_reg: Donate must NOT be pushed inside profile dropdown or right-rail account card before value")
+        check(dr["footerPaypalHref"] == "https://www.paypal.com/us/fundraiser/charity/5964215",
+              f"desktop_reg: footer PayPal Giving Fund link invalid ({dr['footerPaypalHref']!r})")
         check(dr["profileMenuAudit"].get("present")
               and not dr["profileMenuAudit"].get("hasScrollbar")
+              and dr["profileMenuAudit"].get("hasDemoBadge")
               and dr["profileMenuAudit"].get("hasMyTown")
               and dr["profileMenuAudit"].get("hasWeekly")
               and dr["profileMenuAudit"].get("hasManage")
               and dr["profileMenuAudit"].get("hasSignOut")
               and dr["profileMenuAudit"].get("noRedundantClutter"),
-              f"desktop_reg: profile menu has scrollbar or redundant clutter ({dr['profileMenuAudit']})")
-        check(dr["profileMenuDonateHref"] == "https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room"
-              and dr["profileCardDonate"]
-              and dr["footerZeffyHref"] == "https://www.zeffy.com/en-US/donation-form/your-town-is-deciding-are-you-in-the-room"
-              and dr["footerPaypalHref"] == "https://www.paypal.com/us/fundraiser/charity/5964215",
-              f"desktop_reg: Donate links invalid for Tuscaloosa (AL / ASK_STATES): {dr['profileMenuDonateHref']!r}, {dr['footerZeffyHref']!r}, {dr['footerPaypalHref']!r}")
-        check(dr["nonAskStateDonate"]["zeroEveryOrg"]
-              and dr["nonAskStateDonate"]["zeroZeffy"]
-              and dr["nonAskStateDonate"]["footerPaypalHref"] == "https://www.paypal.com/us/fundraiser/charity/5964215"
-              and dr["nonAskStateDonate"]["profileMenuDonateHref"] == "https://www.paypal.com/us/fundraiser/charity/5964215",
-              f"desktop_reg: non-ASK_STATES (GA) must use PayPal Giving Fund only ({dr['nonAskStateDonate']})")
-        check(dr["profileCardDonateImpact"], "desktop_reg: Donate impact statement missing from desktop profile card")
+              f"desktop_reg: profile menu audit failed ({dr['profileMenuAudit']})")
         check(dr["hasEditFollows"], "desktop_reg: Edit follows link missing from My town banner")
-        check(dr["myBlockPresent"] and dr["myBlockTilesOk"], "desktop_reg: practical My Block card missing, incomplete, or still contains tract jargon")
+        check(dr["myBlockPresent"] and dr["myBlockOneStepPresent"] and dr["myBlockTilesOk"],
+              "desktop_reg: practical My Block card missing 1-step inline input or tiles")
         check(dr["myBlockBottom"] is not None and dr["myBlockBottom"] <= BASELINE_LIMITS["desktop_reg_myblock_bottom_max"],
               f"desktop_reg: My Block card extends too low ({dr['myBlockBottom']}px > {BASELINE_LIMITS['desktop_reg_myblock_bottom_max']}px)")
         check(dr["nearHeaderPresent"], "desktop_reg: Latest decisions near you header missing")
         check(dr["articleCount"] > 0 and dr["nonLocalArticles"] == 0,
               f"desktop_reg: unrelated out-of-state articles leaked into My block ({dr['nonLocalArticles']} of {dr['articleCount']})")
+        check(dr["freshMemberNeverEmpty"], "desktop_reg: fresh member with new town saw empty My Block feed")
         check(dr["regExplorerLink"] and dr["explorerLinkCardPresent"] and not dr["inlineExplorerOnHome"],
               f"desktop_reg: signed-in Home must link to Explorer, not render it inline (link={dr['regExplorerLink']}, card={dr['explorerLinkCardPresent']}, inline={dr['inlineExplorerOnHome']})")
         check(dr["firstCardLocal"], "desktop_reg: first card is not from followed town (Tuscaloosa)")
@@ -557,7 +582,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         ctx.close()
 
         # ------------------------------------------------------------------
-        # 5. MOBILE LOGGED-IN (390x844) + MY BLOCK LOOKUP
+        # 5. MOBILE LOGGED-IN (390x844) + 1-STEP MY BLOCK SETUP
         # ------------------------------------------------------------------
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         page = ctx.new_page()
@@ -584,7 +609,6 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const myBlockRect = myBlock ? myBlock.getBoundingClientRect() : null;
             const myBlockTxt = myBlock ? myBlock.textContent : '';
             const nearHeader = document.getElementById('latest-decisions-near-you-header');
-            const profileCard = document.getElementById('signed-in-profile-card');
             const header = document.querySelector('header');
             const brand = document.getElementById('mobile-header-brand');
             const actions = document.getElementById('mobile-header-actions');
@@ -602,11 +626,10 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 searchToggleVisible: !!(searchToggle && searchToggle.offsetParent !== null && searchToggle.getBoundingClientRect().height >= 44),
                 heroGone: !document.getElementById('signed-out-home-banner'),
                 headerDonateAbsent: !document.getElementById('header-donate-mobile') && !/donate/i.test(header?.textContent || ''),
-                mobileProfileCardDonate: !!(profileCard && profileCard.textContent.includes('Donate')),
-                mobileProfileCardDonateImpact: !!(profileCard && /recordings|transcripts|nonpartisan/i.test(profileCard.textContent)),
                 mobileWeeklyAboveFold: !!(weeklyRect && weeklyRect.width > 0 && weeklyRect.bottom <= 784),
                 mobileWeeklyBottom: weeklyRect ? Math.round(weeklyRect.bottom) : null,
                 myBlockPresent: !!myBlock,
+                myBlockOneStepPresent: !!document.getElementById('my-block-inline-input') && !!document.getElementById('my-block-find-btn'),
                 myBlockTilesOk: /Property/.test(myBlockTxt) && /Taxes/.test(myBlockTxt) && /Services/.test(myBlockTxt) && /Next hearing/.test(myBlockTxt) && /Find my block/i.test(myBlockTxt) && !/tract/i.test(myBlockTxt),
                 myBlockBottom: myBlockRect ? Math.round(myBlockRect.bottom) : null,
                 nearHeaderPresent: !!(nearHeader && /Latest decisions near you/i.test(nearHeader.textContent)),
@@ -629,21 +652,23 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         page.click("#mobile-search-toggle")
         page.wait_for_timeout(100)
 
-        # Tap 'Find my block →' and verify inline block lookup copy (zero 'Find tract' / 'Census tract' jargon)
-        page.click("#my-block-toggle-setup-btn")
+        # Test true ONE-STEP My Block setup right from #my-block-inline-input (no confirm screen!)
+        page.fill("#my-block-inline-input", "35401")
+        page.click("#my-block-find-btn")
         page.wait_for_timeout(200)
         if screenshots_dir:
             page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_myblock_390.png"), full_page=False)
         mb = page.evaluate("""() => {
-            const btn = document.getElementById('my-block-find-btn');
             const rootTxt = document.getElementById('view-root')?.textContent || '';
             return {
-                findBtnText: btn ? btn.textContent.trim() : null,
+                savedInOneStep: Boolean(state.backyardTract && state.backyardTract.saved && state.backyardTract.geoid === '01125011402'),
+                noSecondConfirmStep: !document.getElementById('backyard-confirm-card'),
+                showsBlockLabel: /Downtown Tuscaloosa/i.test(rootTxt),
                 noFindTract: !/Find tract|sample Census tract/i.test(rootTxt),
-                hasSampleBlock: /Or try a sample block/i.test(rootTxt),
+                changeBtnVisible: !!document.getElementById('my-block-toggle-setup-btn'),
             };
         }""")
-        mr["myBlockTab"] = mb
+        mr["myBlockOneStep"] = mb
         metrics["mobile_reg"] = mr
 
         check(not mr["overflow"], "mobile_reg: horizontal overflow at 390px")
@@ -655,14 +680,14 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(mr["searchToggleVisible"] and mr["searchExpandsOnTap"], "mobile_reg: mobile search icon toggle failed to expand search")
         check(mr["heroGone"], "mobile_reg: signed-out hero banner still visible")
         check(mr["headerDonateAbsent"], "mobile_reg: Donate must NOT appear in mobile top header")
-        check(mr["mobileProfileCardDonate"] and mr["mobileProfileCardDonateImpact"], "mobile_reg: mobile signed-in profile card missing Donate or impact line")
         check(mr["mobileWeeklyAboveFold"], f"mobile_reg: 1-tap Weekly not above fold (bottom={mr['mobileWeeklyBottom']}px)")
-        check(mr["myBlockPresent"] and mr["myBlockTilesOk"], "mobile_reg: practical My Block card missing, incomplete, or still contains tract jargon")
+        check(mr["myBlockPresent"] and mr["myBlockOneStepPresent"] and mr["myBlockTilesOk"],
+              "mobile_reg: practical My Block card missing 1-step inline input or tiles")
         check(mr["myBlockBottom"] is not None and mr["myBlockBottom"] <= BASELINE_LIMITS["mobile_reg_myblock_bottom_max"],
               f"mobile_reg: My Block card extends too low ({mr['myBlockBottom']}px > {BASELINE_LIMITS['mobile_reg_myblock_bottom_max']}px)")
         check(mr["nearHeaderPresent"], "mobile_reg: Latest decisions near you header missing")
         check(mr["articleCount"] > 0 and mr["nonLocalArticles"] == 0,
-              f"mobile_reg: unrelated out-of-state articles leaked into My town ({mr['nonLocalArticles']} of {mr['articleCount']})")
+              f"mobile_reg: unrelated out-of-state articles leaked into My block ({mr['nonLocalArticles']} of {mr['articleCount']})")
         check(mr["regExplorerLink"] and mr["explorerLinkCardPresent"] and not mr["inlineExplorerOnHome"],
               f"mobile_reg: signed-in mobile Home must link to Explorer, not render it inline (link={mr['regExplorerLink']}, card={mr['explorerLinkCardPresent']}, inline={mr['inlineExplorerOnHome']})")
         check(mr["firstCardLocal"], "mobile_reg: first card is not from followed town (Tuscaloosa)")
@@ -671,8 +696,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(mr["touch"]["under44"] <= BASELINE_LIMITS["mobile_reg_under44_max"],
               f"mobile_reg: <44px controls regressed ({mr['touch']['under44']} > {BASELINE_LIMITS['mobile_reg_under44_max']}: {mr['touch']['samples']})")
         check(not mr["hasPlayClipDot"], "mobile_reg: dishonest 'Play clip ·' returned")
-        check(mb["findBtnText"] == "Find my block" and mb["noFindTract"] and mb["hasSampleBlock"],
-              f"mobile_reg: My block tab must say 'Find my block' with no 'Find tract' jargon ({mb})")
+        check(all(mb.values()), f"mobile_reg: 1-step My Block setup failed ({mb})")
         ctx.close()
 
         # ------------------------------------------------------------------

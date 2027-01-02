@@ -23,15 +23,36 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.27"
+LATEST_VERSION = "v2.28"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.27",
+        "tag": "v2.28",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Service First, Donate After Value: Unified 1-Step Registration, Local Decisions First & 1-Step My Block",
+        "summary": (
+            "Unified all signup paths into ONE fast (<30s) registration process with weekly email built in, "
+            "carried searched/browsed towns automatically with zero re-asking, removed all separate plain-email "
+            "front doors and developer OAuth providers (GitHub removed; Email + Google/Facebook only), "
+            "put local decisions first on signed-out Home with viral/national below, upgraded My Block to "
+            "true 1-step setup that is never empty for fresh members, clearly labeled Demo sign-in, and "
+            "standardized Donate on one processor (PayPal Giving Fund, one-time default) shown only after value."
+        ),
+        "highlights": [
+            "ONE registration process only: email + Google/Facebook (GitHub removed), searched/browsed town carried automatically, Sunday Weekly built in, Demo sign-in clearly labeled",
+            "Signed-out Home puts fresh dated local decisions FIRST, with Top 10 Reels & national highlights below",
+            "Logged-in lands on My Block with real records (never empty for fresh members), 1-step inline block setup, and visible Weekly status/manage on desktop & mobile",
+            "Donate only after value (post-registration, after reading a record, Mission & footers), never in header, using ONE working processor (PayPal Giving Fund, one-time default)",
+        ],
+    },
+    {
+        "tag": "v2.27",
+        "sha": "345c4bc",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Logged-In Default = Feed → My Block + Clean Your Town (No Inline Explorer)",
         "summary": (
             "Made Feed → My block the default landing view whenever a user signs in, registers, "
