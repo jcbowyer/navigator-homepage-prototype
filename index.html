@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.24</title>
+  <title>CommunityOne Navigator — v2.25</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9797,15 +9797,15 @@
             ` : '')}
 
             ${(!state.user && !isSearchMode) ? `
-              <!-- Signed-out Home: Top 10 Reels + Compact Civic Explorer Link (No inline Explorer or random local meetings) -->
-              <div id="signed-out-home-links" class="space-y-4">
+              <!-- Signed-out Home: Top 10 Reels + What people are talking about (mobile) + Clean Explore Link -->
+              <div id="signed-out-home-links" class="space-y-3.5">
                 ${renderTop10ReelsShelfHtml('home')}
-
-                ${renderHomeExplorerLinkCardHtml(null)}
 
                 <div class="inline-mobile-modules hidden space-y-3.5">
                   ${renderNationalTopicsCard('-mobile')}
                 </div>
+
+                ${renderHomeExplorerLinkCardHtml(null)}
 
                 <div class="space-y-3 px-0.5 pt-1">
                   <p class="text-[13px] text-[#57534e] leading-relaxed m-0">
@@ -9815,7 +9815,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-1.5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12.5px] font-bold no-underline shadow-xs border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                      <span>v2.24</span>
+                      <span>v2.25</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
                       <span>Jan 1</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
@@ -9834,7 +9834,7 @@
                 ${feedCardsHtml}
               </div>
               ${state.user && !isSearchMode ? `
-                <div class="pt-1">
+                <div class="pt-0.5">
                   ${renderHomeExplorerLinkCardHtml(town)}
                 </div>` : ''}
             `}
@@ -15024,20 +15024,14 @@
   }
 
   function renderHomeExplorerLinkCardHtml(town) {
-    const scopeText = town ? `${town.name} &amp; nationwide` : 'across the U.S.';
     return `
-      <section id="home-explorer-link-card" aria-label="Open Civic Explorer"
-        class="bg-white border border-[#e7e5e4] border-t-[4px] border-t-[#d97706] rounded-2xl p-4 sm:p-5 shadow-[0_1px_4px_rgba(28,25,23,0.05)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="min-w-0 space-y-1">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Civic Explorer · List · Map · Timeline · Connections</div>
-          <h2 class="font-editorial font-bold text-[19px] sm:text-[21px] leading-snug text-[#1c1917] m-0">Explore decisions ${scopeText}</h2>
-          <p class="text-[13px] text-[#57534e] leading-snug m-0">Group by topic, person, organization, place, or time — and trace how votes and meetings connect.</p>
-        </div>
+      <div id="home-explorer-link-card" class="px-0.5">
         <button id="home-open-explorer-btn" type="button" onclick="openExplorePage()"
-          class="shrink-0 min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-[13px] font-bold border-0 cursor-pointer transition whitespace-nowrap">
-          Open Explorer →
+          class="inline-flex items-center gap-1.5 min-h-[44px] text-[15px] font-bold text-[#0f766e] hover:text-[#115e59] bg-transparent border-0 p-0 cursor-pointer transition group">
+          <span class="underline underline-offset-4 decoration-[#0f766e]/70 group-hover:decoration-[#115e59]">Explore by person, place or date</span>
+          <span aria-hidden="true" class="text-[17px] leading-none group-hover:translate-x-0.5 transition">›</span>
         </button>
-      </section>`;
+      </div>`;
   }
 
   function renderExploreView() {
@@ -18930,6 +18924,7 @@
         </div>
 
         <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+          <button type="button" onclick="closeAuthModal();state.profileMenuOpen=false;renderAuthControls();openExplorePage()" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Explore</button>
           <button type="button" onclick="closeAuthModal();state.profileMenuOpen=false;renderAuthControls();openMissionPage()" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Our mission</button>
           <button type="button" onclick="openChatContactModal()" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Chat &amp; Contact</button>
           <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:12px;font-weight:600;color:#44403c;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
@@ -18947,7 +18942,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.24 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.25 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -18964,13 +18959,14 @@
             <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2">
               ${allowZeffy ? `<a id="footer-donate-zeffy" href="${DONATE_URLS.zeffy}" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (Zeffy) ↗</a>` : ''}
               <a id="footer-donate-paypal" href="${DONATE_URLS.paypal}" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Donate (PayPal Giving Fund) ↗</a>
+              <button id="footer-explore-link" type="button" onclick="openExplorePage()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Explore</button>
               <button type="button" onclick="openChatContactModal()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Chat &amp; Contact</button>
               <button type="button" onclick="openSaidPage()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">What people say</button>
               <button type="button" onclick="openMissionModal()" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Our mission</button>
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.24) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.25) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -18986,7 +18982,7 @@
             Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns. ${DONATE_PAYPAL_LINE}
           </p>
           <p style="font-size:12px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.24</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.25</a>
           </p>
         </div>
       </footer>`;

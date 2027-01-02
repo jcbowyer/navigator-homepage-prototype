@@ -23,15 +23,33 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.24"
+LATEST_VERSION = "v2.25"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.24",
+        "tag": "v2.25",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Clean 'Explore by person, place or date ›' Link Below Topics + Footer Explore Link",
+        "summary": (
+            "Replaced the boxed Explorer callout card on Home with the clean, lightweight teal "
+            "underlined link 'Explore by person, place or date ›' sitting directly underneath the "
+            "What people are talking about topic list (and below the signed-in feed), and added "
+            "'Explore' to both desktop and mobile footer navigation."
+        ),
+        "highlights": [
+            "Replaced the boxed Home Explorer card with a crisp 'Explore by person, place or date ›' link directly under the topic list",
+            "Added 'Explore' link to both desktop and mobile footer navigation",
+            "Full Sparkline Civic Explorer remains on its own dedicated #explore page",
+        ],
+    },
+    {
+        "tag": "v2.24",
+        "sha": "f2ee469",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Dedicated Civic Explorer Page (#explore) Linked Cleanly from Home (Signed-Out & Logged-In)",
         "summary": (
             "Moved the full Civic Explorer off the Home page onto its own dedicated #explore page "
