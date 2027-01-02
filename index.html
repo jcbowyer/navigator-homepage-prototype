@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.23</title>
+  <title>CommunityOne Navigator — v2.24</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3981,24 +3981,26 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function jumpToCivicExplorer(mode = null) {
-    if (mode) state.explore.displayMode = mode;
-    if (state.view !== 'feed' && state.view !== 'town') {
-      state.view = 'feed';
-      state.searchQuery = '';
-      state.searchScope = 'All';
-      renderAll();
-    } else if (state.searchQuery || state.searchScope !== 'All') {
-      state.searchQuery = '';
-      state.searchScope = 'All';
-      renderAll();
-    } else if (mode) {
-      renderAll();
+  function openExplorePage(opts = {}) {
+    if (opts && opts.mode && ['list', 'map', 'timeline', 'graph'].includes(opts.mode)) {
+      state.explore.displayMode = opts.mode;
     }
-    setTimeout(() => {
-      const el = document.getElementById('town-explore');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 60);
+    if (opts && opts.geoScope) {
+      state.explore.geoScope = opts.geoScope;
+    } else if (!state.user && !state.explore.place && state.explore.geoScope !== 'national') {
+      state.explore.geoScope = 'national';
+    }
+    state.searchQuery = '';
+    state.searchScope = 'All';
+    state.view = 'explore';
+    const subHash = state.explore.displayMode && state.explore.displayMode !== 'list' ? `#explore/${state.explore.displayMode}` : '#explore';
+    try { history.replaceState(null, '', subHash); } catch (_) {}
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function jumpToCivicExplorer(mode = null) {
+    openExplorePage(mode ? { mode } : {});
   }
 
   function openExploreWithEntity(type, slugOrName, mode = 'list') {
@@ -4028,12 +4030,11 @@
       state.explore.graphExpandedKeys[key] = true;
     }
     closeRecordModal();
-    state.view = 'town';
+    state.view = 'explore';
+    const subHash = mode && mode !== 'list' ? `#explore/${mode}` : '#explore';
+    try { history.replaceState(null, '', subHash); } catch (_) {}
     renderAll();
-    setTimeout(() => {
-      const el = document.getElementById('town-explore');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 60);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function syncExploreToReels(opts = {}) {
@@ -9240,9 +9241,9 @@
               <h2 class="font-editorial font-bold text-[18px] sm:text-[19px] text-[#1c1917] leading-tight m-0">Latest decisions near you</h2>
               <span class="text-[11px] font-semibold text-[#57534e]">${localPlaceLabel} · ${posts.length} local record${posts.length === 1 ? '' : 's'}</span>
             </div>
-            <button id="reg-home-explorer-link" type="button" onclick="jumpToCivicExplorer()"
+            <button id="reg-home-explorer-link" type="button" onclick="openExplorePage()"
               class="min-h-[44px] -my-2 px-2.5 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap shrink-0">
-              Explorer ↓
+              Explorer →
             </button>
           </div>`;
       }
@@ -9531,9 +9532,9 @@
                   class="min-h-[44px] px-4 sm:px-5 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-[13.5px] sm:text-sm font-bold border border-[#5eead4]/40 shadow-sm transition cursor-pointer">
                   Get weekly email
                 </button>
-                <button id="hero-explorer-link" type="button" onclick="jumpToCivicExplorer()"
+                <button id="hero-explorer-link" type="button" onclick="openExplorePage()"
                   class="min-h-[44px] px-1 text-[13.5px] sm:text-sm font-bold text-white hover:text-[#99f6e4] underline underline-offset-4 bg-transparent border-0 cursor-pointer transition whitespace-nowrap">
-                  Explorer ↓
+                  Explorer →
                 </button>
                 <button id="hero-sample-link" type="button" onclick="openSampleIssueView()"
                   class="min-h-[44px] px-1 text-[13.5px] sm:text-sm font-semibold text-[#99f6e4] hover:text-white underline underline-offset-4 bg-transparent border-0 cursor-pointer transition whitespace-nowrap">
@@ -9796,11 +9797,11 @@
             ` : '')}
 
             ${(!state.user && !isSearchMode) ? `
-              <!-- Signed-out Home: Top 10 Reels + Unified Civic Explorer (No random unrelated town meetings) -->
+              <!-- Signed-out Home: Top 10 Reels + Compact Civic Explorer Link (No inline Explorer or random local meetings) -->
               <div id="signed-out-home-links" class="space-y-4">
                 ${renderTop10ReelsShelfHtml('home')}
 
-                ${renderCivicExplorerPanel(null, { context: 'home' })}
+                ${renderHomeExplorerLinkCardHtml(null)}
 
                 <div class="inline-mobile-modules hidden space-y-3.5">
                   ${renderNationalTopicsCard('-mobile')}
@@ -9814,7 +9815,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-1.5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12.5px] font-bold no-underline shadow-xs border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                      <span>v2.23</span>
+                      <span>v2.24</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
                       <span>Jan 1</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
@@ -9833,8 +9834,8 @@
                 ${feedCardsHtml}
               </div>
               ${state.user && !isSearchMode ? `
-                <div class="pt-2">
-                  ${renderCivicExplorerPanel(town, { context: 'home' })}
+                <div class="pt-1">
+                  ${renderHomeExplorerLinkCardHtml(town)}
                 </div>` : ''}
             `}
 
@@ -9932,12 +9933,12 @@
             <section class="bg-white border border-[#e7e5e4] rounded-2xl p-4 space-y-1.5">
               <div class="text-[11px] font-bold uppercase tracking-wider text-[#57534e]">Explore</div>
               <div class="divide-y divide-[#efedea]">
-                <button id="rail-explorer-link" type="button" onclick="jumpToCivicExplorer()" class="w-full min-h-[44px] py-1.5 flex items-center justify-between gap-2 text-left bg-transparent border-0 cursor-pointer group">
+                <button id="rail-explorer-link" type="button" onclick="openExplorePage()" class="w-full min-h-[44px] py-1.5 flex items-center justify-between gap-2 text-left bg-transparent border-0 cursor-pointer group">
                   <div class="min-w-0">
                     <div class="font-bold text-xs text-[#0f766e] group-hover:underline">Civic Explorer</div>
                     <div class="text-[11px] text-[#57534e] truncate">List · Map · Timeline · Connections</div>
                   </div>
-                  <span class="text-[#0f766e] font-bold text-xs shrink-0">↓</span>
+                  <span class="text-[#0f766e] font-bold text-xs shrink-0">→</span>
                 </button>
                 <button type="button" onclick="openSaidPage()" class="w-full min-h-[44px] py-1.5 flex items-center justify-between gap-2 text-left bg-transparent border-0 cursor-pointer group">
                   <div class="min-w-0">
@@ -15022,6 +15023,47 @@
       </section>`;
   }
 
+  function renderHomeExplorerLinkCardHtml(town) {
+    const scopeText = town ? `${town.name} &amp; nationwide` : 'across the U.S.';
+    return `
+      <section id="home-explorer-link-card" aria-label="Open Civic Explorer"
+        class="bg-white border border-[#e7e5e4] border-t-[4px] border-t-[#d97706] rounded-2xl p-4 sm:p-5 shadow-[0_1px_4px_rgba(28,25,23,0.05)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0 space-y-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">Civic Explorer · List · Map · Timeline · Connections</div>
+          <h2 class="font-editorial font-bold text-[19px] sm:text-[21px] leading-snug text-[#1c1917] m-0">Explore decisions ${scopeText}</h2>
+          <p class="text-[13px] text-[#57534e] leading-snug m-0">Group by topic, person, organization, place, or time — and trace how votes and meetings connect.</p>
+        </div>
+        <button id="home-open-explorer-btn" type="button" onclick="openExplorePage()"
+          class="shrink-0 min-h-[44px] px-4 rounded-xl bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-[13px] font-bold border-0 cursor-pointer transition whitespace-nowrap">
+          Open Explorer →
+        </button>
+      </section>`;
+  }
+
+  function renderExploreView() {
+    const town = state.user ? (TOWNS[state.townId] || null) : null;
+    return `
+      <div class="bg-[#f0fdfa] border-b border-[#ccfbf1]">
+        <a href="#mission" onclick="event.preventDefault();openMissionPage()" class="max-w-[1120px] mx-auto px-3.5 sm:px-5 py-1 flex items-center justify-between gap-2 text-xs no-underline hover:bg-[#e6fffa] transition min-h-[44px]">
+          <span class="font-bold text-[#0f766e] leading-snug">A nonprofit, nonpartisan navigator for your local government</span>
+          <span class="inline-flex items-center font-bold text-[#0f766e] underline underline-offset-2 shrink-0 whitespace-nowrap">Our mission</span>
+        </a>
+      </div>
+      <div class="bg-[#fafaf9] min-h-[70vh]">
+        <div class="max-w-[920px] mx-auto px-3.5 sm:px-5 py-3.5 sm:py-5 app-content-pad space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <button id="explore-back-home-btn" type="button" onclick="setView('feed')"
+              class="min-h-[44px] -ml-1 px-2 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer inline-flex items-center gap-1">
+              ← Back to Home
+            </button>
+            <span class="text-xs font-semibold text-[#57534e]">Civic Knowledge Graph Explorer</span>
+          </div>
+          ${renderCivicExplorerPanel(town, { context: 'explore' })}
+        </div>
+      </div>
+      ${renderBrandFooter()}`;
+  }
+
   /* =========================
      NOTION-STYLE DEDICATED ENTITY PAGE
      (Topic | Person | Organization | Place)
@@ -18905,7 +18947,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.23 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.24 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -18928,7 +18970,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.23) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.24) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -18944,7 +18986,7 @@
             Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns. ${DONATE_PAYPAL_LINE}
           </p>
           <p style="font-size:12px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.23</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.24</a>
           </p>
         </div>
       </footer>`;
@@ -20383,6 +20425,7 @@
     else if (state.view === 'said') root.innerHTML = renderSaidView();
     else if (state.view === 'following') root.innerHTML = renderFollowingView();
     else if (state.view === 'sample') root.innerHTML = renderSampleIssueView();
+    else if (state.view === 'explore') root.innerHTML = renderExploreView();
     else if (state.view === 'entity') root.innerHTML = renderEntityPageView();
     renderMobileStickyCtaBar();
     if (state.chatContactOpen) renderChatContactModal();
@@ -20407,9 +20450,9 @@
     if (raw === 'explore' || raw.startsWith('explore/')) {
       const sub = raw.includes('/') ? raw.split('/')[1] : '';
       if (['list', 'map', 'timeline', 'graph'].includes(sub)) state.explore.displayMode = sub;
-      state.view = 'town';
+      state.view = 'explore';
       if (!isInit) renderAll();
-      setTimeout(() => document.getElementById('town-explore')?.scrollIntoView({ behavior: 'smooth' }), 80);
+      window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }
     if (raw.startsWith('entity/')) {

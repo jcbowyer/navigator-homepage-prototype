@@ -132,11 +132,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const top10Top = top10 ? Math.round(top10.getBoundingClientRect().top) : null;
             const feedSec = document.getElementById('signed-out-national-feed');
             const randomArticles = Array.from(document.querySelectorAll('#view-root article')).filter(a => !a.closest('#home-top10-reels-shelf')).length;
-            const explorerSec = document.getElementById('town-explore');
-            const exploreCards = explorerSec ? explorerSec.querySelectorAll('[data-explore-group-card]').length : 0;
-            const exploreSparklines = explorerSec ? explorerSec.querySelectorAll('[data-explore-group-card] svg').length : 0;
-            const connectionsTab = explorerSec ? explorerSec.querySelector('[data-explore-mode="graph"]')?.textContent.trim() : '';
-            const timeLabel = document.getElementById('explore-time-select')?.selectedOptions?.[0]?.textContent.trim() || '';
+            const inlineExplorer = document.getElementById('town-explore');
+            const explorerLinkCard = document.getElementById('home-explorer-link-card');
             const hasNextMeetings = /Next Meetings/i.test(document.getElementById('view-root')?.textContent || '');
             const saidCard = document.getElementById('signed-out-what-people-say-card');
             const topicBtns = document.querySelectorAll('#signed-out-topic-grid button').length;
@@ -155,13 +152,10 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 noRandomFeed: !feedSec && randomArticles === 0 && !hasNextMeetings,
                 randomArticles,
                 hasNextMeetings,
-                explorerPresent: !!explorerSec,
+                inlineExplorerOnHome: !!inlineExplorer,
+                explorerLinkCardPresent: !!explorerLinkCard,
                 heroExplorerLink: !!document.getElementById('hero-explorer-link'),
                 railExplorerLink: !!document.getElementById('rail-explorer-link'),
-                exploreCards,
-                exploreSparklines,
-                connectionsTab,
-                timeLabel,
                 saidCardPresent: !!(saidCard && saidCard.offsetParent !== null),
                 topicBtns,
                 rightRailVisible,
@@ -176,12 +170,6 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 footerHasRelease: (document.body.textContent.match(/Release v[\\d.]+/) || [''])[0],
             };
         }""")
-        if screenshots_dir and da["explorerPresent"]:
-            page.locator("#town-explore").scroll_into_view_if_needed()
-            page.wait_for_timeout(120)
-            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_anon_explorer_1440.png"), full_page=False)
-            page.evaluate("() => window.scrollTo(0, 0)")
-            page.wait_for_timeout(80)
         da["searchInputs"] = visible_search_inputs(page)
         da["brokenImgs"] = broken_images(page)
         metrics["desktop_anon"] = da
@@ -205,8 +193,9 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(da["searchInputs"] == 1, f"desktop_anon: expected 1 visible search input, got {da['searchInputs']}")
         check(da["heroCtaVisible"] and da["heroCtaText"] == "Get weekly email",
               f"desktop_anon: hero Get weekly email CTA missing or mislabeled ({da['heroCtaText']!r})")
-        check(da["heroExplorerLink"] and da["railExplorerLink"],
-              f"desktop_anon: above-the-fold Explorer jump links missing (hero={da['heroExplorerLink']}, rail={da['railExplorerLink']})")
+        check(da["heroExplorerLink"] and da["railExplorerLink"] and da["explorerLinkCardPresent"],
+              f"desktop_anon: Explorer links missing on Home (hero={da['heroExplorerLink']}, rail={da['railExplorerLink']}, card={da['explorerLinkCardPresent']})")
+        check(not da["inlineExplorerOnHome"], "desktop_anon: full Civic Explorer must be linked from Home, NOT rendered inline on Home")
         check(da["locBtnVisible"], "desktop_anon: 1-tap Use my location button missing")
         check(da["top10Present"] and da["top10Cards"] == 10,
               f"desktop_anon: signed-out Home must show Top 10 Reels shelf with 10 cards (got {da['top10Cards']})")
@@ -214,8 +203,6 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
               f"desktop_anon: Top 10 Reels shelf sits too low ({da['top10Top']}px > {BASELINE_LIMITS['desktop_anon_top10_top_max']}px)")
         check(da["noRandomFeed"],
               f"desktop_anon: signed-out Home must NOT show random unrelated town meetings or Next Meetings (articles={da['randomArticles']}, nextMeetings={da['hasNextMeetings']})")
-        check(da["explorerPresent"] and da["exploreCards"] >= 4 and da["exploreSparklines"] >= 4 and da["connectionsTab"] == "Connections" and da["timeLabel"] == "Any time",
-              f"desktop_anon: signed-out Home must show Civic Explorer sparkline cards (present={da['explorerPresent']}, cards={da['exploreCards']}, sparklines={da['exploreSparklines']}, tab={da['connectionsTab']!r}, time={da['timeLabel']!r})")
         check(da["rightRailVisible"], "desktop_anon: right rail missing on default Home Feed")
         check(da["saidCardPresent"] and da["topicBtns"] == 6,
               f"desktop_anon: expected What people are talking about card with 6 topics in right rail, got {da['topicBtns']}")
@@ -337,9 +324,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const feedSec = document.getElementById('signed-out-national-feed');
             const randomArticles = Array.from(document.querySelectorAll('#view-root article')).filter(a => !a.closest('#home-top10-reels-shelf')).length;
             const hasNextMeetings = /Next Meetings/i.test(document.getElementById('view-root')?.textContent || '');
-            const explorerSec = document.getElementById('town-explore');
-            const exploreCards = explorerSec ? explorerSec.querySelectorAll('[data-explore-group-card]').length : 0;
-            const exploreSparklines = explorerSec ? explorerSec.querySelectorAll('[data-explore-group-card] svg').length : 0;
+            const inlineExplorer = document.getElementById('town-explore');
+            const explorerLinkCard = document.getElementById('home-explorer-link-card');
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 headerH: Math.round(document.querySelector('header').getBoundingClientRect().height),
@@ -354,19 +340,13 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 noRandomFeed: !feedSec && randomArticles === 0 && !hasNextMeetings,
                 randomArticles,
                 hasNextMeetings,
-                explorerPresent: !!explorerSec,
-                exploreCards,
-                exploreSparklines,
+                inlineExplorerOnHome: !!inlineExplorer,
+                explorerLinkCardPresent: !!explorerLinkCard,
+                heroExplorerLink: !!document.getElementById('hero-explorer-link'),
                 topicBtns: document.querySelectorAll('#signed-out-topic-grid-mobile button').length,
                 quotesCarouselPresent: !!document.getElementById('home-quotes-carousel'),
             };
         }""")
-        if screenshots_dir and ma["explorerPresent"]:
-            page.locator("#town-explore").scroll_into_view_if_needed()
-            page.wait_for_timeout(120)
-            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_anon_explorer_390.png"), full_page=False)
-            page.evaluate("() => window.scrollTo(0, 0)")
-            page.wait_for_timeout(80)
         ma["searchInputs"] = visible_search_inputs(page)
         ma["brokenImgs"] = broken_images(page)
         ma["touch"] = count_under44(page)
@@ -381,6 +361,9 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(ma["brandUnclipped"], "mobile_anon: CommunityOne brand overlaps mobile header actions")
         check(ma["heroCtaVisible"] and ma["heroCtaText"] == "Get weekly email",
               f"mobile_anon: hero Get weekly email CTA missing or mislabeled ({ma['heroCtaText']!r})")
+        check(ma["heroExplorerLink"] and ma["explorerLinkCardPresent"],
+              f"mobile_anon: Explorer links missing on mobile Home (hero={ma['heroExplorerLink']}, card={ma['explorerLinkCardPresent']})")
+        check(not ma["inlineExplorerOnHome"], "mobile_anon: full Civic Explorer must be linked from Home, NOT rendered inline on Home")
         check(ma["searchInputs"] == 1, f"mobile_anon: expected 1 visible search input, got {ma['searchInputs']}")
         check(ma["top10Present"] and ma["top10Cards"] == 10,
               f"mobile_anon: signed-out Home must show Top 10 Reels shelf with 10 cards (got {ma['top10Cards']})")
@@ -388,8 +371,6 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
               f"mobile_anon: Top 10 Reels shelf sits too low ({ma['top10Top']}px > {BASELINE_LIMITS['mobile_anon_top10_top_max']}px)")
         check(ma["noRandomFeed"],
               f"mobile_anon: signed-out Home must NOT show random unrelated town meetings or Next Meetings (articles={ma['randomArticles']}, nextMeetings={ma['hasNextMeetings']})")
-        check(ma["explorerPresent"] and ma["exploreCards"] >= 4 and ma["exploreSparklines"] >= 4,
-              f"mobile_anon: signed-out Home must show Civic Explorer sparkline cards (present={ma['explorerPresent']}, cards={ma['exploreCards']}, sparklines={ma['exploreSparklines']})")
         check(ma["topicBtns"] == 6, f"mobile_anon: expected 6 national topics in mobile stream, got {ma['topicBtns']}")
         check(ma["touch"]["under44"] <= BASELINE_LIMITS["mobile_anon_under44_max"],
               f"mobile_anon: <44px controls regressed ({ma['touch']['under44']} > {BASELINE_LIMITS['mobile_anon_under44_max']}: {ma['touch']['samples']})")
@@ -455,8 +436,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const weeklyRect = weeklyBtn ? weeklyBtn.getBoundingClientRect() : null;
             const myTownBanner = document.getElementById('reg-mytown-banner');
             const nonLocal = articles.filter(a => !a.textContent.includes('Tuscaloosa')).length;
-            const homeExplorer = document.getElementById('town-explore');
-            const homeExploreCards = homeExplorer ? homeExplorer.querySelectorAll('[data-explore-group-card]').length : 0;
+            const inlineExplorer = document.getElementById('town-explore');
+            const explorerLinkCard = document.getElementById('home-explorer-link-card');
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 heroGone: !document.getElementById('signed-out-home-banner'),
@@ -474,8 +455,9 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 nearHeaderPresent: !!(nearHeader && /Latest decisions near you/i.test(nearHeader.textContent)),
                 articleCount: articles.length,
                 nonLocalArticles: nonLocal,
-                homeExplorerPresent: !!homeExplorer,
-                homeExploreCards,
+                inlineExplorerOnHome: !!inlineExplorer,
+                explorerLinkCardPresent: !!explorerLinkCard,
+                regExplorerLink: !!document.getElementById('reg-home-explorer-link'),
                 firstCardTop: firstRect ? Math.round(firstRect.top) : null,
                 firstCardLocal: !!(firstArt && firstArt.textContent.includes('Tuscaloosa')),
                 weeklyBtnAboveFold: !!(weeklyRect && weeklyRect.bottom <= window.innerHeight),
@@ -563,8 +545,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(dr["nearHeaderPresent"], "desktop_reg: Latest decisions near you header missing")
         check(dr["articleCount"] > 0 and dr["nonLocalArticles"] == 0,
               f"desktop_reg: unrelated out-of-state articles leaked into My town ({dr['nonLocalArticles']} of {dr['articleCount']})")
-        check(dr["homeExplorerPresent"] and dr["homeExploreCards"] >= 2,
-              f"desktop_reg: Civic Explorer missing on signed-in Home (present={dr['homeExplorerPresent']}, cards={dr['homeExploreCards']})")
+        check(dr["regExplorerLink"] and dr["explorerLinkCardPresent"] and not dr["inlineExplorerOnHome"],
+              f"desktop_reg: signed-in Home must link to Explorer, not render it inline (link={dr['regExplorerLink']}, card={dr['explorerLinkCardPresent']}, inline={dr['inlineExplorerOnHome']})")
         check(dr["firstCardLocal"], "desktop_reg: first card is not from followed town (Tuscaloosa)")
         check(dr["firstCardTop"] is not None and dr["firstCardTop"] <= BASELINE_LIMITS["desktop_reg_first_card_top_max"],
               f"desktop_reg: first decision card too low ({dr['firstCardTop']}px)")
@@ -614,8 +596,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const weeklyBtn = document.getElementById('mobile-mytown-weekly-btn');
             const weeklyRect = weeklyBtn ? weeklyBtn.getBoundingClientRect() : null;
             const nonLocal = articles.filter(a => !a.textContent.includes('Tuscaloosa')).length;
-            const homeExplorer = document.getElementById('town-explore');
-            const homeExploreCards = homeExplorer ? homeExplorer.querySelectorAll('[data-explore-group-card]').length : 0;
+            const inlineExplorer = document.getElementById('town-explore');
+            const explorerLinkCard = document.getElementById('home-explorer-link-card');
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
                 headerH: header ? Math.round(header.getBoundingClientRect().height) : 0,
@@ -633,8 +615,9 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 nearHeaderPresent: !!(nearHeader && /Latest decisions near you/i.test(nearHeader.textContent)),
                 articleCount: articles.length,
                 nonLocalArticles: nonLocal,
-                homeExplorerPresent: !!homeExplorer,
-                homeExploreCards,
+                inlineExplorerOnHome: !!inlineExplorer,
+                explorerLinkCardPresent: !!explorerLinkCard,
+                regExplorerLink: !!document.getElementById('reg-home-explorer-link'),
                 firstCardTop: firstRect ? Math.round(firstRect.top) : null,
                 firstCardBottom: firstRect ? Math.round(firstRect.bottom) : null,
                 firstCardLocal: !!(firstArt && firstArt.textContent.includes('Tuscaloosa')),
@@ -682,8 +665,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(mr["nearHeaderPresent"], "mobile_reg: Latest decisions near you header missing")
         check(mr["articleCount"] > 0 and mr["nonLocalArticles"] == 0,
               f"mobile_reg: unrelated out-of-state articles leaked into My town ({mr['nonLocalArticles']} of {mr['articleCount']})")
-        check(mr["homeExplorerPresent"] and mr["homeExploreCards"] >= 2,
-              f"mobile_reg: Civic Explorer missing on signed-in mobile Home (present={mr['homeExplorerPresent']}, cards={mr['homeExploreCards']})")
+        check(mr["regExplorerLink"] and mr["explorerLinkCardPresent"] and not mr["inlineExplorerOnHome"],
+              f"mobile_reg: signed-in mobile Home must link to Explorer, not render it inline (link={mr['regExplorerLink']}, card={mr['explorerLinkCardPresent']}, inline={mr['inlineExplorerOnHome']})")
         check(mr["firstCardLocal"], "mobile_reg: first card is not from followed town (Tuscaloosa)")
         check(mr["firstCardTop"] is not None and mr["firstCardTop"] <= BASELINE_LIMITS["mobile_reg_first_card_top_max"],
               f"mobile_reg: first card too low ({mr['firstCardTop']}px)")
@@ -695,23 +678,35 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         ctx.close()
 
         # ------------------------------------------------------------------
-        # 6. CONNECTED CIVIC EXPLORER + NOTION ENTITY PAGES (DESKTOP & MOBILE)
+        # 6. DEDICATED CIVIC EXPLORER PAGE (#explore) + NOTION ENTITY PAGES (DESKTOP & MOBILE)
         # ------------------------------------------------------------------
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         page = ctx.new_page()
         page.on("pageerror", lambda e: errors.append(f"explore_desktop pageerror: {e}"))
         page.on("console", lambda m: errors.append(f"explore_desktop console.error: {m.text}") if m.type == "error" else None)
-        page.goto(f"{base_url}#explore", wait_until="networkidle")
-        page.wait_for_timeout(300)
+        page.goto(base_url, wait_until="networkidle")
+        page.wait_for_timeout(200)
+        # Click the Explorer link on Home to verify direct navigation to standalone #explore page
+        page.click("#hero-explorer-link")
+        page.wait_for_timeout(250)
 
         exp = page.evaluate("""() => {
             const sec = document.getElementById('town-explore');
             const geoSteps = Array.from(document.querySelectorAll('#explore-geo-ladder [data-geo-scope]')).map(b => b.getAttribute('data-geo-scope'));
             const groupBtns = Array.from(document.querySelectorAll('[data-explore-groupby]')).map(b => b.getAttribute('data-explore-groupby'));
             const viewBtns = Array.from(document.querySelectorAll('[data-explore-mode]')).map(b => b.getAttribute('data-explore-mode'));
+            const sparkCards = sec ? sec.querySelectorAll('[data-explore-group-card]').length : 0;
+            const sparkSvgs = sec ? sec.querySelectorAll('[data-explore-group-card] svg').length : 0;
+            const connectionsTab = sec ? sec.querySelector('[data-explore-mode="graph"]')?.textContent.trim() : '';
+            const timeLabel = document.getElementById('explore-time-select')?.selectedOptions?.[0]?.textContent.trim() || '';
             return {
                 present: !!sec,
+                dedicatedPage: state.view === 'explore' && !!document.getElementById('explore-back-home-btn'),
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
+                sparkCards,
+                sparkSvgs,
+                connectionsTab,
+                timeLabel,
                 geoSteps,
                 groupBtns,
                 viewBtns,
@@ -725,8 +720,6 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             };
         }""")
         if screenshots_dir:
-            page.locator("#town-explore").scroll_into_view_if_needed()
-            page.wait_for_timeout(150)
             page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_explore_list_1440.png"), full_page=False)
 
         # Widen to National + Filter by Topic = Data centers, then test Timeline & Expandable Graph
@@ -799,7 +792,9 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         }""")
         metrics["explore_and_entities"] = exp
 
-        check(exp["present"] and not exp["overflow"], "explore_desktop: #town-explore missing or overflows")
+        check(exp["present"] and exp["dedicatedPage"] and not exp["overflow"], "explore_desktop: dedicated #explore page missing or overflows")
+        check(exp["sparkCards"] >= 4 and exp["sparkSvgs"] >= 4 and exp["connectionsTab"] == "Connections" and exp["timeLabel"] == "Any time",
+              f"explore_desktop: sparkline cards / Connections / Any time check failed (cards={exp['sparkCards']}, svgs={exp['sparkSvgs']}, tab={exp['connectionsTab']!r}, time={exp['timeLabel']!r})")
         check(exp["geoSteps"] == ["block", "tract", "zip", "city", "county", "state", "national"],
               f"explore_desktop: 7-step geo hierarchy incomplete ({exp['geoSteps']})")
         check(exp["groupBtns"] == ["topic", "person", "org", "place", "time"],
@@ -816,10 +811,16 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
               f"explore_desktop: Notion-style Entity Pages failed ({exp['entityTopicOk']}, {exp['entityPersonOk']})")
         ctx.close()
 
-        # Mobile 390px check for Explore & Entity Page (zero horizontal overflow)
+        # Mobile 390px check for Dedicated Explore Page (List & Graph) + Entity Page
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         page = ctx.new_page()
         page.on("pageerror", lambda e: errors.append(f"explore_mobile pageerror: {e}"))
+        page.goto(f"{base_url}#explore", wait_until="networkidle")
+        page.wait_for_timeout(250)
+        mob_exp_list_overflow = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
+        mob_exp_touch = count_under44(page)
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_explore_list_390.png"), full_page=False)
         page.goto(f"{base_url}#explore/graph", wait_until="networkidle")
         page.wait_for_timeout(250)
         mob_exp_overflow = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
@@ -832,7 +833,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         mob_ent_overflow = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
         if screenshots_dir:
             page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_entity_topic_390.png"), full_page=False)
-        metrics["explore_mobile_390"] = {"exploreOverflow": mob_exp_overflow, "entityOverflow": mob_ent_overflow}
+        metrics["explore_mobile_390"] = {"exploreListOverflow": mob_exp_list_overflow, "exploreListUnder44": mob_exp_touch["under44"], "exploreOverflow": mob_exp_overflow, "entityOverflow": mob_ent_overflow}
+        check(not mob_exp_list_overflow and mob_exp_touch["under44"] == 0, f"explore_mobile_390: Explore List overflows or has <44px controls ({mob_exp_touch})")
         check(not mob_exp_overflow, "explore_mobile_390: horizontal overflow in Explore Graph at 390px")
         check(not mob_ent_overflow, "explore_mobile_390: horizontal overflow on Entity Page at 390px")
         ctx.close()

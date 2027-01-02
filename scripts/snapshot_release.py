@@ -23,15 +23,35 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.23"
+LATEST_VERSION = "v2.24"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.23",
+        "tag": "v2.24",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Dedicated Civic Explorer Page (#explore) Linked Cleanly from Home (Signed-Out & Logged-In)",
+        "summary": (
+            "Moved the full Civic Explorer off the Home page onto its own dedicated #explore page "
+            "(renderExploreView) and kept Home clean and lightweight with 1-tap links to open it: "
+            "a compact 'Open Explorer →' link card on both signed-out and signed-in Home, above-the-fold "
+            "'Explorer →' links in the Hero and 'Latest decisions near you' header, and 'Civic Explorer →' "
+            "at the top of the desktop right-rail Explore box."
+        ),
+        "highlights": [
+            "Full Sparkline Civic Explorer now lives on its own dedicated #explore page (with ← Back to Home)",
+            "Home stays clean and uncluttered (zero inline multi-filter panel and zero random meetings on signed-out Home)",
+            "Clear 1-tap Explorer links on both signed-out and signed-in Home (Hero, compact Explorer card, feed header, and right rail)",
+            "Verified across 1440x900, 390x844, and 360x800 with zero overflow and zero sub-44px mobile controls",
+        ],
+    },
+    {
+        "tag": "v2.23",
+        "sha": "24a36e4",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Direct 1-Tap Explorer Links Above the Fold (Signed-Out & Logged-In Home + Right Rail)",
         "summary": (
             "Added prominent 1-tap Explorer jump links right above the fold on both signed-out Home "
