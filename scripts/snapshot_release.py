@@ -23,15 +23,34 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.22"
+LATEST_VERSION = "v2.23"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.22",
+        "tag": "v2.23",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Direct 1-Tap Explorer Links Above the Fold (Signed-Out & Logged-In Home + Right Rail)",
+        "summary": (
+            "Added prominent 1-tap Explorer jump links right above the fold on both signed-out Home "
+            "(Hero 'Explorer ↓' link beside 'Get weekly email') and signed-in Home ('Explorer ↓' in "
+            "the 'Latest decisions near you' header), plus promoted 'Civic Explorer (List · Map · "
+            "Timeline · Connections)' to the #1 link in the desktop right-rail Explore box."
+        ),
+        "highlights": [
+            "Above-the-fold 'Explorer ↓' link in the signed-out Hero on both desktop and mobile (fits on one row at 390px)",
+            "Above-the-fold 'Explorer ↓' link in signed-in Home's 'Latest decisions near you' header",
+            "Civic Explorer promoted to the #1 link in the desktop right-rail Explore card",
+            "Zero random unrelated town meetings or Next Meetings on signed-out Home",
+        ],
+    },
+    {
+        "tag": "v2.22",
+        "sha": "117e16d",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Home Civic Explorer with Sparkline Topic Cards (Logged-In & Signed-Out)",
         "summary": (
             "Removed random unrelated towns' meetings and Next Meetings from signed-out Home and "

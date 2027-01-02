@@ -156,6 +156,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
                 randomArticles,
                 hasNextMeetings,
                 explorerPresent: !!explorerSec,
+                heroExplorerLink: !!document.getElementById('hero-explorer-link'),
+                railExplorerLink: !!document.getElementById('rail-explorer-link'),
                 exploreCards,
                 exploreSparklines,
                 connectionsTab,
@@ -203,6 +205,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         check(da["searchInputs"] == 1, f"desktop_anon: expected 1 visible search input, got {da['searchInputs']}")
         check(da["heroCtaVisible"] and da["heroCtaText"] == "Get weekly email",
               f"desktop_anon: hero Get weekly email CTA missing or mislabeled ({da['heroCtaText']!r})")
+        check(da["heroExplorerLink"] and da["railExplorerLink"],
+              f"desktop_anon: above-the-fold Explorer jump links missing (hero={da['heroExplorerLink']}, rail={da['railExplorerLink']})")
         check(da["locBtnVisible"], "desktop_anon: 1-tap Use my location button missing")
         check(da["top10Present"] and da["top10Cards"] == 10,
               f"desktop_anon: signed-out Home must show Top 10 Reels shelf with 10 cards (got {da['top10Cards']})")
