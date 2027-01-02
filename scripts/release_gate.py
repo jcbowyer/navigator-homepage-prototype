@@ -722,6 +722,40 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         if screenshots_dir:
             page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_explore_list_1440.png"), full_page=False)
 
+        # Verify separated Public org, Business, and Official & speaker grouping + optgroup filters
+        page.click('[data-explore-groupby="org"]')
+        page.wait_for_timeout(120)
+        exp["publicOrgGroupOk"] = page.evaluate("""() => {
+            const body = document.getElementById('explore-view-body')?.textContent || '';
+            const cards = document.querySelectorAll('#explore-view-body [data-explore-group-card]').length;
+            return cards >= 4 && body.includes('Public body') && !body.includes('Flock Safety Inc.');
+        }""")
+        page.click('[data-explore-groupby="business"]')
+        page.wait_for_timeout(120)
+        exp["businessGroupOk"] = page.evaluate("""() => {
+            const body = document.getElementById('explore-view-body')?.textContent || '';
+            return body.includes('Businesses, utilities & applicants') && body.includes('Flock Safety Inc.') && body.includes('SpaceX') && body.includes('Alabama Power Company') && body.includes('Nonprofits, schools & civic groups') && !body.includes('Tuscaloosa City Council');
+        }""")
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_explore_business_1440.png"), full_page=False)
+
+        page.click('[data-explore-groupby="person"]')
+        page.wait_for_timeout(120)
+        exp["peopleGroupOk"] = page.evaluate("""() => {
+            const body = document.getElementById('explore-view-body')?.textContent || '';
+            return body.includes('Elected officials') && body.includes('Public speakers & municipal staff') && !/Full Council|Full body|Three Planning Commissioners/i.test(body);
+        }""")
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_explore_people_1440.png"), full_page=False)
+
+        exp["optgroupsOk"] = page.evaluate("""() => {
+            const orgGroups = Array.from(document.querySelectorAll('#explore-filter-org optgroup')).map(g => g.label);
+            const perGroups = Array.from(document.querySelectorAll('#explore-filter-person optgroup')).map(g => g.label);
+            return orgGroups.length === 3 && perGroups.length === 2;
+        }""")
+        page.click('[data-explore-groupby="topic"]')
+        page.wait_for_timeout(100)
+
         # Widen to National + Filter by Topic = Data centers, then test Timeline & Expandable Graph
         page.click('[data-geo-scope="national"]')
         page.wait_for_timeout(120)
@@ -797,8 +831,10 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
               f"explore_desktop: sparkline cards / Connections / Any time check failed (cards={exp['sparkCards']}, svgs={exp['sparkSvgs']}, tab={exp['connectionsTab']!r}, time={exp['timeLabel']!r})")
         check(exp["geoSteps"] == ["block", "tract", "zip", "city", "county", "state", "national"],
               f"explore_desktop: 7-step geo hierarchy incomplete ({exp['geoSteps']})")
-        check(exp["groupBtns"] == ["topic", "person", "org", "place", "time"],
+        check(exp["groupBtns"] == ["topic", "org", "business", "person", "place", "time"],
               f"explore_desktop: Group-by controls incomplete ({exp['groupBtns']})")
+        check(exp["publicOrgGroupOk"] and exp["businessGroupOk"] and exp["peopleGroupOk"] and exp["optgroupsOk"],
+              f"explore_desktop: Public org / Business / Official & speaker separation failed (public={exp['publicOrgGroupOk']}, biz={exp['businessGroupOk']}, people={exp['peopleGroupOk']}, optgroups={exp['optgroupsOk']})")
         check(exp["viewBtns"] == ["list", "map", "timeline", "graph"],
               f"explore_desktop: List/Map/Timeline/Graph switcher incomplete ({exp['viewBtns']})")
         check(exp["hasUniversalSelects"], "explore_desktop: universal filter controls missing")

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.25</title>
+  <title>CommunityOne Navigator — v2.26</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2958,13 +2958,16 @@
     { id: 'org-fn-2', name: 'Virginia Piedmont Civic Trust Foundation', subtype: 'Foundations', place: 'Goochland / Central VA', detail: 'Private foundation · Land preservation & rural water studies' },
     { id: 'org-ch-1', name: 'First Baptist Church of Phenix City', subtype: 'Places of worship', place: 'Phenix City, AL', detail: 'Community food pantry & warming center host' },
     { id: 'org-ch-2', name: 'Ebenezer Community Fellowship', subtype: 'Places of worship', place: 'Atlanta, GA', detail: 'Neighborhood civic forum & voter registration host' },
-    { id: 'org-gov-1', name: 'Phenix City Council & Municipal Utilities', subtype: 'Government bodies', place: 'Phenix City, AL', detail: '5-member elected municipal governing body' },
-    { id: 'org-gov-2', name: 'Goochland County Planning Commission', subtype: 'Government bodies', place: 'Goochland County, VA', detail: 'County land-use & zoning advisory board' },
-    { id: 'org-co-1', name: 'Alabama Power Company', subtype: 'Companies & businesses', place: 'Alabama (Statewide)', detail: 'Regulated electric utility · Municipal LED roadway lighting contractor' },
-    { id: 'org-co-2', name: 'Flock Safety Inc.', subtype: 'Companies & businesses', place: 'Atlanta, GA (HQ)', detail: 'Automated license plate reader (ALPR) hardware & cloud vendor' },
+    { id: 'org-gov-1', name: 'Phenix City Council & Municipal Utilities', subtype: 'Government bodies', place: 'Phenix City, AL', detail: '5-member elected municipal governing body', postIds: ['phenix', 'phenix-water'] },
+    { id: 'org-gov-2', name: 'Goochland County Planning Commission', subtype: 'Government bodies', place: 'Goochland County, VA', detail: 'County land-use & zoning advisory board', postIds: ['goochland'] },
+    { id: 'org-co-1', name: 'Alabama Power Company', subtype: 'Companies & businesses', place: 'Alabama (Statewide)', detail: 'Regulated electric utility · Municipal LED roadway lighting contractor', postIds: ['phenix'] },
+    { id: 'org-co-2', name: 'Flock Safety Inc.', subtype: 'Companies & businesses', place: 'Atlanta, GA (HQ)', detail: 'Automated license plate reader (ALPR) hardware & cloud vendor', postIds: ['atlanta', 'greer'] },
+    { id: 'org-co-3', name: 'SpaceX (Colossus 3 Data Center)', subtype: 'Companies & businesses', place: 'Cochise County, AZ', detail: 'Industrial data center rezoning applicant & cooling water user', postIds: ['cochise', 'cochise-water'] },
+    { id: 'org-co-4', name: 'ABC Investments Inc.', subtype: 'Companies & businesses', place: 'Tuscaloosa, AL', detail: 'Commercial property owner · 12th Avenue laundromat rezoning applicant', postIds: ['tuscaloosa-laundromat'] },
     { id: 'org-hc-1', name: 'East Alabama Health — Russell Clinic', subtype: 'Healthcare', place: 'Phenix City, AL', detail: 'Regional nonprofit community healthcare network' },
     { id: 'org-ed-1', name: 'Phenix City Schools District', subtype: 'Schools & education', place: 'Phenix City, AL', detail: 'Public K–12 school district · Board meets 2nd Tuesdays' },
-    { id: 'org-pol-1', name: 'Piedmont Ratepayers & Property Owners PAC', subtype: 'Political groups', place: 'Central Virginia', detail: 'Registered local committee active on data center zoning filings' }
+    { id: 'org-ed-2', name: 'I Dream Big Charter School', subtype: 'Nonprofits', place: 'Tuscaloosa, AL', detail: 'Stillman College-partnered charter school · Proposed Benjamin Barnes YMCA renovation', postIds: ['tuscaloosa-ymca'] },
+    { id: 'org-pol-1', name: 'Piedmont Ratepayers & Property Owners PAC', subtype: 'Political groups', place: 'Central Virginia', detail: 'Registered local committee active on data center zoning filings', postIds: ['goochland', 'goochland-hum'] }
   ];
 
   const CAUSES_ITEMS = [
@@ -3395,8 +3398,9 @@
   ];
   const EXPLORE_GROUP_OPTIONS = [
     { id: 'topic', label: 'Topic' },
-    { id: 'person', label: 'Person' },
-    { id: 'org', label: 'Organization' },
+    { id: 'org', label: 'Public org' },
+    { id: 'business', label: 'Business' },
+    { id: 'person', label: 'Official & speaker' },
     { id: 'place', label: 'Place' },
     { id: 'time', label: 'Time' }
   ];
@@ -3474,24 +3478,53 @@
       'Goochland Board of Supervisors': 'Goochland County Board of Supervisors',
       'Goochland County Board': 'Goochland County Board of Supervisors',
       'Cochise Planning & Zoning': 'Cochise County Planning and Zoning',
-      'Cochise County Supervisors': 'Cochise County Board of Supervisors'
+      'Cochise County Supervisors': 'Cochise County Board of Supervisors',
+      'Phenix City Council & Municipal Utilities': 'Phenix City Council'
+    };
+    const classifyOrgCategory = (name, subtype) => {
+      const subLow = String(subtype || '').toLowerCase();
+      const nameLow = String(name || '').toLowerCase();
+      if (/companies|business|vendor|utility|developer|contractor/.test(subLow) || /\binc\.?\b|\bllc\b|power company|spacex|flock safety/i.test(nameLow)) {
+        return 'business';
+      }
+      if (/government|public body|school.*district/.test(subLow) || /council|commission|supervisors|board|dept\.|committee|legislature|assembly|schools district/i.test(nameLow)) {
+        return 'public';
+      }
+      return 'civic';
+    };
+    const isRealPersonName = (name) => {
+      const clean = String(name || '').trim();
+      if (!clean) return false;
+      if (/full council|commissioners\s*\(majority\)|unanimous|public docket|all members|board majority/i.test(clean)) return false;
+      return true;
+    };
+    const classifyPersonKind = (name, role) => {
+      const txt = `${name || ''} ${role || ''}`.toLowerCase();
+      if (/public speaker|well owner|coalition|organizer|resident|neighbor/.test(txt)) return 'speaker';
+      if (/auditor|communications director|parks & recreation|city manager|planning staff|clerk|director/.test(txt)) return 'staff';
+      if (/mayor|council|supervisor|commissioner|chair|district|at-large|sponsor|alderman|trustee/.test(txt)) return 'official';
+      return 'speaker';
     };
     const ensureOrg = (name, meta = {}) => {
       const rawClean = String(name || '').trim();
       const clean = ORG_CANONICAL_ALIASES[rawClean] || rawClean;
       if (!clean) return null;
       const slug = civicSlug(clean);
+      const inferredCategory = classifyOrgCategory(clean, meta.subtype);
+      const defaultSubtype = inferredCategory === 'public' ? 'Public body' : inferredCategory === 'business' ? 'Business' : 'Nonprofit / Civic';
       if (!orgs[slug]) {
         orgs[slug] = {
           type: 'org', slug, name: clean,
-          subtype: meta.subtype || (/Council|Commission|Supervisors|Board|Dept\.|Committee|Legislature|Assembly/i.test(clean) ? 'Government body' : 'Civic organization'),
+          orgCategory: inferredCategory, // 'public' | 'business' | 'civic'
+          subtype: meta.subtype || defaultSubtype,
           place: meta.place || '', townId: meta.townId || '', state: meta.state || '',
           detail: meta.detail || '',
           postIds: new Set(), eventIds: new Set(), reelIds: new Set(), docIds: new Set(), legIds: new Set(),
           personSlugs: new Set(), topicSlugs: new Set(), placeIds: new Set()
         };
       } else {
-        if (meta.subtype && orgs[slug].subtype === 'Civic organization') orgs[slug].subtype = meta.subtype;
+        if (meta.subtype && (orgs[slug].subtype === 'Nonprofit / Civic' || orgs[slug].subtype === 'Civic organization')) orgs[slug].subtype = meta.subtype;
+        if (meta.subtype) orgs[slug].orgCategory = classifyOrgCategory(clean, meta.subtype);
         if (meta.detail && !orgs[slug].detail) orgs[slug].detail = meta.detail;
         if (meta.place && !orgs[slug].place) orgs[slug].place = meta.place;
         if (meta.townId && !orgs[slug].townId) orgs[slug].townId = meta.townId;
@@ -3501,12 +3534,14 @@
 
     const ensurePerson = (name, meta = {}) => {
       const clean = String(name || '').trim();
-      if (!clean) return null;
+      if (!isRealPersonName(clean)) return null;
       const slug = civicSlug(clean);
+      const inferredKind = meta.personKind || classifyPersonKind(clean, meta.role);
       if (!people[slug]) {
         people[slug] = {
           type: 'person', slug, name: clean,
-          role: meta.role || 'Meeting participant',
+          personKind: inferredKind, // 'official' | 'staff' | 'speaker'
+          role: meta.role || 'Public speaker',
           body: meta.body || '',
           place: meta.place || '',
           townId: meta.townId || '',
@@ -3518,7 +3553,9 @@
           orgSlugs: new Set(), topicSlugs: new Set(), placeIds: new Set()
         };
       } else {
-        if (meta.role && people[slug].role === 'Meeting participant') people[slug].role = meta.role;
+        if (meta.role && people[slug].role === 'Public speaker') people[slug].role = meta.role;
+        if (meta.personKind) people[slug].personKind = meta.personKind;
+        else if (meta.role) people[slug].personKind = classifyPersonKind(clean, meta.role);
         if (meta.body && !people[slug].body) people[slug].body = meta.body;
         if (meta.place && !people[slug].place) people[slug].place = meta.place;
         if (meta.townId && !people[slug].townId) people[slug].townId = meta.townId;
@@ -3531,12 +3568,12 @@
     Object.keys(TOWNS).forEach(tid => {
       const pl = ensurePlace(tid);
       if (pl && pl.body) {
-        const og = ensureOrg(pl.body, { subtype: 'Government body', place: pl.name, townId: tid, state: pl.state });
+        const og = ensureOrg(pl.body, { subtype: 'Public body', place: pl.name, townId: tid, state: pl.state });
         if (og) { pl.orgSlugs.add(og.slug); og.placeIds.add(tid); }
       }
     });
 
-    // 2. Seed Organizations from ORGANIZATIONS_ITEMS
+    // 2. Seed Organizations (Public bodies, Businesses & Nonprofits/Civic) from ORGANIZATIONS_ITEMS
     ORGANIZATIONS_ITEMS.forEach(item => {
       const matchTown = Object.values(TOWNS).find(t =>
         item.place.toLowerCase().includes(t.name.toLowerCase()) ||
@@ -3553,11 +3590,22 @@
         og.placeIds.add(matchTown.id);
         ensurePlace(matchTown.id)?.orgSlugs.add(og.slug);
       }
+      if (og && Array.isArray(item.postIds)) {
+        item.postIds.forEach(pid => {
+          const mp = POSTS.find(p => p.id === pid);
+          if (!mp) return;
+          og.postIds.add(mp.id);
+          const pl = ensurePlace(mp.townId);
+          const tp = ensureTopic(mp.topic);
+          if (pl) { og.placeIds.add(pl.id); pl.orgSlugs.add(og.slug); }
+          if (tp) { og.topicSlugs.add(tp.slug); tp.orgSlugs.add(og.slug); }
+        });
+      }
       // Infer topic links from detail text
       const dLow = (item.name + ' ' + item.detail).toLowerCase();
       if (/data center|siting|grid|ratepayer/.test(dLow)) { const tp = ensureTopic('Data centers'); if (tp && og) { og.topicSlugs.add(tp.slug); tp.orgSlugs.add(og.slug); } }
       if (/flock|alpr|plate|privacy|camera/.test(dLow)) { const tp = ensureTopic('Flock cameras'); if (tp && og) { og.topicSlugs.add(tp.slug); tp.orgSlugs.add(og.slug); } }
-      if (/housing|zoning|revitaliz|neighborhood/.test(dLow)) { const tp = ensureTopic('Housing & Zoning'); if (tp && og) { og.topicSlugs.add(tp.slug); tp.orgSlugs.add(og.slug); } }
+      if (/housing|zoning|revitaliz|neighborhood|laundromat|ymca/.test(dLow)) { const tp = ensureTopic('Housing & Zoning'); if (tp && og) { og.topicSlugs.add(tp.slug); tp.orgSlugs.add(og.slug); } }
       if (/water|aquifer|utilit/.test(dLow)) { const tp = ensureTopic('Water & Utilities'); if (tp && og) { og.topicSlugs.add(tp.slug); tp.orgSlugs.add(og.slug); } }
       if (/led|lighting|power/.test(dLow)) { const tp = ensureTopic('Street lights'); if (tp && og) { og.topicSlugs.add(tp.slug); tp.orgSlugs.add(og.slug); } }
     });
@@ -3772,8 +3820,17 @@
 
     POSTS.forEach(p => {
       const topicNorm = normalizeExploreTopic(p.topic);
-      const orgSlug = civicSlug(p.body);
-      const personSlugs = (p.speakers || []).map(s => civicSlug(s.name));
+      const canonicalBody = idx.orgs[civicSlug(p.body)] ? idx.orgs[civicSlug(p.body)].name : p.body;
+      const orgSlug = civicSlug(canonicalBody);
+      const realSpeakers = (p.speakers || []).filter(s => Boolean(idx.people[civicSlug(s.name)]));
+      const extraPeople = PEOPLE_ITEMS.filter(pi => pi.postId === p.id && idx.people[civicSlug(pi.name)]);
+      const personSlugSet = new Set([
+        ...realSpeakers.map(s => civicSlug(s.name)),
+        ...extraPeople.map(pi => civicSlug(pi.name))
+      ]);
+      const personSlugs = Array.from(personSlugSet);
+      const linkedBusinesses = Object.values(idx.orgs).filter(og => og.orgCategory === 'business' && og.postIds.has(p.id));
+      const linkedCivicOrgs = Object.values(idx.orgs).filter(og => og.orgCategory === 'civic' && og.postIds.has(p.id));
       items.push({
         kind: 'decision',
         id: `post:${p.id}`,
@@ -3783,10 +3840,12 @@
         place: p.place,
         topic: topicNorm,
         topicSlug: civicSlug(topicNorm),
-        orgName: p.body,
+        orgName: canonicalBody,
         orgSlug,
+        businessSlugs: linkedBusinesses.map(b => b.slug),
+        civicOrgSlugs: linkedCivicOrgs.map(c => c.slug),
         personSlugs,
-        peopleNames: (p.speakers || []).map(s => s.name),
+        peopleNames: personSlugs.map(sl => idx.people[sl]?.name).filter(Boolean),
         title: p.headline,
         summary: p.summary,
         dateLabel: p.when,
@@ -3807,8 +3866,6 @@
       const topicNorm = normalizeExploreTopic(ev.topic);
       const orgSlug = civicSlug(ev.body);
       const t = TOWNS[ev.townId];
-      // Link town's officials who sit on this body
-      const bodyOfficials = OFFICIALS.filter(o => o.townId === ev.townId).map(o => o.name);
       items.push({
         kind: 'upcoming',
         id: `event:${ev.id}`,
@@ -3820,8 +3877,10 @@
         topicSlug: civicSlug(topicNorm),
         orgName: ev.body,
         orgSlug,
-        personSlugs: bodyOfficials.map(civicSlug),
-        peopleNames: bodyOfficials,
+        businessSlugs: [],
+        civicOrgSlugs: [],
+        personSlugs: [],
+        peopleNames: [],
         title: ev.title,
         summary: ev.agenda,
         dateLabel: ev.dateLabel,
@@ -9815,7 +9874,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-1.5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12.5px] font-bold no-underline shadow-xs border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                      <span>v2.25</span>
+                      <span>v2.26</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
                       <span>Jan 1</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
@@ -14357,76 +14416,189 @@
 
     const addToGroup = (key, meta, item) => {
       if (!groupsMap.has(key)) groupsMap.set(key, { key, ...meta, items: [] });
-      groupsMap.get(key).items.push(item);
+      const grp = groupsMap.get(key);
+      if (!grp.items.some(existing => existing.id === item.id)) grp.items.push(item);
     };
 
     items.forEach(it => {
       if (gb === 'topic') {
-        addToGroup(it.topicSlug, { label: it.topic, entityType: 'topic', entitySlug: it.topicSlug, badge: 'Topic' }, it);
+        addToGroup(it.topicSlug, { label: it.topic, entityType: 'topic', entitySlug: it.topicSlug, accent: '#d97706' }, it);
       } else if (gb === 'org') {
-        addToGroup(it.orgSlug, { label: it.orgName, entityType: 'org', entitySlug: it.orgSlug, badge: 'Organization' }, it);
+        const og = idx.orgs[it.orgSlug];
+        if (!og || og.orgCategory === 'public') {
+          addToGroup(it.orgSlug, {
+            label: og ? og.name : it.orgName,
+            sublabel: og && og.place ? og.place : it.place,
+            badge: 'Public body',
+            badgeCls: 'bg-[#f0fdfa] text-[#0f766e] border-[#99f6e4]',
+            accent: '#0f766e',
+            section: 'public',
+            entityType: 'org',
+            entitySlug: it.orgSlug
+          }, it);
+        }
+      } else if (gb === 'business') {
+        (it.businessSlugs || []).forEach(slug => {
+          const og = idx.orgs[slug];
+          if (!og) return;
+          addToGroup(`biz:${slug}`, {
+            label: og.name,
+            sublabel: og.detail || og.place,
+            badge: 'Business',
+            badgeCls: 'bg-[#fef3c7] text-[#92400e] border-[#fde68a]',
+            accent: '#d97706',
+            section: 'business',
+            entityType: 'org',
+            entitySlug: slug
+          }, it);
+        });
+        (it.civicOrgSlugs || []).forEach(slug => {
+          const og = idx.orgs[slug];
+          if (!og) return;
+          addToGroup(`civic:${slug}`, {
+            label: og.name,
+            sublabel: og.detail || og.place,
+            badge: 'Nonprofit / Civic',
+            badgeCls: 'bg-[#eef2ff] text-[#3730a3] border-[#c7d2fe]',
+            accent: '#4338ca',
+            section: 'civic',
+            entityType: 'org',
+            entitySlug: slug
+          }, it);
+        });
       } else if (gb === 'place') {
-        addToGroup(it.townId, { label: it.place, entityType: 'place', entitySlug: it.townId, badge: 'Place' }, it);
+        addToGroup(it.townId, { label: it.place, entityType: 'place', entitySlug: it.townId, accent: '#0f766e' }, it);
       } else if (gb === 'person') {
-        const peopleList = it.personSlugs.length ? it.personSlugs.slice(0, 3) : ['unassigned'];
-        peopleList.forEach(slug => {
+        (it.personSlugs || []).forEach(slug => {
           const per = idx.people[slug];
-          if (per) addToGroup(slug, { label: per.name, sublabel: per.role, entityType: 'person', entitySlug: slug, badge: 'Person' }, it);
-          else addToGroup('public', { label: 'Full body / Public docket', entityType: null, entitySlug: null, badge: 'Group' }, it);
+          if (!per) return;
+          const isOfficial = per.personKind === 'official';
+          const isStaff = per.personKind === 'staff';
+          const roleBits = [per.role, per.place].filter(Boolean).join(' · ');
+          addToGroup(slug, {
+            label: per.name,
+            sublabel: roleBits,
+            badge: isOfficial ? 'Elected official' : isStaff ? 'Public staff' : 'Public speaker',
+            badgeCls: isOfficial
+              ? 'bg-[#eef2ff] text-[#3730a3] border-[#c7d2fe]'
+              : isStaff
+                ? 'bg-[#f5f5f4] text-[#44403c] border-[#d6d3d1]'
+                : 'bg-[#ecfdf5] text-[#065f46] border-[#a7f3d0]',
+            accent: isOfficial ? '#3730a3' : '#0f766e',
+            section: isOfficial ? 'officials' : 'speakers',
+            entityType: 'person',
+            entitySlug: slug
+          }, it);
         });
       } else {
         const bucket = it.isUpcoming ? 'Upcoming · Jan–Feb 2027' : (it.isoDate >= '2026-12-01' ? 'December 2026' : it.isoDate >= '2026-11-01' ? 'November 2026' : 'Earlier 2026');
-        addToGroup(bucket, { label: bucket, entityType: null, entitySlug: null, badge: it.isUpcoming ? 'Scheduled' : 'Recorded' }, it);
+        addToGroup(bucket, { label: bucket, entityType: null, entitySlug: null, accent: '#d97706' }, it);
       }
     });
 
-    const groups = Array.from(groupsMap.values()).sort((a, b) => b.items.length - a.items.length);
-    return `
-      <div class="space-y-3">
-        ${groups.map(g => {
-          const decCount = g.items.filter(x => !x.isUpcoming).length;
-          const upCount = g.items.filter(x => x.isUpcoming).length;
-          const countLabel = decCount > 0 && upCount > 0
-            ? `${decCount} decision${decCount === 1 ? '' : 's'} · ${upCount} upcoming`
-            : decCount > 0
-              ? `${decCount} decision${decCount === 1 ? '' : 's'}`
-              : `${upCount} upcoming meeting${upCount === 1 ? '' : 's'}`;
-          const newest = formatExploreNewestDate(g.items);
-          const isOpen = Boolean(state.explore.expandedGroups && state.explore.expandedGroups[g.key]);
-          return `
-            <div data-explore-group-card="${escHtml(g.key)}" class="rounded-2xl bg-white border border-[#e7e5e4] border-t-[4px] border-t-[#d97706] shadow-[0_1px_3px_rgba(28,25,23,0.04)] overflow-hidden transition">
-              <button type="button" onclick="toggleExploreGroup('${escJs(g.key)}')" aria-expanded="${isOpen}"
-                class="w-full min-h-[88px] px-4 py-3.5 text-left bg-white hover:bg-[#fafaf9] border-0 flex items-center justify-between gap-3 cursor-pointer transition">
-                <div class="min-w-0 space-y-1">
-                  <div class="font-bold text-[17px] sm:text-[18px] leading-snug text-[#1c1917] truncate">${escHtml(g.label)}</div>
-                  <div class="text-[13.5px] font-semibold text-[#1c1917]">${escHtml(countLabel)}</div>
-                  ${newest ? `<div class="text-[12.5px] text-[#57534e]">Newest: ${escHtml(newest)}</div>` : ''}
-                </div>
-                <div class="flex flex-col items-end gap-1 shrink-0">
-                  ${renderExploreSparklineSvg(g.items)}
-                  <span class="text-[11px] font-bold text-[#0f766e]">${isOpen ? 'Hide ▴' : 'View ▾'}</span>
-                </div>
-              </button>
-              ${isOpen ? `
-                <div class="px-3.5 sm:px-4 pb-4 pt-2.5 bg-[#fafaf9] border-t border-[#efedea] space-y-2.5">
-                  ${g.entityType ? `
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <button type="button" onclick="openEntityPage('${g.entityType}','${escJs(g.entitySlug)}')"
-                        class="min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-xs font-bold text-[#0f766e] cursor-pointer transition">
-                        Open ${escHtml(g.label)} page →
-                      </button>
-                      <button type="button" onclick="openExploreWithEntity('${g.entityType}','${escJs(g.entitySlug)}','graph')"
-                        class="min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] cursor-pointer transition">
-                        See in Connections ↗
-                      </button>
-                    </div>` : ''}
-                  <div class="grid grid-cols-1 gap-2.5">
-                    ${g.items.map(renderExploreRecordRow).join('')}
-                  </div>
+    const groups = Array.from(groupsMap.values()).sort((a, b) => b.items.length - a.items.length || a.label.localeCompare(b.label));
+
+    if (!groups.length) {
+      const emptyMsg = gb === 'business'
+        ? 'No private companies or civic organizations are linked to the currently filtered decisions. Try widening to National or Any time.'
+        : gb === 'person'
+          ? 'No named officials or public speakers are recorded in this slice (upcoming meetings have not recorded speakers yet).'
+          : 'No matching groups for the current filters.';
+      return `
+        <div class="rounded-2xl bg-[#fafaf9] border border-[#e7e5e4] p-4 text-xs text-[#57534e]">
+          ${emptyMsg}
+        </div>`;
+    }
+
+    const renderGroupCard = (g) => {
+      const decCount = g.items.filter(x => !x.isUpcoming).length;
+      const upCount = g.items.filter(x => x.isUpcoming).length;
+      const unitWord = gb === 'person'
+        ? (g.section === 'officials' ? 'recorded vote' : 'appearance')
+        : 'decision';
+      const countLabel = decCount > 0 && upCount > 0
+        ? `${decCount} ${unitWord}${decCount === 1 ? '' : 's'} · ${upCount} upcoming`
+        : decCount > 0
+          ? `${decCount} ${unitWord}${decCount === 1 ? '' : 's'}`
+          : `${upCount} upcoming meeting${upCount === 1 ? '' : 's'}`;
+      const newest = formatExploreNewestDate(g.items);
+      const isOpen = Boolean(state.explore.expandedGroups && state.explore.expandedGroups[g.key]);
+      const accentColor = g.accent || '#d97706';
+      return `
+        <div data-explore-group-card="${escHtml(g.key)}" class="rounded-2xl bg-white border border-[#e7e5e4] border-t-[4px] shadow-[0_1px_3px_rgba(28,25,23,0.04)] overflow-hidden transition" style="border-top-color:${accentColor}">
+          <button type="button" onclick="toggleExploreGroup('${escJs(g.key)}')" aria-expanded="${isOpen}"
+            class="w-full min-h-[88px] px-4 py-3.5 text-left bg-white hover:bg-[#fafaf9] border-0 flex items-center justify-between gap-3 cursor-pointer transition">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-[17px] sm:text-[18px] leading-snug text-[#1c1917]">${escHtml(g.label)}</span>
+                ${g.badge ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${g.badgeCls || 'bg-[#f5f5f4] text-[#44403c] border-[#e7e5e4]'}">${escHtml(g.badge)}</span>` : ''}
+              </div>
+              ${g.sublabel ? `<div class="text-[12.5px] text-[#57534e] leading-snug line-clamp-1">${escHtml(g.sublabel)}</div>` : ''}
+              <div class="text-[13.5px] font-semibold text-[#1c1917]">${escHtml(countLabel)}</div>
+              ${newest ? `<div class="text-[12px] text-[#78716c]">Newest: ${escHtml(newest)}</div>` : ''}
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              ${renderExploreSparklineSvg(g.items)}
+              <span class="text-[11px] font-bold text-[#0f766e]">${isOpen ? 'Hide ▴' : 'View ▾'}</span>
+            </div>
+          </button>
+          ${isOpen ? `
+            <div class="px-3.5 sm:px-4 pb-4 pt-2.5 bg-[#fafaf9] border-t border-[#efedea] space-y-2.5">
+              ${g.entityType ? `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <button type="button" onclick="openEntityPage('${g.entityType}','${escJs(g.entitySlug)}')"
+                    class="min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-xs font-bold text-[#0f766e] cursor-pointer transition">
+                    Open ${escHtml(g.label)} page →
+                  </button>
+                  <button type="button" onclick="openExploreWithEntity('${g.entityType}','${escJs(g.entitySlug)}','graph')"
+                    class="min-h-[44px] px-3 rounded-xl bg-white hover:bg-[#f0fdfa] border border-[#d6d3d1] hover:border-[#0f766e] text-xs font-bold text-[#1c1917] hover:text-[#0f766e] cursor-pointer transition">
+                    See in Connections ↗
+                  </button>
                 </div>` : ''}
-            </div>`;
-        }).join('')}
-      </div>`;
+              <div class="grid grid-cols-1 gap-2.5">
+                ${g.items.map(renderExploreRecordRow).join('')}
+              </div>
+            </div>` : ''}
+        </div>`;
+    };
+
+    if (gb === 'business') {
+      const bizGroups = groups.filter(g => g.section === 'business');
+      const civicGroups = groups.filter(g => g.section === 'civic');
+      return `
+        <div class="space-y-4">
+          ${bizGroups.length ? `
+            <div class="space-y-2.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#92400e] px-0.5">Businesses, utilities &amp; applicants (${bizGroups.length})</div>
+              <div class="space-y-3">${bizGroups.map(renderGroupCard).join('')}</div>
+            </div>` : ''}
+          ${civicGroups.length ? `
+            <div class="space-y-2.5 pt-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#3730a3] px-0.5">Nonprofits, schools &amp; civic groups (${civicGroups.length})</div>
+              <div class="space-y-3">${civicGroups.map(renderGroupCard).join('')}</div>
+            </div>` : ''}
+        </div>`;
+    }
+
+    if (gb === 'person') {
+      const officialGroups = groups.filter(g => g.section === 'officials');
+      const speakerGroups = groups.filter(g => g.section === 'speakers');
+      return `
+        <div class="space-y-4">
+          ${officialGroups.length ? `
+            <div class="space-y-2.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#3730a3] px-0.5">Elected officials (${officialGroups.length})</div>
+              <div class="space-y-3">${officialGroups.map(renderGroupCard).join('')}</div>
+            </div>` : ''}
+          ${speakerGroups.length ? `
+            <div class="space-y-2.5 pt-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e] px-0.5">Public speakers &amp; municipal staff (${speakerGroups.length})</div>
+              <div class="space-y-3">${speakerGroups.map(renderGroupCard).join('')}</div>
+            </div>` : ''}
+        </div>`;
+    }
+
+    return `<div class="space-y-3">${groups.map(renderGroupCard).join('')}</div>`;
   }
 
   function renderExploreMapBody(items, anchorTown) {
@@ -14843,8 +15015,13 @@
     const activeFilters = getActiveExploreSummaryParts();
 
     const topicOptions = Object.values(idx.topics).sort((a, b) => (b.postIds.size + b.eventIds.size) - (a.postIds.size + a.eventIds.size));
-    const personOptions = Object.values(idx.people).sort((a, b) => b.postIds.size - a.postIds.size);
-    const orgOptions = Object.values(idx.orgs).filter(o => o.postIds.size + o.eventIds.size > 0 || o.subtype !== 'Civic organization').sort((a, b) => (b.postIds.size + b.eventIds.size) - (a.postIds.size + a.eventIds.size));
+    const allPeople = Object.values(idx.people).sort((a, b) => b.postIds.size - a.postIds.size || a.name.localeCompare(b.name));
+    const officialOptions = allPeople.filter(p => p.personKind === 'official');
+    const speakerOptions = allPeople.filter(p => p.personKind !== 'official');
+    const allOrgs = Object.values(idx.orgs).sort((a, b) => (b.postIds.size + b.eventIds.size) - (a.postIds.size + a.eventIds.size) || a.name.localeCompare(b.name));
+    const publicOrgOptions = allOrgs.filter(o => o.orgCategory === 'public' && (o.postIds.size + o.eventIds.size > 0 || /council|commission|supervisors|board|school/i.test(o.name)));
+    const businessOptions = allOrgs.filter(o => o.orgCategory === 'business');
+    const civicOrgOptions = allOrgs.filter(o => o.orgCategory === 'civic');
     const placeOptions = Object.values(TOWNS).filter(t => POSTS.some(p => p.townId === t.id) || EVENTS.some(ev => ev.townId === t.id));
 
     const scopeHeading = e.geoScope === 'national'
@@ -14902,7 +15079,7 @@
           }).join('')}
         </div>
 
-        <!-- Row 3: Group by Pill Row (Topic | Person | Organization | Place | Time) -->
+        <!-- Row 3: Group by Pill Row (Topic | Public org | Business | Official & speaker | Place | Time) -->
         <div class="space-y-1.5">
           <div class="text-xs font-bold text-[#1c1917]">Group by</div>
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -14950,19 +15127,32 @@
               </select>
             </div>
             <div>
-              <label for="explore-filter-person" class="sr-only">Filter by person</label>
+              <label for="explore-filter-person" class="sr-only">Filter by official or speaker</label>
               <select id="explore-filter-person" onchange="setExploreFilter('person', this.value)"
                 class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.person ? 'border-[#3730a3] bg-[#eef2ff] text-[#3730a3]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
-                <option value="">All people</option>
-                ${personOptions.map(per => `<option value="${escHtml(per.slug)}" ${e.person === per.slug ? 'selected' : ''}>${escHtml(per.name)}</option>`).join('')}
+                <option value="">Officials &amp; speakers</option>
+                <optgroup label="Elected officials">
+                  ${officialOptions.map(per => `<option value="${escHtml(per.slug)}" ${e.person === per.slug ? 'selected' : ''}>${escHtml(per.name)}${per.place ? ` (${escHtml(per.place)})` : ''}</option>`).join('')}
+                </optgroup>
+                <optgroup label="Public speakers &amp; staff">
+                  ${speakerOptions.map(per => `<option value="${escHtml(per.slug)}" ${e.person === per.slug ? 'selected' : ''}>${escHtml(per.name)}${per.role ? ` — ${escHtml(per.role)}` : ''}</option>`).join('')}
+                </optgroup>
               </select>
             </div>
             <div>
-              <label for="explore-filter-org" class="sr-only">Filter by organization</label>
+              <label for="explore-filter-org" class="sr-only">Filter by public org or business</label>
               <select id="explore-filter-org" onchange="setExploreFilter('org', this.value)"
                 class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#fafaf9] border ${e.org ? 'border-[#6b21a8] bg-[#faf5ff] text-[#6b21a8]' : 'border-[#d6d3d1] text-[#1c1917]'} text-xs font-bold cursor-pointer">
-                <option value="">All organizations</option>
-                ${orgOptions.map(og => `<option value="${escHtml(og.slug)}" ${e.org === og.slug ? 'selected' : ''}>${escHtml(og.name)}</option>`).join('')}
+                <option value="">Public orgs &amp; businesses</option>
+                <optgroup label="Public bodies &amp; agencies">
+                  ${publicOrgOptions.map(og => `<option value="${escHtml(og.slug)}" ${e.org === og.slug ? 'selected' : ''}>${escHtml(og.name)}</option>`).join('')}
+                </optgroup>
+                <optgroup label="Businesses &amp; contractors">
+                  ${businessOptions.map(og => `<option value="${escHtml(og.slug)}" ${e.org === og.slug ? 'selected' : ''}>${escHtml(og.name)}</option>`).join('')}
+                </optgroup>
+                <optgroup label="Nonprofits &amp; civic groups">
+                  ${civicOrgOptions.map(og => `<option value="${escHtml(og.slug)}" ${e.org === og.slug ? 'selected' : ''}>${escHtml(og.name)}</option>`).join('')}
+                </optgroup>
               </select>
             </div>
             <div>
@@ -15071,10 +15261,20 @@
     const entity = (bucket && bucket[ep.slug]) || Object.values(bucket || idx.topics)[0];
     if (!entity) return renderTownView();
 
+    const orgBadgeMeta = entity.orgCategory === 'business'
+      ? { label: 'Business', color: '#92400e', bg: '#fef3c7', border: '#fde68a' }
+      : entity.orgCategory === 'public'
+        ? { label: 'Public body', color: '#0f766e', bg: '#f0fdfa', border: '#99f6e4' }
+        : { label: entity.subtype || 'Nonprofit / Civic', color: '#6b21a8', bg: '#faf5ff', border: '#e9d5ff' };
+    const personBadgeMeta = entity.personKind === 'official'
+      ? { label: 'Elected official', color: '#3730a3', bg: '#eef2ff', border: '#c7d2fe' }
+      : entity.personKind === 'staff'
+        ? { label: 'Public staff', color: '#44403c', bg: '#f5f5f4', border: '#d6d3d1' }
+        : { label: 'Public speaker', color: '#065f46', bg: '#ecfdf5', border: '#a7f3d0' };
     const typeMeta = {
       topic:  { label: 'Topic', color: '#0f766e', bg: '#f0fdfa', border: '#99f6e4' },
-      person: { label: 'Person', color: '#3730a3', bg: '#eef2ff', border: '#c7d2fe' },
-      org:    { label: entity.subtype || 'Organization', color: '#6b21a8', bg: '#faf5ff', border: '#e9d5ff' },
+      person: personBadgeMeta,
+      org:    orgBadgeMeta,
       place:  { label: 'Place', color: '#065f46', bg: '#ecfdf5', border: '#a7f3d0' }
     }[type] || { label: 'Entity', color: '#0f766e', bg: '#f0fdfa', border: '#99f6e4' };
 
@@ -18942,7 +19142,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.25 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.26 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -18966,7 +19166,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.25) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.26) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -18982,7 +19182,7 @@
             Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns. ${DONATE_PAYPAL_LINE}
           </p>
           <p style="font-size:12px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.25</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.26</a>
           </p>
         </div>
       </footer>`;

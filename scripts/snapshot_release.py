@@ -23,15 +23,37 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.25"
+LATEST_VERSION = "v2.26"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.25",
+        "tag": "v2.26",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Civic Explorer Taxonomy: Separate Public Orgs, Businesses & Officials/Speakers",
+        "summary": (
+            "Clearly separated Public bodies & agencies from Businesses, utilities & applicants (and "
+            "Nonprofits & civic groups), and replaced the confusing generic 'Person' grouping with "
+            "'Official & speaker' split into Elected officials vs. Public speakers & municipal staff. "
+            "Removed fake aggregate rows ('Full Council (15 members)', 'Three Planning Commissioners', "
+            "'Full body / Public docket'), stopped attaching arbitrary officials to future upcoming "
+            "events, added role/place subtitles and distinct color badges on every card, and grouped "
+            "Explorer filter dropdowns with clean <optgroup> sections."
+        ),
+        "highlights": [
+            "Separate 'Public org' vs. 'Business' group-by tabs and color-coded badges (Public body, Business, Nonprofit / Civic)",
+            "Real businesses (Flock Safety Inc., SpaceX, Alabama Power Company, ABC Investments Inc.) linked directly to their decisions",
+            "'Official & speaker' replaces 'Person' — split cleanly into Elected officials vs. Public speakers & staff with role & town",
+            "Zero fake aggregate people ('Full Council', 'Full body / Public docket') and <optgroup>-organized filter selects",
+        ],
+    },
+    {
+        "tag": "v2.25",
+        "sha": "cc1c3eb",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Clean 'Explore by person, place or date ›' Link Below Topics + Footer Explore Link",
         "summary": (
             "Replaced the boxed Explorer callout card on Home with the clean, lightweight teal "
