@@ -406,14 +406,11 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         page.on("console", lambda m: errors.append(f"desktop_reg console.error: {m.text}") if m.type == "error" else None)
         page.goto(base_url, wait_until="networkidle")
         page.evaluate("""() => {
-            state.user = { ...DEMO_USER };
             state.townId = 'tuscaloosa';
             state.followedTowns = { tuscaloosa: true };
             state.followedTopics = { 'Housing & Zoning': true };
             state.weeklySubscribedTowns = {};
-            state.feedFilter = 'Following';
-            state.view = 'feed';
-            renderAll();
+            setPreviewAuthState(true);
         }""")
         page.wait_for_timeout(350)
 
@@ -440,6 +437,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const explorerLinkCard = document.getElementById('home-explorer-link-card');
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
+                defaultIsMyBlockFeed: state.view === 'feed' && state.feedFilter === 'My block' && document.getElementById('feed-tab-my-block')?.getAttribute('aria-selected') === 'true',
                 heroGone: !document.getElementById('signed-out-home-banner'),
                 headerDonateAbsent: !document.getElementById('header-donate-desktop'),
                 zeroEveryOrg: document.querySelectorAll('a[href*="every.org"]').length === 0,
@@ -516,6 +514,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         metrics["desktop_reg"] = dr
 
         check(not dr["overflow"], "desktop_reg: horizontal overflow")
+        check(dr["defaultIsMyBlockFeed"], "desktop_reg: default logged-in view must be Feed -> My block")
         check(dr["heroGone"], "desktop_reg: signed-out hero banner still visible when logged in")
         check(dr["headerDonateAbsent"], "desktop_reg: Donate must NOT appear in desktop top header")
         check(dr["zeroEveryOrg"], "desktop_reg: broken Every.org link still present")
@@ -544,7 +543,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
               f"desktop_reg: My Block card extends too low ({dr['myBlockBottom']}px > {BASELINE_LIMITS['desktop_reg_myblock_bottom_max']}px)")
         check(dr["nearHeaderPresent"], "desktop_reg: Latest decisions near you header missing")
         check(dr["articleCount"] > 0 and dr["nonLocalArticles"] == 0,
-              f"desktop_reg: unrelated out-of-state articles leaked into My town ({dr['nonLocalArticles']} of {dr['articleCount']})")
+              f"desktop_reg: unrelated out-of-state articles leaked into My block ({dr['nonLocalArticles']} of {dr['articleCount']})")
         check(dr["regExplorerLink"] and dr["explorerLinkCardPresent"] and not dr["inlineExplorerOnHome"],
               f"desktop_reg: signed-in Home must link to Explorer, not render it inline (link={dr['regExplorerLink']}, card={dr['explorerLinkCardPresent']}, inline={dr['inlineExplorerOnHome']})")
         check(dr["firstCardLocal"], "desktop_reg: first card is not from followed town (Tuscaloosa)")
@@ -558,7 +557,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         ctx.close()
 
         # ------------------------------------------------------------------
-        # 5. MOBILE LOGGED-IN (390x844) + MY BLOCK LOOKUP TAB
+        # 5. MOBILE LOGGED-IN (390x844) + MY BLOCK LOOKUP
         # ------------------------------------------------------------------
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         page = ctx.new_page()
@@ -566,14 +565,11 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         page.on("console", lambda m: errors.append(f"mobile_reg console.error: {m.text}") if m.type == "error" else None)
         page.goto(base_url, wait_until="networkidle")
         page.evaluate("""() => {
-            state.user = { ...DEMO_USER };
             state.townId = 'tuscaloosa';
             state.followedTowns = { tuscaloosa: true };
             state.followedTopics = { 'Housing & Zoning': true };
             state.weeklySubscribedTowns = {};
-            state.feedFilter = 'Following';
-            state.view = 'feed';
-            renderAll();
+            setPreviewAuthState(true);
         }""")
         page.wait_for_timeout(350)
 
@@ -600,6 +596,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
             const explorerLinkCard = document.getElementById('home-explorer-link-card');
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
+                defaultIsMyBlockFeed: state.view === 'feed' && state.feedFilter === 'My block' && document.getElementById('feed-tab-my-block')?.getAttribute('aria-selected') === 'true',
                 headerH: header ? Math.round(header.getBoundingClientRect().height) : 0,
                 brandUnclipped: !!(brand && actions && brand.getBoundingClientRect().right <= actions.getBoundingClientRect().left + 1),
                 searchToggleVisible: !!(searchToggle && searchToggle.offsetParent !== null && searchToggle.getBoundingClientRect().height >= 44),
@@ -632,8 +629,8 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         page.click("#mobile-search-toggle")
         page.wait_for_timeout(100)
 
-        # Open My block tab and verify 'Find my block' copy (zero 'Find tract' / 'Census tract' jargon)
-        page.evaluate("() => { state.feedFilter = 'My block'; state.backyardTract = null; renderAll(); }")
+        # Tap 'Find my block →' and verify inline block lookup copy (zero 'Find tract' / 'Census tract' jargon)
+        page.click("#my-block-toggle-setup-btn")
         page.wait_for_timeout(200)
         if screenshots_dir:
             page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_myblock_390.png"), full_page=False)
@@ -650,6 +647,7 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         metrics["mobile_reg"] = mr
 
         check(not mr["overflow"], "mobile_reg: horizontal overflow at 390px")
+        check(mr["defaultIsMyBlockFeed"], "mobile_reg: default logged-in view must be Feed -> My block")
         check(len(mr["brokenImgs"]) == 0, f"mobile_reg: broken images {mr['brokenImgs']}")
         check(mr["headerH"] <= BASELINE_LIMITS["mobile_reg_header_h_max"],
               f"mobile_reg: header height regressed ({mr['headerH']}px > {BASELINE_LIMITS['mobile_reg_header_h_max']}px)")
@@ -869,10 +867,45 @@ def run_gate(expected_version=None, screenshots_dir=None, prefix="gate"):
         mob_ent_overflow = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
         if screenshots_dir:
             page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_entity_topic_390.png"), full_page=False)
-        metrics["explore_mobile_390"] = {"exploreListOverflow": mob_exp_list_overflow, "exploreListUnder44": mob_exp_touch["under44"], "exploreOverflow": mob_exp_overflow, "entityOverflow": mob_ent_overflow}
+
+        # Verify Your Town has ZERO inline Explorer widget and opens cleanly on News & Lead + Explore link
+        page.evaluate("() => setView('town', { townId: 'phenix' })")
+        page.wait_for_timeout(250)
+        yt = page.evaluate("""() => {
+            const firstNavBtn = document.querySelector('.town-jump-bar button');
+            const exploreLink = document.getElementById('town-open-explore-link');
+            const newsSec = document.getElementById('town-news');
+            return {
+                inlineExplorer: !!document.getElementById('town-explore'),
+                firstJumpLabel: firstNavBtn ? firstNavBtn.textContent.trim() : '',
+                hasExploreLink: !!exploreLink && /Explore Phenix City/i.test(exploreLink.textContent || ''),
+                hasNewsLead: !!newsSec,
+                overflow: document.documentElement.scrollWidth > window.innerWidth,
+            };
+        }""")
+        if screenshots_dir:
+            page.screenshot(path=str(Path(screenshots_dir) / f"{prefix}_yourtown_390.png"), full_page=False)
+
+        # Verify clicking Explore Phenix City › opens dedicated #explore scoped to Phenix City
+        page.click("#town-open-explore-link")
+        page.wait_for_timeout(200)
+        yt["exploreLinkOpensTown"] = page.evaluate("""() => {
+            const h2 = document.querySelector('#town-explore h2');
+            return state.view === 'explore' && state.explore.place === 'phenix' && !!(h2 && /Phenix City/i.test(h2.textContent || ''));
+        }""")
+
+        metrics["explore_mobile_390"] = {
+            "exploreListOverflow": mob_exp_list_overflow,
+            "exploreListUnder44": mob_exp_touch["under44"],
+            "exploreOverflow": mob_exp_overflow,
+            "entityOverflow": mob_ent_overflow,
+            "yourTown": yt,
+        }
         check(not mob_exp_list_overflow and mob_exp_touch["under44"] == 0, f"explore_mobile_390: Explore List overflows or has <44px controls ({mob_exp_touch})")
         check(not mob_exp_overflow, "explore_mobile_390: horizontal overflow in Explore Graph at 390px")
         check(not mob_ent_overflow, "explore_mobile_390: horizontal overflow on Entity Page at 390px")
+        check(not yt["inlineExplorer"] and yt["firstJumpLabel"] == "News & Lead" and yt["hasExploreLink"] and yt["hasNewsLead"] and not yt["overflow"] and yt["exploreLinkOpensTown"],
+              f"your_town_390: Your Town must not embed inline Explorer and must link cleanly to #explore ({yt})")
         ctx.close()
 
         # ------------------------------------------------------------------

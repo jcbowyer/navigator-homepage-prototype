@@ -23,15 +23,35 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSIONS_DIR = REPO_ROOT / "versions"
 REPO_SLUG = "jcbowyer/navigator-homepage-prototype"
 
-LATEST_VERSION = "v2.26"
+LATEST_VERSION = "v2.27"
 
 # Ordered newest-first. `sha: None` represents the current live index.html (HEAD / working copy).
 RELEASES = [
     {
-        "tag": "v2.26",
+        "tag": "v2.27",
         "sha": None,
         "date": "2027-01-01",
         "badge": "Latest",
+        "title": "Logged-In Default = Feed → My Block + Clean Your Town (No Inline Explorer)",
+        "summary": (
+            "Made Feed → My block the default landing view whenever a user signs in, registers, "
+            "or reloads an active session, and removed the oversized inline Civic Explorer widget "
+            "from the top of Your Town so every town edition opens directly on News & Lead, "
+            "Meetings, Events, Officials, and Taxes with a compact 'Explore <Town> ›' link to the "
+            "dedicated #explore page. Also tightened mobile padding on the Connections tab."
+        ),
+        "highlights": [
+            "Signing in, completing registration, or reloading while logged in now opens directly on Feed → My block",
+            "My block renders practical local answers (Property, Taxes, Services, Next hearing) + strictly local decisions above the fold",
+            "Removed the inline Civic Explorer ('Explore across the U.S.') from Your Town; Your Town now opens cleanly on News & Lead with a compact 'Explore <Town> ›' link",
+            "Polished mobile padding on the Explorer 'Connections' tab and verified all checks across desktop & 390px mobile",
+        ],
+    },
+    {
+        "tag": "v2.26",
+        "sha": "04df04a",
+        "date": "2027-01-01",
+        "badge": None,
         "title": "Civic Explorer Taxonomy: Separate Public Orgs, Businesses & Officials/Speakers",
         "summary": (
             "Clearly separated Public bodies & agencies from Businesses, utilities & applicants (and "

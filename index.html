@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CommunityOne Navigator — v2.26</title>
+  <title>CommunityOne Navigator — v2.27</title>
   <meta name="description" content="CommunityOne Navigator interactive prototype uniting Feed, Reels, Your Town page, and Maps explorer with official Brand Kit styling." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='16' fill='%23fff' stroke='%230d9488' stroke-width='2'/%3E%3Cg fill='%230f766e'%3E%3Cpath transform='translate(9.200 21.537) scale(0.013000 -0.013000)' d='M316 -12Q176 -12 108.5 82.5Q41 177 41 349Q41 521 108.5 615.5Q176 710 316 710Q370 710 411.5 695.5Q453 681 483.0 655.0Q513 629 532.5 592.0Q552 555 563 509L423 475Q417 500 409.0 521.0Q401 542 388.5 557.0Q376 572 357.5 580.5Q339 589 313 589Q252 589 226.5 541.5Q201 494 201 410V288Q201 204 226.5 156.5Q252 109 313 109Q365 109 388.5 141.0Q412 173 423 223L563 189Q552 143 532.5 106.0Q513 69 483.0 42.5Q453 16 411.5 2.0Q370 -12 316 -12Z'/%3E%3Cpath transform='translate(17.000 21.537) scale(0.013000 -0.013000)' d='M94 0V121H282V589H273L131 403L35 478L202 698H432V121H580V0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4044,6 +4044,9 @@
     if (opts && opts.mode && ['list', 'map', 'timeline', 'graph'].includes(opts.mode)) {
       state.explore.displayMode = opts.mode;
     }
+    if (opts && Object.prototype.hasOwnProperty.call(opts, 'place')) {
+      state.explore.place = opts.place || '';
+    }
     if (opts && opts.geoScope) {
       state.explore.geoScope = opts.geoScope;
     } else if (!state.user && !state.explore.place && state.explore.geoScope !== 'national') {
@@ -4167,7 +4170,7 @@
             </button>`).join('')}
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="state.view='town';renderAll();setTimeout(()=>document.getElementById('town-explore')?.scrollIntoView({behavior:'smooth'}),60)"
+          <button type="button" onclick="openExplorePage()"
             class="min-h-[36px] px-3 rounded-full text-xs font-bold cursor-pointer transition ${isDark ? 'bg-white/10 hover:bg-white/20 text-[#5eead4] border border-white/15' : 'bg-white hover:bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4]'}">
             ← Explore
           </button>
@@ -5050,8 +5053,10 @@
       if (typeof saved.feedbackSubmitted === 'boolean') state.feedbackSubmitted = saved.feedbackSubmitted;
       if (typeof saved.donateDismissed === 'boolean') state.donateDismissed = saved.donateDismissed;
       if (saved.alertPrefs && typeof saved.alertPrefs === 'object') state.alertPrefs = { ...state.alertPrefs, ...saved.alertPrefs };
-      if (saved.feedFilter === 'Following' || saved.feedFilter === 'National' || saved.feedFilter === 'Split votes' || saved.feedFilter === 'Public discussion' || saved.feedFilter === 'Saved') {
+      if (saved.feedFilter === 'My block' || saved.feedFilter === 'Following' || saved.feedFilter === 'National' || saved.feedFilter === 'Split votes' || saved.feedFilter === 'Public discussion' || saved.feedFilter === 'Saved') {
         state.feedFilter = saved.feedFilter;
+      } else if (state.user) {
+        state.feedFilter = 'My block';
       }
       if (saved.reelTab === 'backyard' || saved.reelTab === 'following' || saved.reelTab === 'national') {
         state.reelTab = saved.reelTab;
@@ -5819,9 +5824,12 @@
     if (signedIn) {
       state.reelWeeklyOpen = false;
       state.contextPrompt = null;
+      state.view = 'feed';
+      state.feedFilter = 'My block';
+      state.backyardEditing = false;
     } else {
       if (state.view === 'following') state.view = 'feed';
-      if (state.feedFilter === 'Following') state.feedFilter = 'National';
+      if (state.feedFilter === 'Following' || state.feedFilter === 'My block') state.feedFilter = 'National';
     }
     showToast(signedIn ? `Signed in as ${DEMO_USER.name} (${DEMO_USER.initials})` : 'Signed out · showing Login / Register');
     renderAll();
@@ -6030,11 +6038,14 @@
     state.weeklySignupIntent = false;
     state.regWeeklyOptIn = false;
     state.regFunnelOpen = false;
+    state.backyardEditing = false;
     document.getElementById('auth-modal').classList.add('hidden');
 
     if (fromWeeklyPrompt && rawWeeklyTownId && TOWNS[rawWeeklyTownId]) {
       subscribeWeeklyTown(null, rawWeeklyTownId);
     } else {
+      state.view = 'feed';
+      state.feedFilter = 'My block';
       savePersistedPrefs();
       showToast(`Welcome back, ${state.user.shortName || state.user.name} (${provider})`);
       renderAll();
@@ -6067,8 +6078,9 @@
     state.regFunnelOpen = false;
     state.regReturnToChat = false;
     state.postConversionDonate = null;
+    state.backyardEditing = false;
     if (state.view === 'following') state.view = 'feed';
-    if (state.feedFilter === 'Following') state.feedFilter = 'National';
+    if (state.feedFilter === 'Following' || state.feedFilter === 'My block') state.feedFilter = 'National';
     savePersistedPrefs();
     showToast('Signed out of CommunityOne Navigator');
     renderAll();
@@ -6215,18 +6227,20 @@
       followedPlaces.forEach(pid => { state.weeklySubscribedTowns[pid] = true; });
       state.weeklyEmail = getKnownEmail();
       state.alertPrefs.weeklyDigest = true;
-      state.feedFilter = 'Following';
+      state.feedFilter = 'My block';
+      state.backyardEditing = false;
       savePersistedPrefs();
       if (wasWeeklyIntent && !returnToChat) {
         setView('town', { townId: targetTownId });
       } else {
+        state.view = 'feed';
         renderAll();
       }
       showToast(`✓ Registration complete · ${TOWNS[targetTownId].name} Weekly is ON → ${state.weeklyEmail}`);
     } else {
-      if (!skipped && hasFollows && state.view === 'feed') {
-        state.feedFilter = 'Following';
-      }
+      state.view = 'feed';
+      state.feedFilter = 'My block';
+      state.backyardEditing = false;
       savePersistedPrefs();
       renderAll();
       showToast(!skipped && hasFollows
@@ -8037,10 +8051,14 @@
         if (state.backyardTract && state.backyardTract.geoid) {
           const tractReels = getBackyardReelsForGeoid(state.backyardTract.geoid);
           const tractPostIds = new Set(tractReels.map(r => r.postId));
-          list = list.filter(p => tractPostIds.has(p.id));
+          const tractTownId = state.backyardTract.townId || '';
+          list = list.filter(p => tractPostIds.has(p.id) || (tractTownId && p.townId === tractTownId));
         } else {
-          list = [];
+          const fp = getFollowedPlaceIds();
+          const homeTownId = fp.length ? fp[0] : (state.townId || 'tuscaloosa');
+          list = list.filter(p => p.townId === homeTownId);
         }
+        list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       } else if (state.feedFilter === 'Following') {
         list = sortItemsByFollowRule(list).filter(p => evaluateFollowRule(p).isFollowedMatch);
         if (state.user && state.regTownSubFilter) {
@@ -8987,14 +9005,14 @@
     const isSearchMode = Boolean(q) || state.searchScope !== 'All';
     const showSubscribePromo = !isSearchMode && !state.hideWeeklyPromo;
     const searchRes = isSearchMode ? computeSearchMatches(q) : null;
-    if (!state.user && state.feedFilter === 'Following') state.feedFilter = 'National';
+    if (!state.user && (state.feedFilter === 'Following' || state.feedFilter === 'My block')) state.feedFilter = 'National';
     const posts = isSearchMode
       ? (state.searchScope === 'Decisions' ? searchRes.decisions : searchRes.meetings)
       : getFilteredFeed();
     const followingPostsCount = state.user ? POSTS.filter(p => evaluateFollowRule(p).isFollowedMatch).length : 0;
     const followingReels = getFollowingReels();
     const nationalReels = getNationalReels();
-    const useFollowingReelsShelf = Boolean(state.user) && state.feedFilter === 'Following' && followingReels.length > 0;
+    const useFollowingReelsShelf = Boolean(state.user) && (state.feedFilter === 'Following' || state.feedFilter === 'My block') && followingReels.length > 0;
     const shelfReels = useFollowingReelsShelf ? followingReels : nationalReels;
     const shelfReelTab = useFollowingReelsShelf ? 'following' : 'national';
     const visiblePosts = isSearchMode ? posts : posts.slice(0, state.feedLimit);
@@ -9044,9 +9062,22 @@
       const emptyTopicNotices = isFollowingFeed ? getEmptyFollowedTopicNotices(POSTS, 'decision', 'decisions') : [];
 
       if (isMyBlockFeed) {
-        if (!state.backyardTract || state.backyardEditing) {
-          feedCardsHtml += renderBackyardSetupPanel('light');
-        } else {
+        if (state.backyardEditing) {
+          feedCardsHtml += `
+            <section id="my-block-setup-card" class="bg-white border border-[#99f6e4] rounded-2xl p-4 space-y-3 shadow-[0_2px_10px_rgba(15,118,110,0.08)]">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e]">My block · Address never saved</div>
+                  <div class="font-editorial font-bold text-[17px] text-[#1c1917] leading-snug">Find decisions on your block</div>
+                </div>
+                <button type="button" onclick="state.backyardEditing=false;state.backyardLookupPending=null;renderAll()"
+                  class="min-h-[44px] px-2.5 text-xs font-bold text-[#57534e] hover:text-[#1c1917] bg-transparent border-0 cursor-pointer">
+                  Close
+                </button>
+              </div>
+              ${renderBackyardSetupPanel('light')}
+            </section>`;
+        } else if (state.backyardTract) {
           const bt = state.backyardTract;
           feedCardsHtml += `
             <section id="my-block-active-bar" class="bg-white border border-[#99f6e4] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-[0_1px_2px_rgba(15,118,110,0.06)]">
@@ -9292,8 +9323,10 @@
           </section>`;
       };
 
-      if (state.user && isFollowingFeed && followedPlaceIds.length > 0 && visiblePosts.length > 0) {
-        const localPlaceLabel = followedPlaceIds.map(id => TOWNS[id]?.name).filter(Boolean).join(', ');
+      if (state.user && (isFollowingFeed || isMyBlockFeed) && visiblePosts.length > 0) {
+        const localPlaceLabel = (isMyBlockFeed && state.backyardTract && state.backyardTract.areaHint)
+          ? state.backyardTract.areaHint
+          : (followedPlaceIds.length ? followedPlaceIds.map(id => TOWNS[id]?.name).filter(Boolean).join(', ') : (TOWNS[state.townId]?.name || 'Tuscaloosa'));
         feedCardsHtml += `
           <div id="latest-decisions-near-you-header" class="flex items-center justify-between gap-2 px-0.5 pt-0.5">
             <div class="min-w-0">
@@ -9709,7 +9742,9 @@
               const isBlockTab = state.feedFilter === 'My block';
               const isNatTab = state.feedFilter === 'National';
               const isMidTab = !isBlockTab && !isNatTab;
-              const singleTown = fp.length === 1 ? TOWNS[fp[0]] : null;
+              const singleTown = isBlockTab
+                ? ((state.backyardTract && TOWNS[state.backyardTract.townId]) || (fp.length ? TOWNS[fp[0]] : null) || TOWNS[state.townId] || TOWNS.tuscaloosa)
+                : (fp.length === 1 ? TOWNS[fp[0]] : null);
               const singleTownDecisions = singleTown ? POSTS.filter(p => p.townId === singleTown.id).length : 0;
               const singleTownMeetings = singleTown && Array.isArray(singleTown.docket) ? singleTown.docket.length : 0;
               const singleTownOfficials = singleTown ? OFFICIALS.filter(o => o.townId === singleTown.id).length : 0;
@@ -9717,32 +9752,32 @@
               const nextTownEvt = singleTown ? EVENTS.find(ev => ev.townId === singleTown.id) : null;
               const firstTownPost = singleTown ? POSTS.find(p => p.townId === singleTown.id) : null;
               return `
-                <!-- Registered Home: Straight into the feed with 3-Segment Switcher (My block | My town / My towns / My topics | National) -->
+                <!-- Registered Home: Straight into Feed · My block with 3-Segment Switcher (My block | My town / My towns / My topics | National) -->
                 <div id="reg-feed-switcher" class="relative lg:sticky lg:top-[72px] z-20 -mx-0.5 px-0.5 py-0.5 bg-[#fafaf9]/95 backdrop-blur-sm">
                   <div class="grid grid-cols-3 p-1 bg-white border border-[#e7e5e4] rounded-2xl shadow-[0_1px_3px_rgba(28,25,23,0.05)]" role="tablist" aria-label="Show decisions from">
-                    <button type="button" role="tab" aria-selected="${isBlockTab}"
+                    <button id="feed-tab-my-block" type="button" role="tab" aria-selected="${isBlockTab}"
                       onclick="state.feedFilter='My block';state.regTownSubFilter='';state.feedLimit=6;savePersistedPrefs();renderAll()"
                       class="min-h-[44px] rounded-xl text-[13px] sm:text-sm font-bold border-0 cursor-pointer transition ${isBlockTab ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c] hover:text-[#1c1917]'}">
                       My block
                     </button>
-                    <button type="button" role="tab" aria-selected="${isMidTab}"
-                      onclick="state.feedFilter='Following';state.feedLimit=6;savePersistedPrefs();renderAll()"
+                    <button id="feed-tab-my-town" type="button" role="tab" aria-selected="${isMidTab}"
+                      onclick="state.feedFilter='Following';state.backyardEditing=false;state.feedLimit=6;savePersistedPrefs();renderAll()"
                       class="min-h-[44px] rounded-xl text-[13px] sm:text-sm font-bold border-0 cursor-pointer transition ${isMidTab ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c] hover:text-[#1c1917]'}">
                       ${midLabel}
                     </button>
-                    <button type="button" role="tab" aria-selected="${isNatTab}"
-                      onclick="state.feedFilter='National';state.regTownSubFilter='';state.feedLimit=6;savePersistedPrefs();renderAll()"
+                    <button id="feed-tab-national" type="button" role="tab" aria-selected="${isNatTab}"
+                      onclick="state.feedFilter='National';state.backyardEditing=false;state.regTownSubFilter='';state.feedLimit=6;savePersistedPrefs();renderAll()"
                       class="min-h-[44px] rounded-xl text-[13px] sm:text-sm font-bold border-0 cursor-pointer transition ${isNatTab ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c] hover:text-[#1c1917]'}">
                       National
                     </button>
                   </div>
                 </div>
 
-                ${isMidTab && singleTown ? `
+                ${(isBlockTab || isMidTab) && singleTown ? `
                   <section id="reg-mytown-banner" class="rounded-2xl bg-gradient-to-r from-[#0b2e2c] via-[#0f4c47] to-[#115e59] text-white border border-[#0f766e]/40 shadow-xs overflow-hidden">
                     <div class="px-4 py-3 flex items-center justify-between gap-2">
                       <button type="button" onclick="setView('town',{townId:'${singleTown.id}'})" class="min-w-0 flex-1 text-left bg-transparent border-0 p-0 text-white cursor-pointer group">
-                        <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#99f6e4]">My town</div>
+                        <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#99f6e4]">${isBlockTab ? (state.backyardTract ? 'My block · ' + (state.backyardTract.areaHint || singleTown.name) : 'My block · ' + singleTown.name) : 'My town'}</div>
                         <div class="font-editorial font-bold text-[19px] sm:text-[21px] leading-tight text-white group-hover:text-[#ccfbf1] truncate transition">${singleTown.name}, ${singleTown.stateName || singleTown.state}</div>
                         <div class="text-[12px] text-white/80 mt-0.5">${singleTownDecisions} decision${singleTownDecisions === 1 ? '' : 's'} · ${singleTownMeetings} meeting${singleTownMeetings === 1 ? '' : 's'} · ${singleTownOfficials} official${singleTownOfficials === 1 ? '' : 's'}</div>
                       </button>
@@ -9782,9 +9817,9 @@
                         <span class="text-[11px] font-bold uppercase tracking-wider text-[#0f766e] shrink-0">My Block</span>
                         <span class="text-[11px] text-[#57534e] truncate">${state.backyardTract ? `${state.backyardTract.areaHint || state.backyardTract.tractName || 'Block ' + state.backyardTract.geoid} · address never saved` : '<span class="hidden sm:inline">Property, taxes &amp; services · </span>Address never saved'}</span>
                       </div>
-                      <button type="button" onclick="state.feedFilter='My block';savePersistedPrefs();renderAll()"
+                      <button id="my-block-toggle-setup-btn" type="button" onclick="state.feedFilter='My block';state.backyardEditing=!state.backyardEditing;savePersistedPrefs();renderAll()"
                         class="min-h-[44px] -my-2.5 px-1 text-xs font-bold text-[#0f766e] hover:underline bg-transparent border-0 cursor-pointer whitespace-nowrap shrink-0">
-                        ${state.backyardTract ? 'Change block →' : 'Find my block →'}
+                        ${state.backyardEditing ? 'Close lookup' : (state.backyardTract ? 'Change block →' : 'Find my block →')}
                       </button>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
@@ -9874,7 +9909,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <a id="home-version-pill" href="./versions/" aria-label="View all prototype versions"
                       class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-1.5 rounded-full bg-white hover:bg-[#f0fdfa] text-[#1c1917] text-[12.5px] font-bold no-underline shadow-xs border border-[#d6d3d1] hover:border-[#0f766e] transition">
-                      <span>v2.26</span>
+                      <span>v2.27</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
                       <span>Jan 1</span>
                       <span class="opacity-50" aria-hidden="true">·</span>
@@ -15073,7 +15108,7 @@
             return `
               <button type="button" role="tab" aria-selected="${active}" data-explore-mode="${vm.id}"
                 onclick="setExploreDisplayMode('${vm.id}')"
-                class="min-h-[44px] px-1.5 sm:px-3 rounded-xl text-[13px] sm:text-sm font-bold border-0 transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c] hover:text-[#1c1917]'}">
+                class="min-h-[44px] px-1 sm:px-3 rounded-xl text-[12px] sm:text-sm font-bold border-0 transition cursor-pointer whitespace-nowrap ${active ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-transparent text-[#44403c] hover:text-[#1c1917]'}">
                 ${vm.label}
               </button>`;
           }).join('')}
@@ -15225,7 +15260,7 @@
   }
 
   function renderExploreView() {
-    const town = state.user ? (TOWNS[state.townId] || null) : null;
+    const town = (state.explore.place && TOWNS[state.explore.place]) || (state.user ? (TOWNS[state.townId] || null) : null);
     return `
       <div class="bg-[#f0fdfa] border-b border-[#ccfbf1]">
         <a href="#mission" onclick="event.preventDefault();openMissionPage()" class="max-w-[1120px] mx-auto px-3.5 sm:px-5 py-1 flex items-center justify-between gap-2 text-xs no-underline hover:bg-[#e6fffa] transition min-h-[44px]">
@@ -15635,7 +15670,6 @@
     ];
 
     const navSections = [
-      { id: 'town-explore', label: 'Explore & Graph' },
       { id: 'town-news', label: 'News & Lead' },
       { id: 'town-meetings', label: `Meetings (${townDocket.length})` },
       { id: 'town-events', label: `Events (${townEvents.length})` },
@@ -15745,13 +15779,16 @@
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               ${navSections.map((sec, idx) => `
                 <button type="button" onclick="scrollToTownSection('${sec.id}')"
-                  class="shrink-0 min-h-[38px] px-3 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${idx === 0 ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d0c4] hover:border-[#0f766e] hover:text-[#0f766e]'}">
+                  class="shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-bold border transition cursor-pointer whitespace-nowrap ${idx === 0 ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'bg-white text-[#44403c] border-[#d6d0c4] hover:border-[#0f766e] hover:text-[#0f766e]'}">
                   ${sec.label}
                 </button>`).join('')}
+              <button id="town-open-explore-link" type="button"
+                onclick="openExplorePage({ geoScope: 'city', place: '${town.id}' })"
+                class="shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-bold border border-[#99f6e4] bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0f766e] transition cursor-pointer whitespace-nowrap">
+                Explore ${escHtml(town.name)} ›
+              </button>
             </div>
           </nav>
-
-          ${renderCivicExplorerPanel(town)}
 
           <!-- SECTION 1: LEAD STORY & LOCAL NEWS -->
           <div id="town-news" class="town-grid town-section-anchor">
@@ -19142,7 +19179,7 @@
         </nav>
 
         <p style="font-size:11px;color:#57534e;line-height:1.45;margin:0">
-          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.26 · Past versions →</a>
+          CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">v2.27 · Past versions →</a>
         </p>
         <p style="font-size:10.5px;color:#78716c;line-height:1.4;margin:0">
           For information and research only. CommunityOne is a nonprofit and takes no position on legislation, ballot measures, candidates, parties or religion.
@@ -19166,7 +19203,7 @@
               <button type="button" onclick="showToast('Privacy Policy · CommunityOne never sells resident data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Privacy Policy</button>
               <button type="button" onclick="showToast('Terms of Service · CommunityOne Navigator')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Terms of Service</button>
               <button type="button" onclick="showToast('Data Provider Terms · Official public records & IRS 990 data')" style="font-size:13px;font-weight:600;color:#57534e;text-decoration:underline;text-underline-offset:2px;background:transparent;border:0;padding:0;cursor:pointer">Data Provider Terms</button>
-              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.26) →</a>
+              <a href="./versions/" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:2px">Past versions (v2.27) →</a>
             </nav>
 
             <nav aria-label="CommunityOne on social media" style="display:flex;flex-wrap:wrap;gap:4px">
@@ -19182,7 +19219,7 @@
             Your tax-deductible gift keeps local council recordings, transcripts &amp; weekly alerts free and nonpartisan for 5,000+ towns. ${DONATE_PAYPAL_LINE}
           </p>
           <p style="font-size:12px;color:#78716c;margin:0">
-            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.26</a>
+            CommunityOne Navigator · a 501(c)(3) nonprofit · <a href="https://projects.propublica.org/nonprofits/organizations/422467803" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">EIN 42-2467803</a> · Tuscaloosa, Alabama · <a href="./versions/" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:2px">Release v2.27</a>
           </p>
         </div>
       </footer>`;
